@@ -92,7 +92,7 @@ y_t=\mu+\varepsilon_t+\beta_1\sum_{k=0}^{\infty}\beta_1^{k}\varepsilon_{t-1-k}
 and $\mu-\beta_1\mu=\beta_0$, so~\eqref{eq:ar1} holds.
 
 For the moments, $\expc[y_t]=\mu$ because each $\varepsilon$ has mean zero and $L^2$
-convergence preserves the mean. The innovations are uncorrelated with common variance
+convergence preserves the mean: replacing $U,V$ by $U',V'$ changes $\expc[UV]$ by at most $\|U-U'\|\,\|V\|+\|U'\|\,\|V-V'\|$ (the prerequisites' lemma \emph{Cauchy--Schwarz and Minkowski for integrals}, with its norm $\|\cdot\|$), so expectations of products, and with $V=V'=1$ means, pass to $L^2$ limits. The innovations are uncorrelated with common variance
 $\sigma^2$, so for $k\geqslant0$
 \[
 \gamma(k)=\cov\Bigl(\sum_{j\geqslant0}\beta_1^{j}\varepsilon_{t-j},\
@@ -105,8 +105,8 @@ the pairing $j=l-k$ being the only one that survives. Both moments are free of $
 
 For uniqueness, let $\{\tilde y_t\}$ be another weakly stationary solution and put
 $d_t=y_t-\tilde y_t$. Subtracting the two copies of~\eqref{eq:ar1} gives
-$d_t=\beta_1d_{t-1}=\beta_1^{m}d_{t-m}$ for every $m$. Weak stationarity bounds
-$\expc[d_{t-m}^2]$ by a constant $C$ free of $m$, so
+$d_t=\beta_1d_{t-1}=\beta_1^{m}d_{t-m}$ for every $m$. Weak stationarity and $(u-v)^2\leqslant2u^2+2v^2$ bound
+$\expc[d_{t-m}^2]\leqslant2\expc[y_{t-m}^2]+2\expc[\tilde y_{t-m}^2]$ by a constant $C$ free of $m$, so
 $\expc[d_t^2]\leqslant\beta_1^{2m}C\to0$, forcing $d_t=0$ almost surely.
 \end{proof}
 
@@ -128,7 +128,7 @@ $y_t-y_{t-1}=\beta_0+\varepsilon_t$, which is Unit 9's random walk. If a weakly 
 solution existed, iterating would give $y_t-y_{t-m}=m\beta_0+\sum_{j<m}\varepsilon_{t-j}$
 for every $m\geqslant1$, whose variance is $m\sigma^2$ because the $\varepsilon_t$ are iid;
 but for a weakly stationary series $\var(y_t-y_{t-m})=2\gamma(0)-2\gamma(m)\leqslant4\gamma(0)$
-for every $m$, which is impossible since $\sigma^2>0$.
+for every $m$, as $|\gamma(m)|\leqslant\gamma(0)$ by the prerequisites' lemma \emph{Cauchy--Schwarz and Minkowski for integrals}; so $m\sigma^2\leqslant4\gamma(0)$ for every $m$, which is impossible since $\sigma^2>0$.
 \end{proof}
 
 \begin{proposition}[Fourth moment]\label{prop:ar1-fourth}
@@ -206,7 +206,7 @@ tend to $0$ in probability by the same Chebyshev argument. Writing $\bar\xi=\bar
 \]
 and after division by $\sqrt T$ each of the three terms is the product of
 $\sqrt T\,\bar\xi$, which converges in distribution to $N(0,\sigma^2)$ by the prerequisites'
-central limit theorem for independent summands, with a factor that tends to $0$ in
+corollary \emph{Lindeberg--L\'evy}, with a factor that tends to $0$ in
 probability ($T^{-1}\sum_t\xi_{t-k}$, $T^{-1}\sum_t\xi_t$ or $(T-k)T^{-1}\bar\xi$, by the
 lemma cited next), so each tends to $0$ in probability by Slutsky's theorem. The denominator satisfies
 $T^{-1}\sum_t(y_t-\bar y)^2=T^{-1}\sum_t\xi_t^2-\bar\xi^2\convp\sigma^2$, by the
@@ -273,8 +273,8 @@ $b_0=\bar y(1-r_1)$; in general both differences are end effects (not quantified
 \end{proposition}
 
 \begin{proof}
-The formulas are Unit 2's simple regression applied to the $T-1$ pairs $(y_{t-1},y_t)$, whose
-residuals sum to zero because of the intercept. If $y_1=y_T=\bar y$, then
+The formulas are Unit 2's simple regression (Unit 2's corollary \emph{the fitted line}) applied to the $T-1$ pairs $(y_{t-1},y_t)$, whose
+residuals sum to zero because of the intercept (Unit 2's theorem \emph{residual identities}). If $y_1=y_T=\bar y$, then
 $\bar y_-=(T\bar y-y_T)/(T-1)=\bar y$ and likewise $\bar y_+=(T\bar y-y_1)/(T-1)=\bar y$, so the numerator of
 $b_1$ is $\sum_{t\geqslant2}(y_{t-1}-\bar y)(y_t-\bar y)$, the numerator of $r_1$, and its
 denominator $\sum_{t\leqslant T-1}(y_t-\bar y)^2=\sum_{t\leqslant T}(y_t-\bar y)^2$, that of
@@ -332,8 +332,7 @@ nothing:
  -\bar x_-\cdot\frac1{\sqrt T}\sum_{t=2}^{T}\varepsilon_t ,
 \]
 and the second term is a product of $\bar x_-\convp0$ with a quantity converging in
-distribution to $N(0,\sigma^2)$ by the prerequisites' central limit theorem for independent
-summands, hence tends to $0$ in probability by Slutsky's theorem.
+distribution to $N(0,\sigma^2)$ by the prerequisites' corollary \emph{Lindeberg--L\'evy}, hence tends to $0$ in probability by Slutsky's theorem.
 
 \textbf{Ratio.} Slutsky's theorem again gives
 $\sqrt T(b_1-\beta_1)\convd N(0,\sigma^2\gamma(0)/\gamma(0)^2)$, and
@@ -343,10 +342,10 @@ same two limits with the $\sqrt T$ removed.
 \textbf{Intercept and residual variance.} Since $\beta_0=\mu(1-\beta_1)$,
 \eqref{eq:b1} gives $b_0-\beta_0=\bar x_+-b_1\bar x_--\mu(b_1-\beta_1)$, with
 $\bar x_\pm=\bar y_\pm-\mu$. By the lemma \emph{variance of a stationary average},
-$T\var(\bar x_\pm)\leqslant c\sum_k|\gamma(k)|<\infty$ for a constant $c$ not depending on $T$,
+$T\var(\bar x_\pm)\leqslant\frac{T}{T-1}\sum_{k\in\mathbb Z}|\gamma(k)|\leqslant c\sum_k|\gamma(k)|<\infty$ with $c=2$ (the lemma's formula with $n=T-1$ and $0\leqslant1-|k|/n\leqslant1$; the sum is $\gamma(0)(1+|\beta_1|)/(1-|\beta_1|)$ by~\eqref{eq:ar1-moments}),
 so by Chebyshev's inequality
 $\prb\{\sqrt T|\bar x_\pm|>M\}\leqslant c\sum_k|\gamma(k)|/M^2$ for every $T$; together with
-$b_1\convp\beta_1$ and~\eqref{eq:ar1-asym}, this gives $b_0\convp\beta_0$ and makes
+$b_1\convp\beta_1$ and~\eqref{eq:ar1-asym}, applied to the three terms of $\sqrt T(b_0-\beta_0)$ ($|b_1|\leqslant|\beta_1|+1$ outside an event of vanishing probability), this gives $b_0\convp\beta_0$ and makes
 $\prb\{\sqrt T|b_0-\beta_0|>M\}$ small, uniformly in large $T$, for $M$ large: the
 error in $b_0$ is of order $T^{-1/2}$, as is that in $b_1$. Next,
 $e_t=\varepsilon_t-(b_0-\beta_0)-(b_1-\beta_1)y_{t-1}$, so
@@ -391,7 +390,7 @@ Conditional least squares gives $0.4085+0.8138\,y_{t-1}$, standard errors $0.169
 $0.0749$, $s=0.137$. FREES reports $0.2923+0.8727\,y_{t-1}$ with standard errors $0.0196$ and
 $0.0736$ and $s=0.14$; neither conditional least squares nor exact maximum likelihood
 ($0.3347+0.8538\,y_{t-1}$) reproduces it, and an intercept standard error of $0.0196$ is not
-possible here, the series having mean $2.245$ and the slope standard error $0.0736$. FREES's
+possible here, the series having mean $2.245$ and the slope standard error $0.0736$: $\SE(b_0)\geqslant|\bar y_-|\SE(b_1)\approx2.245\times0.0736=0.165$ (Unit 2's definition \emph{standard errors}). FREES's
 residual autocorrelations ($0.09$, $-0.33$, $0.07$, $0.02$, $-0.17$) are close to those of the
 maximum likelihood fit. In both, $r_2(e)$ is about $-2$ standard errors $1/\sqrt{51}=0.14$.
 Figure~\ref{fig:infbond} shows the fitted line and the control chart of the residuals.
@@ -436,7 +435,7 @@ $Q_{\text{BP}}\convd\chi^2_K$ and $Q_{\text{LB}}\convd\chi^2_K$.
 $Q_{\text{BP}}=|\sqrt T\,\br|^2$ with $\br=(r_1,\ldots,r_K)'$, and
 Theorem~\ref{thm:acf-clt} with the continuous mapping theorem gives
 $|\sqrt T\br|^2\convd|Z|^2$ for $Z\sim N(\bzero,\bI_K)$, which is $\chi^2_K$ by the
-prerequisites. For $Q_{\text{LB}}$, write
+prerequisites' definition \emph{the $\chi^2$, $t$ and $F$ laws}, the coordinates of $Z$ being independent by the prerequisites' theorem \emph{uncorrelated blocks are independent}. For $Q_{\text{LB}}$, write
 \[
 Q_{\text{LB}}=\sum_{k=1}^{K}\frac{T(T+2)}{T-k}\,r_k^2
       =\sum_{k=1}^{K}\Bigl(1+\frac{k+2}{T-k}\Bigr)T\,r_k^2 ,
@@ -496,9 +495,8 @@ Iterating~\eqref{eq:ar1} forward $l$ steps,
 y_{T+l}-\mu=\beta_1^{l}(y_T-\mu)+\sum_{k=0}^{l-1}\beta_1^{k}\varepsilon_{T+l-k} .
 \end{equation}
 Each innovation in the sum has index exceeding $T$, hence is independent of $\calL_T$ and
-has mean zero, while $y_T-\mu\in\calL_T$; taking conditional expectations
-gives~\eqref{eq:ar1-fc}, which minimises mean squared error by the projection property of
-conditional expectation in $L^2$ (prerequisites). The forecast error is the sum
+has mean zero, so it is orthogonal to $\calL_T$ (its product with any element of $\calL_T$ has expectation $0$) and projects to $0$, while $y_T-\mu\in\calL_T$ projects to itself; taking conditional expectations, which are linear,
+gives~\eqref{eq:ar1-fc}, which minimises mean squared error over $\calL_T$ by Definition~\ref{def:innov}, a projection being the nearest point. The forecast error is the sum
 in~\eqref{eq:ar1-iterate}, whose terms are uncorrelated with variances
 $\sigma^2\beta_1^{2k}$, giving~\eqref{eq:ar1-fcvar}. The limits follow from
 $|\beta_1|<1$ and~\eqref{eq:ar1-moments}.
@@ -523,9 +521,9 @@ in place of $b_0,b_1,s$ and the normal quantile $z_{1-\alpha/2}$ in place of $t$
 $y_{T+l}$ with probability exactly $1-\alpha$. Substitute the estimates
 into~\eqref{eq:ar1-fcvar} and treat the estimation error in $b_0,b_1$ as negligible: by
 Theorem~\ref{thm:ar1-asym} and its proof, $b_0,b_1$ err by order $T^{-1/2}$ and
-$s\convp\sigma$, so the estimated centre differs from the known-parameter one by a term
-tending to $0$ in probability, the half-width converges in probability to the
-known-parameter one, and $t_{T-3,1-\alpha/2}\to z_{1-\alpha/2}$; by Slutsky's theorem the
+$s\convp\sigma$, so the estimated centre $\hat y_{T+l}=b_0\sum_{j<l}b_1^j+b_1^ly_T$ (the chain rule, by induction on $l$) differs from the known-parameter one, $\beta_0\sum_{j<l}\beta_1^j+\beta_1^ly_T$ by~\eqref{eq:ar1-fc} and $\mu(1-\beta_1^l)=\beta_0\sum_{j<l}\beta_1^j$, by a term
+tending to $0$ in probability ($y_T$ having a law free of $T$), the half-width converges in probability to the
+known-parameter one, and $t_{T-3,1-\alpha/2}\to z_{1-\alpha/2}$ by the prerequisites' proposition \emph{quantiles of the $t$ law}; by Slutsky's theorem the
 coverage tends to $1-\alpha$. Without normality the law of the error does not depend on $T$
 and is not normal in general, so the coverage need not approach $1-\alpha$.
 \end{proof}
@@ -618,9 +616,9 @@ in $L^2$ and is the unique weakly stationary solution of~\eqref{eq:arp}.
 \end{theorem}
 
 \begin{proof}
-Since the roots are distinct, $\Phi(x)=\prod_i(1-x/g_i)$ and the partial fraction
+As $\Phi$ has degree $p$ and the $p$ roots $g_i$, it is a constant multiple of $\prod_i(1-x/g_i)$, and $\Phi(0)=1$ makes the constant $1$; since the roots are distinct, the partial fraction
 expansion $1/\Phi(x)=\sum_ic_i/(1-x/g_i)$ holds with $c_i$ obtained by multiplying through
-by $(1-x/g_i)$ and setting $x=g_i$, which gives $c_i=\prod_{l\neq i}(1-g_i/g_l)^{-1}$.
+by $(1-x/g_i)$ and setting $x=g_i$, which gives $c_i=\prod_{l\neq i}(1-g_i/g_l)^{-1}$. The expansion does hold: with these $c_i$, the polynomial $\sum_ic_i\prod_{l\neq i}(1-x/g_l)-1$, of degree below $p$, vanishes at the $p$ points $g_i$ and so is zero.
 Expanding each factor as a geometric series, valid for $|x|<|g_i|$, and collecting powers
 gives~\eqref{eq:psi} and the bound.
 
@@ -630,7 +628,7 @@ $\Phi(\mathrm{B})\sum_j\psi_j\varepsilon_{t-j}$ is the $k$th coefficient of
 $\Phi(x)\sum_j\psi_jx^j=1$, hence $1$ for $k=0$ and $0$ otherwise; the interchange is
 legitimate because $\Phi(\mathrm{B})$ is a finite linear combination and $L^2$ limits are
 preserved by such. So $\Phi(\mathrm{B})(y_t-\mu)=\varepsilon_t$, and
-$\Phi(\mathrm{B})\mu=\mu\Phi(1)=\beta_0$.
+$\Phi(\mathrm{B})\mu=\mu\Phi(1)=\beta_0$. As in the proof of Theorem~\ref{thm:ar1}, $y_t$ has mean $\mu$ and $\cov(y_t,y_{t+k})=\sigma^2\sum_{j\geqslant0}\psi_j\psi_{j+k}$, free of $t$, so it is weakly stationary.
 
 For uniqueness, let $d_t$ be the difference of two weakly stationary solutions, so
 $\Phi(\mathrm{B})d_t=0$ and $\expc[d_t^2]\leqslant C$ free of $t$. Multiplying the truncated
@@ -653,7 +651,7 @@ inequality in $L^2$, forcing $d_t=0$ almost surely.
 \begin{remark}
 For $p=1$ the condition is $|g_1|=|\beta_1|^{-1}>1$, that is $|\beta_1|<1$. The requirement
 is on the roots, not on the coefficients: an $\text{AR}(2)$ with $\beta_1=1.02$ and
-$\beta_2=-0.24$ is stationary, because $\Phi(x)=1-1.02x+0.24x^2$ has both roots outside
+$\beta_2=-0.24$ is stationary, because $\Phi(x)=1-1.02x+0.24x^2$ has both roots, $(1.02\pm\sqrt{0.0804})/0.48$, about $1.53$ and $2.72$, outside
 the unit circle, while its first coefficient exceeds one.
 \end{remark}
 
@@ -689,7 +687,7 @@ $\varepsilon_t$ is independent of $\calL_{t-1}$ with mean zero, so
 $\expc[\varepsilon_tx_{t-j}]=0$ for $j=1,\ldots,k$. Those are the normal equations of the
 projection in $L^2$ (with $X=(x_{t-1},\ldots,x_{t-k})'$, $\bGam=\expc[XX']$ and
 $\bgamma=\expc[Xx_t]$, $\expc[(x_t-a'X)^2]=a'\bGam a-2a'\bgamma+\gamma(0)$, whose gradient
-vanishes exactly when $\bGam a=\bgamma$), whose solution is unique when the
+vanishes exactly when $\bGam a=\bgamma$; the function is convex in $a$, as the expectation of the square of an affine function of $a$, so by the prerequisites' proposition \emph{first-order condition} its minimisers are exactly these points), whose solution is unique when the
 covariance matrix of $(x_{t-1},\ldots,x_{t-k})$ is nonsingular. It is: a singular
 covariance matrix would make some combination $\sum_{j\leqslant k}b_jx_{t-j}$ with
 $b\neq\bzero$ vanish almost surely. Since
@@ -1093,7 +1091,7 @@ autocorrelation function of $\{y_t\}$ is
 Reading~\eqref{eq:sar} along a fixed residue class $i$ modulo $s$ gives exactly
 Definition~\ref{def:ar1} with the innovations $\{\varepsilon_{ms+i}\}_m$, which are
 independent and identically distributed; different residue classes use disjoint sets of
-innovations, hence are independent. Theorem~\ref{thm:ar1} applied within a class gives
+innovations, hence are independent: by the uniqueness in Theorem~\ref{thm:ar1} each subseries is the series~\eqref{eq:ar1-ma} in its own innovations, an almost sure limit of partial sums along a subsequence by the prerequisites' lemma \emph{almost sure subsequence}, so it is measurable with respect to the $\sigma$-field those innovations generate, and these $\sigma$-fields are independent by the prerequisites' lemma \emph{independence of generated $\sigma$-fields}. Theorem~\ref{thm:ar1} applied within a class gives
 $\rho_{ms}=\beta_1^{m}$, and two observations in different classes are independent, so
 their correlation is $0$.
 \end{proof}
@@ -1194,7 +1192,7 @@ From $y_t=y_{t-1}+\varepsilon_t$, squaring gives
 $y_t^2=y_{t-1}^2+2y_{t-1}\varepsilon_t+\varepsilon_t^2$; summing over $t\leqslant T$ and
 telescoping gives $y_T^2=2\sum_ty_{t-1}\varepsilon_t+\sum_t\varepsilon_t^2$, which is the
 first equality in~\eqref{eq:df-num}. Now $y_T/\sqrt T=T^{-1/2}\sum_t\varepsilon_t\convd
-N(0,\sigma^2)$ by the prerequisites' central limit theorem, so $y_T^2/T\convd\sigma^2\chi^2_1$
+N(0,\sigma^2)$ by the prerequisites' corollary \emph{Lindeberg--L\'evy}, so $y_T^2/T\convd\sigma^2\chi^2_1$
 by the continuous mapping theorem; and $T^{-1}\sum_t\varepsilon_t^2\convp\sigma^2$ by the
 prerequisites' lemma \emph{variance of a stationary average} applied to the iid sequence
 $\{\varepsilon_t^2\}$, which the fourth moment makes square integrable. Slutsky's
@@ -1208,18 +1206,18 @@ $D_T=T^{-2}\sum_ty_{t-1}^2$: by Markov's inequality and~\eqref{eq:df-den},
 $\prb\{D_T>M\}\leqslant\sigma^2/(2M)$. For a lower bound, the Cauchy--Schwarz inequality
 gives $D_T\geqslant S_T^2$ with
 $S_T=T^{-3/2}\sum_{t=1}^{T}y_{t-1}=T^{-3/2}\sum_{j=1}^{T-1}(T-j)\varepsilon_j$, whose
-variance $\sigma^2(T-1)(2T-1)/(6T^2)$ tends to $\sigma^2/3$. Each weight $(T-j)T^{-3/2}$ is
-at most $T^{-1/2}$ and $\var(S_T)\geqslant\sigma^2/8$ for $T\geqslant2$, so the Lindeberg
-sum for $S_T/\var(S_T)^{1/2}$ at level $\eta$ is at most
+variance $\sigma^2T^{-3}\sum_{m=1}^{T-1}m^2=\sigma^2(T-1)(2T-1)/(6T^2)$ tends to $\sigma^2/3$. Each weight $(T-j)T^{-3/2}$ is
+at most $T^{-1/2}$ and $\var(S_T)\geqslant\sigma^2/8$ for $T\geqslant2$ (as $T-1\geqslant T/2$ and $2T-1\geqslant3T/2$), so the Lindeberg
+sum for $S_T/\var(S_T)^{1/2}$ at level $\eta$, $\sum_j\{(T-j)^2T^{-3}/\var(S_T)\}\expc[\varepsilon_j^2;\,(T-j)T^{-3/2}|\varepsilon_j|>\eta\var(S_T)^{1/2}]$, is at most
 $8\sigma^{-2}\expc[\varepsilon_1^2;\,|\varepsilon_1|>c\eta\sqrt T]
-\leqslant8\sigma^{-2}\expc[\varepsilon_1^4]/(c^2\eta^2T)\to0$, with $c=\sigma/\sqrt8$,
-and the Lindeberg--Feller theorem of the prerequisites gives
+\leqslant8\sigma^{-2}\expc[\varepsilon_1^4]/(c^2\eta^2T)\to0$, with $c=\sigma/\sqrt8$ (each event lies in $\{|\varepsilon_j|>c\eta\sqrt T\}$, $\sum_j(T-j)^2T^{-3}\leqslant1$, and $\varepsilon_1^2\leqslant\varepsilon_1^4/(c\eta\sqrt T)^2$ on $\{|\varepsilon_1|>c\eta\sqrt T\}$),
+and the prerequisites' theorem \emph{Lindeberg--Feller} gives
 $S_T\convd N(0,\sigma^2/3)$. Hence
 $\prb\{D_T<\delta\}\leqslant\prb\{|S_T|<\sqrt\delta\}\to\prb\{|N(0,\sigma^2/3)|<\sqrt\delta\}
-\leqslant\{6\delta/(\pi\sigma^2)\}^{1/2}$, which is small for small $\delta$. Since
+\leqslant\{6\delta/(\pi\sigma^2)\}^{1/2}$, which is small for small $\delta$ (the $N(0,\sigma^2/3)$ density is at most $(2\pi\sigma^2/3)^{-1/2}$, on an interval of length $2\sqrt\delta$). Since
 $\prb\{|N_T/D_T|>M\}\leqslant\prb\{|N_T|>M\delta\}+\prb\{D_T<\delta\}$ and
 $\prb\{|N_T/D_T|<\epsilon\}\leqslant\prb\{|N_T|<\epsilon M\}+\prb\{D_T>M\}$, and the limit law
-in~\eqref{eq:df-num} has a continuous distribution function, $T(\hat\phi-1)$ is bounded in
+in~\eqref{eq:df-num} has a continuous distribution function (given $\eta>0$: in the first bound take $\delta$ with $\{6\delta/(\pi\sigma^2)\}^{1/2}<\eta/2$, then $M$ with $\prb\{|N_T|>M\delta\}<\eta/2$ for large $T$; in the second take $M$ with $\sigma^2/(2M)<\eta/2$, then $\epsilon$ with $\prb\{|N_T|<\epsilon M\}<\eta/2$ for large $T$, both by~\eqref{eq:df-num}), $T(\hat\phi-1)$ is bounded in
 probability (for every $\eta>0$ some $M$ gives $\prb\{|T(\hat\phi-1)|>M\}<\eta$ for all
 large $T$) without tending to $0$ in probability; in particular
 $\sqrt T(\hat\phi-1)=T^{-1/2}\cdot T(\hat\phi-1)\convp0$.
@@ -1321,10 +1319,10 @@ $\varepsilon_t\sigma_{t+k}$ being determined by innovations dated before $t+k$. 
 expectations in~\eqref{eq:garch}, $\expc[\varepsilon_t^2]=\expc[\sigma_t^2]$ because
 $\expc[z_t^2]=1$, so weak stationarity gives
 $\expc[\varepsilon^2]=\omega+\alpha\expc[\varepsilon^2]+\delta\expc[\varepsilon^2]$ and
-hence~\eqref{eq:garch-var}. If $\alpha>0$, then
+hence~\eqref{eq:garch-var}. Given the past, $\calG=\sigma(z_{t-1},z_{t-2},\ldots)$, $\sigma_t$ is $\calG$-measurable and $z_t$ is independent of $\calG$, so the prerequisites' proposition \emph{properties of conditional expectation}(vi),~(vii) gives $\expc[\varepsilon_t\mid\calG]=\sigma_t\expc[z_t]=0$ and $\expc[\varepsilon_t^2\mid\calG]=\sigma_t^2\expc[z_t^2]=\sigma_t^2$, the conditional variance. If $\alpha>0$, then
 $\sigma_t^2=\omega+\sigma_{t-1}^2(\alpha z_{t-1}^2+\delta)$ with $\sigma_{t-1}^2\geqslant\omega>0$
-independent of $z_{t-1}$, so $\var(\sigma_t^2\mid\sigma_{t-1}^2)=2\alpha^2\sigma_{t-1}^4>0$ and
-$\sigma_t^2$ is not degenerate;
+independent of $z_{t-1}$, so $\var(\sigma_t^2\mid\sigma_{t-1}^2)=\alpha^2\sigma_{t-1}^4\var(z_{t-1}^2)=2\alpha^2\sigma_{t-1}^4>0$ by the prerequisites' lemma \emph{fourth moment of the normal}, and
+$\sigma_t^2$ is not degenerate, since an almost surely constant $\sigma_t^2$ would have conditional variance $0$;
 if $\alpha=0$, then $d_t=\sigma_t^2-\omega/(1-\delta)$ satisfies $d_t=\delta^md_{t-m}$ for every
 $m\geqslant1$, and $\expc|d_{t-m}|\leqslant\expc[\sigma^2]+\omega/(1-\delta)$ is bounded by weak
 stationarity, so $\expc|d_t|\leqslant\delta^m\{\expc[\sigma^2]+\omega/(1-\delta)\}\to0$, i.e.\
@@ -1519,7 +1517,7 @@ projection of $\bY$ on the column space of $\bD$, and $\bD'\bD=\diag(n_1,\ldots,
 The regions are disjoint and cover the space, so each row of $\bD$ has exactly one $1$ and
 the columns are orthogonal with squared norms $n_j$. Least squares on $\bD$ is
 Proposition~\ref{prop:tree-means}, and Unit 2 identifies the fitted values with the
-projection.
+projection (Unit 2's theorem \emph{least squares as projection}).
 \end{proof}
 
 \begin{remark}
@@ -1734,7 +1732,7 @@ $y_{T+k}-\hat y_{T+k}\approx\varepsilon_{T+k}+\beta_1\varepsilon_{T+k-1}+\cdots+
 
 \begin{solution}
 Theorem~\ref{thm:ar1-forecast}: with the parameters known the chain rule gives
-$\hat y_{T+k}=\mu+\beta_1^k(y_T-\mu)$ and the error is exactly
+$\hat y_{T+k}-\mu=\beta_1(\hat y_{T+k-1}-\mu)$, as $\beta_0=\mu-\beta_1\mu$, so $\hat y_{T+k}=\mu+\beta_1^k(y_T-\mu)$ and the error is exactly
 $\sum_{l<k}\beta_1^l\varepsilon_{T+k-l}$, of variance $\sigma^2\sum_{l<k}\beta_1^{2l}$; with
 estimated parameters the error differs by a term of order $T^{-1/2}$
 (Theorem~\ref{thm:ar1-asym} and its proof), hence ``$\approx$''.
@@ -1841,7 +1839,7 @@ builds it as the input of a recurrent network), and compare its test $R^2$ with 
 
 \begin{solution}
 The flattened array of the five lagged 3-vectors is the same set of fifteen regressors in
-another order, so least squares gives the same fit (Unit 2: fitted values depend on the
+another order, so least squares gives the same fit (Unit 2's theorem \emph{least squares as projection}: fitted values depend on the
 column space only):
 <<i10-10>>=
 xr <- array(data.matrix(af[, -1]), c(nrow(af), 3, 5))[, , 5:1]
@@ -1880,7 +1878,7 @@ e6 <- y6[-1] - (b0s + r1s * y6[-6])
 round(c(r1 = r1s, b0 = b0s, mean_e = mean(e6), s2 = sum((e6 - mean(e6))^2) / (6 - 3),
         s2_least_squares = summary(lm(y6[-1] ~ y6[-6]))$sigma^2), 4)
 @
-$r_1=117/262=0.4466$, $b_0=22.137$, the residuals average $2.78$ (not $0$, as the fit is not
+$r_1=117/262=0.4466$ (deviations from $\bar y=40$: $-9,-5,-3,1,5,11$), $b_0=40(1-r_1)=22.137$, the residuals average $2.78$ (not $0$, as the fit is not
 least squares) and~\eqref{eq:ar1-s2} gives $s^2=21.97$: (C). Conditional least squares itself
 gives a much smaller $s^2$.
 \end{solution}

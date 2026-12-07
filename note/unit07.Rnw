@@ -122,7 +122,7 @@ other slopes' coordinates $0$ gives $\bx'\bb=\beta_0+t\beta_j$, unbounded in $t$
 $t(1-t)<0$ exactly when $t<0$ or $t>1$.
 
 \ref{lpm:ii} $\varepsilon_i=y_i-\pi_i$ has the variance of $y_i$, which is $\pi_i(1-\pi_i)$
-by Proposition~\ref{prop:bernoulli}; and $t(1-t)=s(1-s)$ iff $(t-s)(1-t-s)=0$.
+by Proposition~\ref{prop:bernoulli}; and $t(1-t)-s(1-s)=(t-s)-(t-s)(t+s)=(t-s)(1-t-s)$, so $t(1-t)=s(1-s)$ iff $(t-s)(1-t-s)=0$; \Aref{3} asks $\pi_i(1-\pi_i)=\pi_1(1-\pi_1)$ for every $i$.
 
 \ref{lpm:iii} $y_i$ is $1$ or $0$, so $\varepsilon_i$ is $1-\pi_i$ or $-\pi_i$ and $e_i$ is
 $1-\hat y_i$ or $-\hat y_i$. A normal variable has positive probability on every interval,
@@ -211,7 +211,7 @@ round(c(default_rate = mean(Df$y), negative_fitted_lpm = mean(fitted(lpD) < 0),
         mean_fitted_logit = mean(fitted(lgD))), 4)
 @
 \begin{figure}[H]\centering
-<<default-lpm-fig, echo=FALSE, fig.width=6.4, fig.height=2.35, out.width="0.62\\linewidth">>=
+<<default-lpm-fig, echo=FALSE, fig.width=6.4, fig.height=2.1, out.width="0.58\\linewidth">>=
 op <- par(mfrow = c(1, 2), mar = c(3.4, 3.8, 1.4, 0.6), mgp = c(2.1, 0.6, 0), cex = 0.9)
 ob <- order(Df$balance)
 for (m in list(lpD, lgD)) {
@@ -352,7 +352,7 @@ $\beta_j$ is the proportional rate of change of the odds, what FREES calls the p
 change in the odds ratio; an elasticity in the economists' sense would be
 $\partial\ln\odds/\partial\ln x_{ij}=\beta_jx_{ij}$. An odds ratio is not a ratio of
 probabilities: $p_1/p_0$ and $\{p_1/(1-p_1)\}/\{p_0/(1-p_0)\}$ agree only when $p_1=p_0$ or in
-the limit of small probabilities.
+the limit of small probabilities, their ratio being $(1-p_0)/(1-p_1)$.
 \end{remark}
 
 \begin{example}[Odds of hospitalisation; FREES §11.2.4]\label{ex:meps-odds}
@@ -395,7 +395,7 @@ $\lambda(z)\leqslant e^{-|z|}$, so every moment exists and the mean is $0$. Inte
 parts, with $1-\Lambda$ an antiderivative of $-\lambda$ and $z^2\{1-\Lambda(z)\}\leqslant z^2e^{-z}\to0$,
 $\int_0^\infty z^2\lambda(z)\,\dd z=2\int_0^\infty z\{1-\Lambda(z)\}\,\dd z$. For $z>0$,
 $1-\Lambda(z)=e^{-z}/(1+e^{-z})=\sum_{m\geqslant1}(-1)^{m+1}e^{-mz}$, a geometric series whose
-partial sums $e^{-z}\{1-(-e^{-z})^N\}/(1+e^{-z})$ lie in $[0,e^{-z}]$; with the dominating
+partial sums $e^{-z}\{1-(-e^{-z})^N\}/(1+e^{-z})$ lie in $[0,e^{-z}]$, as $|(-e^{-z})^N|\leqslant e^{-z}<1$; with the dominating
 function $ze^{-z}$, dominated convergence integrates it term by term:
 \[
 \var=2\int_0^\infty z^2\lambda(z)\,\dd z=4\sum_{m\geqslant1}(-1)^{m+1}\int_0^\infty ze^{-mz}\,\dd z
@@ -479,8 +479,8 @@ As $\partial\eta_i/\partial\bb=\bx_i$, the chain rule gives
 \]
 with numerator $y_i-\pi_i$. The summands are independent with mean zero, and
 $\var y_i=\pi_i(1-\pi_i)$ by Proposition~\ref{prop:bernoulli}, so the variance of the
-score is the displayed sum; it equals $-\expc\nabla^2L$ by the prerequisites' lemma
-\emph{score identities}, the responses taking two values. For the logit,
+score is the displayed sum; it equals $-\expc\nabla^2L$: with $r=\pi'/\{\pi(1-\pi)\}$, differentiating the $i$th summand $\bx_ir(\eta_i)(y_i-\pi_i)$ gives
+$\bx_i\bx_i'\{r'(\eta_i)(y_i-\pi_i)-r(\eta_i)\pi'(\eta_i)\}$, whose mean is $-r(\eta_i)\pi'(\eta_i)\bx_i\bx_i'$. For the logit,
 $\pi'=\pi(1-\pi)$ by Proposition~\ref{prop:logistic}, which reduces the score to
 $\sum_i\bx_i(y_i-\pi_i)$, and differentiating again,
 $\nabla^2L=-\sum_i\pi_i(1-\pi_i)\bx_i\bx_i'$, free of the responses. For the probit, with
@@ -530,7 +530,7 @@ the intercept column is $\bone$. In the two-group case the fitted values are $\L
 and $\Lambda(b_0+b_1)$ in the two groups, and the score equations for the intercept and for
 $x_i$ say $n_1\Lambda(b_0)+n_2\Lambda(b_0+b_1)=n_1\bar y_1+n_2\bar y_2$ and
 $n_2\Lambda(b_0+b_1)=n_2\bar y_2$, so $\Lambda(b_0)=\bar y_1$ and $\Lambda(b_0+b_1)=\bar y_2$,
-solved by the stated values by Proposition~\ref{prop:logistic}. These solve $\nabla L=\bzero$,
+solved by the stated values, as $\Lambda(\logit p)=1/\{1+(1-p)/p\}=p$ for $p\in(0,1)$. These solve $\nabla L=\bzero$,
 and a stationary point of the concave $L$ (Theorem~\ref{thm:concavity}) is a maximiser by the
 prerequisites' proposition \emph{first-order condition}; $\rank(\bX)=2$ makes $L$ strictly
 concave, so it is the only one, as two maximisers would give a larger value at their
@@ -661,9 +661,9 @@ $n^{-1/2}\nabla L(\bb_0)\convd N(\bzero,\bF)$.
 \textbf{The curvature.} $-\nabla^2L(\bb_0)=\sum_ic(\eta_i;y_i)\bx_i\bx_i'$. For the logit it
 equals $\calI(\bb_0)$. For the probit,
 $\expc c(\eta_i;y_i)=\pi_i\lambda_1(\lambda_1+\eta_i)+(1-\pi_i)\lambda_0(\lambda_0-\eta_i)
-=\varphi^2/\Phi+\varphi^2/(1-\Phi)$ at $\eta_i$, which is the weight of $\calI(\bb_0)$; each
+=\varphi^2/\Phi+\varphi^2/(1-\Phi)$ at $\eta_i$, the terms $\pm\eta_i\varphi$ cancelling, which is $\varphi^2/\{\Phi(1-\Phi)\}$, the weight of $\calI(\bb_0)$; each
 entry of $n^{-1}\{-\nabla^2L(\bb_0)-\calI(\bb_0)\}$ is an average of independent
-mean-zero terms bounded by a constant times $M^2$, so its variance is of order $1/n$ and it
+mean-zero terms bounded by a constant times $M^2$, as $c(\cdot;y)$ and its mean $\varphi^2/\{\Phi(1-\Phi)\}$ are continuous, hence bounded, on the compact $J$, so its variance is of order $1/n$ and it
 tends to $0$ in probability by the prerequisites' theorem \emph{Markov, Chebyshev}. In both cases
 $-n^{-1}\nabla^2L(\bb_0)\convp\bF$. The derivative of $c(\cdot;y)$ is continuous, hence bounded
 on $J$ by some $K_0$ for $y=0,1$ by the same theorem, so the prerequisites' mean value theorem gives
@@ -679,7 +679,7 @@ continuous derivative.
 the theorem gives existence with probability tending to one, consistency, the normal limit
 with variance $\bF^{-1}$, and $-n^{-1}\nabla^2L(\mathbf{b})\convp\bF$; then
 $\|n^{-1}\calI(\mathbf{b})-n^{-1}\calI(\bb_0)\|\leqslant K_0'M^3|\mathbf{b}-\bb_0|\convp0$ for the
-constant $K_0'$ of $\calI$. For uniqueness,~\ref{D2} makes $n^{-1}\bd'\calI(\bb_0)\bd>0$ for every
+constant $K_0'$ of $\calI$, the bound holding when $|\mathbf{b}-\bb_0|\leqslant1$, an event of probability tending to one; with~\ref{D2}, $n^{-1}\calI(\mathbf{b})\convp\bF$. For uniqueness,~\ref{D2} and the prerequisites' lemma \emph{inverses of convergent positive definite matrices} make $n^{-1}\bd'\calI(\bb_0)\bd>0$ for every
 $\bd\neq\bzero$ once $n$ is large, which forces $\rank(\bX)=k+1$; $L$ is then strictly
 concave by Theorem~\ref{thm:concavity}, and two maximisers would give a larger value at their
 midpoint.
@@ -723,7 +723,7 @@ mapping}. As $W=\{\sqrt n(\bR\mathbf{b}-\br)\}'[\bR\{n^{-1}\calI(\mathbf{b})\}^{
 asymptotically normal vectors} gives $W\convd\chi^2_q$. For the likelihood ratio, complete
 $\bR$ to an invertible matrix $\bT$ whose last $q$ rows are $\bR$ and write
 $\bgamma=\bT\bb$: the model is a binary regression in $\bgamma$ with rows $(\bT')^{-1}\bx_i$,
-which satisfy~\ref{D1} and~\ref{D2}, and $H_0$ fixes the last $q$ coordinates of $\bgamma$. The
+which satisfy~\ref{D1} and~\ref{D2}, with bound $\|(\bT')^{-1}\|M$ and limit $(\bT')^{-1}\bF\bT^{-1}$, as $\calI$ becomes $(\bT')^{-1}\calI\,\bT^{-1}$, and $H_0$ fixes the last $q$ coordinates of $\bgamma$. The
 restricted problem is a binary regression in the first $k+1-q$ coordinates with a known
 offset, and the proof of Theorem~\ref{thm:asymp} applies to it unchanged. The prerequisites'
 theorem \emph{likelihood ratio} then gives $\text{LRT}\convd\chi^2_q$. For $q=1$ and
@@ -796,7 +796,7 @@ round(c(tenure_effect_t0 = -0.084, tenure_effect_t16 = -0.084 + 0.003 * 16,
 The tenure effect on the dismissal index, $-0.084$ at the start of the trend, is $-0.036$ in
 1992 ($t=16$): dismissal falls with tenure less steeply than before. The sector employment
 effect, $0.094$ at tenure $0$, is $-0.062$ at the mean tenure $7.8$: for experienced men a fall in
-sector employment raises the dismissal index, FREES's reading. With $L_0=-3891.362$ the overall
+sector employment raises the dismissal index, FREES's reading. With $L_0=L(\mathbf{b})/(1-0.097)=-3891.362$, as pseudo-$R^2=1-L(\mathbf{b})/L_0$ when $L_{\max}=0$, the overall
 likelihood ratio statistic is $754.924$.
 \end{example}
 
@@ -1797,7 +1797,7 @@ differ most at the ends: $0.0080$ against $0.0398$ at \texttt{WIN} $=0$ and $0.8
 $0.9886$ at \texttt{WIN} $=1$. (g) The winners share a fraction $1-T$ of the pool in proportion
 to their stakes, so a unit bet on a horse carrying the fraction $x$ of the bets returns
 $(1-T)/x$ if it wins, and its expected gain is positive iff the winning probability exceeds
-$x/(1-T)$, $1.25x$ for $T=0.2$. On a grid of \texttt{WIN} the fitted logit
+$x/(1-T)$, $1.25x$ for $T=0.2$, where $x$ is \texttt{WIN}, the tote board's probability being the horse's share of the bets. On a grid of \texttt{WIN} the fitted logit
 probability exceeds $1.25\,\texttt{WIN}$ on two intervals, from $0.0005$ to $0.0435$ and from
 $0.4480$ to $0.7360$ (the ratio is $4.2796$ at $0.01$, and $1.1447$, $0.8171$ and $0.9886$ at
 $0.05$, $0.10$ and $1$): the model suggests betting on extreme long shots and on strong
@@ -1900,7 +1900,7 @@ $\prb(y_i=1,r_i=1)=\tau_1\pi_i$, $\prb(y_i=0,r_i=1)=\tau_0(1-\pi_i)$, and their 
 $\prb(r_i=1)=\tau_1\pi_i+\tau_0(1-\pi_i)$. (b)
 $\prb(y_i=1\mid r_i=1)=\tau_1\pi_i/\{\tau_1\pi_i+\tau_0(1-\pi_i)\}$. (c) Multiplying numerator
 and denominator by $1+e^{\eta_i}$, $\eta_i=\bx_i'\bb$, gives
-$\tau_1e^{\eta_i}/(\tau_1e^{\eta_i}+\tau_0)=\Lambda\{\eta_i+\ln(\tau_1/\tau_0)\}$. (d) Given the
+$\tau_1e^{\eta_i}/(\tau_1e^{\eta_i}+\tau_0)=\Lambda\{\eta_i+\ln(\tau_1/\tau_0)\}$, dividing both by $\tau_0$ and writing $\tau_1/\tau_0=\exp\{\ln(\tau_1/\tau_0)\}$. (d) Given the
 selection, the kept responses are independent with these probabilities, so their likelihood
 is that of Definition~\ref{def:loglik} with the logit and $\bx_i'\bb$ replaced by
 $(\beta_0+\ln(\tau_1/\tau_0))+\sum_{j\geqslant1}x_{ij}\beta_j$: the slopes are unchanged and the
@@ -2022,7 +2022,7 @@ $k$. Show that the Bayes classifier is not linear in $x$ but quadratic.
 Write $\pi_k$ for the class proportions and $f_k$ for the density of $X$ in class $k$, with
 $f=\sum_l\pi_lf_l>0$. \emph{Bayes' theorem} in this form, $\prb(Y=k\mid X=x)=\pi_kf_k(x)/f(x)$
 (ISLR (4.15)), holds because for every bounded $g$,
-$\expc[g(X)I(Y=k)]=\pi_k\int gf_k=\expc[g(X)\,\pi_kf_k(X)/f(X)]$, so $\pi_kf_k(X)/f(X)$ satisfies the
+$\expc[g(X)I(Y=k)]=\pi_k\int gf_k=\expc[g(X)\,\pi_kf_k(X)/f(X)]$, the last as $X$ has density $f$, so $\pi_kf_k(X)/f(X)$ satisfies the
 defining relation of the conditional expectation of $I(Y=k)$ given $X$ (the prerequisites' lemma
 \emph{conditional expectation in $L^1$}); with $p_k$ the Borel function of Unit 1's convention, the
 uniqueness argument of that lemma needs the relation only for $W=I\{h(X)>p_k(X)\}$ and its mirror,
@@ -2080,7 +2080,7 @@ with $X=4$ issues a dividend.
 
 \begin{solution}
 By Bayes' theorem in the form of Exercise~\ref{ex:i4-3}'s solution, with $\phi$ the normal
-density with standard deviation $6$,
+density with standard deviation $6$, a constant times $e^{-u^2/72}$ at $u$, the constant cancelling,
 \[
 \prb(Y=\text{Yes}\mid X=4)=\frac{0.8\,\phi(4-10)}{0.8\,\phi(4-10)+0.2\,\phi(4-0)}
 =\frac{0.8e^{-1/2}}{0.8e^{-1/2}+0.2e^{-2/9}}=0.752 .

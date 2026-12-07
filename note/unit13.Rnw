@@ -171,7 +171,7 @@ of $C_g$, and for a vector $|\cdot|$ is the Euclidean norm.
 =\sum_{i,i'}\{|\bx_i|^2-2\bx_i'\bx_{i'}+|\bx_{i'}|^2\}
 =2|C_g|\sum_i|\bx_i|^2-2\bigl|\sum_i\bx_i\bigr|^2
 =2|C_g|\bigl\{\sum_i|\bx_i|^2-|C_g|\,|\bar\bx_g|^2\bigr\}$, and the brace is
-$\sum_{i\in C_g}|\bx_i-\bar\bx_g|^2$.
+$\sum_{i\in C_g}|\bx_i-\bar\bx_g|^2$, as expanding the latter with $\sum_{i\in C_g}\bx_i=|C_g|\bar\bx_g$ shows.
 
 \ref{wss:ii} For $i\in C_g$ write $\bx_i-\bar\bx=(\bx_i-\bar\bx_g)+(\bar\bx_g-\bar\bx)$ and
 expand: $|\bx_i-\bar\bx|^2=|\bx_i-\bar\bx_g|^2+|\bar\bx_g-\bar\bx|^2
@@ -179,7 +179,7 @@ expand: $|\bx_i-\bar\bx|^2=|\bx_i-\bar\bx_g|^2+|\bar\bx_g-\bar\bx|^2
 because $\sum_{i\in C_g}(\bx_i-\bar\bx_g)=\bzero$, and summing over $g$ gives $T=W(C)+B(C)$.
 
 \ref{wss:iii} The double sum splits over $i$, and the term for $i$ is
-$|\bx_i-\bmu_{g(i)}|^2$, smallest when $g(i)$ indexes a nearest centre. For fixed $C$ the
+$|\bx_i-\bmu_{g(i)}|^2$, $g(i)$ being the label assigned to $i$, smallest when $g(i)$ indexes a nearest centre. For fixed $C$ the
 sum splits over $g$, and by the expansion of~\ref{wss:ii} with $\bmu_g$ in place of $\bar\bx$,
 $\sum_{i\in C_g}|\bx_i-\bmu_g|^2=\sum_{i\in C_g}|\bx_i-\bar\bx_g|^2+|C_g|\,|\bar\bx_g-\bmu_g|^2$,
 smallest exactly at $\bmu_g=\bar\bx_g$.
@@ -319,7 +319,7 @@ not use that proposition.
 
 \begin{remark}
 Centroid linkage is not of this form: $\bar\bx_{A\cup B}$ is a weighted mean of $\bar\bx_A$
-and $\bar\bx_B$ and can be strictly closer to $\bar\bx_C$ than either, so~\eqref{eq:reducible}
+and $\bar\bx_B$ and can be strictly closer to $\bar\bx_C$ than either (singletons $(-1,0)$, $(1,0)$, $(0,1.8)$: the first two merge at height $2$, below their distances $\sqrt{4.24}$ to the third, and their mean $(0,0)$ is at distance $1.8$ from it), so~\eqref{eq:reducible}
 fails and a merge can occur below the height of the merge that produced it. The dendrogram
 then crosses itself and cutting it at a height no longer returns the clusters the picture suggests. On
 \texttt{USArrests} there are five such inversions (Figure~\ref{fig:hclust}, right), and none for the other three linkages.
@@ -346,7 +346,7 @@ in the graph on $\{1,\ldots,n\}$ whose edges are the pairs at distance at most $
 Conversely, if $i\in A$ and $i'\in B$, two different clusters at height $h$, had
 $d(i,i')\leqslant h$, then $D(A,B)\leqslant h$, and the next merge, being of minimal linkage
 and, by Theorem~\ref{thm:no-inversion}, not below the previous ones, would be at height at
-most $h$, contrary to the cut. So the
+most $h$, contrary to the cut. So each cluster lies in one component, and no component meets two clusters, since a path in it would have an edge joining two clusters; the
 clusters at height $h$ are exactly the connected components of that graph, and membership of a
 component is the existence of such a chain.
 \end{proof}
@@ -416,8 +416,8 @@ The optimal $W$ is non-increasing in $K$, and equals $0$ at $K=n$.
 
 \begin{proof}
 Any partition into $K$ groups is refined into one with $K+1$ by splitting a group with at
-least two members, and by Proposition~\ref{prop:wss}\ref{wss:ii} applied within that group
-the within-cluster sum of squares cannot rise. At $K=n$ every cluster is a single point and
+least two members (one exists when $K<n$), and by Proposition~\ref{prop:wss}\ref{wss:ii} applied within that group, whose $T$ is its old term of $W$ and whose $W$ is the sum of its two new terms,
+the within-cluster sum of squares falls by $B\geqslant0$. Refining an optimal $K$-partition so gives an optimal $W$ for $K+1$ at most that for $K$. At $K=n$ every cluster is a single point and
 each term of~\eqref{eq:wss} vanishes.
 \end{proof}
 
@@ -490,8 +490,8 @@ criterion $W$, which \texttt{kmeans} reports as \texttt{tot.withinss}, is $104.3
 is $97.98$, ISLR's two numbers and the reason for many starts (Theorem~\ref{thm:lloyd}). Cut at
 two clusters, complete linkage gives $25$ and $25$, average linkage $28$ and $22$, and single
 linkage puts one point alone; cut at four, single linkage still leaves two singletons. The
-correlation-based dissimilarity needs at least three features to be informative and lies in
-$[0,2]$.
+correlation-based dissimilarity needs at least three features to be informative (with two, each standardised observation of Proposition~\ref{prop:corrdist} is $\pm(1,-1)/\sqrt2$, so $r_{ii'}=\pm1$) and lies in
+$[0,2]$, as $|r_{ii'}|\leqslant1$.
 \end{example}
 
 \begin{figure}[H]\centering
@@ -821,9 +821,9 @@ hc <- hclust(d, "complete"); hs <- hclust(d, "single")
 list(complete_heights = hc$height, single_heights = hs$height,
      complete_2 = cutree(hc, 2), single_2 = cutree(hs, 2))
 @
-(a) Complete linkage fuses $\{1,2\}$ at $0.3$, then $\{3,4\}$ at $0.45$, then the two at $0.8$, the
+(a) Complete linkage fuses $\{1,2\}$ at $0.3$, then $\{3,4\}$ at $0.45$ (below the linkages $0.5$ and $0.8$ of $\{1,2\}$ with $3$ and with $4$), then the two at $0.8$, the
 largest of $0.4,0.7,0.5,0.8$. (b) Single linkage fuses $\{1,2\}$ at $0.3$, then $3$ with them at
-$\min\{0.4,0.5\}=0.4$, then $4$ at $\min\{0.7,0.8,0.45\}=0.45$. (c) $\{1,2\}$ and $\{3,4\}$.
+$\min\{0.4,0.5\}=0.4$, below $d_{34}=0.45$ and $\min\{0.7,0.8\}=0.7$, then $4$ at $\min\{0.7,0.8,0.45\}=0.45$. (c) $\{1,2\}$ and $\{3,4\}$.
 (d) $\{1,2,3\}$ and $\{4\}$. (e) Yes: the two branches at every fusion can be swapped, for
 example $1,2$ to $2,1$, without changing any fusion or height; only the heights carry meaning.
 \end{solution}
@@ -846,9 +846,9 @@ repeat {
   if (all(new == lab)) break
   lab <- new }
 @
-The random start is $1,2,1,1,2,1$, with centroids $(2.5,2.25)$ and $(3.5,2.5)$. Reassigning puts
+The random start is $1,2,1,1,2,1$, with centroids $(2.5,2.25)$ and $(3.5,2.5)$. Reassigning (squared distances $5.31,2.81,9.31,7.81,12.31,7.31$ to the first centroid and $8.5,6.5,14.5,4.5,6.5,6.5$ to the second) puts
 the first three observations in cluster $1$ and the last three in cluster $2$; the new centroids
-are $(2/3,11/3)$ and $(5,1)$, and a further reassignment changes nothing. The final clusters are
+are $(2/3,11/3)$ and $(5,1)$, and a further reassignment changes nothing: each point's squared distance to its own centroid is at most $2$, and to the other at least $20$. The final clusters are
 $\{(1,4),(1,3),(0,4)\}$ and $\{(5,1),(6,2),(4,0)\}$.
 \end{solution}
 
@@ -879,8 +879,8 @@ The squared Euclidean distance $\sum_j(x_{ij}-x_{i'j})^2$ is dominated by the va
 larger spread. On the raw counts the number of socks varies far more than the number of
 computers, so the two clusters split the shoppers by how many socks they bought. Scaled, both
 variables count equally, and the split reflects socks and computers together; with these data,
-whether a computer was bought separates the shoppers. (On the raw counts the optimal split in
-fact isolates shopper $2$, the one with $11$ pairs of socks.) In dollars a computer outweighs any
+whether a computer was bought separates the shoppers ($W=5.66$, against at least $6.93$ for every other of the $127$ splits). (On the raw counts the optimal split in
+fact isolates shopper $2$, the one with $11$ pairs of socks: $W=9.14$, against at least $10.67$ for every other split.) In dollars a computer outweighs any
 number of socks bought here by well over an order of magnitude, so the clusters split the shoppers by whether they bought a computer.
 The three analyses answer three different questions, as the remark on dissimilarities after
 Proposition~\ref{prop:corrdist} says.
@@ -934,7 +934,7 @@ score vectors; (g) with $K=3$ after scaling each variable.
 \end{exercise}
 
 \begin{solution}
-<<i12-10, fig.width=4.2, fig.height=2.8, out.width="0.75\\linewidth">>=
+<<i12-10, fig.width=4.2, fig.height=2.8, out.width="0.65\\linewidth">>=
 set.seed(2); x10 <- matrix(rnorm(60 * 50), ncol = 50); y10 <- rep(1:3, each = 20)
 x10[1:20, 1:2] <- x10[1:20, 1:2] + 4; x10[21:40, 1] <- x10[21:40, 1] - 4
 x10[41:60, 2] <- x10[41:60, 2] - 4
@@ -1028,7 +1028,7 @@ cen
 table(c("A", "B", "C")[max.col(-as.matrix(dist(rbind(cen, P)))[-(1:3), 1:3])])
 @
 The centroids are $(0,1)$, $(2,-2)$ and $(0,2)$; reassigning each point to its nearest centroid
-(Definition~\ref{def:lloyd}) leaves $4$, $5$ and $3$ points. (D).
+(Definition~\ref{def:lloyd}) leaves $4$, $5$ and $3$ points: $(-2,1)$, $(-1,0)$, $(-2,0)$, $(0,0)$ go to $(0,1)$, $(-1,2)$, $(1,2)$, $(3,8)$ to $(0,2)$, and the other five to $(2,-2)$. (D).
 \end{solution}
 
 \begin{exercise}[SOA sample question 16]\label{ex:soa-16}
@@ -1130,7 +1130,7 @@ P59 <- rbind(c(1, 3), c(0, 4), c(6, 2), c(5, 2), c(1, 6)); g59 <- c(1, 1, 1, 2, 
 W59 <- sum(sapply(1:2, function(g) sum(scale(P59[g59 == g, ], scale = FALSE)^2)))
 c(W = W59, ISLR_variation = 2 * W59)
 @
-$W=22.67+16=38.67$, and the variation is $77.33$, (C). The answer $38.7$, the plain sum of squares
+With centroids $(7/3,3)$ and $(3,4)$, $W=22.67+16=38.67$, and the variation is $77.33$, (C). The answer $38.7$, the plain sum of squares
 about the centroids, is not among the choices: the question uses ISLR's factor $2$.
 \end{solution}
 

@@ -364,7 +364,7 @@ infinitely many solutions (one exists because the prerequisites' theorem
 \emph{orthogonal projection} gives a closest point $\bX\bb$ of $\calC(\bX)$ with
 $\bY-\bX\bb\perp\calC(\bX)$, which is~\eqref{eq:normal-eq}; adding any nonzero
 vector of the null space of $\bX$ gives others), all
-with the same fitted vector by Step 4, and R reports \texttt{NA} for the redundant
+with the same fitted vector (each solution minimises $Q$ by Step 4, whose inequality does not use \Aref{4}, so for two solutions $\hat\bb$ and $\bb$, $\|\bX\bd\|^2=Q(\bb)-Q(\hat\bb)=0$ and $\bX\bb=\bX\hat\bb$), and R reports \texttt{NA} for the redundant
 coefficients.
 \end{remark}
 
@@ -442,8 +442,8 @@ $\tr(\bM)=\tr(\bI_n)-\tr(\bH)=n-k-1$.
 $\bH$ is symmetric, idempotent, with $\calC(\bH)=\calC(\bX)$; by the prerequisites'
 proposition \emph{projections are the symmetric idempotents}, $\bH$ is the orthogonal
 projection onto $\calC(\bX)$, so Theorem~\ref{thm:ols-proj} and
-Definition~\ref{def:hat-matrix} describe one object, and $\bM$ is the projection onto
-$\calC(\bX)^{\perp}$, of dimension $n-k-1$.
+Definition~\ref{def:hat-matrix} describe one object, and $\bM$, symmetric idempotent with $\calC(\bM)=\calC(\bX)^{\perp}$ ($\bX'\bM=\bzero$, and $\bM\bu=\bu$ whenever $\bX'\bu=\bzero$), is the projection onto
+$\calC(\bX)^{\perp}$, of dimension $\rank(\bM)=\tr(\bM)=n-k-1$ by the prerequisites' lemma \emph{trace equals rank}.
 \end{remark}
 
 \begin{lemma}[The intercept projection; CLM Remark 6.2, Lemma 7.2]\label{lem:HH0}
@@ -468,7 +468,7 @@ space: $(\bH-\bH_0)\bv=\bH\bv-\bH_0\bv$ lies in $\calC(\bX)$, and
 $\bone'(\bH-\bH_0)\bv=\bone'\bH\bv-\bone'\bH_0\bv=\bone'\bv-\bone'\bv=0$ using
 $\bone'\bH=(\bH\bone)'=\bone'$ and $\bone'\bH_0=\bone'$; conversely a vector
 $\bu\in\calC(\bX)$ with $\bone'\bu=0$ has $(\bH-\bH_0)\bu=\bu-\bzero=\bu$. So
-$\bH-\bH_0$ is the symmetric idempotent with column space $\calC(\bX)\cap\bone^\perp$.
+$\bH-\bH_0$ is symmetric idempotent with column space $\calC(\bX)\cap\bone^\perp$, hence by the prerequisites' proposition \emph{projections are the symmetric idempotents} the orthogonal projection onto it.
 Finally $(\bH-\bH_0)\bM=\bH\bM-\bH_0\bH\bM=\bzero$ by
 Theorem~\ref{thm:HM}\ref{HM:iii} and $\bH_0=\bH_0\bH$.
 \end{proof}
@@ -538,7 +538,7 @@ $\sum_{j\neq i}h_{ij}^2$ must vanish, so $\hat Y_i=\sum_jh_{ij}Y_j=Y_i$ and $e_i
 
 \textbf{(iii)} With $\mathbf u_i$ the $i$-th coordinate vector and $\bH_0=\tfrac1n\bone\bone'$,
 whose diagonal entries are $1/n$, Lemma~\ref{lem:HH0} gives
-$h_{ii}-1/n=\mathbf u_i'(\bH-\bH_0)\mathbf u_i=\|(\bH-\bH_0)\mathbf u_i\|^2\geqslant0$.
+$h_{ii}-1/n=\mathbf u_i'(\bH-\bH_0)\mathbf u_i=\mathbf u_i'(\bH-\bH_0)'(\bH-\bH_0)\mathbf u_i=\|(\bH-\bH_0)\mathbf u_i\|^2\geqslant0$, as $\bH-\bH_0$ is symmetric idempotent.
 For $k=1$, $\bX=[\bone\ \bx]$ and, with $S_{xx}=\sum_j(x_j-\bar x)^2$,
 \[
 \bX'\bX=\begin{pmatrix} n & n\bar x\\ n\bar x & \sum_jx_j^2\end{pmatrix},\qquad
@@ -577,7 +577,7 @@ $\hat y_i-\bar y=b_1(x_i-\bar x)$.
 \end{corollary}
 
 \begin{proof}
-With $\bX=[\bone\ \bx]$ the normal equations~\eqref{eq:normal-eq} are
+With $\bX=[\bone\ \bx]$, which satisfies \Aref{4} because $a\bone+b\bx=\bzero$ forces $b=0$ (the $x_i$ are not all equal) and then $a=0$, Theorem~\ref{thm:ols} applies and the normal equations~\eqref{eq:normal-eq} are
 \[
 \begin{pmatrix} n & \sum_ix_i\\ \sum_ix_i & \sum_ix_i^2\end{pmatrix}
 \begin{pmatrix} b_0\\ b_1\end{pmatrix}
@@ -821,7 +821,7 @@ and equality of the two variance matrices forces $\tilde\bb=\hat\bb$.
 \begin{proof}
 \textbf{Step 1: unbiasedness constrains $\bC$.}
 $\expc[\tilde\bb]=\bC\expc[\bY]=\bC\bX\bb$, and this equals $\bb$ for every
-$\bb\in\Real^{k+1}$ iff $\bC\bX=\bI_{k+1}$.
+$\bb\in\Real^{k+1}$ iff $\bC\bX=\bI_{k+1}$: taking $\bb$ the $j$-th coordinate vector shows that column $j$ of $\bC\bX$ is that of $\bI_{k+1}$.
 
 \textbf{Step 2: decompose $\bC$.} Write $\bC=(\bX'\bX)^{-1}\bX'+\bD$. Then
 $\bD\bX=\bC\bX-(\bX'\bX)^{-1}\bX'\bX=\bI_{k+1}-\bI_{k+1}=\bzero$.
@@ -1101,7 +1101,7 @@ $\bP\tilde\bY=\bM_0\hat\bY$, which is the case $\bv=\hat\bY$ by Step 1.
 \end{proof}
 
 \begin{lemma}[Adding one explanatory variable; CLM Lemma 6.9, equation (28)]\label{lem:sse-reduction}
-Let $\bX$ satisfy \Aref{4}, let $\bX_+=[\bX\ \ \bz]$ with $\bz\notin\calC(\bX)$, so that $\bz'\bM\bz>0$, and let
+Let $\bX$ satisfy \Aref{4}, let $\bX_+=[\bX\ \ \bz]$ with $\bz\notin\calC(\bX)$, so that $\bz'\bM\bz=\|\bM\bz\|^2>0$ ($\bM\bz=\bzero$ would give $\bz=\bH\bz\in\calC(\bX)$), and let
 $\hat\gamma$ be the coefficient of $\bz$ in the enlarged fit, with residual sum of squares
 $\SSE_+$. Then
 \begin{equation}\label{eq:sse-reduction}
@@ -1144,7 +1144,7 @@ substituting $\bY'\bM\bz=\bz'\bM\bY=\hat\gamma\,\bz'\bM\bz$.
 \textbf{Step 3: the variance.} $\hat\gamma=\bz'\bM\bY/(\bz'\bM\bz)$ is a linear map of
 $\bY$, so by \emph{variance under a linear map} and \Aref{3},
 $\var(\hat\gamma)=\sigma^2\bz'\bM\bM'\bz/(\bz'\bM\bz)^2=\sigma^2/(\bz'\bM\bz)$; the
-standard error replaces $\sigma^2$ by the enlarged model's $s_+^2$.
+standard error replaces $\sigma^2$ by the enlarged model's $s_+^2$: $\bX_+$ satisfies \Aref{4} (if $\bX\ba+c\bz=\bzero$ then $c=0$, as $\bz\notin\calC(\bX)$, and then $\ba=\bzero$), so Theorem~\ref{thm:var-beta} for $\bX_+$ makes the last diagonal entry of $(\bX_+'\bX_+)^{-1}$ equal to $\var(\hat\gamma)/\sigma^2=1/(\bz'\bM\bz)$, and Definition~\ref{def:se} gives $\SE(\hat\gamma)=s_+/\sqrt{\bz'\bM\bz}$.
 \end{proof}
 
 \begin{theorem}[Adjusted $R^2$ rises iff $|t|>1$; CLM Theorem 6.10]\label{thm:adj-R2}
@@ -1292,7 +1292,7 @@ affine maps}, with cross-covariance
 $(\bX'\bX)^{-1}\bX'(\sigma^2\bI_n)\bM'=\sigma^2(\bX'\bX)^{-1}\bX'\bM=\bzero$, since
 $\bX'\bM=(\bM\bX)'=\bzero$ by Theorem~\ref{thm:HM}\ref{HM:ii}. By the prerequisites'
 theorem \emph{uncorrelated blocks are independent}, $\hat\bb$ and $\mathbf e$ are
-independent, and $\SSE=\mathbf e'\mathbf e$ is a function of $\mathbf e$ alone.
+independent, and $\SSE=\mathbf e'\mathbf e$ is a function of $\mathbf e$ alone, hence independent of $\hat\bb$ by the prerequisites' lemma \emph{disjoint functions of independent variables}.
 \end{proof}
 
 \begin{remark}
@@ -1315,12 +1315,12 @@ $(b_1-\beta_1)/\SE(b_1)\sim t_{n-2}$.
 
 \begin{proof}
 \textbf{Step 1: a standard normal.} By Theorem~\ref{thm:beta-dist},
-$Z=(\bc'\hat\bb-\bc'\bb)/\{\sigma\sqrt{\bc'(\bX'\bX)^{-1}\bc}\}\sim N(0,1)$, so $Z$ is
+$Z=(\bc'\hat\bb-\bc'\bb)/\{\sigma\sqrt{\bc'(\bX'\bX)^{-1}\bc}\}\sim N(0,1)$, where $\bc'(\bX'\bX)^{-1}\bc=\|\bX(\bX'\bX)^{-1}\bc\|^2>0$ because $(\bX'\bX)^{-1}\bc\neq\bzero$ and \Aref{4} holds; so $Z$ is
 standard normal by the prerequisites' corollary \emph{standardising a normal variable}.
 
 \textbf{Step 2: an independent chi-square.} By Theorem~\ref{thm:sse-dist},
 $V=\SSE/\sigma^2\sim\chi^2_{n-k-1}$ is independent of $\hat\bb$, hence of $Z$, which is
-a function of $\hat\bb$ alone.
+a function of $\hat\bb$ alone (the prerequisites' lemma \emph{disjoint functions of independent variables}).
 
 \textbf{Step 3: the ratio.} By the prerequisites' definition of Student's $t$,
 $Z/\sqrt{V/(n-k-1)}\sim t_{n-k-1}$, and
@@ -1459,14 +1459,14 @@ of independent chi-squares each divided by its degrees of freedom is $F_{k,n-k-1
 The other forms of~\eqref{eq:F} substitute $\SSR=\SST-\SSE$ and then divide numerator
 and denominator by $\SST$.
 
-\textbf{Step 5: the expectation.} Without $H_0$, $\bP\bY=\bP\bX_1\bb_1+\bP\be$, so by
-\emph{expectation of a quadratic form} with mean $\bP\bX_1\bb_1$ and variance
+\textbf{Step 5: the expectation.} Without $H_0$, $\bP\bY=\bP\bX_1\bb_1+\bP\be=\bP(\bP\bX_1\bb_1+\be)$, so $\SSR=\|\bP\bY\|^2$ is the quadratic form of $\bP$ in $\bP\bX_1\bb_1+\be$, and by
+\emph{expectation of a quadratic form} applied to that vector, with mean $\bP\bX_1\bb_1$ and variance
 $\sigma^2\bI_n$,
 $\expc[\SSR]=\expc[\bY'\bP\bY]=\sigma^2\tr(\bP)+\bb_1'\bX_1'\bP\bX_1\bb_1
 =k\sigma^2+\bb_1'\bX_1'\bM_0\bX_1\bb_1$, using $\bP\bX_1=\bM_0\bX_1-\bM\bX_1=\bM_0\bX_1$,
 which holds since $\bM\bX_1=\bzero$ and $\bP=\bH-\bH_0=(\bI-\bH_0)-(\bI-\bH)=\bM_0-\bM$.
 The quadratic form $\|\bM_0\bX_1\bb_1\|^2$ is zero iff $\bX_1\bb_1$ is constant, which
-by \Aref{4} happens iff $\bb_1=\bzero$.
+by \Aref{4} happens iff $\bb_1=\bzero$: $\bX_1\bb_1=c\bone$ means $\bX\bv=\bzero$ for $\bv=(-c,\bb_1')'$, so $\bv=\bzero$.
 \end{proof}
 
 \begin{corollary}[$R^2$ from $F$; CLM Corollary 7.15]\label{cor:R2-from-F}
@@ -1474,7 +1474,7 @@ If $\SST>0$ and $\SSE>0$, then $\ds R^2=\frac{kF}{kF+n-k-1}$, so $F$ determines 
 \end{corollary}
 
 \begin{proof}
-Solving the last form of~\eqref{eq:F}, $F(1-R^2)(n-k-1)=R^2k$, for $R^2$.
+Solving the last form of~\eqref{eq:F}, $kF(1-R^2)=(n-k-1)R^2$, for $R^2$.
 \end{proof}
 
 \begin{remark}[Why $F$ and not the $k$ separate $t$ tests; ISLR §3.2.2]
@@ -1516,7 +1516,7 @@ Let $\bX_{(\bz)}$ be the design without the column $\bz$ and $\bM_{(\bz)}$ its r
 maker. By \Aref{4} the columns of $\bX_{(\bz)}$ are linearly independent and
 $\bz\notin\calC(\bX_{(\bz)})$, so Lemma~\ref{lem:sse-reduction} with $\bX_{(\bz)}$ as the
 base gives $\SSE_0-\SSE=\hat\gamma^2\bz'\bM_{(\bz)}\bz$ and
-$\SE(\hat\gamma)^2=s^2/(\bz'\bM_{(\bz)}\bz)$, and the left side of~\eqref{eq:t2F} is
+$\SE(\hat\gamma)^2=s^2/(\bz'\bM_{(\bz)}\bz)$ (the base has $k$ columns, one fewer than the lemma's $\bX$, so the lemma's $\SSE$ and $\SSE_+$ are $\SSE_0$ and $\SSE$, its $s_+^2$ is $\SSE/(n-k-1)=s^2$, and its condition $n>k+2$ reads $n>k+1$, which $s$ requires), and the left side of~\eqref{eq:t2F} is
 $\hat\gamma^2\bz'\bM_{(\bz)}\bz/s^2=\hat\gamma^2/\SE(\hat\gamma)^2=t^2$.
 Under $H_0$, $t\sim t_{n-k-1}$ by Theorem~\ref{thm:t-test}, and by the prerequisites'
 corollary \emph{the square of a $t$ is an $F$}, $t^2\sim F_{1,n-k-1}$. For $k=1$,
@@ -1570,10 +1570,10 @@ Proposition~\ref{prop:ttest-valid}.
 $\hat\bb-\bb=(\bX'\bX)^{-1}\bX'\be$ is a function of $\be$, independent of
 $\varepsilon_0$. Hence the variance is the sum
 $\sigma^2+\bx_0'\var(\hat\bb)\bx_0=\sigma^2+\sigma^2h_0$, and the difference of two
-independent normals is normal: $Y_0-\hat Y_0\sim N(0,\sigma^2(1+h_0))$. It is
+independent normals is normal (by the prerequisites' proposition \emph{elementary properties}(iii)--(iv) and proposition \emph{the Gaussian characteristic function}, its characteristic function is $e^{-\sigma^2\theta^2/2}e^{-\sigma^2h_0\theta^2/2}$, that of $N(0,\sigma^2(1+h_0))$, so the prerequisites' corollary \emph{uniqueness} applies): $Y_0-\hat Y_0\sim N(0,\sigma^2(1+h_0))$. It is
 independent of $\SSE$, which is a function of $\mathbf e=\bM\be$: $(\hat\bb-\bb,\mathbf e)$
 are independent by Theorem~\ref{thm:sse-dist}, and $\varepsilon_0$ is independent of
-the pair $(\hat\bb,\mathbf e)$, both being functions of $\be$. So
+the pair $(\hat\bb,\mathbf e)$, both being functions of $\be$. Hence $\varepsilon_0$, $\hat\bb$ and $\mathbf e$ are independent (a joint probability of the three factors first into that of $\varepsilon_0$ times that of the pair, then fully), and the prerequisites' lemma \emph{disjoint functions of independent variables} makes $Y_0-\hat Y_0$, a function of $(\varepsilon_0,\hat\bb)$, independent of $\SSE$. So
 $(Y_0-\hat Y_0)/\{s\sqrt{1+h_0}\}$ is $(Y_0-\hat Y_0)/\{\sigma\sqrt{1+h_0}\}$, standard normal
 by the prerequisites' corollary \emph{standardising a normal variable}, over an independent
 $\sqrt{\chi^2_{n-k-1}/(n-k-1)}$, hence $t_{n-k-1}$, and the interval follows as in
@@ -1697,7 +1697,7 @@ $(n-k-1)/n$.
 \end{proposition}
 
 \begin{proof}
-$\bY\sim N(\bX\bb,\sigma^2\bI_n)$ has density
+$\bY\sim N(\bX\bb,\sigma^2\bI_n)$ has, by the prerequisites' proposition \emph{density of a nonsingular normal vector} with $\det(\sigma^2\bI_n)=\sigma^{2n}$ and $(\sigma^2\bI_n)^{-1}=\sigma^{-2}\bI_n$, density
 $(2\pi\sigma^2)^{-n/2}\exp\{-(\bY-\bX\bb)'(\bY-\bX\bb)/(2\sigma^2)\}$, so
 \begin{equation}\label{eq:loglik}
 \ell(\bb,\sigma^2)=-\frac n2\ln(2\pi)-\frac n2\ln\sigma^2-\frac{Q(\bb)}{2\sigma^2} .
@@ -1711,7 +1711,7 @@ by Theorem~\ref{thm:ols}, whatever $\sigma^2$. Substituting $Q(\hat\bb)=\SSE$,
 \]
 and $\partial^2\ell/\partial(\sigma^2)^2=n/(2\sigma^4)-\SSE/\sigma^6$ is negative
 there, equal to $-n^3/(2\SSE^2)$, and $\partial\ell/\partial\sigma^2=(\SSE-n\sigma^2)/(2\sigma^4)$
-changes sign from $+$ to $-$ there, so it is the global maximum ($\SSE>0$ with probability
+changes sign from $+$ to $-$ there, so it is the global maximum of $\ell(\hat\bb,\cdot)$; as $\ell(\bb,\sigma^2)\leqslant\ell(\hat\bb,\sigma^2)\leqslant\ell(\hat\bb,\SSE/n)$ for all $(\bb,\sigma^2)$, $(\hat\bb,\SSE/n)$ is the global maximum of $\ell$ ($\SSE>0$ with probability
 one when $n>k+1$). Its expectation is
 $(n-k-1)\sigma^2/n$ by Theorem~\ref{thm:mse-unbiased}.
 \end{proof}
@@ -1745,8 +1745,8 @@ between the errors and an explanatory variable, which means the variable could p
 better; non-normal errors, which invalidate the exact inference of §\ref{sec:2.5}; and
 unusual points, single observations that move the fit. Standardised residuals have
 approximately a standard normal distribution under \Aref{5} when $n-k-1$ is large
-($e_i/(\sigma\sqrt{1-h_{ii}})$ is exactly $N(0,1)$, $e_i$ being a linear function of the
-normal errors with variance $\sigma^2(1-h_{ii})$ by Theorem~\ref{thm:var-resid}), and are dimensionless, so
+($e_i/(\sigma\sqrt{1-h_{ii}})$ is exactly $N(0,1)$, $e_i$ being by~\eqref{eq:e-Me} a linear function of the
+normal errors, hence normal by the prerequisites' theorem \emph{closure under affine maps}, with mean $0$, as $\expc[\mathbf e]=\bM\expc[\be]=\bzero$, and with variance $\sigma^2(1-h_{ii})$ by Theorem~\ref{thm:var-resid}), and are dimensionless, so
 experience of their size transfers between data sets.
 \end{remark}
 
@@ -1919,9 +1919,9 @@ c(R2 = summary(lm.fit3)$r.squared, RSE = summary(lm.fit3)$sigma)
 lm.fit4 <- update(lm.fit3, ~ . - age)
 c(R2_without_age = summary(lm.fit4)$r.squared, RSE_without_age = summary(lm.fit4)$sigma)
 @
-Dropping \texttt{age}, whose $p$-value is $0.79$, leaves $R^2$ unchanged to three
-decimals and lowers the residual standard error, as Theorem~\ref{thm:adj-R2} requires
-of a variable with $|t|<1$.
+Dropping \texttt{age}, whose $p$-value is $0.79$ and $t$ ratio $0.27$, leaves $R^2$ unchanged to three
+decimals and lowers the residual standard error: by Theorem~\ref{thm:adj-R2}, adding a
+variable with $|t|<1$ lowers $R_a^2=1-s^2/s_y^2$, that is, raises $s$, so dropping it lowers $s$.
 
 \subsection{Formulas against package output}\label{sec:2.7.3}
 
@@ -2135,7 +2135,7 @@ find $\mathit{slope}_1$ and $\mathit{weight}_1$.
 
 \begin{solution}
 (a) With $\mathit{weight}_i=(x_i-\bar x)^2$,
-$\sum_i\mathit{weight}_i\,\mathit{slope}_i=\sum_i(x_i-\bar x)(y_i-\bar y)$ and
+$\sum_i\mathit{weight}_i\,\mathit{slope}_i=\sum_i(x_i-\bar x)(y_i-\bar y)$, one factor $x_i-\bar x$ cancelling (a point with $x_i=\bar x$ has no slope and weight $0$, and adds $0$ to both sums), and
 $\sum_i\mathit{weight}_i=\sum_i(x_i-\bar x)^2$, whose ratio is $b_1$ by
 Corollary~\ref{cor:slr-ls}: the least squares slope is the average of the point slopes
 weighted by squared distance from $\bar x$, which is why distant points dominate.
@@ -2151,7 +2151,7 @@ $x$ on $y$, both with intercepts. Show $|r|=\sqrt{b_{y|x}\,b_{x|y}}$.
 By Corollary~\ref{cor:slr-ls}, $b_{y|x}=r\,s_y/s_x$ and, exchanging the roles of the
 variables, $b_{x|y}=r\,s_x/s_y$. Their product is $r^2$, so $|r|=\sqrt{b_{y|x}b_{x|y}}$;
 the two slopes share the sign of $r$. For $r\neq0$, drawn on the same axes the second line has slope
-$1/b_{x|y}=s_y/(rs_x)$, and the ratio of the first slope to it is $r^2$: the lines
+$1/b_{x|y}=s_y/(rs_x)$, and the ratio of the first slope to it is $r^2$; both lines pass through $(\bar x,\bar y)$ by Corollary~\ref{cor:slr-ls}, so the lines
 coincide iff $r^2=1$, and otherwise the regression of $y$ on $x$ is the flatter. In
 standard units the fitted line is $\hat v=ru$, so a value one standard deviation above
 average in $x$ is predicted $r$ standard deviations from the average in $y$, above it when
@@ -2197,14 +2197,14 @@ and $s$.
 $\bar x=n_2/n$ and $x_i^2=x_i$, so
 $\sum_i(x_i-\bar x)^2=\sum_ix_i^2-n\bar x^2=n_2-n_2^2/n=n_1n_2/n$, and
 $\sum_i(x_i-\bar x)(y_i-\bar y)=\sum_ix_iy_i-n\bar x\bar y
-=n_2\bar y_2-\tfrac{n_2}{n}(n_1\bar y_1+n_2\bar y_2)=\tfrac{n_1n_2}{n}(\bar y_2-\bar y_1)$.
+=n_2\bar y_2-\tfrac{n_2}{n}(n_1\bar y_1+n_2\bar y_2)=\tfrac{n_2}{n}\{(n-n_2)\bar y_2-n_1\bar y_1\}=\tfrac{n_1n_2}{n}(\bar y_2-\bar y_1)$.
 By Corollary~\ref{cor:slr-ls} the ratio is $b_1=\bar y_2-\bar y_1$, and
 $b_0=\bar y-b_1\bar x=\tfrac1n(n_1\bar y_1+n_2\bar y_2)-\tfrac{n_2}{n}(\bar y_2-\bar y_1)=\bar y_1$.
 The fitted values are the two group means, so $\SSE$ is the within-group sum of squares
 and $s^2$ the pooled variance on $n-2$ degrees of freedom; by
 Corollary~\ref{cor:slr-var},
 \[
-\SE(b_1)=\frac{s}{\sqrt{n_1n_2/n}}=s\sqrt{\frac1{n_1}+\frac1{n_2}} ,
+\SE(b_1)=\frac{s}{\sqrt{n_1n_2/n}}=s\sqrt{\frac{n_1+n_2}{n_1n_2}}=s\sqrt{\frac1{n_1}+\frac1{n_2}} ,
 \]
 so $t(b_1)$ is the pooled two-sample $t$ statistic: regression on one indicator is the
 two-sample comparison of means.
@@ -2489,7 +2489,7 @@ to the fitted values. (e)(i) Inktomi's residual is $4.333-\{0.438-0.090(1.76)\}=
 (ii) its square is $23\%$ of $\SSE$; (iii) a high leverage point is unusual in the
 explanatory variable, with $h_{ii}$ above $2(k+1)/n$ (Definition~\ref{def:outlier});
 (iv) its leverage $0.021$ is barely above the mean $0.018$ and below the flag $0.036$,
-since $1.76$ is one standard deviation below the mean of \texttt{LnREV}: Inktomi is an
+since $1.76$ lies $1.14$ standard deviations below the mean of \texttt{LnREV} and, by~\eqref{eq:lev-k1} with $\sum_j(x_j-\bar x)^2=(n-1)s_x^2$, $h_{ii}=1/110+1.14^2/109=0.021$: Inktomi is an
 outlier, with standardised residual $5.0$, and not a high leverage point.
 \end{solution}
 
@@ -2554,7 +2554,7 @@ Total      & $633{,}600$ & $99$ & \\
 \bottomrule
 \end{tabular}
 \end{center}
-(c) $R^2=393{,}600/633{,}600=0.621$, above $R_a^2$ as always when $k\geqslant1$ and $R^2<1$.
+(c) $R^2=393{,}600/633{,}600=0.621$, above $R_a^2$ as always when $k\geqslant1$ and $R^2<1$, since by~\eqref{eq:R2} $1-R_a^2=\frac{n-1}{n-k-1}(1-R^2)>1-R^2$.
 \end{solution}
 
 \begin{exercise}[FREES exercise 3.2]\label{ex:f3-2}
@@ -2759,7 +2759,7 @@ private health expenditure fixed, a country spending one more percentage point o
 on public education has an expected life expectancy $0.18$ years \emph{lower}, although
 the simple correlation of the two variables is positive ($0.07$). (b) The coefficient
 $-1.03$ of $\ln\texttt{PRIVATEHEALTH}$ means that a $1\%$ increase in private health
-expenditure, as a share of GDP, is associated with a change of $-1.03/100=-0.010$ years
+expenditure, as a share of GDP, a change of $\ln1.01\approx0.01$ in its logarithm, is associated with a change of $-1.03(0.01)=-0.010$ years
 in expected life expectancy, the other variables fixed; doubling it, a change of
 $\ln2$ in the logarithm, with $-0.71$ years. (c) $H_0\colon\beta_{\texttt{PUBED}}=0$
 against $\neq0$; reject at $5\%$ if $|t|>t_{148,0.975}=1.98$; $t=-0.69$ with $p=0.49$,
@@ -2818,7 +2818,7 @@ Substituting Corollary~\ref{cor:origin},
 the fitted values are linear combinations of the responses with weights fixed by the
 design. In general $\hat\bY=\bH\bY$, so the weight of $Y_j$ in $\hat Y_i$ is $h_{ij}$;
 here $\bH=\bx\bx'/(\bx'\bx)$, whose $(i,j)$ entry is $a_j$. With an intercept,
-$\bH\bone=\bone$ makes $\sum_jh_{ij}=1$ for every $i$, and the weight an observation
+$\bH\bone=\bone$, the first column of $\bH\bX=\bX$ (Theorem~\ref{thm:HM}\ref{HM:ii}), makes $\sum_jh_{ij}=1$ for every $i$, and the weight an observation
 gives itself is its leverage.
 \end{solution}
 
@@ -2848,7 +2848,7 @@ hence
 R^2=\frac{\TSS-\RSS}{\TSS}=\frac{(\sum_ix_iy_i)^2}{\sum_ix_i^2\sum_iy_i^2}=r^2
 \]
 by~\eqref{eq:corr} with the means zero. Without the assumption, replace $x_i$ and $y_i$
-by their deviations, which changes neither $R^2$ (Corollary~\ref{cor:R2-r2}) nor $r$
+by their deviations, which changes neither $R^2$ (by Corollary~\ref{cor:slr-ls} $b_1$ is unchanged, and so are the residuals $y_i-\bar y-b_1(x_i-\bar x)$ and $\SST$) nor $r$
 (Proposition~\ref{prop:corr-bounds}).
 \end{solution}
 
@@ -3034,9 +3034,9 @@ scatter. (e) $\hat\beta_0=-1.02$ and $\hat\beta_1=0.50$, each within one standar
 of the truth. (g) The quadratic term has $t=-1.40$ and $p=0.16$: no evidence of
 curvature, as expected of a linear truth. (h)--(j) With error variance $0.01$ the fit is
 $(-1.004,0.500)$ and the slope interval $(0.479,0.521)$; with variance $1$ the fit is
-$(-1.04,0.50)$ and the slope interval $(0.29,0.71)$: the interval width scales with
-$\sigma$ exactly as~\eqref{eq:slr-var} says, the design being the same in all three
-cases, and all three intervals cover the truth.
+$(-1.04,0.50)$ and the slope interval $(0.29,0.71)$: the interval width $2t_{98,0.975}\,s/(s_x\sqrt{n-1})$ scales with
+$\sigma$ exactly, as~\eqref{eq:slr-var} leads one to expect: the design is the same in all three
+cases, and the same seed rescales the same standard normal errors, so that $\mathbf e=\bM\be$ and $s$ are proportional to $\sigma$, and all three intervals cover the truth.
 \end{solution}
 
 \begin{exercise}[ISLR §3.7, exercise 15, parts (a)--(c)]\label{ex:i-15}
@@ -3108,8 +3108,8 @@ $48$-ounce coffee instead: (A) it costs $0.40$ more; (B) the same; (C) they save
 \end{exercise}
 
 \begin{solution}
-The three points are collinear, so by Proposition~\ref{prop:corr-bounds} $r=1$ and the
-least squares line passes through all three with $\SSE=0$: the slope is
+The three points are collinear, so the line through them has $\SSE=0$, the least value possible, and by the uniqueness in Theorem~\ref{thm:ols} it is the
+least squares line; $r=1$ by Proposition~\ref{prop:corr-bounds}: the slope is
 $(1.40-1.00)/(20-12)=0.05$ per ounce and the intercept $1.00-0.05(12)=0.40$; the same
 comes from~\eqref{eq:slr-ls}, with $\bar x=16$, $\bar y=1.20$,
 $b_1=\{(-4)(-0.2)+0+(4)(0.2)\}/\{16+0+16\}=1.6/32=0.05$. Two $24$-ounce cups cost
@@ -3149,7 +3149,7 @@ significant improvement: (A) $92$; (B) $93$; (C) $94$; (D) $95$; (E) $96$.
 \end{exercise}
 
 \begin{solution}
-Actuary 1's model is the intercept-only model, whose residual sum of squares is
+Actuary 1's model is the intercept-only model, whose least squares estimate is $\bar y$ (Corollary~\ref{cor:origin} with every $x_i=1$), so that its residual sum of squares is
 $\TSS$, so nothing further about it is needed. By~\eqref{eq:F} with $k=1$,
 \[
 F=\frac{(\TSS-\RSS)/1}{\RSS/(n-2)}=\frac{240{,}000}{250{,}000/98}=94.08 \quad\text{on }F_{1,98},

@@ -91,7 +91,7 @@ iff the interval excludes $0$.
 \end{proposition}
 
 \begin{proof}
-Write $c=t_{n-k-1,1-\alpha/2}$ and $\SE=\SE(\hat\beta_j)$, positive when $s>0$. The test rejects iff
+Write $c=t_{n-k-1,1-\alpha/2}$ and $\SE=\SE(\hat\beta_j)$, positive when $s>0$: the $j$th column $\bv\neq\bzero$ of $(\bX'\bX)^{-1}$ has $[(\bX'\bX)^{-1}]_{jj}=\bv'\bX'\bX\bv=\|\bX\bv\|^2>0$ by \Aref{4}. The test rejects iff
 $|\hat\beta_j-d|/\SE>c$, that is iff $\hat\beta_j-d>c\,\SE$ or $\hat\beta_j-d<-c\,\SE$.
 The first inequality is $d<\hat\beta_j-c\,\SE$ and the second is $d>\hat\beta_j+c\,\SE$,
 and together they say that $d$ lies outside $[\hat\beta_j-c\,\SE,\ \hat\beta_j+c\,\SE]$.
@@ -175,7 +175,7 @@ Its residual vector is
 $\tilde{\mathbf e}=\bM_2\bY-\bM_2\bX_1\hat\bb_1=\bM_2(\bY-\bX_1\hat\bb_1)$. The full
 regression gives $\bY-\bX_1\hat\bb_1=\bX_2\hat\bb_2+\mathbf e$, so
 $\tilde{\mathbf e}=\bM_2\bX_2\hat\bb_2+\bM_2\mathbf e=\bM_2\mathbf e$. Finally
-$\bX_2'\mathbf e=\bzero$ is part of $\bX'\mathbf e=\bzero$ (Unit 2's \emph{residual
+$\bX_2'\mathbf e=\bzero$ is part of $\bX'\mathbf e=\bzero$ (Unit 2's theorem \emph{residual
 identities}), so $\bM_2\mathbf e=\mathbf e-\bX_2(\bX_2'\bX_2)^{-1}\bX_2'\mathbf e=\mathbf e$,
 which is~\ref{fwl:ii}.
 \end{proof}
@@ -214,7 +214,7 @@ Suppose \Aref{4} and that the other explanatory variables include the intercept.
 \ref{avp:i} $\bone\in\calC(\bX_{(j)})$, so $\bM_{(j)}\bone=\bzero$ and, by symmetry,
 $\bone'\bM_{(j)}=\bzero'$; hence $\bone'\mathbf e_1=\bone'\bM_{(j)}\bY=0$ and
 $\bone'\mathbf e_2=0$.
-\ref{avp:ii} The $e_{2i}$ are not all equal, since $\mathbf e_2\neq\bzero$ by \Aref{4} and
+\ref{avp:ii} The $e_{2i}$ are not all equal, since $\mathbf e_2'\mathbf e_2=\bx_j'\bM_{(j)}\bx_j>0$ by Unit 2's lemma \emph{adding one explanatory variable} ($\bx_j\notin\calC(\bX_{(j)})$ by \Aref{4}) and
 has mean $0$ by~\ref{avp:i}. By Unit 2's corollary \emph{the fitted line}, the line fitted to
 the points
 $(e_{2i},e_{1i})$ has slope $\sum_i(e_{2i}-\bar e_2)(e_{1i}-\bar e_1)/\sum_i(e_{2i}-\bar e_2)^2$
@@ -246,7 +246,7 @@ r(y,x_j\mid\text{others})=\frac{t(\hat\beta_j)}{\sqrt{t(\hat\beta_j)^2+n-(k+1)}}
 \textbf{Step 1: the correlation.} By Corollary~\ref{cor:avp}\ref{avp:i} both residual
 vectors have mean zero, so their correlation is
 $r=\mathbf e_2'\mathbf e_1/(\|\mathbf e_2\|\,\|\mathbf e_1\|)$, and
-$\|\mathbf e_1\|^2=\bY'\bM_{(j)}\bY=\SSE_{(j)}$.
+$\|\mathbf e_1\|^2=\bY'\bM_{(j)}\bY=\SSE_{(j)}$, positive as $\SSE_{(j)}\geqslant\SSE>0$ by Unit 2's lemma \emph{adding one explanatory variable}.
 
 \textbf{Step 2: the reduction in $\SSE$.} By Unit 2's lemma \emph{adding one explanatory
 variable}, with the other explanatory variables as the base design and $x_j$ added
@@ -288,7 +288,7 @@ regression of $x_j$ on the other explanatory variables, which include the interc
 Unit 2's definition of $R^2$ for that regression, $\SSE_j=(1-R_j^2)\SST_j$ with
 $\SST_j=\sum_i(x_{ij}-\bar x_j)^2=(n-1)s_{x_j}^2$. If $R_j^2=1$ then $\SSE_j=0$, so
 $\bx_j=\bH_{(j)}\bx_j\in\calC(\bX_{(j)})$, a linear dependence among the columns of $\bX$
-that \Aref{4} excludes; hence $R_j^2<1$, and \Aref{4} also gives $s_{x_j}>0$. Substituting
+that \Aref{4} excludes; hence $R_j^2<1$, and \Aref{4} also gives $s_{x_j}>0$, a constant $\bx_j$ being a multiple of $\bone\in\calC(\bX_{(j)})$. Substituting
 $\bx_j'\bM_{(j)}\bx_j=(n-1)s_{x_j}^2(1-R_j^2)$ into
 Corollary~\ref{cor:avp}\ref{avp:iv} gives $\var(\hat\beta_j)$, and replacing $\sigma$ by
 $s$ gives $\SE(\hat\beta_j)$. For $k=1$ the other explanatory variables are the
@@ -387,7 +387,7 @@ and its residual sum of squares $\SSE_R$ exceeds the unrestricted $\SSE_U=\SSE$ 
 
 \begin{proof}
 \textbf{Step 1: $\bR(\bX'\bX)^{-1}\bR'$ is positive definite.} $\bA=\bX'\bX$ is positive
-definite by \Aref{4}, and so is $\bA^{-1}$: for $\bv\neq\bzero$, $\bA^{-1}\bv\neq\bzero$
+definite by \Aref{4}, as $\bv'\bA\bv=\|\bX\bv\|^2>0$ for $\bv\neq\bzero$, and so is $\bA^{-1}$: for $\bv\neq\bzero$, $\bA^{-1}\bv\neq\bzero$
 and $\bv'\bA^{-1}\bv=(\bA^{-1}\bv)'\bA(\bA^{-1}\bv)>0$. The $q$ rows of $\bR$ are linearly
 independent, so $\bR'\bv\neq\bzero$ for $\bv\neq\bzero$, and
 $\bv'\bR\bA^{-1}\bR'\bv=(\bR'\bv)'\bA^{-1}(\bR'\bv)>0$. In particular
@@ -481,12 +481,11 @@ remaining columns.
 
 \begin{remark}[Which $\bR$ gives which test; ISLR §3.2.2]
 $\bR=[\bzero\ \bI_k]$ with $\br=\bzero$ is the overall $F$ test of Unit 2: the restricted
-fit is $\bar Y\bone$, so $\SSE_R=\SST$ and~\eqref{eq:nested-F} is $\MSR/\MSE$. A single
-slope, $q=1$, gives the square of its $t$ ratio. Dropping $q$ explanatory variables is
+fit is $\bar Y\bone$, so $\SSE_R-\SSE_U=\SST-\SSE=\SSR$ (Unit 2's theorem \emph{variance decomposition}) and~\eqref{eq:nested-F} with $q=k$ is $\MSR/\MSE$. A single
+slope, $q=1$, gives $\{(\hat\beta_j-\br)/\SE(\hat\beta_j)\}^2$, the square of its $t$ ratio. Dropping $q$ explanatory variables is
 ISLR's equation (3.24), the \emph{partial} $F$ test. Hypotheses such as
 $\beta_1=\beta_2$ or $\beta_1=1$ are not exclusions; FREES treats them in its chapter 4,
-outside the SRM reading list, and Theorem~\ref{thm:general-F} covers them with the
-appropriate $\bR$ and $\br$.
+outside the SRM reading list, and Theorem~\ref{thm:general-F} covers them.
 \end{remark}
 
 \begin{remark}[Deciding on important variables; ISLR §3.2.2]
@@ -533,13 +532,13 @@ and $\SSE=\sum_l\sum_{i\in\text{level }l}(y_i-\bar y_l)^2$.
 $D_1+\cdots+D_c=\bone$ and $D_1=\bone-D_2-\cdots-D_c$. Hence
 $\calC([\bone\ D_2\ \cdots\ D_c])=\calC([D_1\ \cdots\ D_c])$, and the $c$ columns
 $D_1,\ldots,D_c$ are linearly independent, having disjoint supports, each non-empty; so
-\Aref{4} holds for the design, which has $c$ columns.
+the common column space has dimension $c$; the design's $c$ columns span it, so they are linearly independent and \Aref{4} holds.
 
 \textbf{Step 2: the projection.} The indicators are orthogonal, $D_l'D_m=0$ for $l\neq m$,
 with $D_l'D_l=n_l$. For $\bP\bY=\sum_lD_l\,\bar y_l$, where $\bar y_l=D_l'\bY/n_l$, the
 vector $\bY-\bP\bY$ is orthogonal to each $D_m$:
-$D_m'(\bY-\bP\bY)=D_m'\bY-n_m\bar y_m=0$. By Unit 2's theorem \emph{least squares as
-projection}, $\hat\bY=\bP\bY$: each fitted value is the mean of its level, and $\SSE$ is
+$D_m'(\bY-\bP\bY)=D_m'\bY-n_m\bar y_m=0$. So $\bY-\bP\bY$ is orthogonal to $\calC(\bX)$, which the $D_m$ span (Step 1), and $\bP\bY\in\calC(\bX)$; by Step 1 of the proof of Unit 2's theorem \emph{least squares as
+projection}, $\bP\bY$ is the point of $\calC(\bX)$ closest to $\bY$, so $\hat\bY=\bP\bY$: each fitted value is the mean of its level, and $\SSE$ is
 the within-level sum of squares.
 
 \textbf{Step 3: the coefficients.} At level $1$ all indicators $D_2,\ldots,D_c$ are $0$,
@@ -622,7 +621,7 @@ round(coef(summary(fit_region_W)), 4)
 Non-owners carry $\$509.80$ on average and owners $\$19.73$ more, with $p=0.67$: no
 evidence of a difference. With the $\pm1$ coding the intercept is $519.67$, the average of
 the two group means (the overall mean only when the groups are equal in size or their
-means coincide; here the sizes are $193$ and $207$), and the slope is $9.87$, half the difference; the fitted values are identical,
+means coincide; here the sizes are $193$ and $207$), and the slope is $9.87$, half the difference, since intercept plus and minus slope are the fitted values of the two groups, their means (Propositions~\ref{prop:group-means} and~\ref{prop:coding}); the fitted values are identical,
 as Proposition~\ref{prop:coding} requires. For region, the baseline East has mean $531.00$,
 and the South and West coefficients are $-12.50$ and $-18.69$, the differences of their
 means from East's by Proposition~\ref{prop:group-means}. With West as baseline every
@@ -887,7 +886,7 @@ elasticity <- -0.454 + 0.152 * D + (0.064 - 0.014 * D) * log(15944)
 round(rbind(elasticity = elasticity, marginal_cost = elasticity * 15992000 / 15944), 3)
 @
 Both $y$ and $x_1$ are logarithms, so the marginal effect is an elasticity: $0.165$ for
-baseline and $0.182$ for branch companies. For branch companies,
+baseline and $0.182$ for branch companies. For branch companies, as $\partial\ln\mathrm{COST}/\partial\ln\mathrm{NUMPOL}=(\mathrm{NUMPOL}/\mathrm{COST})\,\partial\,\mathrm{COST}/\partial\,\mathrm{NUMPOL}$ by the chain rule,
 $\partial\,\mathrm{COST}/\partial\,\mathrm{NUMPOL}\approx0.182\,\mathrm{COST}/\mathrm{NUMPOL}$,
 a marginal cost of $\$182.39$ per policy at the medians; FREES's $\$182.55$ uses the
 elasticity rounded to $0.182$.
@@ -985,11 +984,11 @@ $-(\bI-\bH_1)\bX_2\bb_2=-\bM_1\bX_2\bb_2$.
 \textbf{(iii)} By the prerequisites' lemma \emph{expectation of a quadratic form} with
 mean $\bX\bb$ and variance $\sigma^2\bI_n$,
 $\expc[\bY'\bM_1\bY]=\sigma^2\tr(\bM_1)+(\bX_1\bb_1+\bX_2\bb_2)'\bM_1(\bX_1\bb_1+\bX_2\bb_2)$.
-Here $\tr(\bM_1)=n-p$ by Unit 2's theorem \emph{properties of $\bH$ and $\bM$}, and
+Here $\tr(\bM_1)=n-p$ by Unit 2's theorem \emph{properties of $\bH$ and $\bM$} for the design $\bX_1$, whose $p$ columns, being columns of $\bX$, are linearly independent by \Aref{4}, and
 $\bM_1\bX_1=\bzero$ leaves $\bb_2'\bX_2'\bM_1\bX_2\bb_2=\|\bM_1\bX_2\bb_2\|^2$, $\bM_1$ being
 symmetric and idempotent. Dividing by $n-p$ gives the first expression, and by (ii)
 $\|\bM_1\bX_2\bb_2\|^2$ is the sum of the squared biases. It vanishes iff
-$\bM_1\bX_2\bb_2=\bzero$, that is iff $\bX_2\bb_2=\bH_1\bX_2\bb_2\in\calC(\bX_1)$.
+$\bM_1\bX_2\bb_2=\bzero$, that is iff $\bX_2\bb_2=\bH_1\bX_2\bb_2\in\calC(\bX_1)$; conversely, $\bX_2\bb_2\in\calC(\bX_1)$ gives $\bM_1\bX_2\bb_2=\bzero$, as $\bM_1\bX_1=\bzero$.
 
 \textbf{(iv)} The first block of the normal equations of the regression on $\bX$ is
 $\bX_1'\bX_1\hat\bb_1+\bX_1'\bX_2\hat\bb_2=\bX_1'\bY$, and $\bX_1'\bY=\bX_1'\bX_1\mathbf b_1$
@@ -1136,7 +1135,7 @@ par(op)
 \texttt{lstat}.}
 \end{figure}
 \texttt{poly(lstat, 5)} enters an orthogonal basis of the polynomials of degree at most
-$5$; its column space is that of the raw powers, so by Proposition~\ref{prop:coding} the
+$5$; its column space is that of the raw powers, so by Proposition~\ref{prop:coding}, each design being the other times a matrix that is invertible as in Step 3 of its proof, the
 fitted values agree while the coefficients differ.
 <<lab-poly>>=
 lm.fit5 <- lm(medv ~ poly(lstat, 5), data = Boston)
@@ -1625,7 +1624,7 @@ containing $0$
 (Proposition~\ref{prop:duality}). (h) The largest standardised residual is $2.87$ in
 absolute value, and $23$ exceed $2$, against $18$ expected under normality: no outliers
 of note. Twenty observations exceed the leverage flag $2(k+1)/n=0.015$, the largest being
-$0.043$, six times the mean leverage: mild high leverage and no single dominating point.
+$0.043$, six times the mean leverage $(k+1)/n=0.0075$ (Unit 2's theorem \emph{properties of leverage}): mild high leverage and no single dominating point.
 \end{solution}
 
 \begin{exercise}[ISLR §3.7, exercise 15, part (d)]\label{ex:i-15d}
@@ -1663,7 +1662,7 @@ given by (A), (B), (C) or (D).
 \begin{solution}
 By Unit 2's theorem \emph{confidence and prediction intervals}, both are centred at
 $\hat y_0$, with half-widths $t\,s\sqrt{h_0}$ for $\expc(y\mid x_0)$ and
-$t\,s\sqrt{1+h_0}$ for a new $y$. I is true: with $\varepsilon=0$ every residual is $0$,
+$t\,s\sqrt{1+h_0}$ for a new $y$. I is true: with $\varepsilon=0$, $\bY=\bX\bb\in\calC(\bX)$ is its own closest point (Unit 2's theorem \emph{least squares as projection}), so every residual is $0$,
 so $s=0$ and both intervals are the single point $\hat y_0$. II is true:
 $\sqrt{1+h_0}>\sqrt{h_0}$, so the prediction interval contains the confidence interval.
 III is false: the range for $\expc(y\mid x)$ is the confidence interval; the prediction
@@ -1721,10 +1720,10 @@ $u-t=2c\,s\sqrt{h_0}$ and $w-v=2c\,s\sqrt{1+h_0}$ with $c=t_{n-k-1,0.975}$ and
 $h_0=\bx_0'(\bX'\bX)^{-1}\bx_0$. By the prerequisites' proposition \emph{quantiles of the
 $t$ law}, $c\geqslant z_{0.975}$ and $c\to z_{0.975}$.
 Under \Aref{5}, $\SSE/\sigma^2\sim\chi^2_{n-k-1}$ (Unit 2), whose variance is $2(n-k-1)$ by
-the prerequisites' moments of $\chi^2$, so $\var(s^2)=2\sigma^4/(n-k-1)\to0$ and, by
-Chebyshev's inequality, $s^2\to\sigma^2$ in probability, hence $s\to\sigma$ in probability by the
-prerequisites' continuous mapping theorem. I holds whenever the design grows
-so that $h_0\to0$; for $k=1$, $h_0=1/n+(x_0-\bar x)^2/\{(n-1)s_x^2\}\to0$ when $s_x$ stays
+the prerequisites' proposition \emph{moments of $\chi^2$}, so $\var(s^2)=2\sigma^4/(n-k-1)\to0$ and, as $\expc[s^2]=\sigma^2$ (Unit 2's theorem \emph{unbiasedness of the mean square error}), by
+the prerequisites' theorem \emph{Markov, Chebyshev}, $s^2\to\sigma^2$ in probability, hence $s\to\sigma$ in probability by the
+prerequisites' theorem \emph{continuous mapping}. I holds whenever the design grows
+so that $h_0\to0$, since then $c\sqrt{h_0}\to0$ and $s\to\sigma$ in probability give $u-t=2c\sqrt{h_0}\,s\to0$ in probability by the prerequisites' lemma \emph{coordinatewise convergence in probability}; for $k=1$, $h_0=1/n+(x_0-\bar x)^2/\{(n-1)s_x^2\}\to0$ when $s_x$ stays
 bounded away from $0$ and $\bar x$ stays bounded. II is false: $w-v\geqslant2z_{0.975}s$,
 which tends to $2z_{0.975}\sigma>0$.
 III is true whenever $s>0$, which holds with probability one under \Aref{5}, since

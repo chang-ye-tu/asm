@@ -183,7 +183,7 @@ $f'(\xi)=0$ for some $\xi\in(a,b)$.
 
 \begin{proof}
 $[a,b]$ is compact by Theorem~\ref{thm:HB}, so $f$ attains a maximum and a minimum on it:
-taking $x_n\in[a,b]$ with $f(x_n)\to M=\sup_{[a,b]}f$, a subsequence converges to some
+taking $x_n\in[a,b]$ with $f(x_n)\to M=\sup_{[a,b]}f$ (with $f(x_n)>M-1/n$, or $f(x_n)>n$ if $M=\infty$, as these numbers are not upper bounds), a subsequence converges to some
 $x\in[a,b]$ and continuity gives $f(x)=M$ (so $M<\infty$), and the same argument applied to
 $-f$ gives the minimum. If both are attained at endpoints then, since $f(a)=f(b)$, the
 maximum $M$ and the minimum $m$ are equal, so $m\leqslant f(x)\leqslant M=m$ for every
@@ -412,14 +412,14 @@ For every $t\in\Real$ and integer $m\geqslant0$,
 
 \begin{proof}
 For $m\geqslant-1$ let $h_m(t)=e^{it}-\sum_{k=0}^m(it)^k/k!$ (the empty sum for $m=-1$, so
-$h_{-1}(t)=e^{it}$ and $|h_{-1}|\equiv1$). For $m\geqslant0$, $h_m(0)=1-1=0$, and
+$h_{-1}(t)=e^{it}$ and $|h_{-1}|\equiv1$, as $|e^{it}|^2=\cos^2t+\sin^2t=1$). For $m\geqslant0$, $h_m(0)=1-1=0$, and
 differentiating term by term (a finite sum), using $(e^{it})'=ie^{it}$,
 \[
 h_m'(t)=ie^{it}-\sum_{k=1}^m\frac{ik(it)^{k-1}}{k!}
 =i\Bigl\{e^{it}-\sum_{j=0}^{m-1}\frac{(it)^j}{j!}\Bigr\}=ih_{m-1}(t).
 \]
 By the fundamental theorem of calculus, $h_m(t)=i\int_0^th_{m-1}(s)\,\dd s$ for
-$m\geqslant0$. Consequently, if $|h_{m-1}(s)|\leqslant c\,|s|^{p}$ for all $s$ between $0$
+$m\geqslant0$. If $z=\int_0^th_{m-1}(s)\,\dd s\neq0$, the polar form gives $\theta$ with $z=|z|e^{i\theta}$, so $|z|=e^{-i\theta}z=\int_0^t\operatorname{Re}\{e^{-i\theta}h_{m-1}(s)\}\,\dd s$ (the imaginary part integrates to $0$), and $|\operatorname{Re}w|\leqslant|w|$ with $|e^{-i\theta}|=1$ bounds this by $\bigl|\int_0^t|h_{m-1}(s)|\,\dd s\bigr|$. Consequently, if $|h_{m-1}(s)|\leqslant c\,|s|^{p}$ for all $s$ between $0$
 and $t$, then
 \[
 |h_m(t)|\leqslant\Bigl|\int_0^t|h_{m-1}(s)|\,\dd s\Bigr|\leqslant c\int_0^{|t|}u^p\,\dd u
@@ -474,7 +474,7 @@ $h'(x)=\cos x-2/\pi$. As $\cos'=-\sin<0$ on $(0,\pi/2]$, $\cos$ and
 hence $h'$ are strictly decreasing on $[0,\pi/2]$ (Corollary~\ref{cor:MVT}).
 
 \textbf{Step 2: the sign of $h$.} As $h'(0)=1-2/\pi>0$, $c=\sup\{x\in[0,\pi/2]:h'(x)>0\}$
-exists, and by Step 1 $h'>0$ on $[0,c)$ and $h'\leqslant0$ on $(c,\pi/2]$. By
+exists, and $h'>0$ on $[0,c)$ and $h'\leqslant0$ on $(c,\pi/2]$: for $x<c$, as $x$ is not an upper bound of the set, some $x'\in(x,c]$ has $h'(x')>0$, and $h'(x)>h'(x')$ by Step 1; points $x>c$ lie outside the set. By
 Corollary~\ref{cor:MVT}, $h$ is non-decreasing on $[0,c]$ and non-increasing on $[c,\pi/2]$, so
 $h(x)\geqslant h(0)=0$ for $x\leqslant c$ and $h(x)\geqslant h(\pi/2)=0$ for $x\geqslant c$.
 
@@ -660,7 +660,7 @@ $f(x+\lambda(y-x))\leqslant f(x)+\lambda\{f(y)-f(x)\}$, so
 \frac{f(x+\lambda(y-x))-f(x)}{\lambda}\leqslant f(y)-f(x) ;
 \]
 letting $\lambda\to0^+$, the left side tends to $\langle\nabla f(x),y-x\rangle$, because
-differentiability at $x$ means $f(x+h)=f(x)+\langle\nabla f(x),h\rangle+r(h)$ with
+differentiability at $x$ means $f(x+h)=f(x)+\langle\nabla f(x),h\rangle+r(h)$, where the gradient $\nabla f(x)$ is the vector of partial derivatives $\partial_jf(x)$, with
 $r(h)/|h|\to0$, and with $h=\lambda(y-x)$, $y\neq x$, the remainder divided by $\lambda$ is
 $|y-x|\,r(h)/|h|\to0$ (for $y=x$ there is nothing to prove). A non-strict inequality
 survives the limit, which gives the gradient inequality. Conversely, given the gradient
@@ -983,9 +983,9 @@ gap $p^\star-d^\star$ is zero.
 In the support vector classifier of Unit~14, $x=(\bw,b)$, $f_0(x)=\tfrac12|\bw|^2$, and each
 observation $(\bx_i,y_i)$, $y_i\in\{-1,1\}$, contributes the margin constraint
 $f_i(x)=1-y_i(\bw'\bx_i+b)\leqslant0$; the stationarity condition in~\eqref{eq:kkt-stat},
-read in the $\bw$ coordinates, gives $\bw^\star=\sum_i\lambda_i^\star y_i\bx_i$.
+read in the $\bw$ coordinates, where the gradients of $f_0$ and $f_i$ are $\bw$ and $-y_i\bx_i$ (differentiate $\tfrac12|\bw|^2$ and $-y_i\bw'\bx_i$ coordinate by coordinate), reads $\bw^\star-\sum_i\lambda_i^\star y_i\bx_i=\bzero$, that is $\bw^\star=\sum_i\lambda_i^\star y_i\bx_i$.
 Here Theorem~\ref{thm:kkt} applies when the two classes are linearly separable: the
-problem is convex with $0\leqslant p^\star<\infty$ (separability makes it feasible), and rescaling a separating $(\bw,b)$ makes every $f_i<0$, which is
+problem is convex with $0\leqslant p^\star<\infty$ (separability makes it feasible), and multiplying a separating $(\bw,b)$, one with every $y_i(\bw'\bx_i+b)>0$, by a number larger than $1/\min_iy_i(\bw'\bx_i+b)$ makes every $y_i(\bw'\bx_i+b)>1$, that is every $f_i<0$, which is
 Slater's condition, so Theorem~\ref{thm:slater} supplies the strong duality and the dual
 optimum that Theorem~\ref{thm:kkt} assumes at a primal optimum $x^\star$.
 Complementary slackness produces the support vectors: $\lambda_i^\star>0$ forces
@@ -1142,6 +1142,37 @@ If $\bu\perp\bv$ then $|\bu+\bv|^2=|\bu|^2+|\bv|^2$.
 \begin{proof}
 $|\bu+\bv|^2 = \langle\bu+\bv,\bu+\bv\rangle=|\bu|^2+2\langle\bu,\bv\rangle+|\bv|^2$, and
 $\langle\bu,\bv\rangle=0$.
+\end{proof}
+
+\begin{lemma}[Orthonormal bases]\label{lem:orthonormal}
+Let $W\subseteq\Real^n$ be a subspace of dimension $d$. Then $W$ has an orthonormal basis,
+and for every $m$ with $d\leqslant m\leqslant n$ any orthonormal basis of $W$ can be completed
+to $m$ orthonormal vectors in $\Real^n$.
+\end{lemma}
+
+\begin{proof}
+\textbf{Step 1: Gram--Schmidt.} Let $\bv_1,\ldots,\bv_k$ be linearly independent. Put
+$\bu_1=\bv_1/|\bv_1|$ and, for $j=2,\ldots,k$,
+\[
+\bw_j=\bv_j-\sum_{l<j}\langle\bu_l,\bv_j\rangle\bu_l ,\qquad \bu_j=\bw_j/|\bw_j| .
+\]
+By induction on $j$, $\bu_1,\ldots,\bu_j$ are orthonormal and span the same subspace as
+$\bv_1,\ldots,\bv_j$. For $j=1$, $\bv_1\neq\bzero$ by linear independence. For the step from
+$j-1$ to $j$: $\bw_j\neq\bzero$, since otherwise $\bv_j$ would lie in the span of
+$\bu_1,\ldots,\bu_{j-1}$, which is that of $\bv_1,\ldots,\bv_{j-1}$; for $l<j$,
+$\langle\bu_l,\bw_j\rangle=\langle\bu_l,\bv_j\rangle-\langle\bu_l,\bv_j\rangle=0$, the other
+terms vanishing by orthonormality; and $\bv_j=\bw_j+\sum_{l<j}\langle\bu_l,\bv_j\rangle\bu_l$
+lies in the span of $\bu_1,\ldots,\bu_j$, while $\bu_j$ lies in that of $\bv_1,\ldots,\bv_j$.
+
+\textbf{Step 2: the lemma.} If $d=0$, the empty set is an orthonormal basis of
+$W=\{\bzero\}$. Otherwise $W$ has a basis $\bv_1,\ldots,\bv_d$ (Remark~\emph{Elementary facts
+assumed}), which Step 1 turns into orthonormal $\bu_1,\ldots,\bu_d$ spanning $W$, an
+orthonormal basis. Orthonormal vectors are linearly independent, as $\sum_lc_l\bu_l=\bzero$
+gives $c_j=\langle\bu_j,\sum_lc_l\bu_l\rangle=0$. So an orthonormal basis
+$\bu_1,\ldots,\bu_d$ of $W$ extends to a basis $\bu_1,\ldots,\bu_d,\bv_{d+1},\ldots,\bv_n$ of
+$\Real^n$ (Remark~\emph{Elementary facts assumed}). Step 1 applied to this basis leaves
+$\bu_1,\ldots,\bu_d$ unchanged, since $\bw_j=\bu_j$ for $j\leqslant d$, and returns $n$
+orthonormal vectors; the first $m$ of them are the required ones.
 \end{proof}
 
 %==============================================================================
@@ -1579,7 +1610,7 @@ number, so a design that is merely ill-conditioned becomes numerically singular.
 centring and scaling the predictors, so that $\bX'\bX$ becomes a multiple of their
 correlation matrix $\bR$, a large $\kappa(\bR)$ and a large variance inflation factor
 $\VIF_j=[\bR^{-1}]_{jj}$ (Unit~4) detect the same near-degeneracy, the first through the
-spectrum and the second one predictor at a time: by Corollary~\ref{cor:rayleigh},
+spectrum and the second one predictor at a time: $\VIF_j=\mathbf{e}_j'\bR^{-1}\mathbf{e}_j$, and $\bR^{-1}$ has as eigenvalues the reciprocals of those of $\bR$ (proof of Proposition~\ref{prop:pd-eigen}), all positive, with sum $\tr\bR^{-1}=\sum_j\VIF_j$ (Proposition~\ref{prop:trace}\textup{(ii)}), so Corollary~\ref{cor:rayleigh} applied to $\bR^{-1}$ gives
 $\max_j\VIF_j\leqslant1/\lambda_{\min}(\bR)\leqslant\sum_j\VIF_j$, and the eigenvalues of
 $\bR=\bP\bLam\bP'$ are positive with sum $\tr\bLam=\tr\bR=p$
 (Theorem~\ref{thm:spectral}, Proposition~\ref{prop:trace}\textup{(ii)}), so
@@ -1677,13 +1708,14 @@ $\bx$ is the $j$th entry of $\bF\bG=(Df)(\bu)(Dg)(\bx)$, and the substitution ru
 differentials restates this identity.
 \end{proof}
 
+\needspace{0.5\textheight}
 \begin{example}[The form used for likelihoods]\label{ex:chain-glm}
 For a scalar $h$ and the linear index $\eta=\bx'\bb$,
 \[
 \frac{\partial}{\partial\bb'}\,h(\bx'\bb) = h'(\bx'\bb)\,\bx' ,
 \]
 since $\dd\eta=\bx'\dd\bb$ by Lemma~\ref{lem:matrix-diff}\textup{(i)} and
-$\dd h = h'(\eta)\,\dd\eta$. Summing over observations gives the score vector of a
+$\dd h = h'(\eta)\,\dd\eta$ by Proposition~\ref{prop:chain}, for $h$ differentiable at $\eta$. Summing over observations gives the score vector of a
 generalised linear model, and differentiating once more with
 Proposition~\ref{prop:chain} gives the information matrix.
 \end{example}
@@ -2414,8 +2446,7 @@ $\int f_n\,\dd\mu\to\int f\,\dd\mu$.
 \textbf{Step 1: reduction to everywhere.} By Proposition~\ref{prop:null}(vi) there is a
 null set $N$ off which $f_n\to f$ and $|f_n|\leqslant g$ for every $n$. Replacing $f$,
 $f_n$, $g$ by $f\indc_{N^c}$, $f_n\indc_{N^c}$, $g\indc_{N^c}$ changes none of the
-integrals in the statement, by Theorem~\ref{thm:int-linear}(iv) and
-Proposition~\ref{prop:null}(iii), and the new functions satisfy the hypotheses at every
+integrals in the statement, by Proposition~\ref{prop:null}(iii) for $\int|f_n-f|\,\dd\mu$, and by Theorem~\ref{thm:int-linear}(iv) for $\int f_n\,\dd\mu$ and $\int f\,\dd\mu$ once Step~2 has shown the new functions integrable; and the new functions satisfy the hypotheses at every
 point.
 
 \textbf{Step 2: integrability.} $|f_n|\leqslant g$ gives $\int|f_n|\leqslant\int g<\infty$.
@@ -2531,7 +2562,7 @@ For real $t$, Theorem~\ref{thm:int-linear}(i) and (ii) give
 0\leqslant\int(u-tv)^2\,\dd\mu=\|u\|^2-2t\int uv\,\dd\mu+t^2\|v\|^2 .
 \]
 If $\|v\|=0$ the right side is affine in $t$ and non-negative for every $t$, so its slope
-$-2\int uv$ vanishes and the inequality holds. If $\|v\|>0$ the quadratic in $t$ cannot have two
+$-2\int uv$ vanishes (were $\int uv\neq0$, the value at $t=(\|u\|^2+1)/(2\int uv)$ would be $-1$) and the inequality holds. If $\|v\|>0$ the quadratic in $t$ cannot have two
 distinct real roots, as it would be negative between them, so its discriminant $4(\int uv)^2-4\|u\|^2\|v\|^2$ is at most $0$. In both cases
 $(\int uv)^2\leqslant\|u\|^2\|v\|^2$, and taking square roots gives
 $|\int uv\,\dd\mu|\leqslant\|u\|\,\|v\|$. Then, by Theorem~\ref{thm:int-linear}(i),
@@ -2669,7 +2700,7 @@ Let $1\leqslant p<\infty$ and $f,g,f_1,f_2,\ldots$ be measurable, real or comple
 Let $p>1$ and $q=p/(p-1)$. Since $|f+g|\leqslant2\max(|f|,|g|)$,
 $|f+g|^p\leqslant2^p(|f|^p+|g|^p)$, so $\|f+g\|_p<\infty$. Now
 $|f+g|^p\leqslant|f|\,|f+g|^{p-1}+|g|\,|f+g|^{p-1}$, and Theorem~\ref{thm:holder}, applied to
-each product with $(p-1)q=p$, gives
+each product with $(p-1)q=p$ and $p/q=p-1$, gives
 \[
 \int|f|\,|f+g|^{p-1}\,\dd\mu\leqslant\|f\|_p\Bigl(\int|f+g|^p\,\dd\mu\Bigr)^{1/q}=\|f\|_p\,\|f+g\|_p^{p-1},
 \]
@@ -2709,7 +2740,7 @@ and Proposition~\ref{prop:null}(iii) and Theorem~\ref{thm:fatou} give
 \[
 \int|f-f_n|^p\,\dd\mu\leqslant\liminf_K\int|f_{n_K}-f_n|^p\,\dd\mu\leqslant\varepsilon^p ,
 \]
-because $n_K\geqslant N_\varepsilon$ for large $K$.
+using Lemma~\ref{lem:int-mono}(ii) to drop $\indc_{N_0^c}$, and because $n_K\geqslant N_\varepsilon$ for large $K$. So $\|f_n-f\|_p\leqslant\varepsilon$ for every $n\geqslant N_\varepsilon$, that is $\|f_n-f\|_p\to0$.
 \end{proof}
 
 \needspace{0.34\textheight}
@@ -2738,7 +2769,7 @@ are positive at the same point; so $|s|\leqslant|f|$.
 
 (ii) A linear combination, with real or complex coefficients, of finitely many step functions
 is a step function (use a common refinement of their partitions). By (i) and Theorem~\ref{thm:minkowski-p}(i) it therefore suffices to approximate
-$\indc_A$ for Borel sets $A\subseteq(a,b]$. Let $\calL$ be the class of such $A$ for which
+$\indc_A$ for Borel sets $A\subseteq(a,b]$: if $s=\sum_{l\leqslant r}d_l\indc_{A_l}$ has $\|f-s\|_p<\varepsilon/2$ and step functions $g_l$ have $\|\indc_{A_l}-g_l\|_p<\varepsilon/\{2r(1+|d_l|)\}$, then $\|f-\sum_ld_lg_l\|_p<\varepsilon$, as $\|d_lh\|_p=|d_l|\,\|h\|_p$. Let $\calL$ be the class of such $A$ for which
 every $\varepsilon>0$ admits a step function $g$ with $\|\indc_A-g\|_p<\varepsilon$.
 \begin{itemize}
 \item Each interval $(c,d]\subseteq(a,b]$, including $(a,b]$, is in $\calL$: $\indc_{(c,d]}$
@@ -2747,8 +2778,8 @@ every $\varepsilon>0$ admits a step function $g$ with $\|\indc_A-g\|_p<\varepsil
       then $\indc_{B\setminus A}=\indc_B-\indc_A$ gives
       $\|\indc_{B\setminus A}-(g_B-g_A)\|_p<\varepsilon$ by Theorem~\ref{thm:minkowski-p}(i).
 \item If $A_1\subseteq A_2\subseteq\cdots$ are in $\calL$ with union $A$, then
-      $\|\indc_A-\indc_{A_n}\|_p^p=G(A)-G(A_n)\to0$ by Proposition~\ref{prop:measure}(ii),(iv),
-      and so $A\in\calL$.
+      $\|\indc_A-\indc_{A_n}\|_p^p=G(A)-G(A_n)\to0$ by Proposition~\ref{prop:measure}(ii),(iv);
+      for $\varepsilon>0$ take $n$ with $\|\indc_A-\indc_{A_n}\|_p<\varepsilon/2$ and a step function $g$ with $\|\indc_{A_n}-g\|_p<\varepsilon/2$, so that $\|\indc_A-g\|_p<\varepsilon$ by Theorem~\ref{thm:minkowski-p}(i), and $A\in\calL$.
 \end{itemize}
 So $\calL$ is a $\lambda$-system (Definition~\ref{def:pi-lambda}) containing the $\pi$-system
 $\mathcal P$ of the intervals $(c,d]\subseteq(a,b]$ and $\emptyset$. The Borel sets of $(a,b]$
@@ -3034,7 +3065,7 @@ $\sigma$-finite, then Lemma~\ref{lem:borel-product} identifies
 $\calB(\Real^{d-d_k})\otimes\calB(\Real^{d_k})$ with $\calB(\Real^d)$, and
 Theorem~\ref{thm:product-measure} gives the $\sigma$-finite measure $\nu\otimes\mu_k$ on
 it, with $(\nu\otimes\mu_k)(B_1\times\cdots\times B_k)
-=\nu(B_1\times\cdots\times B_{k-1})\mu_k(B_k)=\prod_i\mu_i(B_i)$; it is a probability if
+=\nu(B_1\times\cdots\times B_{k-1})\mu_k(B_k)=\prod_i\mu_i(B_i)$, where $B_1\times\cdots\times B_{k-1}$ is Borel in $\Real^{d-d_k}$, as the intersection of the preimages of $B_1,\ldots,B_{k-1}$ under the projections onto the blocks of coordinates, which are continuous, hence Borel (Lemma~\ref{lem:meas-criteria}(iii)); it is a probability if
 $\nu$ and $\mu_k$ are.
 
 \textbf{Uniqueness.} The sets $B_1\times\cdots\times B_k$ form a $\pi$-system, as
@@ -3444,7 +3475,7 @@ $\beta_n\uparrow\beta$. Theorem~\ref{thm:mct} gives
 $\int_{(\alpha,\beta)}g\,\dd\lambda=\lim_n\int_{[\alpha_n,\beta_n]}g\,\dd\lambda$, and each
 integral on the right is a Riemann integral (Remark~\emph{Assumed facts}(c)). So the substitution
 rule of calculus, for a continuously differentiable monotone bijection between open
-intervals, holds for such integrals, the value $+\infty$ included. We write
+intervals, holds for such integrals, the value $+\infty$ included: apply it on closed subintervals increasing to the first interval, whose images are closed intervals increasing to the second, and let both sides converge by Theorem~\ref{thm:mct}. We write
 $\int_\alpha^\beta g(t)\,\dd t$ for them. For a real or complex Borel $g$ on $(\alpha,\beta)$ with
 $\int_{(\alpha,\beta)}|g|\,\dd\lambda<\infty$, $\int_\alpha^\beta g(t)\,\dd t$ likewise denotes
 $\int_{(\alpha,\beta)}g\,\dd\lambda$; if $g$ is continuous, the substitution rule holds for it,
@@ -3571,7 +3602,7 @@ $h>0$ the sum below has finitely many non-zero terms, and
 \begin{proof}
 \textbf{Step 1: cells.} $g$ is continuous on each $(x_{i-1},x_i)$, so there the sets
 $\{\operatorname{Re}g\leqslant a\}$ and $\{\operatorname{Im}g\leqslant a\}$ are intersections of
-closed sets with $(x_{i-1},x_i)$; as $g$ vanishes outside $[-1,1]$, $g$ is Borel
+closed sets with $(x_{i-1},x_i)$ (by continuity the points of $(x_{i-1},x_i)$ where $\operatorname{Re}g>a$ form an open set, whose complement is closed; likewise for $\operatorname{Im}g$); as $g$ vanishes outside $[-1,1]$, $\{\operatorname{Re}g\leqslant a\}$ is the union of these $r$ sets, of a subset of the finite set $\{x_0,\ldots,x_r\}$, and of $\Real\setminus[-1,1]$ if $a\geqslant0$, and likewise for $\operatorname{Im}g$, so $g$ is Borel
 (Lemma~\ref{lem:meas-criteria}(ii)), and it is integrable as $|g|\leqslant G\indc_{[-1,1]}$. The cells
 $I_j=[c+jh,c+(j+1)h)$, $j\in\mathbb{Z}$, partition $\Real$. Let $D$ be the set of $j$ with
 $\overline{I_j}=[c+jh,c+(j+1)h]$ meeting $[-1,1]$. The union of these closed cells is an
@@ -3635,7 +3666,7 @@ Lebesgue-null ($\lambda(\{0\})\leqslant\lambda((-1/j,0])=1/j$ for every $j$).
 Corollary~\ref{cor:MVT} it is smallest at $y=1$, where it is $0$. Hence for $c>0$ and $t>0$,
 $|\log t|\leqslant(t^c+t^{-c})/c$: for $t\geqslant1$, $\log t=c^{-1}\log t^c\leqslant t^c/c$,
 and for $t<1$, $|\log t|=c^{-1}\log t^{-c}\leqslant t^{-c}/c$. Fix $0<a<b$. For
-$x\in(a,b)$, $\partial_x(t^{x-1}e^{-t})=t^{x-1}(\log t)e^{-t}$, and with $c=a/2$,
+$x\in(a,b)$, $\partial_x(t^{x-1}e^{-t})=t^{x-1}(\log t)e^{-t}$, and with $c=a/2$ and $t^{x-1}\leqslant t^{a-1}+t^{b-1}$ (as $t^{x-1}\leqslant t^{b-1}$ for $t\geqslant1$ and $t^{x-1}\leqslant t^{a-1}$ for $t<1$),
 \[
 \bigl|t^{x-1}(\log t)e^{-t}\bigr|\leqslant(t^{a-1}+t^{b-1})\,\frac{t^{a/2}+t^{-a/2}}{a/2}\,e^{-t},
 \]
@@ -3712,7 +3743,7 @@ by $t^{b-1}e^{-t}$ and integrate over $t>0$:
 \[
 \Gamma(a)\Gamma(b)=\int_0^\infty\!\!\int_0^\infty t^{a+b-1}w^{a-1}e^{-t(1+w)}\,\dd w\,\dd t .
 \]
-The integrand is non-negative and continuous on $(0,\infty)^2$, so Theorem~\ref{thm:fubini}
+The integrand is non-negative and continuous on $(0,\infty)^2$; extended by $0$ to $\Real^2$ it is Borel (for $c\geqslant0$ the set where it exceeds $c$ is open, by continuity, and for $c<0$ it is $\Real^2$; Lemma~\ref{lem:meas-criteria}(ii)), hence $\calB(\Real)\otimes\calB(\Real)$-measurable (Lemma~\ref{lem:borel-product}); as $\lambda$ is $\sigma$-finite, Theorem~\ref{thm:fubini}(i)
 allows integrating over $t$ first. For fixed $w$ the substitution $u=t(1+w)$ gives
 $\int_0^\infty t^{a+b-1}e^{-t(1+w)}\,\dd t=(1+w)^{-a-b}\Gamma(a+b)$, hence
 $\Gamma(a)\Gamma(b)=\Gamma(a+b)\int_0^\infty w^{a-1}(1+w)^{-a-b}\,\dd w$. Finally substitute
@@ -3794,7 +3825,7 @@ $\sum_{k\leqslant n+1}\frac1k-\log n=a_{n+1}+\log\frac{n+1}n\to\gamma_{\mathrm E
 \textbf{Step 4: (iii).} $\psi(1)=\Gamma'(1)/\Gamma(1)=-\gamma_{\mathrm E}$ by (ii) and
 Proposition~\ref{prop:gamma}(i). By Proposition~\ref{prop:beta}(iii), for $z>0$,
 $\log\Gamma(z)+\log\Gamma(z+\frac12)=(1-2z)\log2+\frac12\log\pi+\log\Gamma(2z)$. Both sides are
-differentiable (Proposition~\ref{prop:gamma}(ii) and the chain rule), and differentiating gives
+differentiable (Proposition~\ref{prop:gamma}(ii) and the chain rule, Proposition~\ref{prop:chain}, with $(\log y)'=1/y$), and differentiating gives
 $\psi(z)+\psi(z+\frac12)=-2\log2+2\psi(2z)$. At $z=\frac12$,
 $\psi(\frac12)+\psi(1)=-2\log2+2\psi(1)$, so $\psi(\frac12)=\psi(1)-2\log2=-\gamma_{\mathrm E}-2\log2$.
 \end{proof}
@@ -3867,7 +3898,7 @@ $\lambda/(1-\lambda)=(y-m)/(m-x)$,
 \end{equation}
 The argument of Lemma~\ref{lem:dirderiv}, which uses convexity only on the segment involved,
 shows that the right slope $\{\phi(y)-\phi(m)\}/(y-m)$ is non-decreasing in $y>m$, and, applied
-to $t\mapsto\phi(m-t)$, that the left slope $\{\phi(m)-\phi(x)\}/(m-x)$ is non-decreasing in
+to $t\mapsto\phi(m-t)$, that $\{\phi(m-t)-\phi(m)\}/t$ is non-decreasing in $t>0$; with $x=m-t$ this quotient is $-\{\phi(m)-\phi(x)\}/(m-x)$, so the left slope $\{\phi(m)-\phi(x)\}/(m-x)$ is non-increasing in $t$, that is non-decreasing in
 $x<m$.
 
 \textbf{Step 2: one-sided derivatives and a supporting line.} As $y\downarrow m$ the right
@@ -4094,7 +4125,7 @@ from the other three, Lemma~\ref{lem:disjoint-fn} splits off the factor $\expc[Y
 index. The remaining terms have $i=j=k=l$ ($n$ terms, each $m_4$), or two distinct values,
 each occurring twice: for each of the $n(n-1)/2$ pairs $u\neq v$ there are $\binom42=6$ such
 ordered quadruples, each with expectation $\expc[Y_u^2]\expc[Y_v^2]=\sigma^4$ by the same lemma.
-Hence $\expc[S_n^4]=nm_4+3n(n-1)\sigma^4\leqslant3n^2m_4$.
+Hence, as $\sigma^4\leqslant m_4$ by Step~1, $\expc[S_n^4]=nm_4+3n(n-1)\sigma^4\leqslant(3n^2-2n)m_4\leqslant3n^2m_4$.
 
 \textbf{Step 3: Borel--Cantelli.} For $\varepsilon>0$, Theorem~\ref{thm:markov} applied to
 $S_n^4$ gives
@@ -4256,8 +4287,7 @@ $W_n\in L^2(\calG)$ with $\|X-W_n\|\to\delta$. The parallelogram law
 $\|A-B\|^2=2\|A\|^2+2\|B\|^2-\|A+B\|^2$ holds in $L^2$ (expand both sides with the
 bilinearity of $\langle\cdot,\cdot\rangle$), and with $A=X-W_m$, $B=X-W_n$ and
 $\tfrac12(W_n+W_m)\in L^2(\calG)$ it gives, exactly as in the proof of
-Theorem~\ref{thm:nearest}, $\|W_n-W_m\|^2\leqslant2\|X-W_n\|^2+2\|X-W_m\|^2-4\delta^2$, which
-is small for large $m,n$. By Theorem~\ref{thm:L2-complete} there is $\hat X\in L^2(\calF)$ with
+Theorem~\ref{thm:nearest}, $\|W_n-W_m\|^2\leqslant2\|X-W_n\|^2+2\|X-W_m\|^2-4\delta^2$; given $\varepsilon>0$, taking $N$ with $\|X-W_n\|^2\leqslant\delta^2+\varepsilon^2/4$ for $n\geqslant N$ makes this at most $\varepsilon^2$ for all $m,n\geqslant N$. By Theorem~\ref{thm:L2-complete} there is $\hat X\in L^2(\calF)$ with
 $\|W_n-\hat X\|\to0$; by Step 1, $\hat X\in L^2(\calG)$; and
 $\delta\leqslant\|X-\hat X\|\leqslant\|X-W_n\|+\|W_n-\hat X\|\to\delta$, so $\hat X$ minimises
 $\|X-W\|$, equivalently $\expc[(X-W)^2]$, over $W\in L^2(\calG)$.
@@ -4642,7 +4672,7 @@ $[-R,R]$ gives
 as $z^3\phi(z)$ is odd. Let $R\to\infty$. By Theorem~\ref{thm:mct} (the integrands $z^4\phi\indc_{[-R,R]}$ and $z^2\phi\indc_{[-R,R]}$
 increase with $R$), the left side tends to $\int z^4\phi(z)\,\dd z=\expc[Z^4]$ (Lemma~\ref{lem:density-int}) and the last integral to
 $\int z^2\phi(z)\,\dd z=1$ (Remark~\emph{Assumed facts}(d)). The boundary term tends to $0$:
-from the exponential series, whose terms are non-negative, $e^{R^2/2}\geqslant(R^2/2)^2/2=R^4/8$,
+by Theorem~\ref{thm:taylor} for $e^y$ at $0$, $e^y=1+y+e^\xi y^2/2\geqslant y^2/2$ for $y\geqslant0$, with some $\xi\in[0,y]$; at $y=R^2/2$, $e^{R^2/2}\geqslant(R^2/2)^2/2=R^4/8$,
 so $R^3\phi(R)\leqslant8(2\pi)^{-1/2}/R\to0$. Hence $\expc[Z^4]=3$, and
 $\var(Z^2)=\expc[Z^4]-(\expc[Z^2])^2=3-1=2$. If $\varepsilon\sim N(0,\sigma^2)$ then by
 Definition~\ref{def:mvn} $\varepsilon=\sum_{j\leqslant k}a_jZ_j$ with $Z_1,\ldots,Z_k$
@@ -4724,8 +4754,8 @@ integral, Remark~\emph{Assumed facts}(c)), and the substitution $z=\sqrt s$
 \[
 \prb\{Z^2\leqslant y\}=\int_0^yg(s)\,\dd s,\qquad g(s)=(2\pi s)^{-1/2}e^{-s/2}\quad(s>0);
 \]
-for $y\leqslant0$ both sides vanish, with $g:=0$ on $(-\infty,0]$. Letting $y\to\infty$
-(Theorem~\ref{thm:mct}), $\int g=1$. So the law of $Z^2$ and the measure
+for $y\leqslant0$ both sides vanish, with $g:=0$ on $(-\infty,0]$. Letting $y\to\infty$ along the integers, the right side tends to $\int g$
+(Theorem~\ref{thm:mct}) and the left side to $1$ (Proposition~\ref{prop:measure}(iv)), so $\int g=1$. So the law of $Z^2$ and the measure
 $B\mapsto\int_Bg\,\dd\lambda$ (Corollary~\ref{cor:int-series}(ii)) agree on the half-lines
 $(-\infty,y]$, a $\pi$-system generating $\calB(\Real)$ (Lemma~\ref{lem:borel-gen}(iii)); both have
 total mass $1$, so they are equal (Corollary~\ref{cor:measure-unique}): $Z^2$ has density $g$.
@@ -4943,7 +4973,7 @@ The integrand factors over coordinates,
 $e^{i\langle\theta,z\rangle}e^{-\sigma^2|\theta|^2/2}=\prod_{j\leqslant d}e^{i\theta_jz_j}e^{-\sigma^2\theta_j^2/2}$,
 and so does $f_\sigma(z)=\prod_j(2\pi\sigma^2)^{-1/2}e^{-z_j^2/(2\sigma^2)}$. The modulus of the
 integrand is $\prod_je^{-\sigma^2\theta_j^2/2}$, integrable over $\Real^d$ by
-Theorem~\ref{thm:fubini}(i), so Theorem~\ref{thm:fubini}(ii), applied $d-1$ times, writes the
+Theorem~\ref{thm:fubini}(i), each factor having $\int_\Real e^{-\sigma^2t^2/2}\,\dd t=\sqrt{2\pi}/\sigma$ because $(\sigma/\sqrt{2\pi})e^{-\sigma^2t^2/2}$ is the density of $\sigma^{-1}Z$, $Z$ standard normal (Remark~\emph{Assumed facts}(d),(e)), so Theorem~\ref{thm:fubini}(ii), applied $d-1$ times, writes the
 integral over $\Real^d$ as the product of the $d$ one-dimensional integrals. So it suffices
 to take $d=1$. By
 Proposition~\ref{prop:cf-gauss} applied to $N(0,\sigma^{-2})$, whose density is
@@ -4985,7 +5015,7 @@ $\psi$ lies in $\{|x|\leqslant R\}$, Theorem~\ref{thm:unif-cont} on the compact 
 $K=\{|x|\leqslant R+1\}$ gives $\delta\leqslant1$ that works for $x,y\in K$, and if
 $|x-y|\leqslant\delta$ with one of them outside $K$ then both lie outside the support and
 $\psi(x)=\psi(y)=0$. Then $I_1\leqslant\varepsilon\int f_\sigma(x-y)\,\dd y=\varepsilon$.
-For the second, $|\psi(x)-\psi(y)|\leqslant2\|\psi\|_\infty$, the substitution $u=x-y$, and
+For the second, $|\psi(x)-\psi(y)|\leqslant2\|\psi\|_\infty$, where $\|h\|_\infty=\sup_x|h(x)|$ for a bounded function $h$ ($\psi$ is bounded by Theorem~\ref{thm:unif-cont} on $K$, as it vanishes off $K$), the substitution $u=x-y$, and
 Markov's inequality (Theorem~\ref{thm:markov}, applied to $|W|^2$ at the level $\delta^2$),
 with $\expc|W|^2=\sum_j\sigma^2\expc Z_j^2=d\sigma^2$ (as $\expc Z_j^2=\int z^2\phi(z)\,\dd z=1$ by
 Lemma~\ref{lem:density-int} and Remark~\emph{Assumed facts}(d)), give
@@ -4994,7 +5024,7 @@ I_2 \leqslant 2\|\psi\|_\infty\int_{\{|u|>\delta\}}f_\sigma(u)\,\dd u=2\|\psi\|_
 \leqslant 2\|\psi\|_\infty\,\frac{\expc|W|^2}{\delta^2}
 = 2\|\psi\|_\infty\,\frac{d\sigma^2}{\delta^2} ,
 \]
-which tends to $0$ as $\sigma\to0$. Both bounds are free of $x$.
+which tends to $0$ as $\sigma\to0$. Both bounds are free of $x$, so $\sup_x|\psi(x)-\psi_\sigma(x)|\leqslant\varepsilon+2\|\psi\|_\infty d\sigma^2/\delta^2\leqslant2\varepsilon$ once $\sigma^2\leqslant\varepsilon\delta^2/(2d\|\psi\|_\infty+1)$; as $\varepsilon>0$ was arbitrary, $\psi_\sigma\to\psi$ uniformly.
 \end{proof}
 
 \begin{lemma}[Smoothing identity]\label{lem:smoothing}
@@ -5099,7 +5129,7 @@ Apply Theorem~\ref{thm:levy} to the constant sequence $\mu_n=\nu$: if
 $\varphi_\nu=\varphi_\mu$ then $\nu\to\mu$ weakly, so $\int g\,\dd\nu = \int g\,\dd\mu$ for
 every $g\in C_b(\Real^d)$. Let $F$ be a non-empty closed set and
 $\rho(x)=\inf_{y\in F}|x-y|$; the triangle inequality gives
-$|\rho(x)-\rho(x')|\leqslant|x-x'|$, so $\rho$ is continuous, and $\rho(x)=0$ exactly when
+$\rho(x)\leqslant|x-y|\leqslant|x-x'|+|x'-y|$ for $y\in F$, so, taking the infimum over $y$, $\rho(x)\leqslant|x-x'|+\rho(x')$, and with $x,x'$ exchanged $|\rho(x)-\rho(x')|\leqslant|x-x'|$, so $\rho$ is continuous, and $\rho(x)=0$ exactly when
 $x\in F$ (if $\rho(x)=0$ there are $y_n\in F$ with $y_n\to x$, and $F$ is closed). The
 functions $g_k(x)=\max\{0,1-k\rho(x)\}$ lie in $C_b(\Real^d)$, take values in $[0,1]$, equal
 $1$ on $F$, and tend to $0$ off $F$; so $g_k\to\indc_F$ pointwise, and dominated convergence
@@ -5130,8 +5160,8 @@ $\bSig=\bigl(\begin{smallmatrix}\bSig_1&\mathbf b\\\mathbf b'&c\end{smallmatrix}
 $\bSig_1$ of order $d-1$. Vectors with last coordinate $0$ show that $\bSig_1$ is positive
 definite, so $\bSig_1=\bL_1\bL_1'$ by induction, with $\bL_1$ invertible, its determinant
 being the product of its positive diagonal entries (Remark~\emph{Assumed facts}). Put
-$\boldsymbol\ell=\bL_1^{-1}\mathbf b$, so $|\boldsymbol\ell|^2=\mathbf b'\bSig_1^{-1}\mathbf b$.
-For $\bv=(-(\bSig_1^{-1}\mathbf b)',1)'$, $0<\bv'\bSig\bv=c-\mathbf b'\bSig_1^{-1}\mathbf b$, so
+$\boldsymbol\ell=\bL_1^{-1}\mathbf b$, so $|\boldsymbol\ell|^2=\mathbf b'(\bL_1^{-1})'\bL_1^{-1}\mathbf b=\mathbf b'\bSig_1^{-1}\mathbf b$, as $(\bL_1^{-1})'\bL_1^{-1}=(\bL_1\bL_1')^{-1}=\bSig_1^{-1}$.
+For $\bv=(-(\bSig_1^{-1}\mathbf b)',1)'$, $0<\bv'\bSig\bv=\mathbf b'\bSig_1^{-1}\bSig_1\bSig_1^{-1}\mathbf b-2\mathbf b'\bSig_1^{-1}\mathbf b+c=c-\mathbf b'\bSig_1^{-1}\mathbf b$ (expanding in blocks; $\bSig_1^{-1}$ is symmetric), so
 $s=(c-|\boldsymbol\ell|^2)^{1/2}>0$, and
 $\bL=\bigl(\begin{smallmatrix}\bL_1&\bzero\\\boldsymbol\ell'&s\end{smallmatrix}\bigr)$ gives
 $\bL\bL'=\bigl(\begin{smallmatrix}\bL_1\bL_1'&\bL_1\boldsymbol\ell\\\boldsymbol\ell'\bL_1'&|\boldsymbol\ell|^2+s^2\end{smallmatrix}\bigr)=\bSig$.
@@ -5140,7 +5170,7 @@ $\bL\bL'=\bigl(\begin{smallmatrix}\bL_1\bL_1'&\bL_1\boldsymbol\ell\\\boldsymbol\
 $Y=\bmu+\bL W$. Then $Y\sim N(\bmu,\bSig)$ by Definition~\ref{def:mvn}, so $X$ and $Y$ have
 the same characteristic function (Proposition~\ref{prop:cf-gauss}) and the same law
 (Corollary~\ref{cor:uniqueness}). As $\det\bSig=(\det\bL)^2=\prod_jL_{jj}^2$
-(Remark~\emph{Assumed facts}) and $(\bx-\bmu)'\bSig^{-1}(\bx-\bmu)=|\bL^{-1}(\bx-\bmu)|^2$, it
+(Remark~\emph{Assumed facts}) and $(\bx-\bmu)'\bSig^{-1}(\bx-\bmu)=|\bL^{-1}(\bx-\bmu)|^2$ (as $\bSig^{-1}=(\bL\bL')^{-1}=(\bL^{-1})'\bL^{-1}$), it
 suffices to prove, for every $d$, every $\bmu$ and every lower triangular $\bL$ with positive
 diagonal: $\bmu+\bL W$ has the density $q(\bx)=\prod_{j\leqslant d}L_{jj}^{-1}\phi(z_j)$,
 $\mathbf z=\bL^{-1}(\bx-\bmu)$, with $\phi$ the standard normal density; $q$ is continuous,
@@ -5339,7 +5369,7 @@ $\bz'\bA\bz\sim\chi^2_r$ with $r=\rank(\bA)=\tr(\bA)$.
 
 \begin{proof}
 By Theorem~\ref{thm:spectral} write $\bA=\bP\bLam\bP'$ with $\bP$ orthogonal; by
-Lemma~\ref{lem:idempotent} the diagonal of $\bLam$ carries $r$ ones and $n-r$ zeros, where
+Lemma~\ref{lem:idempotent} the diagonal entries of $\bLam$ lie in $\{0,1\}$, and their sum is $\tr(\bLam)=\tr(\bLam\bP'\bP)=\tr(\bP\bLam\bP')=\tr(\bA)$ (Proposition~\ref{prop:trace}\ref{tr:ii}); so the diagonal of $\bLam$ carries $r$ ones and $n-r$ zeros, where
 $r=\rank(\bA)=\tr(\bA)$; let $J$ be the set of the $r$ indices $j$ with $\lambda_j=1$. Put
 $\bw=\bP'\bz$, which is $N(\bzero,\bP'\bI\bP)=N(\bzero,\bI_n)$ by
 Theorem~\ref{thm:mvn-linear}.
@@ -5417,7 +5447,7 @@ $f_k(x)=\inf_y\{f(y)\wedge k + k|x-y|\}$ (Lemma~\ref{lem:lsc-approx}). For each 
 \[
 \int f_k\,\dd\mu = \lim_n\int f_k\,\dd\mu_n \leqslant \liminf_n\int f\,\dd\mu_n
 \]
-since $f_k\leqslant f$; letting $k\to\infty$ and using monotone convergence (Theorem~\ref{thm:mct}) on the left
+since $f_k\leqslant f$ ($f$ is Borel, as the pointwise limit of the continuous $f_k$, by Lemma~\ref{lem:meas-criteria}(iii) and Proposition~\ref{prop:meas-closure}(ii), and its integrals exist, $f^-$ being bounded); letting $k\to\infty$ and using monotone convergence (Theorem~\ref{thm:mct}) on the left
 gives~\ref{pm:b}. (Monotone convergence is applied to $f_k+c\geqslant0$ with
 $c=\max(0,-\inf f)$, as $f_k\geqslant\inf f\wedge k$ by Lemma~\ref{lem:lsc-approx}; then $c$ is
 subtracted, using $\int(f+c)\,\dd\mu=\int f\,\dd\mu+c$, which follows from
@@ -5522,7 +5552,7 @@ $\expc[(f\circ g)(X_n)]\to\expc[(f\circ g)(X)]$ by Theorem~\ref{thm:change-var}.
 
 \textbf{In probability.} Suppose $X_n\convp X$. By Lemma~\ref{lem:as-subseq} every
 subsequence has a further subsequence with $X_{n_k}\to X$ almost surely; on the event
-$\{X\notin D_g\}$, of probability one, $g(X_{n_k})\to g(X)$ by continuity of $g$ at $X$.
+$\{X\notin D_g\}\cap\{X_{n_k}\to X\}$, of probability one by Proposition~\ref{prop:null}(vi), $g(X_{n_k})\to g(X)$ by continuity of $g$ at $X$.
 Hence $g(X_{n_k})\convp g(X)$ along that sub-subsequence by
 Proposition~\ref{prop:hierarchy}. Now fix $\varepsilon>0$ and put
 $a_n=\prb\{|g(X_n)-g(X)|>\varepsilon\}$. If $a_n\not\to0$, some subsequence has
@@ -5535,6 +5565,35 @@ $\varepsilon$: the whole sequence converges in probability.
 The measurable version is stated because the natural statement of Slutsky's theorem needs
 a map that is continuous only at the relevant limit.
 \end{remark}
+
+\begin{lemma}[Coordinatewise convergence in probability]\label{lem:convp-coord}
+Let $X,X_1,X_2,\ldots$ be random vectors in $\Real^d$, with coordinates $X^{(i)}$ and $X_n^{(i)}$,
+$i=1,\ldots,d$.
+\begin{enumerate}[label=\textup{(\roman*)}]
+\item\label{cc:i}  $X_n\convp X$ if and only if $X_n^{(i)}\convp X^{(i)}$ for every $i$.
+\item\label{cc:ii} If $X_n^{(i)}\convp X^{(i)}$ for every $i$ and $g$ is as in Theorem~\ref{thm:cmt}, then
+      $g(X_n)\convp g(X)$. In particular, if $X_n^{(i)}\convp c_i$, a constant, for every $i$, and
+      $g:\Real^d\to\Real^m$ is measurable and continuous at $c=(c_1,\ldots,c_d)$, then
+      $g(X_n)\convp g(c)$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+\ref{cc:i} Let $x=(x_1,\ldots,x_d)\in\Real^d$. Then $|x_i|\leqslant|x|$, as $|x|^2=\sum_jx_j^2\geqslant x_i^2$;
+and $|x|\leqslant\sum_j|x_j|$, as $(\sum_j|x_j|)^2=\sum_jx_j^2+\sum_{j\neq l}|x_j|\,|x_l|\geqslant|x|^2$.
+Fix $\varepsilon>0$ and put $\Delta_n=X_n-X$, with coordinates $\Delta_n^{(i)}=X_n^{(i)}-X^{(i)}$. If
+$X_n\convp X$, then $\{|\Delta_n^{(i)}|>\varepsilon\}\subseteq\{|\Delta_n|>\varepsilon\}$, so
+$\prb\{|\Delta_n^{(i)}|>\varepsilon\}\leqslant\prb\{|\Delta_n|>\varepsilon\}\to0$ by
+Proposition~\ref{prop:measure}(ii). Conversely, if $|\Delta_n|>\varepsilon$ then
+$\sum_i|\Delta_n^{(i)}|>\varepsilon$, so $|\Delta_n^{(i)}|>\varepsilon/d$ for some $i$ (otherwise the sum is at
+most $d\cdot\varepsilon/d$). Hence, by Proposition~\ref{prop:measure}(ii) and (iii) (with empty sets after
+the $d$th), $\prb\{|\Delta_n|>\varepsilon\}\leqslant\sum_{i=1}^d\prb\{|\Delta_n^{(i)}|>\varepsilon/d\}$, a sum
+of $d$ terms each tending to $0$.
+
+\ref{cc:ii} By \ref{cc:i}, $X_n\convp X$, and Theorem~\ref{thm:cmt}, in its version with $\convp$, gives
+$g(X_n)\convp g(X)$. For the particular case take for $X$ the constant vector $c$: as $g$ is continuous at
+$c$, $c\notin D_g$, so $\prb\{X\in D_g\}=0$.
+\end{proof}
 
 \begin{theorem}[Uniform integrability and convergence of means]\label{thm:ui-means}
 Let $Y,Y_1,Y_2,\ldots$ be real random variables with $Y_n\convd Y$, and let $(Y_n)$ be
@@ -5610,13 +5669,13 @@ q(r)\leqslant\liminf_kQ_{n_k}(u)\leqslant\limsup_kQ_{n_k}(u)\leqslant q(r')\leqs
 As $r\uparrow u$, $q(r)\to Q(u)$ by the definition of $Q$ and monotonicity; as
 $r''\downarrow u$, $Q(r'')\to Q(u)$ by continuity. Hence $Q_{n_k}(u)\to Q(u)$.
 
-\textbf{Step 4: the limit.} At each discontinuity $u$ of $Q$ the interval
+\textbf{Step 4: the limit.} As $Q$ is nondecreasing, for $u\in(0,1)$, $\lim_{v\uparrow u}Q(v)=\sup_{v<u}Q(v)\leqslant Q(u)\leqslant\inf_{v>u}Q(v)=\lim_{v\downarrow u}Q(v)$ (as in Theorem~\ref{thm:monotone-seq}), and if the two limits were equal $Q$ would be continuous at $u$. So at each discontinuity $u$ of $Q$ the interval
 $(\lim_{v\uparrow u}Q(v),\lim_{v\downarrow u}Q(v))$ is non-empty, and these intervals are
-disjoint for different $u$; choosing a rational in each shows that there are countably many
+disjoint for different $u$ (for $u<u'$ and $u<v<u'$, $\lim_{w\downarrow u}Q(w)\leqslant Q(v)\leqslant\lim_{w\uparrow u'}Q(w)$); choosing a rational in each shows that there are countably many
 discontinuities. A countable set is Lebesgue-null, as each point $u$ has
 $\lambda(\{u\})\leqslant\lambda((u-1/j,u])=1/j$ for every $j$
 (Proposition~\ref{prop:measure}(ii),(iii)); so
-$Q_{n_k}(U)\to Q(U)$ almost surely. Let $\mu$ be the law of $Q(U)$, a probability on
+$Q_{n_k}(U)\to Q(U)$ almost surely. Let $\mu$ be the law of $Q(U)$ (a random variable, each $\{Q\leqslant x\}$ being an interval as $Q$ is nondecreasing, as in Step 1), a probability on
 $[a,b]$. For continuous $h$ on $[a,b]$, bounded by Theorem~\ref{thm:unif-cont},
 $h(Q_{n_k}(U))\to h(Q(U))$ a.s., and Theorems~\ref{thm:dct} and~\ref{thm:change-var} give
 $\int h\,\dd\mu_{n_k}=\expc h(Q_{n_k}(U))\to\expc h(Q(U))=\int h\,\dd\mu$.
@@ -5665,7 +5724,7 @@ characteristic functions converge to that of $(X,c)$.
 
 \textbf{\ref{sl:ii}} is Theorem~\ref{thm:cmt} applied to $h$ and the pair
 from~\ref{sl:i}, and \textbf{\ref{sl:iii}} consists of three instances: $h(x,y)=x+y$,
-$h(x,y)=yx$, and $h(x,y)=x/y$ for $y\neq0$, $h(x,0)=0$, the last measurable and
+$h(x,y)=yx$, and $h(x,y)=x/y$ for $y\neq0$, $h(x,0)=0$, the last measurable, as the pointwise limit of the continuous maps $(x,y)\mapsto xy/(y^2+1/k)$ as $k\to\infty$ (Lemma~\ref{lem:meas-criteria}(iii),(iv) and Proposition~\ref{prop:meas-closure}(ii), coordinatewise), and
 continuous at every $(x,y)$ with $y\neq0$ and
 so covered by the measurable version of Theorem~\ref{thm:cmt}, the limit $(X,c)$ having
 $c\neq0$ with probability one.
@@ -5737,11 +5796,11 @@ $\nu\geqslant1$, and $c_\nu\to z$ as $\nu\to\infty$.
 Let $T_\nu=Z/\sqrt{V/\nu}$ with $Z$ standard normal and $V\sim\chi^2_\nu$ independent
 (Definition~\ref{def:chisq-t-F}), and let $\Phi$ and $\phi$ be the standard normal
 distribution function and density. For $x\geqslant0$ and $w>0$ put
-$g_x(w)=\prb\{|Z|>x\sqrt w\}=2\{1-\Phi(x\sqrt w)\}$. By independence and Fubini's
+$g_x(w)=\prb\{|Z|>x\sqrt w\}=2\{1-\Phi(x\sqrt w)\}$, as $\prb\{Z<-y\}=\prb\{-Z>y\}=\prb\{Z>y\}$ for $y\geqslant0$ ($-Z$ has the density $\phi(-x)=\phi(x)$ by Remark~\emph{Assumed facts}(e)). By independence and Fubini's
 theorem (Theorem~\ref{thm:fubini}), with Theorem~\ref{thm:change-var}, $\prb\{|T_\nu|>x\}=\prb\{|Z|>x\sqrt{V/\nu}\}=\expc[g_x(V/\nu)]$, where
 $V>0$ with probability one (as $\{V=0\}=\{Z_1=\cdots=Z_\nu=0\}$ and $\prb\{Z_1=0\}=0$). As
 $x$ increases, $g_x(w)$ decreases strictly and continuously from $1$ to $0$ for each $w>0$,
-$\Phi$ being continuous and strictly increasing. So for $x<x'$, $g_x(V/\nu)-g_{x'}(V/\nu)>0$
+$\Phi$ being continuous (each point $y$ has $\prb\{Z=y\}=\int_{\{y\}}\phi\,\dd x=0$ by Proposition~\ref{prop:null}(ii), $\{y\}$ being Lebesgue-null, so Proposition~\ref{prop:measure}(iv),(v) give equal one-sided limits) and strictly increasing ($\Phi(b)-\Phi(a)=\int_{(a,b]}\phi\,\dd x>0$ for $a<b$ by Proposition~\ref{prop:null}(iv), as $\phi>0$), with $\Phi(0)=\tfrac12$ by the symmetry just used and $\Phi(y)\to1$ as $y\to\infty$ by Proposition~\ref{prop:measure}(iv). So for $x<x'$, $g_x(V/\nu)-g_{x'}(V/\nu)>0$
 almost surely, and its expectation is positive by Proposition~\ref{prop:null}(iv): the map
 $x\mapsto\prb\{|T_\nu|>x\}$ is strictly decreasing. For $x_k\to x$ (or $x_k\to\infty$),
 $g_{x_k}(V/\nu)\to g_x(V/\nu)$ (or $\to0$) almost surely, with dominating constant $1$, so by
@@ -5797,6 +5856,7 @@ A \emph{triangular array} is a doubly indexed collection $\{\xi_{nj} : 1\leqslan
 k_n\}$ of random variables, independent within each row $n$. Nothing is assumed across
 rows, and the row entries need not be identically distributed.
 
+\needspace{0.35\textheight}
 \begin{theorem}[Lindeberg--Feller]\label{thm:LF}
 Let $\{\xi_{nj}\}$ be a triangular array with $\expc[\xi_{nj}]=0$ and
 $\sum_j\var(\xi_{nj})\to1$. If the \emph{Lindeberg condition}
@@ -5883,7 +5943,7 @@ For the second, bound $1\wedge|\zeta|\leqslant|\zeta|$ and use the third absolut
 a centred Gaussian, $\expc|\zeta_{nj}|^3 = c_{nj}^{3/2}\expc|Z|^3$ with $Z$ standard normal
 (by Step~2, $\zeta_{nj}=c_{nj}^{1/2}Z_{nj}$, and $\expc|Z_{nj}|^3=\int|z|^3\phi(z)\,\dd z=\expc|Z|^3$
 by Lemma~\ref{lem:density-int}), where
-$\expc|Z|^3\leqslant\expc[1+Z^4]=4$ by Lemma~\ref{lem:fourth}:
+$\expc|Z|^3\leqslant\expc[1+Z^4]=4$ by Lemma~\ref{lem:fourth}, as $|z|^3\leqslant1$ for $|z|\leqslant1$ and $|z|^3\leqslant z^4$ otherwise:
 \[
 \sum_j\expc\bigl[\zeta_{nj}^2(1\wedge|\zeta_{nj}|)\bigr]
 \leqslant \expc|Z|^3\sum_j c_{nj}^{3/2}
@@ -5958,9 +6018,9 @@ completes the proof.
 The condition $n^{-1}\max_i|\bz_i|^2\to0$ says no single observation dominates the design.
 In regression terms it is implied by $\max_i h_{ii}\to0$, where $\bZ$ has rows $\bz_i'$
 and $h_{ii}=\bz_i'(\bZ'\bZ)^{-1}\bz_i$: by Corollary~\ref{cor:rayleigh} applied to
-$(\bZ'\bZ)^{-1}$, $h_{ii}\geqslant|\bz_i|^2/\lambda_{\max}(\bZ'\bZ)$, and
+$(\bZ'\bZ)^{-1}$, whose eigenvalues are the reciprocals of those of $\bZ'\bZ$ ($\bZ'\bZ\bv=c\bv$ if and only if $(\bZ'\bZ)^{-1}\bv=c^{-1}\bv$), $h_{ii}\geqslant|\bz_i|^2/\lambda_{\max}(\bZ'\bZ)$, and
 $\lambda_{\max}(\bZ'\bZ)/n\to\lambda_{\max}(\bQ)$ because, as in the proof of
-Lemma~\ref{lem:inv-limit}, $|\bv'(n^{-1}\bZ'\bZ-\bQ)\bv|\to0$ uniformly over $|\bv|=1$; so
+Lemma~\ref{lem:inv-limit}, $|\bv'(n^{-1}\bZ'\bZ-\bQ)\bv|\to0$ uniformly over $|\bv|=1$, and by Corollary~\ref{cor:rayleigh} the maxima over $|\bv|=1$ of $\bv'(n^{-1}\bZ'\bZ)\bv$ and $\bv'\bQ\bv$ differ by at most $\sup_{|\bv|=1}|\bv'(n^{-1}\bZ'\bZ-\bQ)\bv|$; so
 $n^{-1}\max_i|\bz_i|^2\leqslant\max_ih_{ii}\,\lambda_{\max}(\bZ'\bZ)/n\to0$. Without it one observation can carry a non-vanishing share of the sum, the Lindeberg
 condition fails, and the limit, if there is one, need not be normal.
 \end{remark}
@@ -6264,7 +6324,7 @@ orthogonal and
 \expc\Bigl[\Bigl(\sum_{M<j\leqslant N}c_j\varepsilon_{t-j}\Bigr)^2\Bigr]
 =\tau^2\sum_{M<j\leqslant N}c_j^2 .
 \]
-Thus the series has an $L^2$ limit and that limit lies in $\calL_t$.
+Thus the series has an $L^2$ limit (Theorem~\ref{thm:L2-complete}), which lies in $\calL_t$, as the partial sums do and $\calL_t$ is closed, and its second moment is $\tau^2\sum_{j\geqslant0}c_j^2$, the limit of those of the partial sums (the norm $(\expc[\,\cdot\,^2])^{1/2}$ is continuous along $L^2$ limits by the triangle inequality of Lemma~\ref{lem:minkowski}).
 
 \begin{lemma}[Innovation orthogonality]\label{lem:innovation}
 Let $v\in\calL_{t-1}$ and put $X=v\,\varepsilon_t$. Then $X\in\calL_t$ and
@@ -7344,6 +7404,7 @@ $n\geqslant0$ and to $n<0$, gives the absolute and uniform convergence; multiply
 $e^{-ik\theta}$ preserves it. Theorem~\ref{thm:ca-unif}(iii) allows term-by-term integration,
 and $\int_0^{2\pi}e^{i(n-k)\theta}\,\dd\theta=2\pi\indc\{n=k\}$, because for $n\neq k$ the
 function $e^{i(n-k)\theta}/\{i(n-k)\}$ is a primitive taking equal values at $0$ and $2\pi$.
+For the last claim, at $z=c+se^{i\theta}$ one has $(z-c)^n=s^ne^{in\theta}$, so two such series that agree on the circle have the same $g$, and the formula gives $b_ks^k=b'_ks^k$, hence $b_k=b'_k$, for every $k$.
 \end{proof}
 
 \needspace{0.38\textheight}
@@ -7670,7 +7731,10 @@ $\bG$ is the limiting curvature of the criterion and $\bF$ the limiting variance
 gradient. When $\ell_n$ is the log-likelihood of a correctly specified model satisfying the
 domination hypotheses of Lemma~\ref{lem:score}, and
 $n^{-1}\bH_n(\btheta_0)-\expc[n^{-1}\bH_n(\btheta_0)]\convp\bzero$, the two agree: the
-information equality of Lemma~\ref{lem:score} gives $\bF_n=\expc[n^{-1}\bH_n(\btheta_0)]$, so
+information equality of Lemma~\ref{lem:score} gives $\bF_n=\expc[n^{-1}\bH_n(\btheta_0)]$. So the non-random
+$\bF_n=n^{-1}\bH_n(\btheta_0)-\{n^{-1}\bH_n(\btheta_0)-\bF_n\}$ converges in probability to $\bG$
+(Theorem~\ref{thm:slutsky}\ref{sl:iii} and Proposition~\ref{prop:const}), hence converges to $\bG$,
+each event $\{|\bF_n-\bG|>\varepsilon\}$ (entries listed as a vector) having probability $0$ or $1$; thus
 $\bG=\lim_n\bF_n=\bF$, and~\ref{mle:iv} applies. When only
 the mean is correctly specified they need not, and~\ref{mle:iii} leaves the \emph{sandwich} $\bG^{-1}\bF\bG^{-1}$.
 \end{remark}
@@ -7836,7 +7900,9 @@ $\bZ_n'\bM_n\bZ_n$ with $\bM_n=2\bG_n^{-1}-(\bG_n^{-1})'\bK_n\bG_n^{-1}-\bG^{-1}
 $\bM_n\convp\bzero$ since $\bG_n^{-1}\convp\bG^{-1}$, $(\bG_n^{-1})'\convp\bG^{-1}$ ($\bG$ is
 symmetric) and $\bK_n\convp\bG$, by Theorem~\ref{thm:cmt}; Slutsky and the continuous mapping theorem give
 $\bZ_n'\bM_n\bZ_n\convd Z'\bzero Z=0$, which is convergence in probability by
-Proposition~\ref{prop:const}.
+Proposition~\ref{prop:const}. As the display holds on $C_n\cap D_n$, for $\varepsilon>0$,
+$\prb\{|2\{\ell_n(\hat\btheta_n)-\ell_n(\btheta_0)\}-\bZ_n'\bG^{-1}\bZ_n|>\varepsilon\}\leqslant\prb\{|\bZ_n'\bM_n\bZ_n|>\varepsilon\}+\prb\{(C_n\cap D_n)^c\}$,
+whose $\limsup$ is at most $2\eta$, and $\eta$ is arbitrary.
 \end{proof}
 
 \begin{corollary}[Wald]\label{cor:wald}
@@ -8456,6 +8522,7 @@ $\var(\bG\by)-\var(\bG_0\by)=\sigma^2\bD\bD'$ is positive semi-definite: every l
 combination $\bc'\bG\by$ has variance at least that of $\bc'\bG_0\by$.
 \end{solution}
 
+\needspace{0.4\textheight}
 \begin{exercise}[Abadir--Magnus, exercise 12.49]\label{ex:am-12-49}
 \emph{(Ky Fan.)} Let $\bA\in\Real^{n\times n}$ be symmetric with eigenvalues
 $\lambda_1\geqslant\cdots\geqslant\lambda_n$, and let $1\leqslant r\leqslant n$.
@@ -8502,6 +8569,7 @@ eigenvalues in decreasing order are $-\lambda_n\geqslant\cdots\geqslant-\lambda_
 components capture the largest possible total variance.
 \end{solution}
 
+\needspace{0.2\textheight}
 \begin{exercise}[Abadir--Magnus, exercise 12.16]\label{ex:am-12-16}
 Let $\bA,\bB\in\Real^{n\times n}$ be positive definite. Show that $\bA-\bB$ is positive
 definite if and only if $\bB^{-1}-\bA^{-1}$ is, and that the same holds with
@@ -8570,7 +8638,7 @@ For $n\geqslant2$ and real $t$ let $\bR=(1-t)\bI_n+t\bone\bone'$, the equicorrel
 % source solution: ma_08 exer:8.74 (determinant part omitted; Sherman--Morrison check added)
 \begin{solution}
 (a) Let $\mathbf{J}=n^{-1}\bone\bone'$. It is symmetric and idempotent ($\bone'\bone=n$), so is
-$\bI-\mathbf{J}$, and $\mathbf{J}(\bI-\mathbf{J})=\bzero$. Since $t\bone\bone'=nt\mathbf{J}$,
+$\bI-\mathbf{J}$, and $\mathbf{J}(\bI-\mathbf{J})=\bzero$. Since $t\bone\bone'=nt\mathbf{J}$ and $\bI=\mathbf{J}+(\bI-\mathbf{J})$,
 \[
 \bR=\alpha_1\mathbf{J}+\alpha_2(\bI-\mathbf{J}),\qquad \alpha_1=1+(n-1)t,\quad \alpha_2=1-t .
 \]
@@ -9339,14 +9407,15 @@ By independence, $\prb\{Z_n>z\}=\prod_{i\leqslant n}\prb\{X_i>z\}=(1-z)^n$ for $
 (a) $Z_n$ decreases in $n$ and is non-negative, so it converges pointwise to some
 $Z_\infty\geqslant0$. For $\varepsilon\in(0,1)$,
 $\prb\{Z_\infty>\varepsilon\}\leqslant\prb\{Z_n>\varepsilon\}=(1-\varepsilon)^n\to0$, so
-$Z_\infty=0$ almost surely.
+$\prb\{Z_\infty>0\}=\lim_k\prb\{Z_\infty>1/k\}=0$ by Proposition~\ref{prop:measure}(iv): $Z_\infty=0$ almost surely.
 
 (b) Let $g_n(t)=(1-t/n)^{n-1}$ for $0\leqslant t\leqslant n$ and $g_n(t)=0$ otherwise. For
 $0\leqslant a\leqslant n$, $\prb\{nZ_n\leqslant a\}=1-(1-a/n)^n=\int_{[0,a]}g_n(t)\,\dd t$ by
 calculus, and both sides equal $0$ for $a<0$ and $1$ for $a>n$. The half-lines
 $(-\infty,a]$ form a $\pi$-system generating $\calB(\Real)$
 (Lemma~\ref{lem:borel-gen}(iii)), so by Corollary~\ref{cor:measure-unique} $nZ_n$ has density
-$g_n$. For $t\geqslant0$, $g_n(t)\to e^{-t}$, as $(n-1)\log(1-t/n)\to-t$; and
+$g_n$. For $t\geqslant0$, $g_n(t)\to e^{-t}$, as $(n-1)\log(1-t/n)\to-t$: for $t>0$ it equals
+$-t\,\frac{n-1}{n}\cdot\frac{\log(1-t/n)}{-t/n}$, whose last factor tends to $1$, the derivative of $\log$ at $1$; and
 $1-x\leqslant e^{-x}$ (as in the solution of Exercise~\ref{ex:ba-3-3}(b)) gives
 $g_n(t)\leqslant e^{-t(n-1)/n}\leqslant e^{-t/2}$ for $n\geqslant2$.
 For $f\in C_b(\Real)$, Theorem~\ref{thm:change-var} and Theorem~\ref{thm:dct}, with

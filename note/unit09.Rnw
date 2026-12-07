@@ -79,13 +79,14 @@ $(x_t,y_t)_{t\leqslant T}$ satisfies $r_T\convp\sign(\mu_x\mu_y)$.
 \end{theorem}
 
 \begin{proof}
-Write $d_t=t-\bar t$, so that $D=\sum_td_t^2=T(T^2-1)/12$ and $D/T^3\to1/12$, and
+Write $d_t=t-\bar t$, so that, with $\bar t=(T+1)/2$ and $\sum_tt^2=T(T+1)(2T+1)/6$,
+$D=\sum_td_t^2=\sum_tt^2-T\bar t^2=T(T+1)\{2(2T+1)-3(T+1)\}/12=T(T^2-1)/12$ and $D/T^3\to1/12$, and
 $x_t-\bar x=\mu_xd_t+(U_t-\bar U)$, $y_t-\bar y=\mu_yd_t+(V_t-\bar V)$.
 
 \textbf{Step 1: the walks are small on the scale $T^{3/2}$.} By independence
-$\expc U_t^2=t\sigma_u^2$, so
+$\expc U_t^2=t\sigma_u^2$, and $\sum_t(U_t-\bar U)^2=\sum_tU_t^2-T\bar U^2\leqslant\sum_tU_t^2$, so
 $\expc T^{-3}\sum_t(U_t-\bar U)^2\leqslant T^{-3}\sum_t\expc U_t^2=\sigma_u^2T(T+1)/(2T^3)\to0$,
-and Markov's inequality gives $A_T=T^{-3}\sum_t(U_t-\bar U)^2\convp0$; likewise
+and the prerequisites' theorem \emph{Markov, Chebyshev} gives $A_T=T^{-3}\sum_t(U_t-\bar U)^2\convp0$; likewise
 $B_T=T^{-3}\sum_t(V_t-\bar V)^2\convp0$.
 
 \textbf{Step 2: the three sums of products.} With $S_{xy}=\sum_t(x_t-\bar x)(y_t-\bar y)$,
@@ -95,12 +96,12 @@ $B_T=T^{-3}\sum_t(V_t-\bar V)^2\convp0$.
 \]
 and by Cauchy--Schwarz the second term is at most $|\mu_x|\sqrt{D/T^3}\sqrt{B_T}$, the third at
 most $|\mu_y|\sqrt{D/T^3}\sqrt{A_T}$ and the fourth at most $\sqrt{A_TB_T}$, all tending to $0$
-in probability. So $S_{xy}/T^3\convp\mu_x\mu_y/12$, and in the same way
+in probability. So $S_{xy}/T^3\convp\mu_x\mu_y/12$ by the prerequisites' lemma
+\emph{coordinatewise convergence in probability}(ii), and in the same way
 $S_{xx}/T^3\convp\mu_x^2/12$ and $S_{yy}/T^3\convp\mu_y^2/12$.
 
 \textbf{Step 3.} $r_T=S_{xy}/\sqrt{S_{xx}S_{yy}}$ is a continuous function of the three
-ratios where the last two are positive, so the continuous mapping theorem of the
-prerequisites gives $r_T\convp(\mu_x\mu_y/12)/(|\mu_x\mu_y|/12)$.
+ratios where the last two are positive, so the same lemma gives $r_T\convp(\mu_x\mu_y/12)/(|\mu_x\mu_y|/12)$.
 \end{proof}
 
 \begin{example}[Spurious regression; FREES §7.1, Figure 7.1]\label{ex:spurious}
@@ -142,7 +143,7 @@ $h_t=1/T+3(T-1)/\{T(T+1)\}$, and smallest at the centre.
 \end{proposition}
 
 \begin{proof}
-Unit 2's leverage of a simple regression with explanatory variable $x_t=t$ is
+The leverage of a simple regression with explanatory variable $x_t=t$ (Unit 2's theorem \emph{properties of leverage}(iii)) is
 $1/T+(t-\bar t)^2/\sum_s(s-\bar t)^2$, and $\sum_s(s-\bar t)^2=\sum_ss^2-T\bar t^2
 =T(T+1)(2T+1)/6-T(T+1)^2/4=T(T^2-1)/12$. The leverage increases in $|t-\bar t|$, which is
 largest, $(T-1)/2$, at the ends, where $(T-1)^2/4$ divided by $D$ is $3(T-1)/\{T(T+1)\}$.
@@ -168,13 +169,13 @@ hk$DATE[c(1, 502)]
 The estimates, the $t$-statistics ($8531.9$, $-44.0$, $51.2$), $s_y=0.0183$, $s=0.0068$
 and the forecast $7.8208$ at $t=503$ are FREES's (FREES truncates $b_1=-3.6891\times10^{-4}$ to
 $-3.68\times10^{-4}$). Its $R^2=92.9\%$ is not: from its own
-$s$ and $s_y$, $R^2=1-(s/s_y)^2(T-3)/(T-1)=0.862$, which \texttt{lm} confirms. The file runs
+$s$ and $s_y$, $R^2=1-(s/s_y)^2(T-3)/(T-1)=0.862$ (Unit 2's definition \emph{$R^2$ and adjusted $R^2$}, $k=2$), which \texttt{lm} confirms. The file runs
 from 1 April 2005 to 30 March 2007, not to 31 May 2007 as FREES states, which is why FREES
 dates $t=503$ in April 2007.
 \end{example}
 
 \begin{figure}[H]\centering
-<<hk-fig, echo=FALSE, fig.width=6.4, fig.height=2.2, out.width="0.72\\linewidth">>=
+<<hk-fig, echo=FALSE, fig.width=6.4, fig.height=1.7, out.width="0.72\\linewidth">>=
 op <- par(mfrow = c(1, 2), mar = c(3.4, 3.8, 1.4, 0.6), mgp = c(2.1, 0.6, 0), cex = 0.8)
 plot(hk$t, hk$EXHKUS, type = "l", xlab = "t (trading day)", ylab = "HK$ per US$",
      main = "series and quadratic trend", ylim = range(hk$EXHKUS, fitted(mhk)))
@@ -204,10 +205,10 @@ the $\hat\alpha_j$ are the season means of $y_t-\hat\beta_1t$.
 \end{proposition}
 
 \begin{proof}
-The indicator columns are orthogonal, with $\bX'\bX=\diag(n_1,\ldots,n_m)$ and $j$th entry
+Each $t$ lies in one season, so the indicator columns are orthogonal, with $\bX'\bX=\diag(n_1,\ldots,n_m)$, $n_j\geqslant1$ the number of observations in season $j$, and $j$th entry
 of $\bX'\bY$ the sum of the season-$j$ observations; so $\hat\alpha_j$ is their mean. With
-the trend, for the fitted $\hat\beta_1$ the normal equations for the $\alpha_j$ are those of
-the indicator regression of $y_t-\hat\beta_1t$.
+the trend, the normal equation for $\alpha_j$, $\sum_{t\in\text{season }j}(y_t-\hat\beta_1t-\hat\alpha_j)=0$,
+makes $\hat\alpha_j$ the season-$j$ mean of $y_t-\hat\beta_1t$.
 \end{proof}
 
 \begin{example}[Prescription drug costs; FREES §7.2, with the data of FREES §9.3]\label{ex:rx-season}
@@ -295,12 +296,12 @@ $(y_{T+l},\bar y,(\bM_0\bY)')'$ is jointly normal and
 $\cov(\bar y,\bM_0\bY)=\sigma^2T^{-1}\mathbf1'\bM_0=\bzero$, while $y_{T+l}$ is independent of
 $\bY$; so $y_{T+l}$, $\bar y$ and $\bM_0\bY$ are independent by the prerequisites' theorem
 \emph{uncorrelated blocks are independent}. Hence $y_{T+l}-\bar y\sim N(0,\sigma^2(1+1/T))$
-is independent of $(T-1)s_y^2/\sigma^2=(\bY-\mu\mathbf1)'\bM_0(\bY-\mu\mathbf1)/\sigma^2$,
+is independent of $(T-1)s_y^2/\sigma^2=(\bY-\mu\mathbf1)'\bM_0(\bY-\mu\mathbf1)/\sigma^2$ (as $\bM_0(\bY-\mu\mathbf1)=\bM_0\bY$ has entries $y_t-\bar y$ and $\bM_0'\bM_0=\bM_0$),
 which is $\chi^2_{T-1}$ by the prerequisites' theorem \emph{chi-square quadratic forms},
-$\bM_0$ being symmetric idempotent of trace $T-1$. The statistic of the theorem is
+$\bM_0$ being symmetric idempotent of trace $T-1$ (Unit 2's definition \emph{centering matrix}). The statistic of the theorem is
 $(y_{T+l}-\bar y)/\{\sigma\sqrt{1+1/T}\}$, standard normal by the prerequisites' corollary
 \emph{standardising a normal variable}, divided by $\sqrt{\{(T-1)s_y^2/\sigma^2\}/(T-1)}$, so it
-is $t_{T-1}$ by the prerequisites' definition of the $t$ law.
+is $t_{T-1}$ by the prerequisites' definition \emph{the $\chi^2$, $t$ and $F$ laws}.
 \end{proof}
 
 \begin{remark}[FREES §7.3]
@@ -327,7 +328,7 @@ The random walk is not stationary when $\sigma_c^2>0$, its variance growing with
 \begin{proof}
 Linearity of expectation gives the mean; the $c_j$ are independent, so
 $\var y_t=\sum_{j\leqslant t}\var c_j$ and, for $s\leqslant t$,
-$\cov(y_s,y_t)=\var(c_1+\cdots+c_s)=s\sigma_c^2$. A constant variance would need
+$\cov(y_s,y_t)=\var(c_1+\cdots+c_s)=s\sigma_c^2$, as $y_t-y_s=c_{s+1}+\cdots+c_t$ is independent of $y_s$. A constant variance would need
 $t\sigma_c^2=\sigma_c^2$ for every $t$.
 \end{proof}
 
@@ -370,11 +371,11 @@ $c$'s are independent of $\bar c$, so its variance is $l\sigma_c^2+l^2\var\bar c
 
 \ref{rf:ii} As in the proof of Theorem~\ref{thm:wn-forecast}, $\sum_jc_{T+j}$, $\bar c$ and
 the deviations $c_i-\bar c$ are independent, so the error is $N(0,l\sigma_c^2(1+l/m))$ and
-independent of $(m-1)s_c^2/\sigma_c^2\sim\chi^2_{m-1}$; divide.
+independent of $(m-1)s_c^2/\sigma_c^2\sim\chi^2_{m-1}$; dividing the standardised error by $\sqrt{s_c^2/\sigma_c^2}$ gives $t_{m-1}$, as there.
 \end{proof}
 
 \begin{example}[Dice, continued; FREES §7.4]\label{ex:dice-forecast}
-FREES reports $y_{50}=93$, so $\bar c=-7/50=-0.14$, and $s_c=2.703$; its forecast of $y_{60}$
+FREES reports $y_{50}=93$, so $\bar c=(y_{50}-y_0)/50=-7/50=-0.14$, and $s_c=2.703$; its forecast of $y_{60}$
 and approximate interval, and the exact interval of Theorem~\ref{thm:rw-forecast}:
 <<dice>>=
 l <- 10; m <- 50; cbar <- -0.14; sc <- 2.703
@@ -442,11 +443,11 @@ $\var\bar u=T^{-2}\sigma^2\sum_{s,t\leqslant T}\min(s,t)$. Counting, for each $k
 $(T-k+1)^2$ pairs with $\min(s,t)\geqslant k$,
 $\sum_{s,t}\min(s,t)=\sum_{k=1}^T(T-k+1)^2=\sum_{j=1}^Tj^2=T(T+1)(2T+1)/6$. So
 $\expc\sum_t(u_t-\bar u)^2=\sigma^2(T+1)\{T/2-(2T+1)/6\}=\sigma^2(T^2-1)/6$. Divide by $T-1$.
-The differences are independent with variance $\sigma^2$, and a sample variance is unbiased.
+The differences are independent with variance $\sigma^2$, and a sample variance is unbiased (Unit 2's theorem \emph{unbiasedness of the mean square error}, $k=0$).
 \end{proof}
 
 \begin{figure}[H]\centering
-<<lfpr-fig, echo=FALSE, fig.width=6.4, fig.height=2.1, out.width="0.72\\linewidth">>=
+<<lfpr-fig, echo=FALSE, fig.width=6.4, fig.height=1.85, out.width="0.72\\linewidth">>=
 op <- par(mfrow = c(1, 2), mar = c(3.4, 3.8, 1.4, 0.6), mgp = c(2.1, 0.6, 0), cex = 0.8)
 cc <- function(x, yr, main) { plot(yr, x, type = "o", pch = 16, cex = 0.5, xlab = "year",
   ylab = "", main = main, ylim = range(x, mean(x) + c(-3, 3) * sd(x)))
@@ -500,7 +501,7 @@ from the proportional change by at most $\mathit{pchange}_t^2/\{2(1-|\mathit{pch
 \end{proposition}
 
 \begin{proof}
-Taylor's theorem of the prerequisites with Lagrange remainder gives
+The prerequisites' theorem \emph{Taylor with Lagrange remainder}, applied to $f(u)=\ln(1+u)$ on $(-1,\infty)$, with $f(0)=0$, $f'(0)=1$ and $f''(u)=-1/(1+u)^2$, gives
 $\ln(1+x)=x-x^2/\{2(1+\xi)^2\}$ for some $\xi$ between $0$ and $x$, and
 $1+\xi\geqslant1-|x|>0$.
 \end{proof}
@@ -528,7 +529,7 @@ $0.158$ (the actual distance is at most $0.053$): a log difference is a proporti
 \end{example}
 
 \begin{figure}[H]\centering
-<<sp-fig, echo=FALSE, fig.width=6.4, fig.height=3.0, out.width="0.72\\linewidth">>=
+<<sp-fig, echo=FALSE, fig.width=6.4, fig.height=2.75, out.width="0.72\\linewidth">>=
 op <- par(mfrow = c(2, 2), mar = c(3.0, 3.4, 1.8, 0.6), mgp = c(1.9, 0.6, 0), cex = 0.7)
 plot(sp$YEAR, sp$SPINDEX, type = "l", xlab = "", ylab = "", main = "index")
 plot(sp$YEAR[-1], x$difference, type = "l", xlab = "", ylab = "", main = "difference")
@@ -627,20 +628,21 @@ and variance $\sigma^2>0$, then $r_k\convp0$ for each fixed $k\geqslant1$.
 \end{proposition}
 
 \begin{proof}
-Write $z_t=y_t-\mu$, so $a_t=z_t-\bar z$. For $k\geqslant1$ the products $z_tz_{t-k}$,
+Write $\mu=\expc y_t$ and $z_t=y_t-\mu$, so $a_t=z_t-\bar z$. For $k\geqslant1$ the products $z_tz_{t-k}$,
 $t=k+1,\ldots,T$, have mean $0$ and are uncorrelated, since
 $\expc[z_tz_{t-k}z_sz_{s-k}]=0$ for $s<t$ ($z_t$ appears once and is independent of the
-rest); each has variance $\sigma^4$, so $T^{-1}\sum_tz_tz_{t-k}\convp0$ by Chebyshev's
-inequality. Likewise $\bar z\convp0$, and $T^{-1}\sum_tz_t^2\convp\sigma^2$ because the
+rest); each has variance $\sigma^4$, so $\var(T^{-1}\sum_tz_tz_{t-k})=(T-k)\sigma^4/T^2\to0$ and
+$T^{-1}\sum_tz_tz_{t-k}\convp0$ by the prerequisites' theorem \emph{Markov, Chebyshev}. Likewise $\bar z\convp0$, and $T^{-1}\sum_tz_t^2\convp\sigma^2$ because the
 $z_t^2$ are independent with finite variance. Expanding,
 \[
 \frac1T\sum_{t>k}a_{t-k}a_t=\frac1T\sum_{t>k}z_{t-k}z_t-\bar z\,\frac1T\sum_{t>k}(z_t+z_{t-k})
 +\frac{T-k}{T}\bar z^2\convp0 ,
 \]
 each average $T^{-1}\sum_{t>k}z_t$, $T^{-1}\sum_{t>k}z_{t-k}$ tending to $0$ in probability by
-Chebyshev's inequality, so the products tend to $0$ by the continuous mapping theorem, and $T^{-1}\sum_ta_t^2=
+Chebyshev's inequality, so the products, and with them the sum, tend to $0$ by the prerequisites' lemma
+\emph{coordinatewise convergence in probability}(ii), and in the same way $T^{-1}\sum_ta_t^2=
 T^{-1}\sum_tz_t^2-\bar z^2\convp\sigma^2$. The ratio converges to $0/\sigma^2$ by the
-continuous mapping theorem.
+same lemma.
 \end{proof}
 
 \begin{example}[Inflation bond index; FREES §8.1, Tables 8.1--8.3]\label{ex:infbond}
@@ -786,7 +788,7 @@ what is $\text{DW}$ approximately?
 the last term is two of the $T$ squares divided by their sum, small for large $T$ when no
 single $a_t^2$ carries a fixed share of the sum (for white noise with $\expc y_t^4<\infty$, for example,
 $T^{-1}\sum_ta_t^2\convp\sigma^2$ by the proof of Proposition~\ref{prop:acf-wn}, while, with $z_t=y_t-\mu$ as
-there, $a_1^2\leqslant2(z_1^2+\bar z^2)$ with $z_1$ of fixed law, so $(a_1^2+a_T^2)/T\convp0$); so $\text{DW}\approx2(1-r_1)$. (b) $\text{DW}\approx1.2$.
+there, $a_t^2\leqslant2(z_t^2+\bar z^2)$ for $t=1,T$, with $z_1$ and $z_T$ of one fixed law, so $(a_1^2+a_T^2)/T\convp0$, and the last term, this divided by $T^{-1}\sum_ta_t^2$, tends to $0$ in probability); so $\text{DW}\approx2(1-r_1)$. (b) $\text{DW}\approx1.2$.
 \end{solution}
 
 \begin{exercise}[FREES exercise 8.6, parts (a), (b)]\label{ex:f8-6}
@@ -833,7 +835,7 @@ the standard error of the nine-step forecast $\hat y_{19}$: (A) $4/3$; (B) $4$; 
 \end{exercise}
 
 \begin{solution}
-The differences are $2,3,5,3,5,2,4,1,2,3$, with mean $3$ and $s_c^2=16/9$, $s_c=4/3$. FREES's
+The differences are $2,3,5,3,5,2,4,1,2,3$, with mean $3$, $\sum_i(c_i-3)^2=16$ and $s_c^2=16/9$, $s_c=4/3$. FREES's
 standard error $s_c\sqrt l=(4/3)\sqrt9=4$ is (B). It omits the uncertainty in $\bar c$: by
 Theorem~\ref{thm:rw-forecast}\ref{rf:i} the estimated standard deviation of the error is
 $s_c\sqrt{l(1+l/m)}=(4/3)\sqrt{9\cdot1.9}=5.51$ with $m=10$, not among the options.

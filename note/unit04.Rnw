@@ -360,7 +360,7 @@ $\bM\mathbf e=\bM^2\bY=\mathbf e$, $\mathbf e'\bv=\mathbf e'\bM\bv$. Hence
 r(\mathbf e,\bv)=\frac{\mathbf e'\bM\bv}{\|\mathbf e\|\,\|\bM_0\bv\|}
 =r(y,v\mid x_1,\ldots,x_k)\,\frac{\|\bM\bv\|}{\|\bM_0\bv\|} ,
 \]
-where $\|\bM\bv\|^2$ and $\|\bM_0\bv\|^2>0$ are the residual and total sums of squares
+where $\|\bM\bv\|^2$ and $\|\bM_0\bv\|^2>0$ ($\bv$ is not a multiple of $\bone$, which lies in $\calC(\bX)$) are the residual and total sums of squares
 of the regression of $\bv$ on $\bX$, whose ratio is $1-R_v^2$ by Unit 2's variance
 decomposition.
 
@@ -528,7 +528,7 @@ true one, a factor below $1$ for $\rho>0$ that tends to $0$ as $n\to\infty$.
 \end{corollary}
 
 \begin{proof}
-$\bSig=\sigma^2\{(1-\rho)\bI_n+\rho\bone\bone'\}$ and $\bX=\bone$, so
+$\bSig=\sigma^2\{(1-\rho)\bI_n+\rho\bone\bone'\}$, positive definite: $\bv'\bSig\bv=\sigma^2\{(1-\rho)\|\bv\|^2+\rho(\bone'\bv)^2\}$ is at least $\sigma^2(1-\rho)\|\bv\|^2$ if $\rho\geqslant0$, and at least $\sigma^2\{1+(n-1)\rho\}\|\bv\|^2$ if $\rho<0$, as $(\bone'\bv)^2\leqslant n\|\bv\|^2$ by the prerequisites' theorem \emph{Cauchy--Schwarz}. With $\bX=\bone$,
 $\var(\bar Y)=n^{-2}\bone'\bSig\bone=n^{-2}\sigma^2\{(1-\rho)n+\rho n^2\}$, as in Unit 1's
 proposition \emph{mean of correlated estimates}. Here $\bM=\bM_0=\bI-\tfrac1n\bone\bone'$
 with $\bM_0\bone=\bzero$ and $\tr(\bM_0)=n-1$, so
@@ -643,9 +643,9 @@ $\tilde\bX_c$ sum to zero, so
 $(\bX\bA)'(\bX\bA)=\diag\bigl(n,\ \tilde\bX_c'\tilde\bX_c\bigr)$. By \Aref{4} and the
 invertibility of $\bA$, $\bX\bA$ has full column rank, so this matrix is invertible and so
 is $\tilde\bX_c'\tilde\bX_c=(n-1)\bS$; being a Gram matrix it is positive
-semi-definite, $\bv'\tilde\bX_c'\tilde\bX_c\bv=\|\tilde\bX_c\bv\|^2$, and an invertible
-positive semi-definite matrix is positive definite. From
-$(\bX\bA)'(\bX\bA)=\bA'\bX'\bX\bA$,
+semi-definite, $\bv'\tilde\bX_c'\tilde\bX_c\bv=\|\tilde\bX_c\bv\|^2$, and it is positive
+definite: if this is $0$ then $\tilde\bX_c\bv=\bzero$, so $\tilde\bX_c'\tilde\bX_c\bv=\bzero$ and $\bv=\bzero$ by invertibility. Inverting both sides of
+$(\bX\bA)'(\bX\bA)=\bA'\bX'\bX\bA$, then multiplying by $\bA$ on the left and by $\bA'$ on the right,
 \[
 (\bX'\bX)^{-1}=\bA\,\diag\bigl(1/n,\ (\tilde\bX_c'\tilde\bX_c)^{-1}\bigr)\bA' .
 \]
@@ -663,7 +663,7 @@ $h_{ii}=1/n+(x_i-\bar x)^2/\sum_j(x_j-\bar x)^2$. The distance $\Delta_i$ weighs
 explanatory variables jointly, so a point can be ordinary in each variable and unusual
 in the design: for two variables with unit variances and correlation $r$, the point one
 standard deviation above the mean in the first and one below in the second has
-$\Delta^2=(1,-1)\bS^{-1}(1,-1)'=2(1+r)/(1-r^2)=2/(1-r)$, which is $20$ at $r=0.9$ (FREES
+$\Delta^2=(1,-1)\bS^{-1}(1,-1)'=2(1+r)/(1-r^2)=2/(1-r)$ ($\bS^{-1}$ has diagonal entries $1/(1-r^2)$ and off-diagonal entries $-r/(1-r^2)$), which is $20$ at $r=0.9$ (FREES
 Figure 5.4, ISLR Figure 3.13).
 \end{remark}
 
@@ -912,7 +912,7 @@ For $k=2$, with $s_1,s_2$ the standard deviations of $x_1,x_2$ and $r=r_{12}$,
 \tilde\bX_c'\tilde\bX_c=(n-1)\begin{pmatrix}s_1^2&rs_1s_2\\rs_1s_2&s_2^2\end{pmatrix},\qquad
 \bC=\frac{1}{(n-1)s_1^2s_2^2(1-r^2)}\begin{pmatrix}s_2^2&-rs_1s_2\\-rs_1s_2&s_1^2\end{pmatrix},
 \]
-$|r|<1$ by \Aref{4}. By Unit 2's theorem \emph{variance--covariance matrix},
+$|r|<1$: $|r|\leqslant1$ by Unit 2's proposition \emph{bounds and invariance}, and $\det(\tilde\bX_c'\tilde\bX_c)=(n-1)^2s_1^2s_2^2(1-r^2)\neq0$ by Proposition~\ref{prop:mahal}. By Unit 2's theorem \emph{variance--covariance matrix},
 $\cor(\hat\beta_1,\hat\beta_2)=C_{12}/\sqrt{C_{11}C_{22}}=-rs_1s_2/(s_1s_2)=-r$.
 \end{proof}
 
@@ -956,7 +956,7 @@ The three terms are mutually orthogonal: $\mathbf e\perp\calC(\bX)$, and
 $\bone'\tilde\bX_c=\bzero'$. By the prerequisites' Pythagoras theorem the squared length
 is $\SSE+n(\hat\alpha-\alpha)^2+(\hat\bb_s-\bb_s)'\tilde\bX_c'\tilde\bX_c(\hat\bb_s-\bb_s)$,
 minimised over $\alpha$ at $\alpha=\hat\alpha$. By the prerequisites' spectral theorem,
-$\tilde\bX_c'\tilde\bX_c=\bP\bLam\bP'$ with $\bP$ orthogonal; in the coordinates
+$\tilde\bX_c'\tilde\bX_c=\bP\bLam\bP'$ with $\bP$ orthogonal, and each $\lambda_j=\bp_j'\tilde\bX_c'\tilde\bX_c\bp_j>0$, $\bp_j$ the $j$-th column of $\bP$, the matrix being positive definite (Proposition~\ref{prop:mahal}); in the coordinates
 $\bw=\bP'(\bb_s-\hat\bb_s)$ the contour at level $\SSE+c$ is
 $\sum_j\lambda_jw_j^2=c$, with semi-axes $\sqrt{c/\lambda_j}$ along the columns of $\bP$.
 For $k=2$ unit-variance variables,
@@ -1203,7 +1203,7 @@ R^2=\frac{r_{y1}^2+r_{y2}^2-2r_{y1}r_{y2}r_{12}}{1-r_{12}^2} .
 By~\eqref{eq:H-split},
 $\SSR=\|(\bH-\tfrac1n\bone\bone')\bY\|^2=\bY'\tilde\bX_c(\tilde\bX_c'\tilde\bX_c)^{-1}\tilde\bX_c'\bY$.
 With $\bD=\diag(s_{x_1},\ldots,s_{x_k})$ and $s_y$ the standard deviation of $y$,
-$\tilde\bX_c'\bY=(n-1)s_y\bD\br_y$ and $\tilde\bX_c'\tilde\bX_c=(n-1)\bD\bR_{xx}\bD$, so
+$\tilde\bX_c'\bY=(n-1)s_y\bD\br_y$ and $\tilde\bX_c'\tilde\bX_c=(n-1)\bD\bR_{xx}\bD$; here $s_{x_j}>0$, as a constant $x_j$ would make $\bx_j$ a multiple of $\bone$ against \Aref{4}, so $\bR_{xx}=\bD^{-1}\tilde\bX_c'\tilde\bX_c\bD^{-1}/(n-1)$ is invertible by Proposition~\ref{prop:mahal}, and
 $\SSR=(n-1)s_y^2\br_y'\bR_{xx}^{-1}\br_y$; divide by $\SST=(n-1)s_y^2>0$. For $k=2$,
 $\bR_{xx}^{-1}=(1-r_{12}^2)^{-1}\begin{pmatrix}1&-r_{12}\\-r_{12}&1\end{pmatrix}$.
 \end{proof}
@@ -1363,7 +1363,7 @@ $e_i^2-\varepsilon_i^2=(\bx_i'\bdelta)^2-2\varepsilon_i\bx_i'\bdelta$. The sum i
 $\bT_1-2\bT_2$ with $\bT_1=n^{-1/2}\sum_i\ba_{ni}(\bx_i'\bdelta)^2$ and
 $\bT_2=n^{-1/2}\sum_i\ba_{ni}\varepsilon_i\bx_i'\bdelta$.
 
-\textbf{Step 1: $\bT_1$.} $\|\bT_1\|\leqslant An^{-1/2}\sum_i(\bx_i'\bdelta)^2
+\textbf{Step 1: $\bT_1$.} By the triangle inequality and $\|\ba_{ni}\|\leqslant A$, $\|\bT_1\|\leqslant An^{-1/2}\sum_i(\bx_i'\bdelta)^2
 =An^{-1/2}\|\bX\bdelta\|^2=An^{-1/2}\be'\bH\be$, since $\bX\bdelta=\bH\be$. By the
 prerequisites' lemma \emph{expectation of a quadratic form},
 $\expc[\be'\bH\be]=\sum_ih_{ii}\sigma_i^2\leqslant C\tr(\bH)=C(k+1)$. So
@@ -1410,7 +1410,7 @@ $\tilde\bZ=\bZ-\bone\bar\bz_n'$, whose columns sum to zero.
 \textbf{Step 1: a central limit theorem.} The $g_i$ are independent and identically
 distributed with mean $0$ and variance $\kappa>0$, and
 $\sup_i\expc[g_i^2;|g_i|>a]=\expc[g_1^2;|g_1|>a]\to0$ as $a\to\infty$ by dominated
-convergence. The vectors $\bw_i=(1,\bz_i')'$ satisfy $n^{-1}\sum_i\bw_i\bw_i'=
+convergence: the integrand $g_1^2\indc\{|g_1|>a\}$ tends to $0$ pointwise and is at most $g_1^2$, which is integrable. The vectors $\bw_i=(1,\bz_i')'$ satisfy $n^{-1}\sum_i\bw_i\bw_i'=
 n^{-1}\bZ_1'\bZ_1\to\bQ_1$ and $n^{-1}\max_i\|\bw_i\|^2\leqslant(1+B^2)/n\to0$. The
 prerequisites' corollary \emph{weighted sums} gives
 $n^{-1/2}\bZ_1'\bg\convd N(\bzero,\kappa\bQ_1)$. Now $\tilde\bZ=\bZ_1\bL_n'$ with
@@ -1496,11 +1496,11 @@ so
 \leqslant4\xi_nm_3+6\xi_n^2m_2+4\xi_n^3m_1+\xi_n^4,\qquad
 m_r=\frac1n\sum_i|\varepsilon_i|^r .
 \]
-$\expc[m_r]=\expc|\varepsilon_1|^r\leqslant1+\mu_4$, and
+$\expc[m_r]=\expc|\varepsilon_1|^r\leqslant1+\mu_4$ for $r\leqslant3$, since $|x|^r\leqslant1$ for $|x|\leqslant1$ and $|x|^r\leqslant x^4$ for $|x|>1$, and
 $\expc[\xi_n^2]\leqslant B^2\sigma^2\tr((\bX'\bX)^{-1})=B^2\sigma^2n^{-1}\tr((n^{-1}\bX'\bX)^{-1})\to0$,
 the entries of $(n^{-1}\bX'\bX)^{-1}$ being bounded, so $\xi_n\convp0$. A
 product $U_nV_n$ with $U_n\convp0$ and $\expc|V_n|\leqslant K$ tends to $0$ in
-probability: $\prb\{|U_nV_n|>\eta\}\leqslant K/M+\prb\{|U_n|>\eta/M\}$ for every $M>0$.
+probability: $|U_nV_n|>\eta$ forces $|V_n|>M$ or $|U_n|>\eta/M$, so by Markov's inequality $\prb\{|U_nV_n|>\eta\}\leqslant K/M+\prb\{|U_n|>\eta/M\}$ for every $M>0$; the $\limsup_n$ of the left side is therefore at most $K/M$ for every $M$, hence $0$.
 Each term of the bound therefore tends to $0$ in probability, and
 $\hat\tau^2/\tilde\sigma^4\convp(\mu_4-\sigma^4)/\sigma^4=\kappa$.
 \end{proof}
@@ -1539,7 +1539,7 @@ $7.47$ ($p=0.024$) and $nR_z^2$ to $5.20$ ($p=0.074$).
 Theorem~\ref{thm:bp} says that $\text{LM}$ tends to $(\kappa/2)\chi^2_p$, so its test has
 asymptotic level $\prb\{\chi^2_p>(2/\kappa)\chi^2_{p,0.95}\}$, which is $0.05$ only when
 $\kappa=2$. Simulated rejection rates at the nominal $5\%$ with $n=200$, $p=1$, and errors
-that are normal ($\kappa=2$), centred exponential ($\kappa=8$) and uniform ($\kappa=0.8$):
+that are normal ($\kappa=2$), centred exponential ($\kappa=8$) and uniform on $(-\sqrt3,\sqrt3)$ ($\kappa=0.8$), each of variance $1$, so that $\kappa=\expc[\varepsilon_1^4]-1$, with fourth moments $24-4\cdot6+6\cdot2-4+1=9$ (the standard exponential law has moments $r!$) and $(\sqrt3)^4/5=1.8$:
 <<bp-sim>>=
 set.seed(2); nb <- 200; xb <- runif(nb); Xb <- cbind(1, xb)
 Mb <- diag(nb) - Xb %*% solve(crossprod(Xb)) %*% t(Xb); zc <- xb - mean(xb)
@@ -1614,7 +1614,7 @@ definite. Then
 
 \begin{proof}
 \textbf{(i)} Split the difference into $n^{-1}\sum_i(e_i^2-\varepsilon_i^2)\bx_i\bx_i'$ and
-$n^{-1}\sum_i(\varepsilon_i^2-\sigma_i^2)\bx_i\bx_i'$. Since $\sigma_i^2\leqslant1+\expc[\varepsilon_i^4]
+$n^{-1}\sum_i(\varepsilon_i^2-\sigma_i^2)\bx_i\bx_i'$. Since $x^2\leqslant1+x^4$ for real $x$, $\sigma_i^2\leqslant1+\expc[\varepsilon_i^4]
 \leqslant1+C$, Lemma~\ref{lem:resid-errors} with $\ba_{ni}$ the entries of
 $\bx_i\bx_i'$, of norm at most $B^2$, shows that $n^{1/2}$ times the first tends to
 $\bzero$ in probability, hence so does the first. Each entry of the second has mean $0$
@@ -1784,10 +1784,10 @@ $\var(Y_\mu)$ are nondecreasing in $\mu\in J$.
 $\expc[Y_\mu]$ is nondecreasing because $h$ is increasing. Let $\varepsilon'$ be an
 independent copy of $\varepsilon$; then
 $\var(Y_\mu)=\tfrac12\expc[\{h(\mu+\varepsilon)-h(\mu+\varepsilon')\}^2]$, by expanding the
-square. Fix $a<b$ and $\mu<\mu'$ in $J$ with the four points below in $I$, and put
+square: the cross term has expectation $\expc[h(\mu+\varepsilon)]\,\expc[h(\mu+\varepsilon')]=(\expc[Y_\mu])^2$ by independence, and each square has expectation $\expc[Y_\mu^2]$. Fix $a<b$ and $\mu<\mu'$ in $J$ with the four points below in $I$, and put
 $x_1=\mu+a$, $x_2=\mu'+b$ and $\{y_1,y_2\}=\{\mu+b,\mu'+a\}$. Then
 $x_1\leqslant y_j\leqslant x_2$ and $y_1+y_2=x_1+x_2$, so $y_j=\lambda_jx_1+(1-\lambda_j)x_2$
-with $\lambda_1+\lambda_2=1$, and adding the two convexity inequalities
+with $\lambda_j=(x_2-y_j)/(x_2-x_1)\in[0,1]$, $x_2>x_1$, and $\lambda_1+\lambda_2=(2x_2-y_1-y_2)/(x_2-x_1)=1$, and adding the two convexity inequalities
 $h(y_j)\leqslant\lambda_jh(x_1)+(1-\lambda_j)h(x_2)$ gives $h(y_1)+h(y_2)\leqslant
 h(x_1)+h(x_2)$, that is
 \[
@@ -1799,7 +1799,7 @@ taking expectations of its square completes the proof.
 \end{proof}
 
 \begin{remark}[FREES §5.7.4, ISLR §3.3.3]
-If $g=h^{-1}$ is increasing and concave, as $\ln y$ is on $(0,\infty)$ and $\ln(1+y)$ and
+If $g=h^{-1}$ is increasing and concave (then $h$ is increasing and convex: applying $h$ to $g(\lambda h(a)+(1-\lambda)h(b))\geqslant\lambda a+(1-\lambda)b$ gives $\lambda h(a)+(1-\lambda)h(b)\geqslant h(\lambda a+(1-\lambda)b)$; likewise with convex and concave exchanged), as $\ln y$ is on $(0,\infty)$ and $\ln(1+y)$ and
 $\sqrt y$ are on $[0,\infty)$, and $g(y_i)=\bx_i'\bb+\varepsilon_i$ with identically distributed errors,
 then the variance of $y_i$ does not decrease as its mean increases: that is the funnel that
 such a transformation of the response removes. An increasing convex $g$ can only remove a
@@ -1837,7 +1837,7 @@ $\beta_0+\expc[\ln\eta_1]$ and errors $\ln\eta_i-\expc[\ln\eta_1]$.
 \begin{proof}
 $\expc[y_i]=e^{\bx_i'\bb}\expc[\eta_1]$ and $\sd(y_i)=e^{\bx_i'\bb}\sd(\eta_1)$. The
 logarithm is $\bx_i'\bb+\expc[\ln\eta_1]+(\ln\eta_i-\expc[\ln\eta_1])$, with independent
-errors of mean $0$ and common variance $\var(\ln\eta_1)$.
+errors of mean $0$ and common variance $\var(\ln\eta_1)>0$, since $\ln\eta_1$, like $\eta_1$, is not almost surely constant.
 \end{proof}
 
 \begin{remark}[FREES §5.7.4]

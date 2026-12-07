@@ -130,7 +130,7 @@ at the cutoff.
 
 \begin{proof}
 \ref{rt:i} By Unit 2's lemma \emph{adding one explanatory variable}, applied with
-$\bz=\bx_j$ to the current design, $\RSS_d-\RSS_{+j}=\hat\gamma^2\,\bz'\bM\bz$ and
+$\bz=\bx_j$ to the current design ($\bz$ lies outside its column space, the enlarged design having full column rank by Definition~\ref{def:candidates}), $\RSS_d-\RSS_{+j}=\hat\gamma^2\,\bz'\bM\bz$ and
 $\SE(\hat\gamma)^2=s_+^2/(\bz'\bM\bz)$ with $s_+^2=\RSS_{+j}/(n-d-2)$. Hence
 \[
 t_j^2=\frac{\hat\gamma^2}{\SE(\hat\gamma)^2}=\frac{\RSS_d-\RSS_{+j}}{s_+^2}
@@ -656,7 +656,7 @@ chooses the smallest $d$ with $\CV_d\leqslant\CV_{\hat d}+\SE_{\hat d}$.
 $\SE_d$ treats the $K$ fold errors as uncorrelated. They share training observations, and
 by Unit 1's proposition \emph{mean of correlated estimates}, if they have a common
 variance $\tau^2$ and a common positive correlation $\rho$, the variance of their mean is
-$\rho\tau^2+(1-\rho)\tau^2/K$, larger than $\tau^2/K$; $\SE_d$ sets a scale for the rule, not an exact standard error.
+$\rho\tau^2+(1-\rho)\tau^2/K$, larger than $\tau^2/K$ by $\rho\tau^2(1-1/K)>0$ for $K\geqslant2$; $\SE_d$ sets a scale for the rule, not an exact standard error.
 \end{remark}
 
 \subsection{The criteria on the Credit data}\label{sec:5.2.4}
@@ -817,7 +817,7 @@ $\bv_m'\bS\bv_m=\lambda_m=n^{-1}\|\bX\bv_m\|^2$.
 \textbf{Step 5: uniqueness.} Induct on $m\leqslant M$, assuming the first $m-1$ loadings are
 $\pm\bv_1,\ldots,\pm\bv_{m-1}$; for $m=1$ there is no constraint. The constraint is again
 $c_1=\cdots=c_{m-1}=0$, and equality in Step 3 requires
-$\sum_{j>m}(\lambda_m-\lambda_j)c_j^2=0$. Under the hypothesis
+$\sum_{j>m}(\lambda_m-\lambda_j)c_j^2=0$. Under the hypothesis, and as $\lambda_j=0<\lambda_r$ for $j>r$ by Step 1 when $M=r$,
 $\lambda_j<\lambda_m$ for every $j>m$, so $c_j=0$ for $j>m$, and
 $\bphi=c_m\bv_m$ with $c_m=\pm1$. The score vector is then $\pm\bX\bv_m$.
 \end{proof}
@@ -906,7 +906,7 @@ $\calC(\bQ)=\calC(\bPhi_M)$, both having dimension $M$.
 
 \textbf{Step 2: a projection bound.} Let $W$ be a subspace of $\Real^p$ with
 $\dim W\leqslant M$ and projection matrix $\bP_W$. Complete an orthonormal basis of $W$,
-the columns of $\bQ_1$, to $M$ orthonormal vectors $\bQ=[\bQ_1\ \bQ_2]$. By the
+the columns of $\bQ_1$, to $M$ orthonormal vectors $\bQ=[\bQ_1\ \bQ_2]$ (the prerequisites' lemma \emph{orthonormal bases}). By the
 prerequisites' theorem \emph{orthogonal projection}, $\bP_W=\bQ_1\bQ_1'$, so
 $\bQ\bQ'-\bP_W=\bQ_2\bQ_2'$ and $\tr\{(\bQ\bQ'-\bP_W)\bS\}=\tr(\bQ_2'\bS\bQ_2)\geqslant0$,
 $\bS$ being positive semi-definite. With Step 1,
@@ -938,7 +938,7 @@ to zero, and
 \sum_i\mathrm{dist}(\tilde\bx_i,\ba+W)^2=\sum_i\|(\bI-\bP_W)\bx_i\|^2+n\|(\bI-\bP_W)(\bar\bx-\ba)\|^2
 \geqslant n\sum_{m>M}\lambda_m
 \]
-by Step 2, with equality at $\ba=\bar\bx$ and $W=\calC(\bPhi_M)$ by Step 3. If $\dim W=M$
+by Step 2, with equality at $\ba=\bar\bx$ and $W=\calC(\bPhi_M)$ by Step 3, since then $\bP_W=\bPhi_M\bPhi_M'$ and $\sum_i\|(\bI-\bP_W)\bx_i\|^2=\|\bX(\bI-\bP_W)\|_F^2$. If $\dim W=M$
 and the minimum is attained, then $(\bI-\bP_W)(\bar\bx-\ba)=\bzero$ and equality holds in
 Step 2, where $\bQ=\bQ_1$, so $\tr(\bQ_1'\bS\bQ_1)=\lambda_1+\cdots+\lambda_M$. If $M=p$,
 $W=\Real^p$; if $\lambda_M>\lambda_{M+1}$, Step 1 gives $W=\calC(\bQ_1)=\calC(\bPhi_M)$.
@@ -1000,8 +1000,8 @@ most its trace: $\bv'\bS_{22}\bv=(0,\bv')\bS(0,\bv')'\geqslant0$, so $\bS_{22}$ 
 semi-definite and its eigenvalues are nonnegative by the prerequisites' proposition on
 positive semi-definite matrices, and they sum to its trace as in the proof of
 Proposition~\ref{prop:pve}. Hence
-$s_{11}(1-\phi_1^2)\leqslant\{2c\|\bs_{21}\|+\tr(\bS_{22})\}/c^2\to0$. Also
-$\PVE_1\geqslant c^2s_{11}/\{c^2s_{11}+\tr(\bS_{22})\}\to1$. A standardised variable
+$s_{11}(1-\phi_1^2)\leqslant\{2c\|\bs_{21}\|+\tr(\bS_{22})\}/c^2\to0$. Also $\PVE_1$ is the largest eigenvalue of $\bS(c)$, at least $c^2s_{11}$ by~\ref{sc:i}, divided by $\tr\{\bS(c)\}=c^2s_{11}+\tr(\bS_{22})$, so
+$1\geqslant\PVE_1\geqslant c^2s_{11}/\{c^2s_{11}+\tr(\bS_{22})\}\to1$. A standardised variable
 $x_{ij}/s_j$ is unchanged when column $j$ is multiplied by a positive constant, and the
 matrix $\bS$ of the standardised data is the correlation matrix times $(n-1)/n$ when
 $s_j$ has divisor $n-1$.
@@ -1116,7 +1116,7 @@ $\{\beta_0\bone+\bX\bb:\bb\in\calC(\bPhi)\}$, are the same set, and both minimis
 residual sum of squares over it; the minimiser is unique by Unit 2's theorem \emph{the
 least squares estimator}, and $\bb=\bPhi\btheta$ at the solution.
 
-\ref{dr:ii} $[\bone\ \bZ]=[\bone\ \bX]\bA$ with $\bA=\diag(1,\bPhi)$ invertible, and
+\ref{dr:ii} $[\bone\ \bZ]=[\bone\ \bX]\bA$ with $\bA=\diag(1,\bPhi)$ invertible, so $[\bone\ \bX]=[\bone\ \bZ]\bA^{-1}$ has full column rank, and
 Unit 3's proposition \emph{codings are reparametrisations} applies.
 \end{proof}
 
@@ -1260,7 +1260,7 @@ $\bY$ onto $\calC$ is $\bP_{m-1}\bY$. As $\bone\perp\calC$, the least squares fi
 on $[\bone\ \bX]$ are $\bar y\bone$ plus the projection of $\bY$ onto $\calC$, which is
 PLS($m-1$) by~\ref{pls:iii}. If $\bz_1,\ldots,\bz_M$ are nonzero, they are orthogonal,
 hence independent, and span an $M$-dimensional subspace of $\calC$, which is $\calC$ when
-$M=\rank(\bX)$.
+$M=\rank(\bX)$; then $\bP_M$ is the projection onto $\calC$, and PLS($M$) is the least squares fit, as above. Either $\bz_1,\ldots,\bz_{\rank(\bX)}$ are all nonzero, or the first zero $\bz_m$ has $m\leqslant\rank(\bX)$; so the least squares fit is reached in at most $\rank(\bX)$ steps.
 \end{proof}
 
 \begin{remark}[ISLR §6.3.2]
@@ -1303,7 +1303,7 @@ $0.9495$. Theorem~\ref{thm:pcr}\ref{pcr:ii} reproduces the \texttt{pcr} coeffici
 $M=11$ the least squares slopes, to rounding error.
 
 \begin{keepends}
-<<credit-pcr-plot, fig.height=3.0, fig.width=6.4, fig.show="hold">>=
+<<credit-pcr-plot, fig.height=2.2, fig.width=6.4, out.width="0.62\\linewidth", fig.show="hold">>=
 op <- par(mfrow = c(1, 2), mar = c(3.2, 3.8, 0.6, 0.6), mgp = c(2.2, 0.6, 0))
 matplot(1:11, t(B_c), type = "l", lty = 1, col = c(2, 4, 3, rep("grey60", 8)),
         xlab = "number of components", ylab = "standardised coefficient")
@@ -1361,7 +1361,7 @@ $\bY_R=\bX_R\bb+\be_R$, and $\be_R$, a fixed subvector of $\be$, has mean $\bzer
 variance $\sigma^2\bI$, and a normal law under \Aref{5}. Unit 2's theorem
 \emph{unbiasedness} gives $\expc[\hat\bb_R]=\bb$. $\hat\bb_R$ is linear in the full
 $\bY$ (it gives zero weight to the other rows) and unbiased for every $\bb$, so Unit 2's
-theorem \emph{Gauss--Markov} for the full data gives the variance comparison.
+theorem \emph{Gauss--Markov} for the full data, whose $\bX$ has full column rank as its rows include those of $\bX_R$, gives the variance comparison.
 \end{proof}
 
 \begin{lemma}[Truncated normal moments]\label{lem:mills}
@@ -1382,7 +1382,7 @@ $\lambda(a)=\varphi(a)/\{1-\Phi(a)\}$ for $a\in\Real$. Then
 $\int_a^bt\varphi(t)\,\dd t=\varphi(a)-\varphi(b)\to\varphi(a)$ as $b\to\infty$, and
 $\expc[Z\indc\{Z>a\}]=\varphi(a)$ by dominated convergence, $|Z|$ being integrable.
 Integrating by parts,
-$\int_a^bt^2\varphi(t)\,\dd t=a\varphi(a)-b\varphi(b)+\int_a^b\varphi(t)\,\dd t$, so
+$\int_a^bt^2\varphi(t)\,\dd t=a\varphi(a)-b\varphi(b)+\int_a^b\varphi(t)\,\dd t$, where $b\varphi(b)\to0$ as $b\to\infty$ because $e^{b^2/2}\geqslant b^2/2$; so, by dominated convergence with $Z^2$ integrable,
 $\expc[Z^2\indc\{Z>a\}]=a\varphi(a)+1-\Phi(a)$.
 
 \textbf{Step 2: \ref{mi:i}.} Dividing by $\prb(Z>a)=1-\Phi(a)>0$,
@@ -1467,7 +1467,7 @@ $\expc_R[m_t(x)^2]<\infty$, and $\expc_R[x^2]\leqslant\expc[x^2]/\prb(R)$. Step 
 
 \textbf{Step 4: \ref{sy:ii} and \ref{sy:iii}.} For censoring, Step 1 with $f(u)=u$ and
 $f\equiv1$ gives $\cov(x,y_c)=\cov(x,m_c(x))$, and Step 2 applies to $\prb$ itself, since
-$0\leqslant g(a)\leqslant\expc|Z|+|a|\leqslant1+|a|$ bounds $|m_c(u)|$ by a constant plus a
+$0\leqslant g(a)\leqslant\expc|Z|+|a|\leqslant1+|a|$ (as $(\expc|Z|)^2\leqslant\expc[Z^2]=1$ by the Cauchy--Schwarz inequality) bounds $|m_c(u)|$ by a constant plus a
 multiple of $|u|$. Under selection on $x$, independence gives
 $\expc[xZ\indc_R]=\expc[x\indc\{x\in A\}]\,\expc[Z]=0$ and likewise $\expc[Z\indc_R]=0$, so
 $\cov_R(x,Z)=0$ and $\cov_R(x,y)=\beta_1\var_R(x)$.
@@ -1534,7 +1534,7 @@ Proposition~\ref{prop:select-y} states.
 \end{proposition}
 
 \begin{proof}
-\ref{rg:i} By part (i) of Unit 3's theorem \emph{omitted variables}, with
+\ref{rg:i} By part (i) of Unit 3's theorem \emph{omitted variables} (its design $[\bone\ \bx\ (x_i^2)]$ has full column rank, a nonzero polynomial of degree at most $2$ having at most two roots), with
 $\bX_1=[\bone\ \bx]$ and the omitted column $(x_i^2)$, the fitted coefficients have
 expectations $\beta_0+c_0\beta_2$ and $\beta_1+c_1\beta_2$, $(c_0,c_1)'$ being
 $(\bX_1'\bX_1)^{-1}\bX_1'(x_i^2)$. The fitted line at $x_0$ therefore has expectation
@@ -1591,7 +1591,7 @@ predicted from the observed data.
 Let $n_o\geqslant2$ of $n$ values of a variable be observed, with mean $\bar x_o$ and sample
 variance $s_o^2$, and let the $n-n_o$ missing values be replaced by $\bar x_o$. The
 completed data have mean $\bar x_o$ and sample variance $s_o^2(n_o-1)/(n-1)$, smaller than
-$s_o^2$ when $n>n_o$.
+$s_o^2$ when $n>n_o$ and $s_o^2>0$.
 \end{proposition}
 
 \begin{proof}
@@ -1609,12 +1609,13 @@ life insurers' expenses, which FREES cites, kept $448$ of $733$ firm-years by ru
 explanatory variables, a selection of the first kind.
 \end{remark}
 
+\needroom{0.3}
 \begin{example}[Extrapolation, truncation and imputation; FREES Figures 6.1, 6.4]\label{ex:region}
 A quadratic mean $2+3x-0.5x^2$ sampled on $1\leqslant x\leqslant3$ and a line fitted;
 the truncated sample of Example~\ref{ex:truncation}; and a mean imputation:
 
 \begin{keepends}
-<<region, fig.height=2.9, fig.width=6.4, fig.show="hold">>=
+<<region, fig.height=2.4, fig.width=6.4, out.width="0.62\\linewidth", fig.show="hold">>=
 set.seed(5); xr <- runif(50, 1, 3); yr <- 2 + 3 * xr - 0.5 * xr^2 + rnorm(50, sd = 0.25)
 cc <- coef(lm(I(xr^2) ~ xr)); q_x <- function(x0) x0^2 - cc[[1]] - cc[[2]] * x0
 round(c(bias_at_2 = 0.5 * q_x(2), bias_at_8 = 0.5 * q_x(8), sum_q = sum(q_x(xr))), 4)

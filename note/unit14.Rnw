@@ -99,14 +99,14 @@ feasible with a smaller value.
 Let $\bP$ be positive definite and consider minimising $\tfrac12\bx'\bP\bx+\bq'\bx$ subject to
 $\bG\bx\leqslant\bh$ (rowwise). The Lagrangian
 $L(\bx,\blam)=\tfrac12\bx'\bP\bx+\bq'\bx+\blam'(\bG\bx-\bh)$ is strictly convex in $\bx$ and
-minimised where its gradient $\bP\bx+\bq+\bG'\blam$ vanishes, so the dual function is
+minimised where its gradient $\bP\bx+\bq+\bG'\blam$ vanishes (the prerequisites' proposition \emph{first-order condition}), at $\bx=-\bP^{-1}(\bq+\bG'\blam)$, where $\tfrac12\bx'\bP\bx=-\tfrac12(\bq+\bG'\blam)'\bx$, so the dual function is
 \[
 g(\blam)=-\tfrac12(\bq+\bG'\blam)'\bP^{-1}(\bq+\bG'\blam)-\bh'\blam ,
 \]
 a concave quadratic, as the prerequisites' proposition \emph{concavity of the dual} guarantees. The
 dual problem maximises it over $\blam\geqslant\bzero$, a quadratic programme with simple bounds,
 and $\bx^\star=-\bP^{-1}(\bq+\bG'\blam^\star)$. When some $\tilde\bx$ has $\bG\tilde\bx<\bh$,
-Slater's condition holds and the two optimal values agree.
+Slater's condition holds, the optimal value is finite (at most the value at $\tilde\bx$, and at least $g(\bzero)$ by the prerequisites' theorem \emph{weak duality}), and the two optimal values agree (the prerequisites' theorem \emph{Slater implies strong duality}).
 \end{example}
 
 \subsection{Descent methods}\label{sec:14.1.2}
@@ -123,7 +123,7 @@ until $f$ has decreased by at least $\alpha t$ times the absolute value of the d
 
 \begin{theorem}[Linear convergence of gradient descent]\label{thm:gd}
 Let $f$ be twice continuously differentiable on $\Real^d$ with
-$m\bI\preccurlyeq\nabla^2f(\bx)\preccurlyeq M\bI$ for all $\bx$, where $0<m\leqslant M$, and let
+$m\bI\preccurlyeq\nabla^2f(\bx)\preccurlyeq M\bI$ for all $\bx$ (that is, $\nabla^2f(\bx)-m\bI$ and $M\bI-\nabla^2f(\bx)$ are positive semi-definite), where $0<m\leqslant M$, and let
 $p^\star=\inf f$. Then $f$ has a unique minimiser, and gradient descent with $t=1/M$ satisfies
 \begin{equation}\label{eq:gd-rate}
 f(\bx^{(k)})-p^\star\ \leqslant\ \Bigl(1-\frac mM\Bigr)^{k}\,\bigl\{f(\bx^{(0)})-p^\star\bigr\} .
@@ -140,9 +140,9 @@ f(\bx)+\nabla f(\bx)'(\by-\bx)+\tfrac m2|\by-\bx|^2\leqslant f(\by)\leqslant
 f(\bx)+\nabla f(\bx)'(\by-\bx)+\tfrac M2|\by-\bx|^2 .
 \end{equation}
 
-\emph{A minimiser exists and is unique.} The left inequality with $\bx=\bzero$ shows
+\emph{A minimiser exists and is unique.} The left inequality with $\bx=\bzero$ and the prerequisites' theorem \emph{Cauchy--Schwarz} give $f(\by)\geqslant f(\bzero)-|\nabla f(\bzero)|\,|\by|+\tfrac m2|\by|^2$, so
 $f(\by)\to\infty$ as $|\by|\to\infty$, so by the prerequisites' lemma \emph{coercive
-minimisation} $f$ attains its infimum; $\nabla^2f\succ\bzero$ makes $f$ strictly convex (the
+minimisation} $f$ attains its infimum; $\bv'\nabla^2f\,\bv\geqslant m|\bv|^2>0$ for $\bv\neq\bzero$ makes $f$ strictly convex (the
 prerequisites' lemma \emph{convexity from the derivative}, along each line), so the
 minimiser $\bx^\star$ is unique (Proposition~\ref{prop:local-global}).
 
@@ -150,7 +150,7 @@ minimiser $\bx^\star$ is unique (Proposition~\ref{prop:local-global}).
 $f(\by)\leqslant f(\bx)-|\nabla f(\bx)|^2/(2M)$.
 
 \emph{Suboptimality is bounded by the gradient.} Minimising the left side of~\eqref{eq:gd-sandwich}
-over $\by$, at $\by=\bx-\nabla f(\bx)/m$, gives $f(\by)\geqslant f(\bx)-|\nabla f(\bx)|^2/(2m)$
+over $\by$, at $\by=\bx-\nabla f(\bx)/m$ (it equals $f(\bx)+\tfrac m2|\by-\bx+\nabla f(\bx)/m|^2-|\nabla f(\bx)|^2/(2m)$), gives $f(\by)\geqslant f(\bx)-|\nabla f(\bx)|^2/(2m)$
 for every $\by$, so $p^\star\geqslant f(\bx)-|\nabla f(\bx)|^2/(2m)$, that is
 $|\nabla f(\bx)|^2\geqslant2m\{f(\bx)-p^\star\}$.
 
@@ -161,7 +161,7 @@ Combining the two, $f(\bx^{(k+1)})-p^\star\leqslant f(\bx^{(k)})-p^\star
 \begin{remark}
 The rate depends on the condition number $M/m$ of the Hessian. When it is large, gradient descent
 zigzags across a long narrow valley and needs about $(M/m)\ln(1/\epsilon)$ steps for accuracy
-$\epsilon$. Newton's method is invariant to linear changes of variable (for $h(\by)=f(\bA\by)$
+$\epsilon$ in~\eqref{eq:gd-rate}, since $(1-m/M)^k\leqslant e^{-km/M}$ (from $1-u\leqslant e^{-u}$). Newton's method is invariant to linear changes of variable (for $h(\by)=f(\bA\by)$
 with $\bA$ invertible, $\nabla h=\bA'\nabla f$ and $\nabla^2h=\bA'\nabla^2f\,\bA$, so the Newton
 step in $\by$ is $\bA^{-1}$ times the step in $\bx=\bA\by$), so the conditioning does
 not matter to it, and near the minimiser it converges quadratically, the number of correct digits
@@ -259,8 +259,8 @@ is non-empty by separability and Theorem~\ref{thm:canonical}. The objective
 $\tfrac12|\bw|^2$ is continuous and coercive in $\bw$ on that set, and $b$ is confined to a
 bounded range once $\bw$ is bounded, because for any $i$ with $y_i=+1$ and $j$ with $y_j=-1$
 the constraints give $1-\bw'\bx_i\leqslant b\leqslant-1-\bw'\bx_j$. So the minimisation may be
-taken over a compact set, the feasible points with $|\bw|\leqslant|\bw_0|$ for a feasible
-$(\bw_0,b_0)$, and the infimum is attained (the prerequisites' theorem \emph{uniform continuity
+taken over the feasible points with $|\bw|\leqslant|\bw_0|$ for a feasible
+$(\bw_0,b_0)$, as every other feasible point has a larger objective; this set is closed and, with $|b|\leqslant1+|\bw_0|\max_i|\bx_i|$ (the prerequisites' theorem \emph{Cauchy--Schwarz}), bounded, hence compact (the prerequisites' theorem \emph{Heine--Borel}), and the infimum is attained (the prerequisites' theorem \emph{uniform continuity
 on compacts}).
 
 For uniqueness, $\bw\mapsto\tfrac12|\bw|^2$ is strictly convex, so two solutions must share
@@ -299,7 +299,7 @@ The Lagrangian of~\eqref{eq:primal} with multipliers $\alpha_i\geqslant0$ is
 \[
 L(\bw,b,\balpha)=\tfrac12|\bw|^2-\sum_i\alpha_i\{y_i(\bw'\bx_i+b)-1\} ,
 \]
-which is convex in $(\bw,b)$, so its infimum is where the gradient vanishes:
+which is convex in $(\bw,b)$, so its infimum is where the gradient vanishes (the prerequisites' proposition \emph{first-order condition}):
 $\bw=\sum_i\alpha_iy_i\bx_i$ from $\partial/\partial\bw$, and $\sum_i\alpha_iy_i=0$ from
 $\partial/\partial b$. If $\sum_i\alpha_iy_i\neq0$ the infimum over $b$ is $-\infty$, so the
 dual function is finite only on that hyperplane. Substituting,
@@ -309,7 +309,7 @@ dual function is finite only on that hyperplane. Substituting,
 =\sum_i\alpha_i-\tfrac12\sum_{i,j}\alpha_i\alpha_jy_iy_j\bx_i'\bx_j ,
 \]
 which is the objective of~\eqref{eq:dual}. Maximising the dual function is the dual problem
-by the prerequisites' definition.
+by the prerequisites' definition \emph{Lagrangian and dual function}.
 
 Strong duality: the problem is feasible and its value is finite, and doubling a feasible
 $(\bw,b)$ makes every constraint strict, $y_i(\bw'\bx_i+b)\geqslant2>1$, so Slater's condition
@@ -345,7 +345,7 @@ $2/\sqrt{\sum_i\alpha_i^\ast}$.
 
 \begin{proof}
 \eqref{eq:cs} is the complementary slackness condition of the prerequisites'
-Karush--Kuhn--Tucker theorem, whose hypotheses hold here by the strong duality just
+theorem \emph{Karush--Kuhn--Tucker}, whose hypotheses hold here by the strong duality just
 established and the primal optimum of Theorem~\ref{thm:exist}. If the constraint is slack then $\alpha_i^\ast=0$, so only tight constraints
 carry weight; substituting~\eqref{eq:w-from-alpha} into $\bw'\bx+b$ gives~\eqref{eq:decision},
 and the margin statement combines Theorem~\ref{thm:canonical} with the second half
@@ -392,20 +392,20 @@ With multipliers $\alpha_i\geqslant0$ for the margin constraints and $\mu_i\geqs
 $\xi_i\geqslant0$, the Lagrangian is
 $\tfrac12|\bw|^2+C\sum_i\xi_i-\sum_i\alpha_i\{y_i(\bw'\bx_i+b)-1+\xi_i\}-\sum_i\mu_i\xi_i$.
 Stationarity in $\bw$ and $b$ gives the same two conditions as before, and stationarity in
-$\xi_i$ gives $C-\alpha_i-\mu_i=0$. Since $\mu_i\geqslant0$ this is $\alpha_i\leqslant C$,
+$\xi_i$ gives $C-\alpha_i-\mu_i=0$ (otherwise the Lagrangian, linear in $\xi_i$, has infimum $-\infty$). Since $\mu_i\geqslant0$ this is $\alpha_i\leqslant C$,
 and substituting removes $\xi$ from the dual function, leaving the objective
 of~\eqref{eq:dual}.
 
 Complementary slackness needs strong duality and a primal and a dual optimum (the
 prerequisites' theorem \emph{Karush--Kuhn--Tucker}). The point $(\bw,b,\boldsymbol{\xi})=(\bzero,0,2\cdot\bone)$
-makes every constraint strict and the optimal value is finite (it is at least $0$), so
+makes every constraint strict and the optimal value is finite (it is at least $0$), so the prerequisites' theorem
 \emph{Slater implies strong duality} gives $d^\star=p^\star$ and a dual optimum. For a
 primal optimum, the best $\xi_i$ for fixed $(\bw,b)$ is $\max\{0,1-\hat\gamma_i\}$, which
 leaves the continuous function
 $F(\bw,b)=\tfrac12|\bw|^2+C\sum_i\max\{0,1-y_i(\bw'\bx_i+b)\}$ on $\Real^{p+1}$. If both
 labels occur, $F$ is coercive: $F\geqslant\tfrac12|\bw|^2$, and for bounded $\bw$ the term of
 an $i$ with $y_i=+1$ or of a $j$ with $y_j=-1$ grows without bound as $b\to-\infty$ or
-$b\to+\infty$. So the prerequisites' lemma \emph{coercive minimisation} gives a minimiser
+$b\to+\infty$; so along a sequence with $|(\bw,b)|\to\infty$ on which $F$ stayed bounded, $\bw$ would stay bounded and $|b|\to\infty$, which is impossible. So the prerequisites' lemma \emph{coercive minimisation} gives a minimiser
 $(\bw^\ast,b^\ast)$, and with $\xi_i^\ast=\max\{0,1-\hat\gamma_i\}$ a primal optimum. (If only
 one label occurs, $(\bzero,y_1,\bzero)$ attains the lower bound $0$.)
 
@@ -493,7 +493,7 @@ For a feature map, $\bc'\bK\bc=\sum_{i,j}c_ic_j\varphi(\bx_i)'\varphi(\bx_j)
 For concavity, write the quadratic term as $\balpha'\bQ\balpha$ with
 $\bQ=\diag(\by)\bK\diag(\by)$. For any $\bc$, $\bc'\bQ\bc=\bd'\bK\bd$ with $d_i=y_ic_i$,
 which is non-negative because $\bK$ is positive semi-definite. So $\bQ$ is positive
-semi-definite, $-\tfrac12\balpha'\bQ\balpha$ is concave, and adding the linear term
+semi-definite, $-\tfrac12\balpha'\bQ\balpha$ is concave (along a line $\balpha+t\bc$ its second derivative is $-\bc'\bQ\bc\leqslant0$; the prerequisites' lemma \emph{convexity from the derivative}), and adding the linear term
 $\sum_i\alpha_i$ preserves concavity.
 \end{proof}
 
@@ -510,14 +510,14 @@ linear machine in the six features without ever forming them.
 The dual~\eqref{eq:dual} and the classifier~\eqref{eq:decision} involve the data only through inner products, which makes the substitution legitimate. For a
 kernel with no finite feature map the kernel machine is still a linear machine: given the
 training points and any query point $\bx$, the Gram matrix of $K$ on these $n+1$ points is
-positive semi-definite, so by the spectral theorem it equals $\bF\bF'$ with
+positive semi-definite, so by the prerequisites' theorem \emph{spectral theorem} it equals $\bF\bF'$ with
 $\bF=\bU\bLam^{1/2}$, where $\bU\bLam\bU'$ is its spectral decomposition, and the rows $\bff_1,\dots,\bff_n,\bff_{\bx}$ of $\bF$
 are finite-dimensional features with $\bff_i'\bff_j=K(\bx_i,\bx_j)$ and
 $\bff_i'\bff_{\bx}=K(\bx_i,\bx)$. The dual of the maximal margin or support vector
 classifier on $\bff_1,\dots,\bff_n$ (Theorem~\ref{thm:soft-dual}, or Theorem~\ref{thm:dual}
 when these features are separable) involves the features only through these inner products, so
 its $\balpha^\ast$ is that of the kernel dual; $b^\ast$ is not a dual variable, but it is fixed by
-complementary slackness, \eqref{eq:cs} or~\eqref{eq:soft-cs}, which also uses only the values
+complementary slackness, \eqref{eq:cs} or~\eqref{eq:soft-cs}: at an $i$ with $\hat\gamma_i=1$, which exists when the features are separable (Theorem~\ref{thm:canonical}) and in the soft case when some $0<\alpha_i^\ast<C$, $b^\ast=y_i-\sum_j\alpha_j^\ast y_jK(\bx_j,\bx_i)$ (otherwise \eqref{eq:soft-cs} only bounds $b^\ast$), which also uses only the values
 $K(\bx_j,\bx_i)$; and by~\eqref{eq:w-from-alpha} its decision value at
 $\bff_{\bx}$ is $\sum_i\alpha_i^\ast y_iK(\bx_i,\bx)+b^\ast$. The radial
 kernel $K(\bx,\bz)=\exp(-\sigma|\bx-\bz|^2)$, $\sigma>0$, is a kernel. Since
@@ -660,10 +660,9 @@ $\odot$ being entrywise multiplication. Then
 
 \begin{proof}
 $L=\tfrac1{2n}|\by-\bff|^2$, so $\partial L/\partial\bff=(\bff-\by)/n=\bd_2$ by the
-prerequisites' rule for the differential of a quadratic form.
+prerequisites' lemma \emph{the two rules used in the course}.
 
-Since $\bff=\bA\bw_2+c_2\bone$ with $\bA$ not depending on $\bw_2$ or $c_2$, the chain rule
-(prerequisites) gives $\partial L/\partial\bw_2=\bA'\bd_2$ and
+Since $\bff=\bA\bw_2+c_2\bone$ with $\bA$ not depending on $\bw_2$ or $c_2$, the prerequisites' proposition \emph{chain rule for differentials} gives $\partial L/\partial\bw_2=\bA'\bd_2$ and
 $\partial L/\partial c_2=\bone'\bd_2$, which are the first two identities.
 
 For the first layer, $f_i$ depends on $z_{ih}$ only through $a_{ih}=g(z_{ih})$ and
@@ -709,12 +708,11 @@ of $-c_{1h}/w_{1h}$, and has no other kink, and a term with $w_{1h}=0$ is consta
 affine on each interval between consecutive kinks. With $H$ kinks the line is cut into at
 most $H+1$ intervals.
 
-\ref{relu:ii} Let $f$ have slope $s_0$ on $(-\infty,t_1)$ and slope $s_h$ on $(t_h,t_{h+1})$.
+\ref{relu:ii} Let $f$ have slope $s_0$ on $(-\infty,t_1)$ and slope $s_h$ on $(t_h,t_{h+1})$, with $t_{H+1}=\infty$.
 Put $w_{1h}=1$, $c_{1h}=-t_h$ and $w_{2h}=s_h-s_{h-1}$ for $h=1,\ldots,H$. The candidate
 $\tilde f(x)=c_2+s_0x+\sum_hw_{2h}\max(0,x-t_h)$ has slope $s_0$ below $t_1$ and gains
 $s_h-s_{h-1}$ at each $t_h$, hence has the slopes of $f$ everywhere; choosing $c_2$ to match
-$f$ at one point makes $\tilde f=f$, two continuous functions with equal derivatives on a
-connected set differing by a constant. The linear term $s_0x$ is absorbed by one more unit
+$f$ at one point makes $\tilde f=f$, as $f-\tilde f$ is continuous and has zero derivative off the breakpoints, so is constant on each piece (the prerequisites' corollary \emph{mean value theorem}) and, by continuity at the breakpoints, the same constant everywhere. The linear term $s_0x$ is absorbed by one more unit
 at $t_1$: $s_0x=s_0t_1+s_0\max(0,x-t_1)-s_0\max(0,t_1-x)$, so $w_{21}$ becomes $s_1$, the
 extra unit has weight $-1$, offset $t_1$ and output weight $-s_0$, and $s_0t_1$ joins $c_2$.
 \end{proof}
@@ -770,7 +768,7 @@ $\expc[\nabla L_\calB(\btheta)]=\nabla L(\btheta)$ for every fixed $\btheta$.
 
 \begin{proof}
 $\nabla L_\calB=\tfrac1m\sum_{i\in\calB}\bg_i$ with $\bg_i$ the gradient of the $i$th term,
-and each $i$ belongs to $\calB$ with probability $m/n$, so the expectation is
+and each $i$ belongs to $\calB$ with probability $m/n$ (it lies in $\binom{n-1}{m-1}$ of the $\binom nm$ equally likely subsets), so the expectation is
 $\tfrac1m\cdot\tfrac mn\sum_i\bg_i=\nabla L$.
 \end{proof}
 
@@ -818,7 +816,7 @@ ISLR's forecaster predicts the day's log trading volume on the New York Stock Ex
 previous $T=5$ days of the three standardised series of Unit 10's example on \texttt{NYSE}, with
 $H=12$ hidden units: each training sequence has $T=5$ vectors $X_\ell\in\Real^3$. Its test $R^2$ is
 $0.42$, against $0.41$ for the linear autoregression of Unit 10 on the fifteen lagged values. With
-$g$ the identity, unrolling~\eqref{eq:rnn} makes $O_T$ linear in $X_1,\ldots,X_T$ with coefficient
+$g$ the identity, unrolling~\eqref{eq:rnn}, $\bA_T=\sum_{\ell=1}^T\bU^{T-\ell}(\bw_0+\bW X_\ell)$ by induction on $T$, makes $O_T$ linear in $X_1,\ldots,X_T$ with coefficient
 vectors $\boldsymbol{\beta}'\bU^{T-\ell}\bW$: a linear autoregression with constrained coefficients.
 \end{remark}
 
@@ -1304,10 +1302,10 @@ $(2,2)$, $(4,4)$, $(2,1)$, $(4,3)$ on those two lines. (f) Observation $7$, $(4,
 $\alpha_7=0$ and lies strictly outside the margin, so by Corollary~\ref{cor:sv} and the remark
 after it the classifier does not depend on it, and a small movement that keeps it outside the margin
 changes nothing, as for the uncircled points of Figure~\ref{fig:svm}, left. (g) For
-example $X_2=X_1-0.3$, that is $0.3-X_1+X_2=0$, which separates the classes with a smaller margin.
+example $X_2=X_1-0.3$, that is $0.3-X_1+X_2=0$, which separates the classes with a smaller margin, $0.3/\sqrt2=0.21$ (at $(2,2)$ and $(4,4)$).
 (h) A blue point at $(3,4.5)$, say, lies among the reds, and no line then separates the classes:
-the red $(3,4)$ lies inside the triangle of the blues $(2,1)$, $(4,3)$, $(3,4.5)$, so every
-half-plane containing those blues contains it.
+the red $(3,4)=0.1(2,1)+0.1(4,3)+0.8(3,4.5)$ lies inside the triangle of the blues $(2,1)$, $(4,3)$, $(3,4.5)$, so every
+half-plane containing those blues contains it, a half-plane being convex.
 \end{solution}
 
 \begin{exercise}[ISLR §9.7, exercise 4]\label{ex:i9-4}
@@ -1550,7 +1548,7 @@ points(p23, R6(p23), col = "#1E3A8A", pch = 20)
 points(p14, R6(p14), col = "#B45309", pch = 20)
 @
 (b) $R'(\beta)=\cos\beta+1/10$. (c) From $2.3$ the iterates move right and settle at $4.612$, the
-local minimum where $\cos\beta=-0.1$ with $\sin\beta<0$. (d) From $1.4$ they move left, to
+local minimum where $\cos\beta=-0.1$ with $\sin\beta<0$, so that $R''(\beta)=-\sin\beta>0$. (d) From $1.4$ they move left, to
 $-1.671$, a different local minimum with a lower value. $R$ is not convex, so where gradient descent
 ends depends on where it starts: the situation of a neural network (Proposition~\ref{prop:perm-sym}),
 which Theorem~\ref{thm:gd} does not cover.
@@ -1634,12 +1632,12 @@ $(x-2)(x-4)\leqslant u$; verify $dp^\star(0)/du=-\lambda^\star$.
 \begin{solution}
 (a) The feasible set is $[2,4]$; the objective increases on it, so $x^\star=2$ and $p^\star=5$.
 (b) $L(x,\lambda)=(1+\lambda)x^2-6\lambda x+1+8\lambda$. For $\lambda>-1$ it is minimised at
-$x=3\lambda/(1+\lambda)$, so $g(\lambda)=-9\lambda^2/(1+\lambda)+1+8\lambda$; for $\lambda\leqslant-1$
+$x=3\lambda/(1+\lambda)$, where $(1+\lambda)x^2=9\lambda^2/(1+\lambda)$ and $6\lambda x=18\lambda^2/(1+\lambda)$, so $g(\lambda)=-9\lambda^2/(1+\lambda)+1+8\lambda$; for $\lambda\leqslant-1$
 it is unbounded below and $g=-\infty$. (c) Maximise $g(\lambda)$ over $\lambda\geqslant0$; $g$ is
-concave (the prerequisites' proposition \emph{concavity of the dual}), and $g'(\lambda)=0$ gives
+concave (the prerequisites' proposition \emph{concavity of the dual}), and, as $g(\lambda)=10-\lambda-9/(1+\lambda)$, $g'(\lambda)=0$ gives
 $(1+\lambda)^2=9$, $\lambda^\star=2$ and $d^\star=g(2)=-12+17=5=p^\star$. Strong duality holds, as
-it must: $x=3$ is strictly feasible, so Slater's condition holds. (d) For $-1\leqslant u\leqslant8$
-the feasible set is $[3-\sqrt{1+u},3+\sqrt{1+u}]$ and $p^\star(u)=(3-\sqrt{1+u})^2+1
+it must: $x=3$ is strictly feasible, so Slater's condition holds. (d) For $-1\leqslant u\leqslant8$, as $(x-2)(x-4)=(x-3)^2-1$,
+the feasible set is $[3-\sqrt{1+u},3+\sqrt{1+u}]$, whose left end is $\geqslant0$, so $x^2+1$ is smallest there, and $p^\star(u)=(3-\sqrt{1+u})^2+1
 =11+u-6\sqrt{1+u}$, whose derivative at $0$ is $1-3=-2=-\lambda^\star$.
 \end{solution}
 
@@ -1667,14 +1665,14 @@ $\bx^\star$ and the multiplier $\boldsymbol{\nu}^\star$.
 The conditions are $2\bA'(\bA\bx^\star-\mathbf{b})+\bG'\boldsymbol{\nu}^\star=\bzero$ and $\bG\bx^\star=\bh$ (stationarity
 of $L=|\bA\bx-\mathbf{b}|^2+\boldsymbol{\nu}'(\bG\bx-\bh)$ and feasibility). With each equality written as
 two inequalities with multipliers $\boldsymbol{\nu}^+,\boldsymbol{\nu}^-\geqslant\bzero$ and
-$\boldsymbol{\nu}=\boldsymbol{\nu}^+-\boldsymbol{\nu}^-$, the problem is convex, so by the converse half of the
+$\boldsymbol{\nu}=\boldsymbol{\nu}^+-\boldsymbol{\nu}^-$ (at $\boldsymbol{\nu}^\star$ take $\boldsymbol{\nu}^\pm$ its positive and negative parts; complementary slackness holds as the split constraints are tight at a feasible point), the problem is convex, so by the converse half of the
 prerequisites' theorem \emph{Karush--Kuhn--Tucker} a solution of these conditions is optimal; the
-necessity half is not needed, and Slater's condition fails for the split equalities. The first gives
+necessity half is not needed, and Slater's condition fails for the split equalities. The first gives ($\bA'\bA$ is invertible by the prerequisites' proposition \emph{Gram matrices}, $\bA$ having rank $n$)
 $\bx^\star=(\bA'\bA)^{-1}(\bA'\mathbf{b}-\tfrac12\bG'\boldsymbol{\nu}^\star)$, and substituting into the second,
 \[
 \boldsymbol{\nu}^\star=-2\{\bG(\bA'\bA)^{-1}\bG'\}^{-1}\{\bh-\bG(\bA'\bA)^{-1}\bA'\mathbf{b}\} ,
 \]
-the inverse existing because $\bG$ has full row rank and $(\bA'\bA)^{-1}$ is positive definite. So
+the inverse existing because $\bv'\bG(\bA'\bA)^{-1}\bG'\bv=|\bA(\bA'\bA)^{-1}\bG'\bv|^2>0$ for $\bv\neq\bzero$, as $\bG'\bv\neq\bzero$ ($\bG$ has full row rank) and $\bA(\bA'\bA)^{-1}$ has full column rank. So
 $\bx^\star$ is the least squares estimate corrected towards the constraint, the restricted least
 squares estimator of Unit 3.
 <<b5-27>>=

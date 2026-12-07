@@ -111,10 +111,10 @@ Then the sample variance of the row means is exactly
 \end{corollary}
 
 \begin{proof}
-The row means are $\bQ\bone/B$, whose sample variance is
-$B^{-2}\bone'\widehat{\bSig}\bone$ with $\widehat{\bSig}$ the sample covariance matrix of
+The row means are $\bQ\bone/B$. With $\bQ_c$ the matrix $\bQ$ with each column centred at its mean, the centred row means are $\bQ_c\bone/B$, so their sample variance is
+$B^{-2}\bone'\bQ_c'\bQ_c\bone/(M-1)=B^{-2}\bone'\widehat{\bSig}\bone$ with $\widehat{\bSig}=\bQ_c'\bQ_c/(M-1)$ the sample covariance matrix of
 the columns. Expanding, $\bone'\widehat{\bSig}\bone=\sum_b\hat s_b^2+2\sum_{a<b}\hat
-c_{ab}=B\overline{\hat s^2}+B(B-1)\hat c$.
+c_{ab}=B\overline{\hat s^2}+B(B-1)\hat c$, the $B(B-1)/2$ terms $\hat c_{ab}$ summing to $B(B-1)\hat c/2$; dividing by $B^2$ gives~\eqref{eq:avg-sample}.
 \end{proof}
 
 \begin{remark}
@@ -146,7 +146,7 @@ than a member's whenever $\rho<1$ and $B\geqslant2$.
 \end{proposition}
 
 \begin{proof}
-Expectation is linear and the terms are identically distributed. For the variance, the
+Expectation is linear and the terms are identically distributed. Given the data the bootstrap samples are independent and identically distributed, so every pair $(\hat f^{\ast a}(\bx),\hat f^{\ast b}(\bx))$ with $a\neq b$ has the same joint law; the members therefore have a common variance $\sigma^2$ and a common correlation $\rho$, and Theorem~\ref{thm:avg} gives~\eqref{eq:avg}. For the variance, the
 difference between $\sigma^2$ and~\eqref{eq:avg} is $(1-\rho)\sigma^2(1-1/B)$, positive
 when $\rho<1$ and $B>1$.
 \end{proof}
@@ -184,8 +184,8 @@ $\pi>\tfrac12$. Then the majority vote is correct with probability at least
 \begin{proof}
 The number $N$ of correct classifiers is binomial with mean $B\pi$ and variance
 $B\pi(1-\pi)$. The vote is wrong only if $N\leqslant B/2$, that is
-$N-B\pi\leqslant-B(\pi-\tfrac12)$, and the prerequisites' theorem \emph{Markov, Chebyshev} bounds that
-probability by $B\pi(1-\pi)/\{B(\pi-\tfrac12)\}^2$.
+$N-B\pi\leqslant-B(\pi-\tfrac12)$, an event contained in $\{|N-B\pi|\geqslant B(\pi-\tfrac12)\}$, and the prerequisites' theorem \emph{Markov, Chebyshev} bounds that
+probability by $B\pi(1-\pi)/\{B(\pi-\tfrac12)\}^2=\pi(1-\pi)/\{B(\pi-\tfrac12)^2\}$; the vote is correct with at least the complementary probability, and the bound tends to $0$ as $B\to\infty$.
 \end{proof}
 
 \begin{remark}
@@ -242,8 +242,7 @@ $(\bx_i,y_i)$ with probability $(1-1/n)^n$, and $B_i$ counts $B$ independent suc
 \ref{oob:iii} Under the idealisation of the statement the $B'$ out-of-bag members are
 identically distributed with the others, so at $\bx_0$ their average has the common mean and, by Theorem~\ref{thm:avg} with $B'$ in place of $B$, variance
 $\rho\sigma^2+(1-\rho)\sigma^2/B'$. Subtracting the same expression with $B$
-gives~\eqref{eq:oob-gap}. Two predictors with the same expectation differ in mean squared
-error by exactly their difference in variance. Substituting $B'=B/e$
+gives~\eqref{eq:oob-gap}. Two predictors with the same expectation have the same bias, so by Unit 1's proposition \emph{bias--variance decomposition} their mean squared errors at $\bx_0$ differ by exactly their difference in variance. Substituting $B'=B/e$
 gives $(1-\rho)\sigma^2(e-1)/B$.
 \end{proof}
 
@@ -320,8 +319,7 @@ unchanged, so the expectation of~\eqref{eq:perm}, over $\calE$ and the permutati
 \begin{proof}
 Under independence the joint law of $\calE$ is the product of the law of $(Y,X_{-j})$ and
 the law of $X_j$, which is exchangeable in the $X_j$ coordinate across observations.
-Permuting that coordinate therefore leaves the joint law unchanged, and the two averages
-in~\eqref{eq:perm} have the same expectation.
+Permuting that coordinate by a permutation drawn independently of $\calE$ therefore leaves the joint law unchanged. Given the data used in fitting, $\hat f$ is a fixed function and $\calE$, independent of those data, keeps its law; the two averages in~\eqref{eq:perm} are the same function of the permuted and of the original $\calE$, so they have the same expectation.
 \end{proof}
 
 \begin{remark}
@@ -369,7 +367,7 @@ $(1-m/p)^\ell$, and at least once with probability $1-(1-m/p)^\ell$.
 
 \begin{proof}
 A uniformly random $m$-subset of a $p$-set contains a fixed element with probability
-$\binom{p-1}{m-1}/\binom pm=m/p$. The draws at distinct splits are independent.
+$\binom{p-1}{m-1}/\binom pm=\frac{(p-1)!\,m!}{(m-1)!\,p!}=m/p$, the factors $(p-m)!$ cancelling. The draws at distinct splits are independent.
 \end{proof}
 
 \begin{remark}
@@ -512,10 +510,9 @@ $(\hat g^{(b)}(\bx_i))_{i\leqslant n}$: the training error does not increase in 
 \begin{proof}
 The objective is $\sum_i\{r_i^{(b-1)}-g(\bx_i)\}^2$ by the definition of the residual, which
 is the least squares criterion for $g$ against $r^{(b-1)}$. The second claim follows by
-induction: it holds at $b=0$, and subtracting the two lines of~\eqref{eq:boost} preserves
-it. For the third, by Unit 10's proposition \emph{a tree is a linear model on indicators} the
+induction: it holds at $b=0$, and adding the two lines of~\eqref{eq:boost}, the first evaluated at $\bx_i$, gives $\hat f^{(b)}(\bx_i)+r_i^{(b)}=\hat f^{(b-1)}(\bx_i)+r_i^{(b-1)}$, which preserves it. For the third, by Unit 10's proposition \emph{a tree is a linear model on indicators} the
 leaf-mean fit $\hat g^{(b)}$ is the orthogonal projection of $r^{(b-1)}$ on the span of the
-leaf indicators, so $\langle r^{(b-1)},\hat g^{(b)}\rangle=\|\hat g^{(b)}\|^2$ and
+leaf indicators, so $r^{(b-1)}-\hat g^{(b)}$ is orthogonal to that span, which contains $\hat g^{(b)}$; hence $\langle r^{(b-1)},\hat g^{(b)}\rangle=\|\hat g^{(b)}\|^2$ and
 $\|r^{(b-1)}-\lambda\hat g^{(b)}\|^2=\|r^{(b-1)}\|^2-2\lambda\|\hat g^{(b)}\|^2
 +\lambda^2\|\hat g^{(b)}\|^2$, which is the identity; $\lambda(2-\lambda)\geqslant0$ for
 $\lambda\in(0,1]$.
@@ -566,13 +563,13 @@ first identity; and $\hat\bff^{(b)}=\by-\br^{(b)}$ throughout by
 Proposition~\ref{prop:stagewise}, which gives the second.
 
 By the prerequisites' \emph{spectral theorem} write $\bS=\bU\diag(s_k)\bU'$ with $\bU$
-orthogonal. Then $(\bI-\lambda\bS)^{B}=\bU\diag\{(1-\lambda s_k)^{B}\}\bU'$ and the
+orthogonal. Since $\bU'\bU=\bU\bU'=\bI$, $\bI-\lambda\bS=\bU\diag(1-\lambda s_k)\bU'$, and in its $B$th power each inner $\bU'\bU$ cancels, so $(\bI-\lambda\bS)^{B}=\bU\diag\{(1-\lambda s_k)^{B}\}\bU'$ and the
 boosting operator is $\bU\diag\{1-(1-\lambda s_k)^{B}\}\bU'$, symmetric with the stated
 eigenvalues. For $\lambda\in(0,1]$ and $s_k\in[0,1]$ one has $1-\lambda s_k\in[0,1)$
 whenever $s_k>0$, so $(1-\lambda s_k)^{B}$ decreases to $0$ and the eigenvalue increases to
-$1$; where $s_k=0$ it is $0$ for every $B$. Summing the eigenvalues gives~\eqref{eq:boost-edf},
-whose limit is the number of non-zero $s_k$, and the operator converges to
-$\bU\diag(\indc\{s_k>0\})\bU'$, the orthogonal projection on the range of $\bS$.
+$1$; where $s_k=0$ it is $0$ for every $B$. Summing the eigenvalues, which is taking the trace (by the prerequisites' proposition \emph{properties of the trace}(ii), $\tr\{\bU\diag(a_k)\bU'\}=\tr\{\diag(a_k)\bU'\bU\}=\sum_ka_k$), gives~\eqref{eq:boost-edf},
+whose limit is the number of non-zero $s_k$. Writing $\bu_k$ for the $k$th column of $\bU$, $\bS=\sum_{k:s_k>0}s_k\bu_k\bu_k'$ maps into the span of the orthonormal $\bu_k$ with $s_k>0$ and sends each of them to $s_k\bu_k$, so its range is that span and the limit is $\rank(\bS)$. The operator converges to
+$\bU\diag(\indc\{s_k>0\})\bU'=\sum_{k:s_k>0}\bu_k\bu_k'$, which is symmetric, idempotent and has the same range, hence is the orthogonal projection on the range of $\bS$ by the prerequisites' proposition \emph{projections are the symmetric idempotents}.
 \end{proof}
 
 \begin{remark}
@@ -596,7 +593,7 @@ required, and the two parameters are close to a single one.
 
 \begin{proof}
 Solve $(1-\lambda s)^{B}=1-c$ by taking logarithms. As $\lambda\downarrow0$,
-$\ln(1-\lambda s)=-\lambda s+O(\lambda^2)$ by the prerequisites' theorem \emph{Taylor with Lagrange remainder}.
+$\ln(1-\lambda s)=-\lambda s+O(\lambda^2)$ by the prerequisites' theorem \emph{Taylor with Lagrange remainder}, the remainder being $-(\lambda s)^2/\{2(1-\xi)^2\}$ with $0<\xi<\lambda s$, at most $2(\lambda s)^2$ in size once $\lambda s\leqslant\tfrac12$. So $\ln(1-\lambda s)/(-\lambda s)=1+O(\lambda)\to1$, which is the equivalence in~\eqref{eq:lambdaB}, and $\lambda B\to-\ln(1-c)/s$.
 \end{proof}
 
 \subsection{Depth and interaction}\label{sec:12.3.3}
@@ -1098,7 +1095,7 @@ The symptom is bagging applied to a method that was not unstable to begin with.
 By Proposition~\ref{prop:bag-bias} bagging removes $(1-\rho)\sigma^2(1-1/B)$
 and no more. That proposition compares the ensemble with a member, a fit to a bootstrap sample. For
 least squares a member has about twice the variance of the fit to $\calD$ and two members
-have correlation about $\tfrac12$, so bagging removes about half a member's variance and
+have correlation about $\tfrac12$ (given $\calD$ the members are independent, each with mean about the fit to $\calD$ and, the bootstrap imitating sampling, variance about that fit's variance $v$; by the prerequisites' proposition \emph{conditional variance decomposition} a member's variance is about $v+v=2v$, and the same decomposition applied to the sum of two members gives $\var\approx2v+4v$, so their covariance is about $v$), so bagging removes about half a member's variance and
 returns to the single fit: there is no instability for it to remove. Averaged over twenty training sets the bagged linear
 model is not better than the single one at all, while both beat the bagged trees by a
 factor of thirteen. Bagging is a variance device and needs a variance to work on.
@@ -1394,6 +1391,7 @@ because it can accommodate polynomial relationships.
 \end{minipage}
 \end{exercise}
 
+\newpage
 \begin{solution}
 The points lie close to a quadratic with constant spread, so the model
 $y=\beta_0+\beta_1x+\beta_2x^2+\varepsilon$, linear in the coefficients, fits it, and a GLM

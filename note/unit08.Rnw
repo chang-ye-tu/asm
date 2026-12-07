@@ -160,7 +160,7 @@ $1-\bp'\bD^{-1}\bp=1-\sum_{j<c}p_j=p_c>0$,
 \bSig^{-1}=\bD^{-1}+\frac{\bD^{-1}\bp\bp'\bD^{-1}}{1-\bp'\bD^{-1}\bp}
 =\bD^{-1}+\frac{\mathbf 1\mathbf 1'}{p_c} ,
 \]
-so $\bSig$ is positive definite. The Lyapunov corollary of the prerequisites, with
+so $\bSig$, a covariance matrix and hence positive semi-definite, has no zero eigenvalue and is positive definite. The Lyapunov corollary of the prerequisites, with
 $\delta=1$, gives $\bV_n=n^{-1/2}\sum_i\bz_i\convd N(\bzero,\bSig)$. Coordinate $j$ of
 $\bV_n$ is $(N_j-np_j)/\sqrt n$, and $\sum_{j\leqslant c}(N_j-np_j)=n-n=0$, so
 $\mathbf 1'\bV_n=-(N_c-np_c)/\sqrt n$. Hence
@@ -506,7 +506,7 @@ observed at least once, has $y_i=0$ for every observation in it, no maximum like
 
 \begin{proof}
 Take $\bc=-\mathbf e_l$ for that level's indicator $l$: $\bx_i'\bc=-1$ on the level and $0$
-elsewhere, and Theorem~\ref{thm:pois-exist}\ref{pe:i} applies.
+elsewhere, and the proof of Theorem~\ref{thm:pois-exist}\ref{pe:i} applies: its rank condition serves only to give some $\bx_i'\bc<0$, here any observation on the level.
 \end{proof}
 
 \subsection{Large-sample inference}\label{sec:8.2.3}
@@ -550,11 +550,11 @@ N(\bzero,\bF)$. The summands are unbounded, so the bounded-summand corollary doe
 non-random and $n^{-1}\bH_n(\bb_0)=\bF_n\to\bF$, so $\bG=\bF$, the information equality.
 For $|\bb-\bb_0|\leqslant1$ the exponents lie in $[-M(|\bb_0|+1),M(|\bb_0|+1)]$, where
 $e^{\eta}\leqslant K=e^{M(|\bb_0|+1)}$, so the mean value theorem gives
-$|e^{\bx_i'\bb}-e^{\bx_i'\bb_0}|\leqslant KM|\bb-\bb_0|$ and
+$|e^{\bx_i'\bb}-e^{\bx_i'\bb_0}|\leqslant K|\bx_i'(\bb-\bb_0)|\leqslant KM|\bb-\bb_0|$ (Cauchy--Schwarz, which also places the exponents in that interval) and, as $\|\bx_i\bx_i'\|\leqslant|\bx_i|^2\leqslant M^2$, the triangle inequality for $\|\cdot\|$ gives
 $\|\bH_n(\bb)-\bH_n(\bb_0)\|\leqslant nC_EKM^3|\bb-\bb_0|$, a constant Lipschitz bound.
 
 The conclusions are parts~(i)--(v) of that theorem with $\bF=\bG$, unique because $L$ is
-strictly concave once $\rank\bX=k+1$, which~\ref{P2} forces for large $n$ (two maximisers would give a strictly larger value at their midpoint); and its
+strictly concave once $\rank\bX=k+1$, which~\ref{P2} forces for large $n$ ($\bF_n$ is then positive definite by the prerequisites' lemma \emph{inverses of convergent positive definite matrices}, and $\bc'\bF_n\bc=0$ whenever $\bX\bc=\bzero$; two maximisers would give a strictly larger value at their midpoint); and its
 corollary \emph{Wald} and theorem \emph{likelihood ratio}, whose restricted problem
 satisfies~\ref{P1}--\ref{P2} with the corresponding sub-block of $\bF$. For restrictions
 $\bR\bb=\br$ with $\bR$ of full row rank $q$, the likelihood ratio theorem is applied in the
@@ -620,7 +620,7 @@ $\phi$, and $\hat\phi\convp\phi$. Under~\eqref{eq:poisreg}, $\phi=1$ and $X^2/\{
 The variance statement is $\var y_i/\mu_i=\phi$. Write $e_i=y_i-\mu_i$ and
 $\delta_i=\hat\mu_i-\mu_i$, and let $m_->0$ and $m_+$ bound the $\mu_i$ below and above (proof of
 Theorem~\ref{thm:pois-asymp}). On $|\mathbf b-\bb_0|\leqslant1$ the mean value theorem gives
-$\Delta=\max_i|\delta_i|\leqslant C_EKM|\mathbf b-\bb_0|$, so $\Delta\to0$ in probability.
+$\Delta=\max_i|\delta_i|\leqslant C_EKM|\mathbf b-\bb_0|$, $K$ as in that proof; as $\mathbf b-\bb_0=n^{-1/2}\sqrt n(\mathbf b-\bb_0)\convp\bzero$, the event $|\mathbf b-\bb_0|\leqslant1$ has probability tending to one and $\Delta\to0$ in probability.
 
 The average $\tilde\phi=n^{-1}\sum_ie_i^2/\mu_i$ has mean $\phi$ and variance at most
 $\sup_i\expc e_i^4/(nm_-^2)$, so $\tilde\phi\convp\phi$ by Chebyshev's inequality. On
@@ -634,8 +634,8 @@ $2\Delta m_-^{-2}n^{-1}\sum_ie_i^2+2m_-^{-1}(\Delta^2+2\Delta n^{-1}\sum_i|e_i|)
 absolute value. Here $n^{-1}\sum_ie_i^2\leqslant m_+\tilde\phi$ and
 $n^{-1}\sum_i|e_i|\leqslant(m_+\tilde\phi)^{1/2}$ by the Cauchy--Schwarz inequality, so the bound
 is at most a continuous function of $(\Delta,\tilde\phi)$ that vanishes at $(0,\phi)$; as
-$(\Delta,\tilde\phi)\convp(0,\phi)$, the continuous mapping theorem sends it to $0$ in probability. With $n/\{n-(k+1)\}\to1$,
-$\hat\phi\convp\phi$.
+$(\Delta,\tilde\phi)\convp(0,\phi)$, the continuous mapping theorem sends it to $0$ in probability; as $\prb(\Delta\leqslant m_-/2)\to1$, $X^2/n-\tilde\phi\convp0$, so $X^2/n\convp\phi$. With $n/\{n-(k+1)\}\to1$,
+$\hat\phi\convp\phi$. Under~\eqref{eq:poisreg}, $\var y_i=\mu_i$ gives $\phi=1$, and $\expc(y_i-\mu_i)^4=\mu_i+3\mu_i^2\leqslant m_++3m_+^2$ (Proposition~\ref{prop:poisson-basic}\ref{pb:ii}), so the fourth-moment hypothesis holds.
 \end{proof}
 
 \begin{remark}[FREES §12.1.4]
@@ -805,7 +805,7 @@ the Lyapunov corollary applies with $\delta=2$ under the assumed fourth-moment b
 that theorem gives the sandwich $\bG^{-1}(\phi\bF)\bG^{-1}=\phi\bF^{-1}$.
 
 \ref{qp:iii} $\hat\phi\convp\phi$ by Proposition~\ref{prop:phihat}, $\sqrt n(\mathbf
-b-\bb_0)$ being bounded in probability by~\ref{qp:ii}. By part~(v) of the theorem, $n^{-1}\calI(\mathbf b)\convp\bF$, so
+b-\bb_0)$ being bounded in probability by~\ref{qp:ii}. By part~(v) of the theorem, $n^{-1}\calI(\mathbf b)\convp\bF$, so, inversion being continuous at the positive definite $\bF$ (the prerequisites' lemma \emph{inverses of convergent positive definite matrices}) and by the continuous mapping theorem, $n\hat\phi\,\calI(\mathbf b)^{-1}\convp\phi\bF^{-1}$:
 $\hat\phi\,\calI(\mathbf b)^{-1}$ estimates $\phi\bF^{-1}/n$ consistently.
 \end{proof}
 
@@ -830,9 +830,9 @@ $n^{-1}\sum_ie_i^2\bx_i\bx_i'$ has mean $n^{-1}\sum_i\tau_i^2\bx_i\bx_i'$ and en
 variance at most $M^4\sup_i\expc e_i^4/n$, so it converges to $\bF_\tau$ by Chebyshev's
 inequality. Replacing $e_i$ by $e_i-\delta_i$ changes it by at most
 $M^2(2\Delta A_n+\Delta^2)$ in each entry, $A_n=n^{-1}\sum_i|e_i|$, with $\Delta\convp0$ as in
-Proposition~\ref{prop:phihat}. As $\expc A_n\leqslant\sup_i(\expc e_i^4)^{1/4}$, Markov's
+Proposition~\ref{prop:phihat}. As $\expc A_n\leqslant\sup_i(\expc e_i^4)^{1/4}$ (the prerequisites' theorem \emph{Jensen} with $x\mapsto x^4$), Markov's
 inequality gives $\prb(\Delta A_n>\varepsilon)\leqslant\expc A_n/c+\prb(\Delta>\varepsilon/c)$
-for every $c>0$, so the change tends to $0$ in probability. The outer matrices are $n\cdot n^{-1}\calI(\mathbf b)$,
+for every $c>0$; letting $n\to\infty$ and then $c\to\infty$, $\Delta A_n\convp0$, and with $\Delta^2\convp0$ the change tends to $0$ in probability. The outer matrices are $n\cdot n^{-1}\calI(\mathbf b)$,
 handled by part~(v) of the prerequisites' theorem \emph{concave maximum likelihood}, as in the
 proof of Theorem~\ref{thm:quasipois}\ref{qp:iii}.
 \end{proof}
@@ -1195,7 +1195,7 @@ $A'=A\expc y/\phi$ and $A''=A\expc y^2/\phi^2$, so
 b'=\phi\frac{A'}{A}=\expc y , \qquad
 b''=\phi\,\frac{A''A-(A')^2}{A^2}=\frac{\expc y^2-(\expc y)^2}{\phi} .
 \]
-The law of $y$ is not concentrated at a point, so $\var y>0$.
+The law of $y$ has the positive density $e^{y\theta/\phi}/A(\theta)$ with respect to $\nu$, so it is concentrated at a point only if $\nu$ is; hence $\var y>0$.
 \end{proof}
 
 \begin{definition}[Variance function, weights; FREES §13.1--13.2]\label{def:varfun}
@@ -1338,7 +1338,7 @@ lies in the range of $b'$.
 \begin{proof}
 The score is $(\dd\mu/\dd\eta)\{\phi v(\mu)\}^{-1}\sum_iw_i(y_i-\mu)$, with a nonzero
 factor in front, and $\sum_iw_i(y_i-\mu)$ is strictly decreasing in $\mu$ and zero at
-$\bar y_w$. Since $\mu$ is a strictly monotone function of $\beta$, $L$ increases in $\mu$
+$\bar y_w$. As a function of $\mu$, itself a strictly monotone function of $\beta$, $L$ has derivative $(\partial L/\partial\beta)/(\dd\mu/\dd\beta)=\{\phi v(\mu)\}^{-1}\sum_iw_i(y_i-\mu)$ with $v>0$, so $L$ increases in $\mu$
 below $\bar y_w$ and decreases above it.
 \end{proof}
 
@@ -1396,10 +1396,10 @@ the Lyapunov corollary with $\delta=2$ gives the normal limit of the score. The 
 $\bH_n(\bb)=\sum_iw_ib''(\bx_i'\bb)\bx_i\bx_i'$ is non-random with $n^{-1}\bH_n(\bb_0)=\bG_n$.
 For $|\bb-\bb_0|\leqslant1$ the arguments $\bx_i'\bb$ lie in
 $J=[-M(|\bb_0|+1),M(|\bb_0|+1)]$, where the continuous $b'''$ is bounded by some $K$ (the
-prerequisites' theorem \emph{uniform continuity on compacts}); the mean value theorem gives
+prerequisites' theorem \emph{uniform continuity on compacts}); the mean value theorem gives $|b''(\bx_i'\bb)-b''(\bx_i'\bb_0)|\leqslant KM|\bb-\bb_0|$ and, as in the proof of Theorem~\ref{thm:pois-asymp},
 $\|\bH_n(\bb)-\bH_n(\bb_0)\|\leqslant nC_wKM^3|\bb-\bb_0|$. Parts~(i)--(iii) of the theorem
 give the conclusions, with uniqueness from strict concavity once $\rank\bX=k+1$, which
-$\bG$ positive definite forces for large $n$ (two maximisers would give a strictly larger value at their midpoint). If $\var y_i=\phi v(\mu_i)/w_i=\phi
+$\bG$ positive definite forces for large $n$ ($\bG_n$ is then positive definite by the prerequisites' lemma \emph{inverses of convergent positive definite matrices}, and $\bc'\bG_n\bc=0$ whenever $\bX\bc=\bzero$; two maximisers would give a strictly larger value at their midpoint). If $\var y_i=\phi v(\mu_i)/w_i=\phi
 b''(\bx_i'\bb_0)/w_i$, then $w_i^2\tau_i^2=\phi w_ib''(\bx_i'\bb_0)$ and $\bF_n=\phi\bG_n$.
 \end{proof}
 
@@ -1584,7 +1584,7 @@ inequality and $C_n$ is bounded in probability. This is the curvature condition.
 
 Parts~(i), (ii), (iii) and (v) of the theorem give existence, uniqueness (by
 Proposition~\ref{prop:gamma-log}\ref{gl:ii} $\ell_n$ is strictly concave once $\rank\bX=k+1$,
-which $n^{-1}\bX'\bX\to\bG$ positive definite forces for large $n$, and two maximisers would give a strictly larger value at their midpoint), consistency, the sandwich
+which $n^{-1}\bX'\bX\to\bG$ positive definite forces for large $n$ by the prerequisites' lemma \emph{inverses of convergent positive definite matrices}, as $\bc'\bX'\bX\bc=|\bX\bc|^2$, and two maximisers would give a strictly larger value at their midpoint), consistency, the sandwich
 $\bG^{-1}(\phi\bG)\bG^{-1}=\phi\bG^{-1}$, and the limit of the observed information;
 $n^{-1}\bX'\bX\to\bG$ by assumption.
 
@@ -1603,7 +1603,7 @@ $\hat\mu_i\geqslant m_-/2$, and
 with $|\mu_i^2-\hat\mu_i^2|\leqslant\Delta(2m_++\Delta)$. The average of these differences
 is therefore at most
 $4\Delta(2m_++\Delta)m_-^{-4}n^{-1}\sum_ie_i^2+4m_-^{-2}(\Delta^2+2\Delta n^{-1}\sum_i|e_i|)$
-in absolute value, which tends to $0$ in probability as in Proposition~\ref{prop:phihat};
+in absolute value, which tends to $0$ in probability as in Proposition~\ref{prop:phihat}, now with $n^{-1}\sum_ie_i^2\leqslant m_+^2\,n^{-1}\sum_ie_i^2/\mu_i^2$ and $\prb(\Delta\leqslant m_-/2)\to1$;
 with $n/\{n-(k+1)\}\to1$, $\hat\phi\convp\phi$.
 \end{proof}
 
@@ -1815,16 +1815,11 @@ $(0,\infty)$, then $X+Y\sim\mathrm{Gamma}(\alpha_1+\alpha_2,\gamma)$.
 
 \begin{proof}
 First, $\Gamma(\alpha_1)\Gamma(\alpha_2)=\Gamma(\alpha_1+\alpha_2)B(\alpha_1,\alpha_2)$ with
-$B(\alpha_1,\alpha_2)=\int_0^1t^{\alpha_1-1}(1-t)^{\alpha_2-1}\dd t$: writing the product as a double
-integral, substituting $u=st$, $v=s(1-t)$ with Jacobian $s$ and using Fubini--Tonelli,
-\[
-\int_0^\infty\!\!\int_0^\infty u^{\alpha_1-1}v^{\alpha_2-1}e^{-u-v}\dd u\,\dd v
-=\int_0^\infty s^{\alpha_1+\alpha_2-1}e^{-s}\dd s\int_0^1t^{\alpha_1-1}(1-t)^{\alpha_2-1}\dd t .
-\]
-For $s>0$ the convolution density is
+$B(\alpha_1,\alpha_2)=\int_0^1t^{\alpha_1-1}(1-t)^{\alpha_2-1}\dd t$, by part~(i) of the prerequisites' proposition \emph{beta integral; duplication formula}.
+By the argument of Steps 1 and 2 of the proof of the prerequisites' proposition \emph{the $\chi^2_2$ law}, which uses only that the two summands are independent with densities on $(0,\infty)$, $X+Y$ has for $s>0$ the convolution density
 $\gamma^{\alpha_1+\alpha_2}e^{-\gamma s}\{\Gamma(\alpha_1)\Gamma(\alpha_2)\}^{-1}\int_0^su^{\alpha_1-1}
 (s-u)^{\alpha_2-1}\dd u$, and the substitution $u=st$ makes the integral
-$s^{\alpha_1+\alpha_2-1}B(\alpha_1,\alpha_2)$.
+$s^{\alpha_1+\alpha_2-1}B(\alpha_1,\alpha_2)$; by the first identity the density is $\gamma^{\alpha_1+\alpha_2}s^{\alpha_1+\alpha_2-1}e^{-\gamma s}/\Gamma(\alpha_1+\alpha_2)$.
 \end{proof}
 
 \begin{theorem}[The Tweedie as a compound Poisson--gamma; FREES (13.9)--(13.12)]
@@ -1867,7 +1862,7 @@ $\lambda+\gamma y=\{b(\theta)-y\theta\}/\phi$, since $\gamma y=y\mu^{1-p}/\{\phi
 =\mu^{(2-p)-\alpha(p-1)}/\{\phi(2-p)(p-1)^\alpha\phi^\alpha\}$, where the exponent of $\mu$
 is $(2-p)-(2-p)=0$. Hence the density is $\exp\{(y\theta-b(\theta))/\phi+S(y,\phi)\}$ with
 $S$ as in~\eqref{eq:tweedie-lef}, and at $y=0$ the mass $e^{-\lambda}=e^{-b(\theta)/\phi}$
-is the same expression with $S(0,\phi)=0$. As $\mu=\{(1-p)\theta\}^{1/(1-p)}$,
+is the same expression with $S(0,\phi)=0$. As this density integrates to $1$, $A(\theta)=e^{b(\theta)/\phi}<\infty$ for every $\theta=\mu^{1-p}/(1-p)$, and these fill the open $(-\infty,0)\subseteq\Theta^\circ$, so $b=\phi\ln A$ as in Definition~\ref{def:lef}. As $\mu=\{(1-p)\theta\}^{1/(1-p)}$,
 $\dd\theta/\dd\mu=\mu^{-p}$, so $b'(\theta)=\mu^{1-p}\mu^p=\mu$ and $b''(\theta)=\mu^p$.
 \end{proof}
 
@@ -2040,7 +2035,7 @@ For the data of FREES Table 12.1, confirm that the Pearson statistic is $41.98$.
 Example~\ref{ex:sing-pearson} computes $41.984$ from FREES's five cells
 $\{0\},\ldots,\{4\}$ and the fitted counts $n\,e^{-\bar y}\bar y^j/j!$: the cells
 contribute $(6996-6977.86)^2/6977.86=0.05$, $(455-487.69)^2/487.69=2.19$,
-$(28-17.043)^2/17.043=7.04$, $(4-0.3971)^2/0.3971=32.69$ and $0.0069$. Cell $\{3\}$ supplies
+$(28-17.043)^2/17.043=7.04$, $(4-0.3971)^2/0.3971=32.69$ and, as $6996+455+28+4=n$ leaves no count of $4$ and the fitted count of $\{4\}$ is $0.0069$, $(0-0.0069)^2/0.0069=0.0069$. Cell $\{3\}$ supplies
 $78\%$ of the total.
 \end{solution}
 
@@ -2076,7 +2071,7 @@ maximiser in $p$. Substituting, the profile log-likelihood is
 \[
 \ell_p(r)=\sum_iN_r(y_i)+nr\ln\frac{r}{r+\bar y}+n\bar y\ln\frac{\bar y}{r+\bar y} ,
 \]
-and since $\Gamma(y+r)/\Gamma(r)=\prod_{l=0}^{y-1}(r+l)$,
+and since $\Gamma(y+r)/\Gamma(r)=\prod_{l=0}^{y-1}(r+l)$, while the last two terms have $r$-derivative $n\ln\frac r{r+\bar y}+n-\frac{nr+n\bar y}{r+\bar y}=n\ln\frac r{r+\bar y}$,
 \[
 \ell_p'(r)=\sum_i\sum_{l=0}^{y_i-1}\frac1{r+l}+n\ln\frac{r}{r+\bar y} .
 \]
@@ -2084,7 +2079,7 @@ $\hat r$ is a root of $\ell_p'$, found numerically (the root with the largest $\
 value exceeds the Poisson log-likelihood at $\bar y$; otherwise none exists), and $\hat p=\hat r/(\hat r+\bar y)$.
 If some $y_i\geqslant1$, $\ell_p(r)\to-\infty$ as $r\downarrow0$, because
 $\ln\prod_l(r+l)$ contains $\ln r$ and the other terms stay bounded. So if $\ell_p'$ has no
-root it is positive throughout, $\ell_p$ increases, and its supremum is the limit
+root it has one sign (the prerequisites' theorem \emph{intermediate value theorem}), not negative, since a decreasing $\ell_p$ could not tend to $-\infty$ as $r\downarrow0$; so it is positive throughout, $\ell_p$ increases, and its supremum is the limit
 $r\to\infty$, the Poisson log-likelihood at $\bar y$ (Corollary~\ref{cor:nb-limit}); no
 maximiser exists.
 
@@ -2198,11 +2193,11 @@ covers the second version for a known $r$, under $|\bx_i|\leqslant M$ and
 $n^{-1}\sum_i\mu_i\bx_i\bx_i'/(1+\sigma\mu_i)\to\bF$ positive definite. Its (L1) is
 Proposition~\ref{prop:nb-concave}. The score $(y_i-\mu_i)\bx_i/(1+\sigma\mu_i)$ has mean
 $\bzero$, variance $\mu_i\bx_i\bx_i'/(1+\sigma\mu_i)$ by~\eqref{eq:nb-moments}, and bounded
-fourth moments since the $\mu_i$ are bounded, so the Lyapunov corollary gives (L2). The
+fourth moments since the $\mu_i$ are bounded ($\expc(y_i-\mu_i)^4\leqslant\expc(y_i+\mu_i)^4$, and with $\lambda$ of Theorem~\ref{thm:poisson-gamma}, $\expc[y_i^k\mid\lambda]$ for $k\leqslant4$ is a polynomial in $\lambda$ by the proof of Proposition~\ref{prop:poisson-basic}\ref{pb:ii}, while $\expc\lambda^k=\mu_i^k\prod_{l<k}(r+l)/r^k$), so the Lyapunov corollary gives (L2). The
 Hessian $\sum_i\{(y_i+r)r\mu_i/(r+\mu_i)^2\}\bx_i\bx_i'$ has mean
 $\sum_i\mu_i\bx_i\bx_i'/(1+\sigma\mu_i)$, so $\bG=\bF$, and converges after division by
-$n$ by Chebyshev's inequality; since $r e^\eta/(r+e^\eta)^2\leqslant\frac14$, the derivative
-of $(y_i+r)re^\eta/(r+e^\eta)^2$ in $\eta$ is at most $(y_i+r)/4$ in absolute value, so the
+$n$ by Chebyshev's inequality; since $r e^\eta/(r+e^\eta)^2\leqslant\frac14$ (as $(r+e^\eta)^2-4re^\eta=(r-e^\eta)^2\geqslant0$) and $|r-e^\eta|\leqslant r+e^\eta$, the derivative
+$(y_i+r)re^\eta(r-e^\eta)/(r+e^\eta)^3$ of $(y_i+r)re^\eta/(r+e^\eta)^2$ in $\eta$ is at most $(y_i+r)/4$ in absolute value, so the
 curvature condition holds with $L_n=M^3n^{-1}\sum_i(y_i+r)/4$, bounded in probability by
 Markov's inequality as in Theorem~\ref{thm:gamma-asymp}; this is (L3). The restricted model
 satisfies the same conditions. Neither the re-estimation of $r$ nor the use of the
@@ -2388,10 +2383,10 @@ $A$. So no member with $1<p<2$ is a Poisson, and (D) is the false statement.
 As $p\downarrow1$ with $\mu,\phi$ fixed the law tends to that of $\phi N$ with
 $N\sim\mathrm{Pois}(\mu/\phi)$: in~\eqref{eq:tweedie-param}, $\lambda\to\mu/\phi$, and each
 $Y_j$ has mean $\alpha/\gamma=\phi(2-p)\mu^{p-1}\to\phi$ and variance
-$(\alpha/\gamma)^2/\alpha\to0$, so $\expc|Y_j-\phi|\leqslant\{\var Y_j+(\expc Y_j-\phi)^2\}^{1/2}\to0$.
+$(\alpha/\gamma)^2/\alpha\to0$, so $\expc|Y_j-\phi|\leqslant\{\expc(Y_j-\phi)^2\}^{1/2}=\{\var Y_j+(\expc Y_j-\phi)^2\}^{1/2}\to0$ (the prerequisites' theorem \emph{Jensen} with $x\mapsto x^2$).
 Conditioning on $N$, $\expc|T-\phi N|\leqslant\expc N\cdot\expc|Y_1-\phi|=\lambda\expc
 |Y_1-\phi|\to0$, while $\phi N\convd\phi\,\mathrm{Pois}(\mu/\phi)$ because the Poisson
-probabilities are continuous in $\lambda$; Slutsky's theorem gives the limit. It is a
+probabilities are continuous in $\lambda$; $T-\phi N\convp0$ by Markov's inequality, and Slutsky's theorem gives the limit. It is a
 Poisson only when $\phi=1$, a limit and not a member.
 \end{solution}
 
