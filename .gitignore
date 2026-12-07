@@ -79,6 +79,7 @@ _minted*/
 !/note/data/
 
 # Never published, wherever they are and whatever a rule above allows
+/tsa/beran/
 *_script.*
 *_script/
 script_src/
