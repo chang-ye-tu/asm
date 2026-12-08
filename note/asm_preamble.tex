@@ -47,16 +47,16 @@
 \tcbuselibrary{theorems,skins,breakable}
 \usepackage{etoolbox}
 \usepackage[round,authoryear]{natbib}  % before hyperref so \citep hyperlinks
-\usepackage{hyperref}
+\usepackage[destlabel]{hyperref}  % destlabel: named destinations are the \label names (for links from other files)
 \hypersetup{colorlinks=true,linkcolor=blue!60!black,urlcolor=blue!70!black,citecolor=blue!60!black}
 
-% Links to the prerequisites. build.py rewrites each citation of the prerequisites in the knitted .tex
-% of a unit, such as "prerequisites' theorem \emph{<title>}", as \asmxlink{./prereq.pdf}{<label>}{<citation>}:
-% the citation, unchanged, becomes a link that opens prereq.pdf at the cited item. prereq.Rnw loads hyperref
-% with option destlabel, so its named destinations are its labels. The link is a URI action with a relative
-% address, as the files lie side by side in note/, the same as the tsa units' links to the prerequisites. It
-% is not GoToR: Okular opens a URI link in a new window and keeps the citing file open, and a browser can go
-% back from it.
+% Cross-file links. build.py rewrites each citation of the prerequisites or of another unit in the knitted
+% .tex of a unit, such as "prerequisites' theorem \emph{<title>}" or "Unit 2's theorem \emph{<title>}", as
+% \asmxlink{./prereq.pdf}{<label>}{<citation>} or \asmxlink{./unit02.pdf}{<label>}{<citation>}: the citation,
+% unchanged, becomes a link that opens the cited file at the cited item, its named destinations being its
+% labels (option destlabel above). The link is a URI action with a relative address, as the files lie side by
+% side in note/, the same as the tsa units' links. It is not GoToR: Okular opens a URI link in a new window
+% and keeps the citing file open, and a browser can go back from it.
 \makeatletter
 {\catcode`\#=12 \gdef\asm@hash{#}}
 \DeclareRobustCommand{\asmxlink}[3]{\begingroup\edef\asm@tmp{\noexpand\hyper@linkurl{\unexpanded{#3}}{#1\asm@hash\detokenize{#2}}}\asm@tmp\endgroup}
@@ -125,6 +125,9 @@
 \newtheorem{example}{Example}
 \newtheorem{exercise}{Exercise}
 \newtheorem*{remark}{Remark}
+% A remark has no number, so hyperref sets no anchor for it; this one is named after the remark's
+% \label (option destlabel), so that other files can link to the remark.
+\AtBeginEnvironment{remark}{\phantomsection}
 
 % ---------------------------------------------------------------- solutions --
 % Solutions always print. There was once a second, "student" edition that

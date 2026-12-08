@@ -14,10 +14,10 @@ Usage:
     python build.py --allow-missing        # development only: skip unwritten units
     python build.py --links-only [NN ...]  # only check the links of the built PDFs
 
-Links to the prerequisites: after knitting, each citation of the prerequisites in a unit's .tex becomes
-\asmxlink (asm_preamble.tex), a link that opens prereq.pdf at the cited item; the .Rnw, and with it the
-notebook, keeps the plain citation. After the build, every such link of the PDF is followed to its file and
-named destination.
+Cross-file links: after knitting, each citation of the prerequisites or of another unit in a unit's .tex
+becomes \asmxlink (asm_preamble.tex), a link that opens prereq.pdf or the other unit's PDF at the cited item;
+the .Rnw, and with it the notebook, keeps the plain citation. After the build, every link of the PDF is
+followed to its file and named destination.
 
 Required CLI tools (must be on PATH):
     Rscript, xelatex, bibtex, pygmentize   (pygmentize is minted's backend)
@@ -197,34 +197,37 @@ def show_log_tail(log: Path, n: int = 40) -> None:
         print(line.rstrip(), file=sys.stderr)
 
 
-# ---------------------------------------------------------- links to the prerequisites --
-# The units cite the prerequisites in these forms, and each citation becomes a link to ./prereq.pdf#<label>
-# (hyperref's option destlabel, set in prereq.Rnw, names the destinations of prereq.pdf after its labels):
-#   - "prerequisites' <type> \emph{<title>}", with further titles in a list ("theorems \emph{A} and \emph{B}"),
-#     "prerequisites' \emph{<title>}" and "<type> \emph{<title>} of the prerequisites": matched by title with
-#     a labelled item or section of prereq.Rnw, case and a leading article ignored (a final type word may be
-#     dropped: "\emph{Cochran theorem}" finds the theorem Cochran);
+# ------------------------------------------------------------------------ cross-file links --
+# Each citation of the prerequisites or of another unit becomes a link to ./prereq.pdf#<label> or
+# ./unitNN.pdf#<label> (\asmxlink, asm_preamble.tex): hyperref's option destlabel, set in asm_preamble.tex,
+# names every destination after its label. A unit's citation of itself becomes \hyperlink. The forms:
+#   - "prerequisites' <type> \emph{<title>}" and "Unit N's <type> \emph{<title>}", with further titles in a
+#     list ("theorems \emph{A} and \emph{B}"), "prerequisites' \emph{<title>}" and "<type> \emph{<title>} of
+#     the prerequisites": matched by title with a labelled item or section of the cited file, case, a leading
+#     article and a source after a semicolon ignored (a final type word may be dropped: "\emph{Cochran
+#     theorem}" finds the theorem Cochran);
 #   - "prerequisites' <name>" and "<name> of the prerequisites", for a name of PREREQ_NAMES;
-#   - the others, listed by unit in PREREQ_SPOTS.
-# The build reports a mention of the prerequisites that none of these covers, unless PREREQ_PROSE lists it
-# (it cites nothing); a title that names no item; a type that is not the item's; and a section number that
-# prereq.aux does not give the cited section.
-PREREQ_SRC = ROOT / "prereq.Rnw"
+#   - the others, listed by unit in SPOTS.
+# Other references to a unit ("as in Unit 4", "Unit 1's LOOCV shortcut") name no item and stay plain.
+# The build reports a citation "<type> \emph{<title>}" or a mention of the prerequisites that none of these
+# covers, unless PREREQ_PROSE lists it (it cites nothing); a title that names no labelled item; a type that
+# is not the item's; and a section number of the prerequisites that prereq.aux does not give the section.
 PREREQ_AUX = ROOT / "prereq.aux"
-PREREQ_PDF = "./prereq.pdf"
 _ENVS  = "theorem|lemma|proposition|corollary|definition|remark|example|exercise"
-_TITLE = r"((?:[^\[\]]|\$[^$]*\$|\{[^{}]*\})*)"
-_TYPES = r"(?:theorem|lemma|proposition|corollary|definition|remark|example|section)"
+_TITLE = r"((?:[^\[\]{}$]|\$[^$]*\$|\{[^{}]*\})*)"        # disjoint alternatives: no backtracking blow-up
+_TYPES = r"(?:theorem|lemma|proposition|corollary|definition|remark|example|exercise|section)"
 _EMPH  = r"\\emph\{((?:[^{}]|\{[^{}]*\})*)\}"
 _SP    = r"[\s~]+"
 _PRQ   = r"[Pp]rerequisites'" + _SP
 _OFPRQ = _SP + r"of" + _SP + r"the" + _SP + r"prerequisites(?![A-Za-z'])"
-_HEAD  = re.compile(_PRQ + r"(" + _TYPES + r")s?" + _SP + _EMPH)
-_MORE  = re.compile(r"((?:\([^()]*\))?\s*(?:,|,?\s+and)\s+)((?:" + _TYPES + r"s?" + _SP + r")?" + _EMPH + ")")
+_PART  = r"(?:\([^()]*\)(?:\s*(?:--|,)\s*\([^()]*\))*)?"      # (ii), (iii)--(iv), (ii),(iii)
+_HEAD  = re.compile(r"(?:" + _PRQ + r"|Unit[\s~]+(\d+)'s" + _SP + r")(" + _TYPES + r")s?" + _SP + _EMPH)
+_MORE  = re.compile(r"(" + _PART + r"\s*(?:,|,?\s+and)\s+)((?:" + _TYPES + r"s?" + _SP + r")?" + _EMPH + ")")
 _BARE  = re.compile(_PRQ + _EMPH)
 _POST  = re.compile(r"(?<![A-Za-z])(" + _TYPES + r")s?" + _SP + _EMPH + _OFPRQ)
+_CITE  = re.compile(r"(?<![A-Za-z])" + _TYPES + r"s?" + _SP + _EMPH)
 
-# The item that each name cites.
+# The item of the prerequisites that each name cites.
 PREREQ_NAMES = {
     "Cauchy--Schwarz inequality": "thm:CS",
     "Cauchy--Schwarz theorem": "thm:CS",
@@ -257,27 +260,51 @@ PREREQ_NAMES = {
     "variance under a linear map": "prop:var-linear",
 }
 
-# Citations of other forms: (pattern, labels). A pattern with groups links each group to its label in
-# turn; one without links the whole match.
-PREREQ_SPOTS = {
+# Citations of other forms: (pattern, targets), a target being (file, label) with file "prereq" or
+# "unitNN". A pattern with groups links each group to its target in turn; one without links the whole match.
+SPOTS = {
     "unit01": [  # "the prerequisites' theorem": the theorem conditional expectation in L^2, just cited
-        (r"[Pp]rerequisites'[\s~]+theorem(?![\s~]*\\emph)", ["thm:condexp"]),
+        (r"[Pp]rerequisites'[\s~]+theorem(?![\s~]*\\emph)", [("prereq", "thm:condexp")]),
     ],
-    "unit04": [
-        (r"their[\s~]+theorem[\s~]+\\emph\{closure[\s~]+under[\s~]+affine[\s~]+maps\}", ["thm:mvn-linear"]),
+    "unit04": [  # "their": the prerequisites'
+        (r"their[\s~]+theorem[\s~]+\\emph\{closure[\s~]+under[\s~]+affine[\s~]+maps\}",
+         [("prereq", "thm:mvn-linear")]),
+    ],
+    "unit05": [  # Unit 2 has two corollaries titled "The case $k=1$"; this one is "on the variances"
+        (r"(Unit[\s~]+2's[\s~]+corollary[\s~]+\\emph\{the[\s~]+case[\s~]+\$k=1\$\})[\s~]+on[\s~]+the[\s~]+variances",
+         [("unit02", "cor:slr-var")]),
+    ],
+    "unit06": [  # "Unit 1's $\CV_{(k)}$ (definition \emph{$k$-fold CV})"
+        (r"\((definition[\s~]+\\emph\{\$k\$-fold[\s~]+CV\})\)", [("unit01", "def:kfold")]),
+    ],
+    "unit07": [  # "Unit 1's Bayes classifier (definition ...), which minimises the error rate (proposition ...)"
+        (r"\((definition[\s~]+\\emph\{Bayes[\s~]+classifier\})\)", [("unit01", "def:bayes")]),
+        (r"\((proposition[\s~]+\\emph\{optimality[\s~]+of[\s~]+the[\s~]+Bayes[\s~]+classifier\})\)",
+         [("unit01", "prop:bayes")]),
     ],
     "unit08": [
         (r"(continuous[\s~]+mapping[\s~]+theorem)[\s~]+and[\s~]+(Slutsky's[\s~]+theorem" + _OFPRQ + ")",
-         ["thm:cmt", "thm:slutsky"]),
+         [("prereq", "thm:cmt"), ("prereq", "thm:slutsky")]),
+        # right after "the prerequisites' theorem \emph{Heine--Borel}"
+        (r"the[\s~]+(theorem[\s~]+\\emph\{uniform[\s~]+continuity[\s~]+on[\s~]+compacts\})",
+         [("prereq", "thm:unif-cont")]),
+        # "its": of the prerequisites' theorem concave maximum likelihood
+        (r"its[\s~]+(corollary[\s~]+\\emph\{Wald\})[\s~]+and[\s~]+(theorem[\s~]+\\emph\{likelihood[\s~]+ratio\})",
+         [("prereq", "cor:wald"), ("prereq", "thm:lrt")]),
+    ],
+    "unit10": [  # the lemma cited earlier as "the lemma ... of the prerequisites"
+        (r"the[\s~]+(lemma[\s~]+\\emph\{variance[\s~]+of[\s~]+a[\s~]+stationary[\s~]+average\})(?!" + _OFPRQ + ")",
+         [("prereq", "lem:stat-mean")]),
     ],
     "unit14": [
-        (r"(Prerequisites[\s~]+§§4)[\s~]+and[\s~]+(5)", ["sec:P.3", "sec:P.3b"]),
+        (r"(Prerequisites[\s~]+§§4)[\s~]+and[\s~]+(5)", [("prereq", "sec:P.3"), ("prereq", "sec:P.3b")]),
         (r"theorems[\s~]+(\\emph\{weak[\s~]+duality\}),[\s~]+(\\emph\{Slater[\s~]+implies[\s~]+strong[\s~]+"
-         r"duality\})[\s~]+and[\s~]+(\\emph\{Karush--Kuhn--Tucker\})", ["thm:weak-duality", "thm:slater", "thm:kkt"]),
-        (r"[Pp]rerequisites'[\s~]+§5", ["sec:P.3b"]),
-        (r"Prerequisites[\s~]+§15", ["sec:P.11"]),
+         r"duality\})[\s~]+and[\s~]+(\\emph\{Karush--Kuhn--Tucker\})",
+         [("prereq", "thm:weak-duality"), ("prereq", "thm:slater"), ("prereq", "thm:kkt")]),
+        (r"[Pp]rerequisites'[\s~]+§5", [("prereq", "sec:P.3b")]),
+        (r"Prerequisites[\s~]+§15", [("prereq", "sec:P.11")]),
         # "the converse half of the prerequisites' theorem": the Karush--Kuhn--Tucker theorem
-        (r"[Pp]rerequisites'[\s~]+theorem(?![\s~]*\\emph)", ["thm:kkt"]),
+        (r"[Pp]rerequisites'[\s~]+theorem(?![\s~]*\\emph)", [("prereq", "thm:kkt")]),
     ],
 }
 
@@ -297,29 +324,30 @@ def _words(name: str) -> str:
     return _SP.join(re.escape(w) for w in name.split())
 
 
-_prereq_cache: dict = {}
+_index_cache: dict = {}
 
 
-def _prereq() -> tuple:
-    """({normalised title: (environment, label)}, set of labels, {label: number}) of the prerequisites."""
-    if not _prereq_cache:
-        s = PREREQ_SRC.read_text(encoding="utf-8")
+def _index(doc: str) -> tuple:
+    """({normalised title: [(environment, label), ...]}, set of labels) of prereq.Rnw or unitNN.Rnw."""
+    if doc not in _index_cache:
+        src = ROOT / f"{doc}.Rnw"
+        s = src.read_text(encoding="utf-8") if src.exists() else ""
         titles = {}
         for m in re.finditer(r"\\begin\{(" + _ENVS + r")\}\[" + _TITLE + r"\]\s*\\label\{([^}]*)\}", s):
-            titles.setdefault(_norm(m.group(2)), (m.group(1), m.group(3)))
+            for t in {_norm(m.group(2)), _norm(m.group(2).split(";")[0])}:
+                titles.setdefault(t, []).append((m.group(1), m.group(3)))
         for m in re.finditer(r"\\section\{([^}]*)\}\s*\\label\{([^}]*)\}", s):
-            titles.setdefault(_norm(m.group(1)), ("section", m.group(2)))
-        labels = set(re.findall(r"\\label\{([^}]*)\}", s))
-        aux = PREREQ_AUX.read_text(encoding="utf-8", errors="replace") if PREREQ_AUX.exists() else ""
-        numbers = dict(re.findall(r"\\newlabel\{([^}]*)\}\{\{([^{}]*)\}", aux))
-        _prereq_cache.update(titles=titles, labels=labels, numbers=numbers)
-    return _prereq_cache["titles"], _prereq_cache["labels"], _prereq_cache["numbers"]
+            titles.setdefault(_norm(m.group(1)), []).append(("section", m.group(2)))
+        _index_cache[doc] = (titles, set(re.findall(r"\\label\{([^}]*)\}", s)))
+    return _index_cache[doc]
 
 
-def link_prereq(unit: str, s: str) -> tuple:
-    """Make the citations of the prerequisites in the text s links. Returns (text, links, problems)."""
-    titles, labels, numbers = _prereq()
+def link_citations(unit: str, s: str) -> tuple:
+    """Make the citations of the prerequisites and of the units in the text s links.
+    Returns (text, number of links, problems)."""
     start = s.find("\\begin{document}")
+    aux = PREREQ_AUX.read_text(encoding="utf-8", errors="replace") if PREREQ_AUX.exists() else ""
+    numbers = dict(re.findall(r"\\newlabel\{([^}]*)\}\{\{([^{}]*)\}", aux))
     problems, cands, dead = [], [], []
 
     def where(pos):
@@ -328,48 +356,70 @@ def link_prereq(unit: str, s: str) -> tuple:
     def in_comment(pos):
         return re.search(r"(?<!\\)%", s[s.rfind("\n", 0, pos) + 1:pos]) is not None
 
-    def by_title(title, kind, a, b):
-        hit = titles.get(_norm(title))
-        if hit is None:
-            hit = titles.get(re.sub(r"\s+(theorem|lemma|proposition|corollary|definition)$", "", _norm(title)))
-        if hit is None:
-            problems.append(f"{where(a)}: no item of the prerequisites is titled '{' '.join(title.split())}'")
+    def by_title(doc, title, kind, a, b):
+        titles = _index(doc)[0]
+        hits = titles.get(_norm(title))
+        if hits is None:
+            hits = titles.get(re.sub(r"\s+(theorem|lemma|proposition|corollary|definition)$", "", _norm(title)))
+        name = "the prerequisites" if doc == "prereq" else f"Unit {int(doc[4:])}"
+        title = " ".join(title.split())
+        if hits and kind:                       # the cited type picks among items of the same title,
+            hits = [h for h in hits if h[0] == kind] or hits
+        elif hits:                              # and with no type an item comes before a section
+            hits = [h for h in hits if h[0] != "section"] or hits
+        if not hits or len(hits) > 1:
+            problems.append(f"{where(a)}: " + (f"no labelled item of {name} is titled '{title}'" if not hits else
+                            f"{len(hits)} items of {name} are titled '{title}': " + ", ".join(h[1] for h in hits)))
             dead.append((a, b))
             return None
-        if kind and kind != hit[0]:
-            problems.append(f"{where(a)}: '{' '.join(title.split())}' is cited as a {kind}, "
-                            f"but the prerequisites make it a {hit[0]}")
-        return hit[1]
+        if kind and kind != hits[0][0]:
+            problems.append(f"{where(a)}: '{title}' is cited as a {kind}, but it is a {hits[0][0]} in {name}")
+        return doc, hits[0][1]
+
+    spots = []                                  # SPOTS come first: the other forms skip what they cover
+    for pat, targets in SPOTS.get(unit, []):
+        if not re.search(pat, s):
+            problems.append(f"SPOTS pattern matches nothing: {pat}")
+        for m in re.finditer(pat, s):
+            spans = [m.span(i) for i in range(1, m.re.groups + 1)] or [m.span()]
+            cands.append((m.start(), m.end(), 0, [(a, b, t) for (a, b), t in zip(spans, targets)]))
+            spots.append(m.span())
+
+    def spotted(m):
+        return any(a <= m.start() < b for a, b in spots)
 
     for m in _HEAD.finditer(s):
-        lab = by_title(m.group(2), m.group(1), m.start(), m.end())
-        pieces, pos = ([(m.start(), m.end(), lab)] if lab else []), m.end()
-        while (m2 := _MORE.match(s, pos)):
-            kind = re.match(_TYPES, m2.group(2))
-            lab = by_title(m2.group(3), kind.group(0) if kind else m.group(1), m2.start(2), m2.end(2))
-            if lab:
-                pieces.append((m2.start(2), m2.end(2), lab))
+        if spotted(m):
+            continue
+        doc = "prereq" if m.group(1) is None else f"unit{int(m.group(1)):02d}"
+        t = by_title(doc, m.group(3), m.group(2), m.start(), m.end())
+        pieces, pos, kind = ([(m.start(), m.end(), t)] if t else []), m.end(), m.group(2)
+        while (m2 := _MORE.match(s, pos)):      # a title without a type has the type before it
+            k = re.match(_TYPES, m2.group(2))
+            kind = k.group(0) if k else kind
+            t = by_title(doc, m2.group(3), kind, m2.start(2), m2.end(2))
+            if t:
+                pieces.append((m2.start(2), m2.end(2), t))
             pos = m2.end()
         cands.append((m.start(), pos, 1, pieces))
     for m in _BARE.finditer(s):
-        lab = by_title(m.group(1), None, m.start(), m.end())
-        if lab:
-            cands.append((m.start(), m.end(), 2, [(m.start(), m.end(), lab)]))
+        if spotted(m):
+            continue
+        t = by_title("prereq", m.group(1), None, m.start(), m.end())
+        if t:
+            cands.append((m.start(), m.end(), 2, [(m.start(), m.end(), t)]))
     for m in _POST.finditer(s):
-        lab = by_title(m.group(2), m.group(1), m.start(), m.end())
-        if lab:
-            cands.append((m.start(), m.end(), 3, [(m.start(), m.end(), lab)]))
+        if spotted(m):
+            continue
+        t = by_title("prereq", m.group(2), m.group(1), m.start(), m.end())
+        if t:
+            cands.append((m.start(), m.end(), 3, [(m.start(), m.end(), t)]))
     names = {_norm(n): lab for n, lab in PREREQ_NAMES.items()}
     alt = "|".join(_words(n) for n in sorted(PREREQ_NAMES, key=len, reverse=True))
     for rank, pat in ((4, _PRQ + r"(" + alt + r")(?![A-Za-z])"), (5, r"(?<![A-Za-z])(" + alt + r")" + _OFPRQ)):
         for m in re.finditer(pat, s):
-            cands.append((m.start(), m.end(), rank, [(m.start(), m.end(), names[_norm(m.group(1))])]))
-    for pat, labs in PREREQ_SPOTS.get(unit, []):
-        if not re.search(pat, s):
-            problems.append(f"PREREQ_SPOTS pattern matches nothing: {pat}")
-        for m in re.finditer(pat, s):
-            spans = [m.span(i) for i in range(1, m.re.groups + 1)] or [m.span()]
-            cands.append((m.start(), m.end(), 0, [(a, b, lab) for (a, b), lab in zip(spans, labs)]))
+            if not spotted(m):
+                cands.append((m.start(), m.end(), rank, [(m.start(), m.end(), ("prereq", names[_norm(m.group(1))]))]))
 
     kept, end = [], -1
     for c in sorted(cands, key=lambda c: (c[0], c[2])):
@@ -377,23 +427,26 @@ def link_prereq(unit: str, s: str) -> tuple:
             kept.append(c)
             end = c[1]
     pieces = [p for c in kept for p in c[3]]
-    for a, b, lab in pieces:
-        if lab not in labels:
-            problems.append(f"{where(a)}: the prerequisites have no label {lab}")
+    for a, b, (doc, lab) in pieces:
+        if lab not in _index(doc)[1]:
+            problems.append(f"{where(a)}: {doc}.Rnw has no label {lab}")
         n = re.search(r"(\d+)\s*$", s[a:b])
-        if lab.startswith("sec:") and n and numbers.get(lab) != n.group(1):
+        if doc == "prereq" and lab.startswith("sec:") and n and numbers.get(lab) != n.group(1):
             problems.append(f"{where(a)}: '{' '.join(s[a:b].split())}' cites {lab}, "
                             f"which prereq.pdf numbers §{numbers.get(lab, '?')}")
     covered = [(c[0], c[1]) for c in kept] + dead
     covered += [m.span() for p in PREREQ_PROSE for m in re.finditer(p, s)]
-    for m in re.finditer(r"[Pp]rerequisites", s):
-        if m.start() > start and not in_comment(m.start()) and not any(a <= m.start() < b for a, b in covered):
-            problems.append(f"{where(m.start())}: mention of the prerequisites not linked: "
-                            f"'{' '.join(s[max(0, m.start() - 50):m.end() + 50].split())}'")
+    for pat, what in ((r"[Pp]rerequisites", "mention of the prerequisites"), (_CITE, "citation")):
+        for m in re.finditer(pat, s):
+            if m.start() > start and not in_comment(m.start()) and not any(a <= m.start() < b for a, b in covered):
+                problems.append(f"{where(m.start())}: {what} not linked: "
+                                f"'{' '.join(s[max(0, m.start() - 50):m.end() + 50].split())}'")
 
     out, pos = [], 0
-    for a, b, lab in pieces:
-        out += [s[pos:a], "\\asmxlink{%s}{%s}{%s}" % (PREREQ_PDF, lab, s[a:b])]
+    for a, b, (doc, lab) in pieces:
+        link = ("\\hyperlink{%s}{%s}" % (lab, s[a:b]) if doc == unit
+                else "\\asmxlink{./%s.pdf}{%s}{%s}" % (doc, lab, s[a:b]))
+        out += [s[pos:a], link]
         pos = b
     out.append(s[pos:])
     return "".join(out), len(pieces), problems
@@ -413,16 +466,26 @@ def _named_dests(pypdf, target: Path):
 
 
 def check_links(pdf: Path) -> list:
-    """Follow every link of the PDF to another file: the file must exist and have the named destination."""
+    """Follow every link of the PDF: one to another file needs the file and its named destination, and one
+    within the PDF needs its named destination."""
     try:
         import pypdf
     except ImportError:
         return ["pypdf is not installed: links not checked"]
     problems, dests = [], {}
-    for page_no, page in enumerate(pypdf.PdfReader(str(pdf)).pages, 1):
+    reader = pypdf.PdfReader(str(pdf))
+    own = set(reader.named_destinations)
+    for page_no, page in enumerate(reader.pages, 1):
         for annot in page.get("/Annots") or []:
-            action = annot.get_object().get("/A")
-            uri = action.get_object().get("/URI") if action else None
+            annot = annot.get_object()
+            action = annot.get("/A")
+            action = action.get_object() if action else None
+            if action is None or action.get("/S") == "/GoTo":
+                dest = annot.get("/Dest") if action is None else action.get("/D")
+                if isinstance(dest, str) and str(dest) not in own:
+                    problems.append(f"p.{page_no}: internal link to {dest}: no such destination")
+                continue
+            uri = action.get("/URI")
             if not uri or "://" in str(uri) or "#" not in str(uri):
                 continue
             path, dest = str(uri).split("#", 1)
@@ -472,10 +535,10 @@ def build_unit(unit: str, quiet: bool) -> dict:
     if rc != 0:
         return {"unit": unit, "ok": False, "step": "knit"}
 
-    # 2. links to the prerequisites, in the knitted .tex only
+    # 2. links to the prerequisites and the other units, in the knitted .tex only
     nlinks, problems = 0, []
     if unit in UNITS:
-        text, nlinks, problems = link_prereq(unit, tex.read_text(encoding="utf-8"))
+        text, nlinks, problems = link_citations(unit, tex.read_text(encoding="utf-8"))
         tex.write_text(text, encoding="utf-8")
         if not quiet:
             print(f"  links ... {nlinks}")
@@ -552,7 +615,7 @@ def main(argv: list) -> int:
     )
     parser.add_argument(
         "--links-only", action="store_true",
-        help="Only follow the links to other files of the built PDFs (no build).",
+        help="Only follow the links of the built PDFs (no build).",
     )
     args = parser.parse_args(argv)
 

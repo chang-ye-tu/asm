@@ -361,7 +361,7 @@ with equality iff $\bX\bd=\bzero$, that is iff $\bd=\bzero$ by \Aref{4}. So
 $\hat\bb$ is the unique global minimiser.
 \end{proof}
 
-\begin{remark}[Without full rank; FREES §3.1]
+\begin{remark}[Without full rank; FREES §3.1]\label{rem:full-rank}
 Only Step 3 and the equality case of Step 4 use \Aref{4}. If one column of $\bX$ is a
 linear combination of the others, $\bX'\bX$ is singular, the normal equations have
 infinitely many solutions (one exists because the prerequisites' theorem
