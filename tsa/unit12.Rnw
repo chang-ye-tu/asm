@@ -1,0 +1,1206 @@
+% Compile:  python build.py 12
+\documentclass[17pt]{extarticle}
+
+\input{tsa_preamble.tex}
+
+\fancyhead[L]{\small\color{hdrBG}\textbf{Unit\ 12\ \ Prediction}}
+
+\setcounter{theorem}{0}\setcounter{example}{0}
+\renewcommand\thedefinition{12.\arabic{theorem}}
+\renewcommand\thetheorem  {12.\arabic{theorem}}
+\renewcommand\thelemma    {12.\arabic{theorem}}
+\renewcommand\theproposition{12.\arabic{theorem}}
+\renewcommand\thecorollary{12.\arabic{theorem}}
+\renewcommand\theexample  {12.\arabic{example}}
+\renewcommand\theexercise {12.\arabic{exercise}}
+\renewcommand\thefigure   {12.\arabic{figure}}
+\renewcommand\theequation {12.\arabic{equation}}
+
+\title{\color{hdrBG}\bfseries\Huge Prediction}
+\author{}\date{}
+
+\makeatletter
+\newcommand{\keeplines}{\clubpenalty\@M \@clubpenalty\@M \widowpenalty\@M}
+\makeatother
+\AtBeginEnvironment{example}{\keeplines}
+\AtBeginEnvironment{solution}{\keeplines}
+\AtBeginEnvironment{theorem}{\keeplines}\AtBeginEnvironment{lemma}{\keeplines}
+\AtBeginEnvironment{proposition}{\keeplines}\AtBeginEnvironment{corollary}{\keeplines}
+\AtBeginEnvironment{definition}{\keeplines}\AtBeginEnvironment{remark}{\keeplines}
+\AtBeginEnvironment{proof}{\keeplines}\AtBeginEnvironment{exercise}{\keeplines}
+
+% partial autocorrelation (\rho_{par}, as alpha is taken by GARCH and cepstral notation is ell)
+\newcommand{\rpar}{\rho_{\mathrm{par}}}
+
+\begin{document}
+
+<<setup, include=FALSE>>=
+source("tsa_knitr_setup.R")
+knitr::opts_chunk$set(fig.path = "figs/unit12-")
+@
+
+\begin{titlepage}
+\thispagestyle{empty}
+\vspace*{\fill}
+\begin{center}
+{\color{hdrBG}\bfseries\fontsize{26}{32}\selectfont
+ Unit 12.\ Prediction:\\[2mm] Intervals, the Kolmogorov--Szeg\H{o} Formula and Durbin--Levinson}
+\end{center}
+\vspace*{\fill}
+\end{titlepage}
+
+\setcounter{page}{1}
+
+%==============================================================================
+\section{Prediction from the infinite past}\label{sec:12.1}
+%==============================================================================
+
+\begin{reading}
+Beran (2017) §8.1. Background: Brockwell and Davis (1991), \emph{Time Series: Theory and Methods}, 2nd ed., §5.4--5.5; Hamilton (1994), \emph{Time Series Analysis}, Chapter 4.
+\end{reading}
+
+\begin{proposition}[Prediction from the infinite past]\label{prop:infpast}
+Let $(X_t)$ be weakly stationary with mean $0$ and one-step prediction error $\sigma^2>0$, and let $X_t=\sum_{j\ge0}a_j\varepsilon_{t-j}+V_t$ be its
+Wold decomposition (Unit 3, Theorem \emph{Wold decomposition}). For $k\ge1$ and $t\in\Z$, with $\hat X_{t+k}=P_{\calH_t}X_{t+k}$ and the $k$-step
+prediction error $\sigma_k^2$ of Unit 3, Definition \emph{Linear past and linear prediction},
+\[
+\hat X_{t+k}=\sum_{j\ge k}a_j\varepsilon_{t+k-j}+V_{t+k},\qquad e_{t+k}:=X_{t+k}-\hat X_{t+k}=\sum_{j=0}^{k-1}a_j\varepsilon_{t+k-j},\qquad
+\sigma_k^2=\sigma^2\sum_{j=0}^{k-1}\abs{a_j}^2 .
+\]
+\end{proposition}
+
+\begin{proof}
+Let $W$ be the right side of the first identity. \emph{Step 1: $W\in\calH_t$.} By Unit 3, Lemma \emph{Innovations are white noise},
+$\varepsilon_s\in\calH_s\subseteq\calH_t$ for $s\le t$, so the partial sums of $\sum_{j\ge k}a_j\varepsilon_{t+k-j}$ lie in $\calH_t$. Their terms are orthogonal with
+$\sum_j\nrm{a_j\varepsilon_{t+k-j}}^2=\sigma^2\sum_j\abs{a_j}^2<\infty$, so the series converges (Unit 3, Lemma \emph{Orthogonal series}(i)) to an element of the
+closed subspace $\calH_t$. By the Wold decomposition (iii), $V_{t+k}=P_{\calH_{-\infty}}X_{t+k}\in\calH_{-\infty}\subseteq\calH_t$.
+\emph{Step 2: $X_{t+k}-W\perp\calH_t$.} Splitting the series of $X_{t+k}$ after its first $k$ terms gives $X_{t+k}-W=\sum_{j=0}^{k-1}a_j\varepsilon_{t+k-j}$,
+and each $\varepsilon_s$ with $s>t$ is orthogonal to $\calH_{s-1}\supseteq\calH_t$ (Unit 3, Lemma \emph{Innovations are white noise}).
+\emph{Step 3.} By Unit 3, Theorem \emph{Characterisation of the projection}, $W=\hat X_{t+k}$. The $k$ terms of $e_{t+k}$ are orthogonal, and Pythagoras
+(Unit 3, Lemma \emph{Cauchy--Schwarz, triangle inequality, parallelogram law}(iv)) gives $\sigma_k^2=\nrm{e_{t+k}}^2=\sum_{j<k}\abs{a_j}^2\nrm{\varepsilon_{t+k-j}}^2=\sigma^2\sum_{j<k}\abs{a_j}^2$, with $e_{t+k}=X_{t+k}-W$ by Step 2.
+\end{proof}
+
+\begin{remark}[Special cases]
+(a) The deterministic part is predicted without error: $V_{t+k}$ is a summand of $\hat X_{t+k}$ (Beran, Problem 8.1, where $V_t$ is written $\mu_t$).
+(b) Let $\expc X_t=\mu$, $Y_t=X_t-\mu$, $\calH^Y_t=\cspan\{Y_s:s\le t\}$ and $M=\cspan(\{1\}\cup\{X_s:s\le t\})$. As $\ip1{Y_s}=\expc Y_s=0$,
+$\cspan\{1\}\perp\calH^Y_t$, and $M=\cspan\{1\}\oplus\calH^Y_t$: both sides are closed linear subspaces containing each other's generators (Unit 3,
+Definition \emph{Closed linear span} and Proposition \emph{Properties of projections}(iii)). By the latter, $P_{\cspan\{1\}}X_{t+k}=\expc X_{t+k}=\mu$ (Unit 3,
+Proposition \emph{Projection onto a finite span}) and $P_{\calH^Y_t}1=0$,
+\[
+P_MX_{t+k}=P_{\cspan\{1\}}X_{t+k}+P_{\calH^Y_t}(\mu+Y_{t+k})=\mu+P_{\calH^Y_t}Y_{t+k}:
+\]
+the mean is added to the predictor of $(Y_t)$ (Unit 3, Exercise 3.2, for $k=1$).
+(c) If $\sigma^2=0$, then $\sigma_k^2=0$ and $\hat X_{t+k}=X_{t+k}$ for all $k\ge1$ (Unit 3, Lemma \emph{Deterministic processes}(i)).
+(d) If $V=0$, $\sum_j\abs{a_j}<\infty$ and $(X_t)$ is invertible with respect to $(\varepsilon_t)$ with causal filter $b$ (Unit 4, Definition
+\emph{Invertibility}), then $\hat X_{t+k}=\sum_{j\ge0}\beta_j(k)X_{t-j}$ a.s.\ with $\beta_j(k)=\sum_{l=0}^ja_{l+k}b_{j-l}$ (Unit 4, Proposition \emph{Prediction for
+invertible processes}); this is Beran's solution of Problem 8.1.
+\end{remark}
+
+\begin{corollary}[Forecasting a causal invertible ARMA process]\label{cor:armafc}
+Let $(X_t)$ be an ARMA$(p,q)$ process, $\varphi(\Bop)X_t=\psi(\Bop)\varepsilon_t$ with $(\varepsilon_t)\sim\mathrm{WN}(0,\sigma^2)$ (Unit 9, Definition \emph{ARMA process}),
+where $\varphi$ and $\psi$ have no zeros in $\{\abs z\le1\}$, and let $X_t=\sum_{j\ge0}a_j\varepsilon_{t-j}$ be its Wold decomposition (Unit 9, Corollary
+\emph{Innovations and one-step prediction}). Put $\hat X_s=X_s$ for $s\le t$. Then, for $k\ge1$,
+\[
+\hat X_{t+k}=\sum_{l=1}^p\varphi_l\hat X_{t+k-l}+\sum_{j=k}^q\psi_j\varepsilon_{t+k-j},\qquad\sigma_k^2=\sigma^2\sum_{j=0}^{k-1}a_j^2,
+\]
+the sum over $j$ being empty for $k>q$. For $k>q$ the forecasts satisfy the homogeneous recursion, and there are $C<\infty$ and $\rho<1$, not depending on
+$t$, with $\abs{\hat X_{t+k}}\le C\rho^{k-q}\max_{0\le i<p}\abs{\hat X_{t+q-i}}$.
+\end{corollary}
+
+\begin{proof}
+By Unit 9, Corollary \emph{Innovations and one-step prediction}, the $\varepsilon_s$ are the innovations: $\varepsilon_s\in\calH_s\subseteq\calH_t$ for $s\le t$, and
+$\varepsilon_s\perp\calH_{s-1}\supseteq\calH_t$ for $s>t$. Apply the linear map $P_{\calH_t}$ to $X_{t+k}=\sum_l\varphi_lX_{t+k-l}+\sum_{j=0}^q\psi_j\varepsilon_{t+k-j}$: it fixes the
+elements of $\calH_t$ and maps those orthogonal to $\calH_t$ to $0$ (Unit 3, Proposition \emph{Properties of projections}(i) and Theorem \emph{Characterisation
+of the projection}). The error is Proposition~\ref{prop:infpast} with $V=0$. For $k>q$ and $p\ge1$, the vectors $\bs_k=(\hat X_{t+k},\ldots,\hat X_{t+k-p+1})'$
+satisfy $\bs_k=\bPhi\bs_{k-1}$ with the companion matrix $\bPhi$ of $\varphi$ (Unit 9, Definition \emph{Companion matrix}), so $\bs_k=\bPhi^{k-q}\bs_q$. The
+eigenvalues of $\bPhi$ are the reciprocals of the zeros of $\varphi$ (Unit 9, Lemma \emph{Eigenvalues of the companion matrix}), all of modulus $<1$; with
+$\rho<1$ larger than their moduli, Prerequisites, Lemma \emph{Powers of a matrix}, gives $C_0$ with $\abs{(\bPhi^j)_{rs}}\le C_0\rho^j$, and $C=pC_0$ works. For
+$p=0$, $\hat X_{t+k}=0$ for $k>q$.
+\end{proof}
+
+\begin{example}[ARMA(1,1) forecasts]\label{ex:arma11fc}
+Let $X_t-\varphi X_{t-1}=\varepsilon_t+\psi\varepsilon_{t-1}$ with $0<\abs\varphi<1$, $0<\abs\psi<1$ and $\varphi+\psi\ne0$ (Unit 9, Example \emph{ARMA(1,1)}). By
+Corollary~\ref{cor:armafc}, $\hat X_{t+1}=\varphi X_t+\psi\varepsilon_t$ and $\hat X_{t+k}=\varphi\hat X_{t+k-1}=\varphi^{k-1}\hat X_{t+1}$ for $k\ge2$, where
+$\varepsilon_t=X_t-P_{\calH_{t-1}}X_t\in\calH_t$ is known at time $t$. With $a_0=1$, $a_j=(\varphi+\psi)\varphi^{j-1}$ $(j\ge1)$ (ibid.)\ and $\sum_{j=1}^{k-1}\varphi^{2(j-1)}=(1-\varphi^{2(k-1)})/(1-\varphi^2)$,
+\[
+\sigma_k^2=\sigma^2\Bigl(1+(\varphi+\psi)^2\frac{1-\varphi^{2(k-1)}}{1-\varphi^2}\Bigr)\ \uparrow\ \sigma^2\Bigl(1+\frac{(\varphi+\psi)^2}{1-\varphi^2}\Bigr)=\sigma^2\,\frac{1+2\varphi\psi+\psi^2}{1-\varphi^2}\qquad(k\to\infty),
+\]
+and the limit is $\gamma(0)$ by Unit 3, Corollary \emph{Autocovariances and prediction}, which applies as $X_t=\sum_ja_j\varepsilon_{t-j}$ is the Wold
+decomposition (Unit 9, Corollary \emph{Innovations and one-step prediction}) with $\sigma^2>0$, so $(X_t)$ is purely nondeterministic with one-step
+prediction error $\sigma^2$ (Unit 3, Proposition \emph{When a moving average is the Wold decomposition}): far ahead, the best forecast is the mean $0$, and its error
+is the variance.
+\end{example}
+
+\begin{definition}[Prediction interval]\label{def:pi}
+Let $(X_t)$ be real, $\calF_t=\sigma(X_s:s\le t)$ as in Unit 3, Definition \emph{Linear past and linear prediction}, and
+$\prb(A\mid\calF_t)=\expc(\indc_A\mid\calF_t)$ (Prerequisites, Lemma \emph{Conditional expectation in $L^1$}); let $k\ge1$ and $0<\alpha<1$. An interval
+$(L,U]$ with $\calF_t$-measurable end points $L\le U$ is a \emph{prediction interval of level $1-\alpha$} for $X_{t+k}$ if
+$\prb(X_{t+k}\in(L,U]\mid\calF_t)=1-\alpha$ a.s. For a distribution function $G$, $G^{-1}(u)=\inf\{x\in\Real:G(x)\ge u\}$ $(0<u<1)$ is its
+\emph{quantile function} (Beran, Notation 20).
+\end{definition}
+
+\needspace{0.45\textheight}
+\begin{proposition}[Intervals when the innovations are independent]\label{prop:pi}
+Let $(X_t)$ be real, weakly stationary with mean $0$, purely nondeterministic and $\sigma^2>0$, with Wold decomposition $X_t=\sum_{j\ge0}a_j\varepsilon_{t-j}$
+and iid innovations $\varepsilon_t$. Let $k\ge1$, and $e_{t+k}$, $\calF_t$ as in Proposition~\ref{prop:infpast} and Definition~\ref{def:pi}.
+\begin{enumerate}[label=\textup{(\alph*)}]
+\item $\hat X_{t+k}$ is a.s.\ equal to an $\calF_t$-measurable variable, used in its place in (b); $e_{t+k}$ is independent of $\calF_t$; and
+$\expc(X_{t+k}\mid\calF_t)=\hat X_{t+k}$ a.s.: the best linear predictor is an optimal predictor (Unit 3, Definition \emph{Linear past and linear prediction}).
+\item If the law of $\varepsilon_0$ has no atoms, the distribution function $G_k$ of $e_{t+k}$ is continuous, and for $0<\alpha<1$
+\[
+\bigl(\hat X_{t+k}+G_k^{-1}(\alpha/2),\ \hat X_{t+k}+G_k^{-1}(1-\alpha/2)\bigr]
+\]
+is a prediction interval of level $1-\alpha$ for $X_{t+k}$ (Beran, Theorem 8.1 and Corollary 8.1).
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+\emph{Step 1: versions.} Every $Z\in\calH_t$ is a.s.\ equal to an $\calF_t$-measurable variable: $Z$ is an $L^2$ limit of finite combinations of the $X_s$,
+$s\le t$, hence an a.s.\ limit of a subsequence (Prerequisites, Proposition \emph{The hierarchy} and Lemma \emph{Almost sure subsequence}), and the
+$\limsup$ of the real and imaginary parts of that subsequence, set to $0$ where it is infinite, is $\calF_t$-measurable (Prerequisites, Proposition
+\emph{Operations preserving measurability}(ii)). Likewise, with $\calE_t=\sigma(\varepsilon_r:r\le t)$, each $X_s$, $s\le t$, the $L^2$ sum of $\sum_ja_j\varepsilon_{s-j}$, is
+a.s.\ equal to an $\calE_t$-measurable $\tilde X_s$.
+\emph{Step 2: independence.} Let $\calA$ be the class of $A\in\calF$ with $\prb(A\triangle B)=0$ for some $B\in\calE_t$. It contains every
+$\{X_s\in C\}$, $s\le t$, $C$ Borel (take $B=\{\tilde X_s\in C\}$), and it is a $\sigma$-field: $A^c\triangle B^c=A\triangle B$, and
+$(\bigcup_nA_n)\triangle(\bigcup_nB_n)\subseteq\bigcup_n(A_n\triangle B_n)$, a null set. So $\calF_t\subseteq\calA$. Now $e_{t+k}=\sum_{j<k}a_j\varepsilon_{t+k-j}$ is
+$\sigma(\varepsilon_{t+1},\ldots,\varepsilon_{t+k})$-measurable, and this $\sigma$-field is independent of $\calE_t$ (Prerequisites, Lemma \emph{Independence of generated
+$\sigma$-fields}(ii)). For $A\in\calF_t$ and $B$ as above, $\prb(A\cap\{e_{t+k}\in C\})=\prb(B\cap\{e_{t+k}\in C\})=\prb(B)\prb(e_{t+k}\in C)=\prb(A)\prb(e_{t+k}\in C)$.
+\emph{Step 3: (a).} Let $\tilde X$ be an $\calF_t$-measurable version of $\hat X_{t+k}$ (Step 1), which is real (Unit 4, Remark \emph{Real processes in a
+complex space}). By Prerequisites, Proposition \emph{Properties of conditional expectation}(i), (ii) and (vii),
+$\expc(X_{t+k}\mid\calF_t)=\expc(\tilde X+e_{t+k}\mid\calF_t)=\tilde X+\expc e_{t+k}=\tilde X$ a.s. By Prerequisites, Theorem \emph{Conditional expectation in $L^2$},
+it minimises $\expc(X_{t+k}-W)^2$ over $W\in L^2(\calF_t)$.
+\emph{Step 4: (b).} As $a_0=1$, $e_{t+k}=\varepsilon_{t+k}+W$ with $W=\sum_{j=1}^{k-1}a_j\varepsilon_{t+k-j}$, and $\varepsilon_{t+k}$, $W$ are independent (Prerequisites,
+Lemma \emph{Disjoint functions of independent variables}): their joint law is the product $\mu_\varepsilon\otimes\mu_W$ of their laws (Prerequisites,
+Definition \emph{Independence}). By Tonelli (Prerequisites, Theorem \emph{Fubini--Tonelli theorem}(i)), $\prb(e_{t+k}=x)=\int\mu_\varepsilon(\{x-w\})\,\mu_W(\dd w)=0$
+for every $x$; so $G_k(x)-G_k(x-)=\prb(e_{t+k}=x)=0$ (Prerequisites, Proposition \emph{Properties of measures}(iv)), and $G_k$ is continuous. For $0<u<1$,
+$q=G_k^{-1}(u)$ is finite, as $G_k(x)\to0$ for $x\to-\infty$ and $G_k(x)\to1$ for $x\to\infty$ (ibid.\ (iv), (v)); right continuity gives $G_k(q)\ge u$,
+and $G_k(x)<u$ for $x<q$ gives $G_k(q)=G_k(q-)\le u$. So $G_k(G_k^{-1}(u))=u$. With $q_1=G_k^{-1}(\alpha/2)\le q_2=G_k^{-1}(1-\alpha/2)$, the end points
+$\tilde X+q_1$, $\tilde X+q_2$ are $\calF_t$-measurable, and $\{X_{t+k}\in(\tilde X+q_1,\tilde X+q_2]\}=\{q_1<e_{t+k}\le q_2\}$ a.s.; by Step 2 and
+Prerequisites, Proposition \emph{Properties of conditional expectation}(vii), its conditional probability is $G_k(q_2)-G_k(q_1)=1-\alpha$ a.s.
+\end{proof}
+
+\begin{remark}[Two hypotheses that Beran omits]
+(a) Continuity: let $X_t=\varepsilon_t$ with $\prb(\varepsilon_0=\pm1)=\frac12$, iid, and $k=1$. Then $G_1^{-1}(\alpha/2)=-1$ and $G_1^{-1}(1-\alpha/2)=1$, the interval of
+Proposition~\ref{prop:pi} is $(-1,1]$, and its coverage is $\prb(\varepsilon_{t+1}=1)=\frac12$ for every $\alpha\in(0,1)$; Beran's Theorem 8.1 claims $1-\alpha$.
+(b) The iid noise must be the innovations; Beran's Corollary 8.1 assumes only a linear process. Let $X_t=\varepsilon_t+2\varepsilon_{t-1}$ with the same noise.
+As $\abs{2\varepsilon_{t-1}}>\abs{\varepsilon_t}$, $\sign X_t=\varepsilon_{t-1}$ and $\varepsilon_t=X_t-2\sign X_t$ is $\calF_t$-measurable; and $\calF_t\subseteq\sigma(\varepsilon_r:r\le t)$, which is
+independent of $\varepsilon_{t+1}$ (Prerequisites, Lemma \emph{Independence of generated $\sigma$-fields}(ii)). So $\expc(X_{t+1}\mid\calF_t)=2\varepsilon_t$ (Prerequisites, Proposition \emph{Properties of conditional expectation}(i), (ii), (vii)),
+with error $\varepsilon_{t+1}$ of variance $1$. The innovations are $\eta_t=\varepsilon_t+\frac32\sum_{i\ge1}(-\frac12)^{i-1}\varepsilon_{t-i}$, with $X_t=\eta_t+\frac12\eta_{t-1}$ and
+$\var\eta_t=4$ (Unit 3, Example \emph{A moving average that is not its Wold decomposition}); so $\hat X_{t+1}=\frac12\eta_t$ (Proposition~\ref{prop:infpast}),
+with error $\eta_{t+1}=\varepsilon_{t+1}+c_t$, $c_t=2\varepsilon_t-\frac12\eta_t$, and $\var c_t=\var\eta_{t+1}-\var\varepsilon_{t+1}=4-1=3$, as $c_t\in\cspan\{\varepsilon_r:r\le t\}\perp\varepsilon_{t+1}$. As $\eta_t$ has an $\calF_t$-measurable version (Step 1 of the
+proof of Proposition~\ref{prop:pi}), $\expc(\eta_{t+1}\mid\calF_t)=c_t$ a.s., which is not a.s.\ $0$: the error of the
+best linear predictor is not independent of the past, and the best linear predictor is not optimal.
+\end{remark}
+
+\begin{example}[GARCH: the conditional variance matters]\label{ex:garchpi}
+Let $(X_t,\sigma_t)$ be a GARCH(1,1) process (Unit 11, Definition \emph{GARCH process}) with $\alpha_1>0$, $a=\alpha_1+\beta_1<1$ and $\varepsilon_t\sim N(0,1)$; let
+$\calF_t=\sigma(X_s:s\le t)$ and $\Phi$ the standard normal distribution function.
+\emph{Linear prediction.} $(X_t)$ is white noise with $\gamma(0)=\alpha_0/(1-a)$ (Unit 11, Corollary \emph{Moments of GARCH(1,1)}(a)), so $X_{t+1}\perp\calH_t$,
+$\hat X_{t+1}=0$ and the one-step error is $\gamma(0)$ (Unit 3, Theorem \emph{Characterisation of the projection}).
+\emph{The volatility is known.} As $\beta_1<a<1$, Unit 11, Theorem \emph{GARCH as ARCH($\infty$)}, with $\beta(z)=1-\beta_1z$ and $c_j=\beta_1^j$, gives
+$\sigma_{t+1}^2=b_0+\sum_{k\ge1}b_kX_{t+1-k}^2$ a.s.\ with $b_0=\alpha_0/(1-\beta_1)$, $b_k=\alpha_1\beta_1^{k-1}$. The right side is $\calF_t$-measurable (a limit of
+$\calF_t$-measurable partial sums, Prerequisites, Proposition \emph{Operations preserving measurability}(ii)), so $\sigma_{t+1}$ has an $\calF_t$-measurable
+version $s_{t+1}\ge b_0^{1/2}>0$.
+\emph{Exact intervals.} Let $z=\Phi^{-1}(0.975)\approx1.96$. As $X_{t+1}=\sigma_{t+1}\varepsilon_{t+1}$, $\{X_{t+1}\in(-zs_{t+1},zs_{t+1}]\}=\{\varepsilon_{t+1}\in(-z,z]\}$ a.s., and $\varepsilon_{t+1}$ is
+independent of $\sigma(X_s,\sigma_s:s\le t)\supseteq\calF_t$; by Prerequisites, Proposition \emph{Properties of conditional expectation}(vii), this interval has
+conditional coverage $2\Phi(z)-1=0.95$: it is a prediction interval of level $0.95$.
+\emph{The linear interval.} For $c=z\sqrt{\gamma(0)}$, $\{X_{t+1}\in(-c,c]\}=\{-c/s_{t+1}<\varepsilon_{t+1}\le c/s_{t+1}\}$ a.s. Prerequisites, Lemma \emph{Freezing}, with
+$Y=s_{t+1}$, $Z=\varepsilon_{t+1}$ and $h(y,z)=\indc\{-c/y<z\le c/y\}$ $(y>0)$, gives the conditional coverage $2\Phi(c/s_{t+1})-1$: above $0.95$ where
+$s_{t+1}^2<\gamma(0)$ (calm periods), below where $s_{t+1}^2>\gamma(0)$ (turbulent periods). Both events have positive probability: $\expc s_{t+1}^2=\gamma(0)$ (Unit 11, Corollary \emph{Moments of GARCH(1,1)}(a)), so if
+$s_{t+1}^2\le\gamma(0)$ a.s., then $\gamma(0)-s_{t+1}^2\ge0$ has integral $0$ and vanishes a.s.\ (Prerequisites, Proposition \emph{Null sets and the
+integral}(iv)), and likewise if $s_{t+1}^2\ge\gamma(0)$ a.s.; but $s_{t+1}^2$ is not a.s.\ constant: if $\sigma_t^2=v$ a.s.\ for all $t$ (stationarity), then
+$v=\alpha_0+\alpha_1v\varepsilon_{t-1}^2+\beta_1v$ would make $\varepsilon_{t-1}^2$ a.s.\ constant.
+\emph{Not independent.} So the innovations $X_t$ are uncorrelated but not independent, and Proposition~\ref{prop:pi} does not apply: if $X_{t+1}$ were
+independent of $\calF_t$, then $\expc(X_{t+1}^2\mid\calF_t)=\gamma(0)$, whereas $\expc(X_{t+1}^2\mid\calF_t)=s_{t+1}^2\expc\varepsilon_{t+1}^2=s_{t+1}^2$ (Prerequisites, Proposition \emph{Properties of conditional expectation}(vi), (vii)).
+\end{example}
+
+% \periodmark{End of period 1 of 3.}
+
+%==============================================================================
+\section{The one-step error and the spectral density}\label{sec:12.2}
+%==============================================================================
+
+\begin{reading}
+Beran (2017) §8.2--8.3. Background: Brockwell and Davis (1991), §5.7--5.8; Doob (1953), Chapter XII; Grenander and Szegő (1958).
+\end{reading}
+
+\begin{definition}[Absolutely continuous part]\label{def:acpart}
+Let $F$ be a finite measure on $(-\pi,\pi]$. By the Lebesgue decomposition theorem (quoted: Kallenberg 2021, \emph{Foundations of Modern Probability}, 3rd ed., Theorem 2.10), $F=F_a+F_s$ for unique
+finite measures with $F_a(\dd\lambda)=f(\lambda)\dd\lambda$, $f\ge0$ Borel and unique up to a Lebesgue null set, and $F_s(N^c)=0$ for a Lebesgue
+null set $N$. We call $f$ the \emph{density of the absolutely continuous part} of $F$: it is the spectral density if one exists, and $f=0$ if $F$ is
+concentrated on a null set. For $x>0$, $\log x\le x-1$, since $\log x=(x-1)/\xi$ with $\xi$ between $1$ and $x$ (Prerequisites, Corollary \emph{Mean
+value theorem}), and $(x-1)/\xi\le x-1$ as $\xi\ge1$ if $x\ge1$ and $0<\xi\le1$ if $x<1$. So, with $\log0=-\infty$, $(\log f)^+\le f$ is integrable, and $\int_{-\pi}^{\pi}\log f(\lambda)\dd\lambda=\int(\log f)^+-\int(\log f)^-\in[-\infty,\infty)$
+is defined (Beran, Remark 8.2).
+\end{definition}
+
+\begin{lemma}[The error as a minimum over polynomials]\label{lem:polymin}
+For a weakly stationary $(X_t)$ with mean $0$ and spectral measure $F$,
+\[
+\sigma^2=\inf\Bigl\{\int_{(-\pi,\pi]}\abs{c(e^{-i\lambda})}^2\dd F(\lambda):\ c(z)=1+c_1z+\cdots+c_mz^m,\ m\ge0,\ c_j\in\C\Bigr\}.
+\]
+\end{lemma}
+
+\begin{proof}
+Let $c(z)=\sum_{j=0}^mc_jz^j$ with $c_0=1$. As $\ip{X_{1-j}}{X_{1-l}}=\gamma(l-j)=\int e^{i(l-j)\lambda}\dd F(\lambda)$ (Unit 6, Theorem \emph{Herglotz}), and $c_j\bar c_le^{i(l-j)\lambda}=c_je^{-ij\lambda}\,\overline{c_le^{-il\lambda}}$,
+\[
+\Bigl\|\sum_{j=0}^mc_jX_{1-j}\Bigr\|^2=\sum_{j,l=0}^mc_j\bar c_l\int e^{i(l-j)\lambda}\dd F(\lambda)=\int\Bigl|\sum_{j=0}^mc_je^{-ij\lambda}\Bigr|^2\dd F(\lambda)=\int\abs{c(e^{-i\lambda})}^2\dd F(\lambda).
+\]
+As $c$ runs through these polynomials, $Y=-\sum_{j=1}^mc_jX_{1-j}$ runs through the set $M_0$ of finite combinations of the $X_s$, $s\le0$, and the left
+side is $\nrm{X_1-Y}^2$. Now $\sigma^2=\inf_{Y\in\calH_0}\nrm{X_1-Y}^2$ (Unit 3, Definitions \emph{Linear past and linear prediction} and \emph{Innovations}), and
+$\calH_0$ is the closure of $M_0$; as $\nrm{X_1-Y_n}\to\nrm{X_1-Y}$ for $Y_n\to Y$ (Unit 3, Lemma \emph{Continuity of the inner product}), the infimum over
+$M_0$ equals that over $\calH_0$.
+\end{proof}
+
+\begin{lemma}[A logarithmic integral]\label{lem:logint}
+For $a\in\C$, $\lambda\mapsto\log\abs{1-ae^{-i\lambda}}$ is integrable on $(-\pi,\pi]$, and
+\[
+\frac1{2\pi}\int_{-\pi}^{\pi}\log\abs{1-ae^{-i\lambda}}\dd\lambda=\log^+\abs a=\max(\log\abs a,0).
+\]
+Hence, for every polynomial $c$ with $c(0)=1$, $\log\abs{c(e^{-i\lambda})}$ is integrable and
+\[
+\frac1{2\pi}\int_{-\pi}^{\pi}\log\abs{c(e^{-i\lambda})}\dd\lambda=\sum_k\log^+\frac1{\abs{z_k}}\ \ge\ 0,
+\]
+the sum running over the zeros $z_k$ of $c$, repeated according to multiplicity (empty if $c=1$); it vanishes iff $c$ has no zeros in $\{\abs z<1\}$.
+\end{lemma}
+
+\begin{proof}
+\emph{Step 1: $\abs a<1$.} For $\abs w<1$, $\log\abs{1-w}=\Ree\operatorname{Log}(1-w)=-\Ree\sum_{m\ge1}w^m/m$ (Prerequisites, Proposition \emph{Principal logarithm and
+powers}(ii), (iii)). For $w=ae^{-i\lambda}$ the terms are bounded by $\abs a^m$, so the series converges uniformly in $\lambda$ to a continuous function, and
+termwise integration (Prerequisites, Theorem \emph{Uniform convergence}(i)--(iii)) with $\int_{-\pi}^{\pi}e^{-im\lambda}\dd\lambda=0$ $(m\ge1)$ gives $0$.
+\emph{Step 2: $\abs a>1$.} $\abs{1-ae^{-i\lambda}}=\abs a\,\abs{e^{-i\lambda}}\,\abs{a^{-1}e^{i\lambda}-1}=\abs a\,\abs{1-a^{-1}e^{i\lambda}}$, and the computation of Step 1 with
+$w=a^{-1}e^{i\lambda}$ gives $\int\log\abs{1-a^{-1}e^{i\lambda}}\dd\lambda=0$, as also $\int_{-\pi}^{\pi}e^{im\lambda}\dd\lambda=0$ $(m\ge1)$. The integral is $2\pi\log\abs a$.
+\emph{Step 3: $\abs a=1$.} For $\abs w=1$ and $0<r<1$, $\abs{1-rw}^2=1-2r\Ree w+r^2$ and $r\abs{1-w}^2=2r-2r\Ree w$, so
+\[
+\abs{1-rw}^2=(1-r)^2+r\abs{1-w}^2\ \ge\ r\abs{1-w}^2 .
+\]
+Let $w=ae^{-i\lambda}$, $r_n=1-1/(2n)$, $u_n=\log2-\log\abs{1-r_nw}$ and $u=\log2-\log\abs{1-w}$; these are $\ge0$, as $\abs{1-rw}\le2$, and
+$u_n(\lambda)\to u(\lambda)$ wherever $w\ne1$, that is, for all but one $\lambda\in(-\pi,\pi]$. By Fatou's lemma (Prerequisites, Theorem \emph{Fatou's lemma}) and Step
+1, $\int u\dd\lambda\le\liminf_n\int u_n\dd\lambda=2\pi\log2$, so $u$, and with it $\log\abs{1-ae^{-i\lambda}}$, is integrable. By the display,
+$\log2\ge\log\abs{1-r_nw}\ge\frac12\log r_n+\log\abs{1-w}\ge-\log2-\abs{\log\abs{1-w}}$, an integrable bound, and dominated convergence (Prerequisites,
+Theorem \emph{Dominated convergence theorem}) gives $\int\log\abs{1-ae^{-i\lambda}}\dd\lambda=\lim_n\int\log\abs{1-r_nae^{-i\lambda}}\dd\lambda=0$.
+\emph{Step 4: polynomials.} If $c$ has degree $m\ge1$, then $c(z)=c_m\prod_{k=1}^m(z-z_k)$ (Prerequisites, Corollary \emph{Liouville; fundamental theorem
+of algebra}(ii)); $z_k\ne0$ as $c(0)=1$, and $1=c(0)=c_m\prod_k(-z_k)$, so $c(z)=\prod_k(1-z/z_k)$. Hence $\log\abs{c(e^{-i\lambda})}=\sum_k\log\abs{1-z_k^{-1}e^{-i\lambda}}$, a sum
+of integrable functions, and Steps 1--3 with $a=1/z_k$ give the formula. The term $\log^+(1/\abs{z_k})\ge0$ vanishes iff $\abs{z_k}\ge1$.
+\end{proof}
+
+\begin{lemma}[Exponentials of absolutely summable power series]\label{lem:expser}
+Let $g(z)=\sum_{j\ge1}g_jz^j$ with $\nrm g_1=\sum_j\abs{g_j}<\infty$. For $\abs z\le1$, $e^{g(z)}=\sum_{j\ge0}h_jz^j$ with $h_0=1$, $\sum_j\abs{h_j}\le e^{\nrm g_1}$ and
+\[
+nh_n=\sum_{k=1}^nkg_kh_{n-k}\qquad(n\ge1).
+\]
+Applied to $-g$, this expands $e^{-g(z)}=1/e^{g(z)}$ (Prerequisites, Proposition \emph{Exponential function}(i)).
+\end{lemma}
+
+\begin{proof}
+\emph{Step 1: powers.} Let $g_0=0$, $g^{(0)}=(1,0,0,\ldots)$ and $g^{(m)}_j=\sum_{i=0}^jg^{(m-1)}_ig_{j-i}$. By induction on $m$, using Prerequisites, Lemma
+\emph{Absolutely summable families}(iii), for the double series $\sum_i\sum_lg^{(m-1)}_iz^ig_lz^l$, which converges absolutely for $\abs z\le1$:
+$g(z)^m=\sum_jg^{(m)}_jz^j$ and $\sum_j\abs{g^{(m)}_j}\le\sum_i\abs{g^{(m-1)}_i}\sum_l\abs{g_l}\le\nrm g_1^m$; and $g^{(m)}_0=0$ for $m\ge1$.
+\emph{Step 2: the exponential.} By Prerequisites, Proposition \emph{Exponential function}, $e^{g(z)}=\sum_mg(z)^m/m!$. The double series
+$\sum_m\sum_jg^{(m)}_jz^j/m!$ converges absolutely, as $\sum_m\sum_j\abs{g^{(m)}_j}/m!\le\sum_m\nrm g_1^m/m!=e^{\nrm g_1}$, so it may be summed by powers of $z$ (ibid.,
+Lemma \emph{Absolutely summable families}(iii)): $e^{g(z)}=\sum_jh_jz^j$ with $h_j=\sum_mg^{(m)}_j/m!$, $\sum_j\abs{h_j}\le e^{\nrm g_1}$, and $h_0=1$ by Step 1.
+\emph{Step 3: the recursion.} The series $\sum_jg_jz^j$ and $h(z)=\sum_jh_jz^j$ converge absolutely at $z=1$, so their radii of convergence are at least $1$
+(Prerequisites, Theorem \emph{Radius of convergence}(ii)); on $\{\abs z<1\}$ both are holomorphic with termwise derivatives (Prerequisites, Theorem
+\emph{Operations on power series}(ii)), and $h=\exp\circ g$ gives $h'=g'h$ (Prerequisites, Lemma \emph{Rules of differentiation}(i) and Proposition
+\emph{Exponential function}(i)). By the Cauchy product (Prerequisites, Theorem \emph{Operations on power series}(i)),
+\[
+\sum_{n\ge1}nh_nz^{n-1}=\Bigl(\sum_{k\ge1}kg_kz^{k-1}\Bigr)\Bigl(\sum_{l\ge0}h_lz^l\Bigr)=\sum_{n\ge1}\Bigl(\sum_{k=1}^nkg_kh_{n-k}\Bigr)z^{n-1}\qquad(\abs z<1),
+\]
+and uniqueness of the coefficients (ibid.\ (iii)) gives the recursion.
+\end{proof}
+
+\begin{lemma}[Exponential factorisation]\label{lem:expfact}
+Let $(\ell_k)_{k\in\Z}$ be complex with $\ell_{-k}=\bar\ell_k$ and $\sum_k\abs{\ell_k}<\infty$, $L(\lambda)=\sum_{k\in\Z}\ell_ke^{-ik\lambda}$ and $g(z)=\sum_{j\ge1}\ell_jz^j$. Let
+$a(z)=e^{g(z)}=\sum_ja_jz^j$ and $b(z)=e^{-g(z)}=\sum_jb_jz^j$ $(\abs z\le1)$ be the expansions of Lemma~\ref{lem:expser}. Then $L$ is real and continuous,
+$a_0=b_0=1$, $\sum_j\abs{a_j}<\infty$, $\sum_j\abs{b_j}<\infty$, $a(z)b(z)=1$, and for all $\lambda$
+\[
+e^{L(\lambda)}=e^{\ell_0}\abs{a(e^{-i\lambda})}^2,\qquad\abs{b(e^{-i\lambda})}^2e^{L(\lambda)}=e^{\ell_0}.
+\]
+\end{lemma}
+
+\begin{proof}
+The series of $L$ converges absolutely and uniformly, so $L$ is continuous (Prerequisites, Theorem \emph{Uniform convergence}(i), (ii)). As $\ell_0=\bar\ell_0$
+is real and $\ell_{-k}e^{ik\lambda}=\overline{\ell_ke^{-ik\lambda}}$, grouping the terms $\pm k$ (Prerequisites, Lemma \emph{Absolutely summable families}(ii)) gives
+$L(\lambda)=\ell_0+2\Ree g(e^{-i\lambda})$, which is real. By Prerequisites, Proposition \emph{Exponential function}(i), (ii), $e^ge^{-g}=1$ and $\abs{e^w}=e^{\Ree w}$; so
+$ab=1$, $e^L=e^{\ell_0}\abs{e^{g(e^{-i\lambda})}}^2=e^{\ell_0}\abs{a(e^{-i\lambda})}^2$, and multiplying by $\abs b^2=\abs a^{-2}$ gives the second identity. The rest is
+Lemma~\ref{lem:expser}.
+\end{proof}
+
+\begin{theorem}[Kolmogorov--Szeg\H{o} formula]\label{thm:ks}
+Let $F$ be a finite measure on $(-\pi,\pi]$, $f$ the density of its absolutely continuous part (Definition~\ref{def:acpart}), and
+\[
+S(F)=\inf\Bigl\{\int\abs{c(e^{-i\lambda})}^2\dd F(\lambda):\ c(z)=1+c_1z+\cdots+c_mz^m,\ m\ge0,\ c_j\in\C\Bigr\}.
+\]
+\begin{enumerate}[label=\textup{(\alph*)}]
+\item $S(F)\ge2\pi\exp\bigl(\frac1{2\pi}\int_{-\pi}^{\pi}\log f(\lambda)\dd\lambda\bigr)$, with $e^{-\infty}=0$.
+\item Equality holds in (a) if $F(\dd\lambda)=f(\lambda)\dd\lambda$ with $f$ the restriction to $(-\pi,\pi]$ of a continuous, positive, $2\pi$-periodic function.
+\item Equality holds in (a) for every $F$ (Szegő 1920; Kolmogorov 1941, \emph{Byull.\ Moskov.\ Gos.\ Univ.\ Mat.}\ 2(6), 1--40, Theorem~23 and (8.44); quoted: Garnett 2007, \emph{Bounded Analytic Functions}, rev.\ 1st ed., Chapter~IV, Theorem~3.1, with $\theta=-\lambda$ and $w=2\pi f$; Brockwell and Davis 1991, Theorem~5.8.1, for symmetric $F$; Beran, Remark 8.5).
+\item For a weakly stationary $(X_t)$ with mean $0$ and spectral measure $F$, $\sigma^2=S(F)$. So
+$\sigma^2\ge2\pi\exp\bigl(\frac1{2\pi}\int_{-\pi}^{\pi}\log f(\lambda)\dd\lambda\bigr)$, with equality under (b), and in general by (c).
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+\emph{(a)} Fix $c$, let $u=2\pi\abs{c(e^{-i\lambda})}^2f(\lambda)$ and $\bar u=\frac1{2\pi}\int u\dd\lambda\le\int\abs c^2\dd F_a\le\int\abs c^2\dd F$. If $\bar u=0$, then $u=0$ a.e.\ (Prerequisites,
+Proposition \emph{Null sets and the integral}(iv)); as $c\ne0$ has finitely many zeros (Prerequisites, Corollary \emph{Liouville; fundamental theorem of
+algebra}(ii)) and $\lambda\mapsto e^{-i\lambda}$ is injective on $(-\pi,\pi]$, $f=0$ a.e.\ and the bound is $0$. Let $\bar u>0$. By $\log x\le x-1$ (Definition~\ref{def:acpart}) for
+$x=u/\bar u$, $\log u\le\log\bar u+u/\bar u-1$, also where $u=0$; integrating, $\frac1{2\pi}\int\log u\le\log\bar u+\frac1{\bar u}\frac1{2\pi}\int u-1=\log\bar u$. Here
+$\log u=\log2\pi+2\log\abs{c(e^{-i\lambda})}+\log f$, and $\log\abs{c(e^{-i\lambda})}$ is integrable with nonnegative integral (Lemma~\ref{lem:logint}). Hence
+\[
+\log\int\abs c^2\dd F\ \ge\ \log\bar u\ \ge\ \log2\pi+\frac1\pi\int\log\abs{c(e^{-i\lambda})}\dd\lambda+\frac1{2\pi}\int\log f\ \ge\ \log2\pi+\frac1{2\pi}\int\log f .
+\]
+Exponentiate and take the infimum over $c$.
+
+\emph{(b)} $\log f$ is continuous, real and periodic, with Fourier coefficients (Unit 6, Definition \emph{Fourier coefficients; Fejér kernel})
+$\widehat{\log f}(k)=\ell_{-k}$, where $\ell_k=\frac1{2\pi}\int e^{ik\lambda}\log f(\lambda)\dd\lambda$ and $\ell_{-k}=\bar\ell_k$. Its Fejér means are
+$h_n(\lambda)=\sum_{\abs k<n}(1-\frac{\abs k}n)\ell_ke^{-ik\lambda}$ (the term $k$ occurs in the partial sums $S_j\log f$ with $\abs k\le j<n$), and $\eta_n=\sup_\lambda\abs{\log f(\lambda)-h_n(\lambda)}\to0$ (Unit 6, Theorem \emph{Fejér}). Lemma~\ref{lem:expfact} with
+the finitely many coefficients $(1-\frac{\abs k}n)\ell_k$, $\abs k<n$, gives $b_n(z)=\sum_jb_{n,j}z^j$ with $b_{n,0}=1$, $B_n=\sum_j\abs{b_{n,j}}<\infty$ and
+$\abs{b_n(e^{-i\lambda})}^2e^{h_n(\lambda)}=e^{\ell_0}$ for all $\lambda$. As $f\le e^{\eta_n}e^{h_n}$, $\int\abs{b_n(e^{-i\lambda})}^2f(\lambda)\dd\lambda\le2\pi e^{\ell_0+\eta_n}$. The polynomials
+$c_N(z)=\sum_{j\le N}b_{n,j}z^j$ have $c_N(0)=1$, $\abs{c_N}\le B_n$ and $c_N\to b_n$ uniformly on $\{\abs z=1\}$; so
+$\bigl|\abs{c_N}^2-\abs{b_n}^2\bigr|\le2B_n\abs{c_N-b_n}\to0$ uniformly, and $\int\abs{c_N(e^{-i\lambda})}^2f\dd\lambda\to\int\abs{b_n(e^{-i\lambda})}^2f\dd\lambda$ as $f$ is integrable. Hence
+$S(F)\le2\pi e^{\ell_0+\eta_n}$ for every $n$, so $S(F)\le2\pi e^{\ell_0}=2\pi\exp(\frac1{2\pi}\int\log f)$, and (a) gives equality.
+
+\emph{(d)} Lemma~\ref{lem:polymin}.
+\end{proof}
+
+\begin{theorem}[Canonical factorisation]\label{thm:canon}
+Let $(X_t)$ be weakly stationary with mean $0$ and a spectral density $f$ such that $\log f$ is integrable and its \emph{cepstral coefficients}
+$\ell_k=\frac1{2\pi}\int_{-\pi}^{\pi}e^{ik\lambda}\log f(\lambda)\dd\lambda$ $(k\in\Z)$ are absolutely summable. Let $a(z)=\sum_ja_jz^j$ and $b(z)=\sum_jb_jz^j$ be as in Lemma~\ref{lem:expfact}, and $\sigma^2=2\pi e^{\ell_0}$. Then
+\begin{enumerate}[label=\textup{(\alph*)}]
+\item $f(\lambda)=\frac{\sigma^2}{2\pi}\abs{a(e^{-i\lambda})}^2$ for almost all $\lambda$;
+\item $\varepsilon_t=\sum_{j\ge0}b_jX_{t-j}$ is $\mathrm{WN}(0,\sigma^2)$, and $X_t=\sum_{j\ge0}a_j\varepsilon_{t-j}$ is the Wold decomposition, with $a_0=b_0=1$ and
+$\sum_j\abs{a_j},\sum_j\abs{b_j}<\infty$; so $(X_t)$ is purely nondeterministic, and invertible with respect to its innovations;
+\item $\sigma^2=2\pi\exp\bigl(\frac1{2\pi}\int\log f\bigr)$ is the one-step prediction error, and $\hat X_{t+1}=-\sum_{j\ge1}b_jX_{t+1-j}$.
+\end{enumerate}
+(Whittle 1962; Kolmogorov 1941, Theorem~22 and (8.29)--(8.31); Beran, Theorem 8.5, which assumes more: $\log(G/2\pi)$ holomorphic on an annulus, $G$ the acgf of Unit 9.)
+\end{theorem}
+
+\begin{proof}
+\emph{(a)} As $\log f$ is real, $\ell_{-k}=\bar\ell_k$. The continuous $L=\sum_k\ell_ke^{-ik\lambda}$ of Lemma~\ref{lem:expfact} has, by termwise integration (Prerequisites,
+Theorem \emph{Uniform convergence}(iii)), $\frac1{2\pi}\int L(\lambda)e^{ik\lambda}\dd\lambda=\ell_k$: the same Fourier coefficients as $\log f$. By Unit 6, Corollary
+\emph{Uniqueness}(b), applied to $\log f-L$, $\log f=L$ a.e., and Lemma~\ref{lem:expfact} gives $f=e^L=e^{\ell_0}\abs{a(e^{-i\lambda})}^2$ a.e.
+\emph{(b)} $a$ and $b$ are causal filters (Unit 4, Definition \emph{Filter; backshift}) with $a_0=b_0=1$ and $a(z)b(z)=1$. By Unit 4, Proposition \emph{Filtering a
+stationary process}, $\varepsilon_t=b(\Bop)X_t$ is weakly stationary with mean $0$, and the partial sums $\sum_{j\le N}b_jX_{t-j}\in\calH_t$ converge to it in $L^2$, so
+$\varepsilon_t\in\calH_t$. By Unit 6, Theorem \emph{Filtering multiplies the spectrum}, $(\varepsilon_t)$ has the spectral density $\abs{b(e^{-i\lambda})}^2f(\lambda)=e^{\ell_0}=\sigma^2/2\pi$
+a.e.\ (by (a) and Lemma~\ref{lem:expfact}), so $\gamma_\varepsilon(k)=\frac{\sigma^2}{2\pi}\int e^{ik\lambda}\dd\lambda=\sigma^2\indc\{k=0\}$. Unit 4, Lemma \emph{Inverse filters}, gives
+$a(\Bop)\varepsilon_t=X_t$ a.s., and $a(\Bop)\varepsilon_t$ is the $L^2$ sum $\sum_ja_j\varepsilon_{t-j}$ (Unit 4, Proposition \emph{Filtering a stationary process}). Unit 3, Proposition
+\emph{When a moving average is the Wold decomposition}, concludes; $b(\Bop)X_t=\varepsilon_t$ is the invertibility (Unit 4, Definition \emph{Invertibility}).
+\emph{(c)} The one-step error is the variance $\sigma^2$ of the innovations (Unit 3, Definition \emph{Innovations}), $\ell_0=\frac1{2\pi}\int\log f$, and
+$\hat X_{t+1}=X_{t+1}-\varepsilon_{t+1}=-\sum_{j\ge1}b_jX_{t+1-j}$ as $b_0=1$.
+\end{proof}
+
+\begin{example}[ARMA processes]\label{ex:armaks}
+Let $(X_t)$ be the ARMA process of Unit 9, Theorem \emph{Existence and uniqueness}, with $\varphi$, $\psi$ without zeros on $\{\abs z=1\}$; its spectral density
+$f=(\sigma^2/2\pi)\abs{\psi(e^{-i\lambda})}^2/\abs{\varphi(e^{-i\lambda})}^2$ (ibid.) is continuous, positive and periodic. With the zeros $z_k$ of $\varphi$ and $w_k$ of $\psi$,
+$\varphi(z)=\prod_k(1-z/z_k)$ and $\psi(z)=\prod_k(1-z/w_k)$ (Step 4 of the proof of Lemma~\ref{lem:logint}), so
+$\log f=\log(\sigma^2/2\pi)+2\sum_k\log\abs{1-w_k^{-1}e^{-i\lambda}}-2\sum_k\log\abs{1-z_k^{-1}e^{-i\lambda}}$, and Lemma~\ref{lem:logint} and Theorem~\ref{thm:ks}(b), (d) give
+\[
+\frac1{2\pi}\int\log f=\log\frac{\sigma^2}{2\pi}+2\sum_k\log^+\frac1{\abs{w_k}}-2\sum_k\log^+\frac1{\abs{z_k}},\qquad
+\sigma_1^2=\sigma^2\,\frac{\prod_{\abs{z_k}<1}\abs{z_k}^2}{\prod_{\abs{w_k}<1}\abs{w_k}^2},
+\]
+as $\log^+(1/\abs w)=-\log\abs w$ for $\abs w<1$ and $0$ otherwise: the variance $\tilde\sigma^2$ of Unit 9, Proposition \emph{Flipping zeros}, found without computing the innovations. In the causal invertible case all
+$\abs{z_k},\abs{w_k}>1$, and $\log\abs{1-w}=-\Ree\sum_{m\ge1}w^m/m$ $(\abs w<1)$ gives, uniformly in $\lambda$, $\log f=\ell_0+2\Ree\sum_{j\ge1}\ell_je^{-ij\lambda}$ with $\ell_0=\log(\sigma^2/2\pi)$ and
+$\ell_j=(\sum_kz_k^{-j}-\sum_kw_k^{-j})/j$ $(j\ge1)$, geometrically decreasing; by termwise integration these are the cepstral coefficients. Theorem~\ref{thm:canon} applies,
+and $a(z)=\exp(\sum_j\ell_jz^j)=\psi(z)/\varphi(z)$, as $\exp(-\sum_{m\ge1}u^m/m)=1-u$ for $\abs u<1$ (Prerequisites, Proposition \emph{Principal logarithm and powers}(ii), (iii)).
+\end{example}
+
+\begin{corollary}[Predictable and unpredictable processes]\label{cor:pred}
+Let $(X_t)$ be weakly stationary with mean $0$, $\gamma(0)>0$, spectral measure $F$, and $f$ as in Definition~\ref{def:acpart}.
+\begin{enumerate}[label=\textup{(\alph*)}]
+\item If $\int\log f>-\infty$, then $\sigma^2\ge2\pi\exp(\frac1{2\pi}\int\log f)>0$: the process is not deterministic.
+\item If $\int\log f=-\infty$, for instance if $F$ is concentrated on a null set, or $f=0$ on a set of positive measure, or $f(\lambda)=e^{-1/\abs\lambda}$, which
+vanishes only at $0$ (Beran, Remark 8.1), then $\sigma^2=0$: the process is deterministic.
+\item $(X_t)$ is purely nondeterministic iff $F$ is absolutely continuous ($F_s=0$, that is, $F(\dd\lambda)=f(\lambda)\dd\lambda$) and $\int\log f>-\infty$. Then $f=\frac{\sigma^2}{2\pi}\abs A^2$ a.e., where
+$A(\lambda)=\sum_ja_je^{-ij\lambda}$, an $L^2$ sum, with the Wold coefficients $a_j$.
+\end{enumerate}
+(b) and (c) rest on Theorem~\ref{thm:ks}(c), which is quoted (Kolmogorov 1941, Theorems~22--23; Beran, Theorem 8.2, whose condition $f>0$ a.e.\ follows from
+$\int\log f>-\infty$: on a set of positive measure where $f=0$, $(\log f)^-=\infty$).
+\end{corollary}
+
+\begin{proof}
+\emph{(a)} Theorem~\ref{thm:ks}(a), (d). \emph{(b)} Theorem~\ref{thm:ks}(c), (d), with $e^{-\infty}=0$. In the examples, $\int(\log f)^-=\infty$; for
+$f=e^{-1/\abs\lambda}$, $(\log f)^-=1/\abs\lambda$ and $\int_{1/n\le\abs\lambda\le\pi}\abs\lambda^{-1}\dd\lambda=2\log(n\pi)\to\infty$ (Prerequisites, Theorem \emph{Monotone convergence theorem}).
+\emph{(c, $\Rightarrow$)} If $\sigma^2=0$, then $\calH_t=\calH_{-\infty}$ for all $t$ (Unit 3, Lemma \emph{Deterministic processes}(i)), and $\calH_{-\infty}=\{0\}$ by hypothesis (Unit 3, Definition \emph{Deterministic and purely nondeterministic}), so $X_t=0$, contradicting
+$\gamma(0)>0$. So $\sigma^2>0$, and the Wold decomposition has $V_t=P_{\calH_{-\infty}}X_t=0$: $X_t=\sum_ja_j\varepsilon_{t-j}$. By Unit 6, Theorem \emph{Linear processes have
+spectral densities}, $F$ has the density $\frac{\sigma^2}{2\pi}\abs A^2$; so $F$ is absolutely continuous, $f=\frac{\sigma^2}{2\pi}\abs A^2$ a.e.\ (Definition~\ref{def:acpart}), and
+$\int\log f>-\infty$ by (b).
+\emph{(c, $\Leftarrow$)} By (a), $\sigma^2>0$. In the Wold decomposition $X_t=Y_t+V_t$, $Y_t=\sum_ja_j\varepsilon_{t-j}$, $\ip{Y_s}{V_t}=0$ for all $s,t$, so $\gamma_X=\gamma_Y+\gamma_V$
+and $F=F_Y+F_V$ (Unit 6, Theorem \emph{Herglotz}, uniqueness). $F_Y$ has the density $f_Y=\frac{\sigma^2}{2\pi}\abs A^2$ (Unit 6, Theorem \emph{Linear processes have spectral
+densities}), so $F_V(B)=\int_B(f-f_Y)\dd\lambda\ge0$ for Borel $B$, and $f\ge f_Y$ a.e.\ (for $B=\{f<f_Y\}$, $\int_B(f_Y-f)\dd\lambda\le0$ with a positive integrand, so $B$ is null: Prerequisites, Proposition \emph{Null sets and the integral}(iv)). The innovations of $(Y_t)$ are the $\varepsilon_t$ (Unit 3, Theorem \emph{Wold
+decomposition}(iv)), so $(X_t)$ and $(Y_t)$ have the same one-step error $\sigma^2$, and Theorem~\ref{thm:ks}(c), (d) for both gives $\int\log f=\int\log f_Y$, finite. As
+$\log f-\log f_Y\ge0$ a.e.\ with integral $0$, $f=f_Y$ a.e.\ (Prerequisites, Proposition \emph{Null sets and the integral}(iv)). So $F_V=0$, $\nrm{V_t}^2=F_V((-\pi,\pi])=0$, and
+$\calH_{-\infty}=\cspan\{V_s:s\le0\}=\{0\}$ (Unit 3, Theorem \emph{Wold decomposition}(iv)).
+\end{proof}
+
+\needspace{0.4\textheight}
+\begin{example}[Low-pass processes are deterministic]\label{ex:lowpass}
+Let $(X_t)$ be weakly stationary with mean $0$ and a spectral measure $F$ concentrated on $[-\theta,\theta]$, $0<\theta<\pi/2$, and let $c_m(z)=(1-z\cos\theta)^m$. For $\abs\lambda\le\theta$, $\cos\lambda\ge\cos\theta>0$, so
+$\abs{1-e^{-i\lambda}\cos\theta}^2=1-2\cos\lambda\cos\theta+\cos^2\theta\le1-\cos^2\theta=\sin^2\theta$, and by Lemma~\ref{lem:polymin}, as $F$ is concentrated on $[-\theta,\theta]$ and $F((-\pi,\pi])=\gamma(0)$ (Unit 6, Theorem \emph{Herglotz}),
+\[
+\sigma^2\le\int\abs{c_m(e^{-i\lambda})}^2\dd F(\lambda)\le\gamma(0)\sin^{2m}\theta\to0\qquad(m\to\infty).
+\]
+Explicitly, $-\sum_{j=1}^m\binom mj(-\cos\theta)^jX_{t+1-j}\in\calH_t$ predicts $X_{t+1}$ with error $c_m(\Bop)X_{t+1}$, whose variance is $\int\abs{c_m}^2\dd F\le\gamma(0)\sin^{2m}\theta$.
+The process is deterministic although its spectral density may be smooth and positive on $(-\theta,\theta)$: its past determines its future.
+Corollary~\ref{cor:pred}(b) extends this to every $\theta<\pi$.
+\end{example}
+
+\begin{definition}[Hardy space]\label{def:hardy}
+Let $D=\{z\in\C:\abs z<1\}$. The \emph{Hardy space} $H^2$ is the set of holomorphic $g:D\to\C$ with
+$\sup_{0\le r<1}\int_{-\pi}^{\pi}\abs{g(re^{i\lambda})}^2\dd\lambda<\infty$ (Beran, Definition 8.1).
+\end{definition}
+
+\needspace{0.4\textheight}
+\begin{lemma}[Power series in the Hardy space]\label{lem:hardy}
+\begin{enumerate}[label=\textup{(\alph*)}]
+\item If $\sum_j\abs{g_j}^2<\infty$, then the series $g(z)=\sum_{j\ge0}g_jz^j$ converges absolutely on $D$, and $g$ is holomorphic on $D$ (Beran, Remark 8.3).
+\item Every holomorphic $g$ on $D$ is $g(z)=\sum_{j\ge0}g_jz^j$ on $D$ for some $g_j\in\C$, and for $0\le r<1$
+\[
+\int_{-\pi}^{\pi}\abs{g(re^{i\lambda})}^2\dd\lambda=\int_{-\pi}^{\pi}\abs{g(re^{-i\lambda})}^2\dd\lambda=2\pi\sum_j\abs{g_j}^2r^{2j}.
+\]
+Hence $g\in H^2$ iff $\sum_j\abs{g_j}^2<\infty$.
+\item For $g\in H^2$, $G(\lambda)=\sum_jg_je^{-ij\lambda}$ converges in $L^2(-\pi,\pi)$, and $\int_{-\pi}^{\pi}\abs{g(re^{-i\lambda})-G(\lambda)}^2\dd\lambda\to0$ as $r\uparrow1$. We call
+$G$ the \emph{boundary function} of $g$.
+\end{enumerate}
+\end{lemma}
+
+\needspace{0.3\textheight}
+\begin{proof}
+\emph{(a)} The $\abs{g_j}$ are bounded, so $\limsup_j\abs{g_j}^{1/j}\le1$, and Prerequisites, Theorem \emph{Radius of convergence}(i) and Theorem \emph{Operations on
+power series}(ii), apply.
+\emph{(b)} The expansion is Prerequisites, Theorem \emph{Cauchy's integral formula and power series}(ii) with $a=0$, $\rho=1$. Fix $r<1$; then
+$\sum_j\abs{g_j}r^j<\infty$ (Prerequisites, Theorem \emph{Radius of convergence}(i)). In the Hilbert space $L^2((-\pi,\pi],\dd\lambda/2\pi)$ (Prerequisites, Theorem
+\emph{Completeness of $L^p$}) the functions $e_j^\pm(\lambda)=e^{\pm ij\lambda}$, $j\ge0$, are orthonormal, as $\frac1{2\pi}\int e^{i(j-l)\lambda}\dd\lambda=\indc\{j=l\}$. By Unit 3,
+Lemma \emph{Orthogonal series}(i), $\sum_jg_jr^je_j^\pm$ converges in this space with squared norm $\sum_j\abs{g_j}^2r^{2j}$; its partial sums converge uniformly
+to $g(re^{\pm i\lambda})$, hence also in $L^2$, so the $L^2$ sum is $g(re^{\pm i\lambda})$ a.e. This is the identity. The right side increases in $r$, and for
+every $N$, $\sum_{j\le N}\abs{g_j}^2=\lim_{r\uparrow1}\sum_{j\le N}\abs{g_j}^2r^{2j}\le\sup_{r<1}\sum_j\abs{g_j}^2r^{2j}\le\sum_j\abs{g_j}^2$; so the supremum is $\sum_j\abs{g_j}^2$.
+\emph{(c)} By Unit 3, Lemma \emph{Orthogonal series}(i), $G=\sum_jg_je_j^-$ converges in $L^2$, and $g(re^{-i\cdot})-G=\sum_jg_j(r^j-1)e_j^-$ has squared norm
+$\sum_j\abs{g_j}^2(1-r^j)^2$, which tends to $0$ as $r\uparrow1$ by dominated convergence for sums (Prerequisites, Theorem \emph{Dominated convergence theorem},
+counting measure), the terms tending to $0$ and being bounded by $\abs{g_j}^2$.
+\end{proof}
+
+\begin{remark}[Logarithms of boundary functions]
+For $g\in H^2$ with $g\ne0$, $\int_{-\pi}^{\pi}\log\abs{G(\lambda)}\dd\lambda>-\infty$ (Beran, Lemma 8.1; quoted: Rudin 1987, \emph{Real and Complex Analysis}, 3rd ed., Theorem~17.17, where the boundary
+function is the radial limit $\lim_{r\uparrow1}g(re^{-i\lambda})$, which exists and equals $G(\lambda)$ for almost all $\lambda$, ibid., Theorems~17.11--17.12). For the Wold
+factor $g(z)=\sum_ja_jz^j$ of a purely nondeterministic process with $\gamma(0)>0$, $G=A$ and $f=\frac{\sigma^2}{2\pi}\abs A^2$ a.e.\ (Corollary~\ref{cor:pred}(c)), so this gives
+$\int\log f>-\infty$ directly; it is Beran's proof of the direction ``$\Rightarrow$'' of Corollary~\ref{cor:pred}(c).
+\end{remark}
+
+\begin{corollary}[Factorisation of spectral densities]\label{cor:factor}
+Let $f\ge0$ be integrable on $(-\pi,\pi]$ with $\int\log f>-\infty$. There is $g\in H^2$ with $g(0)>0$ and boundary function $G$ such that
+$f=\frac1{2\pi}\abs G^2$ a.e.\ (Beran, Lemma 8.2). The proof uses the quoted Theorem~\ref{thm:ks}(c).
+\end{corollary}
+
+\begin{proof}
+By Unit 6, Corollary \emph{Acvfs are exactly the psd functions}, (iii)$\Rightarrow$(i), and Theorem \emph{Herglotz} (uniqueness), there is a weakly stationary
+$(X_t)$ with mean $0$ (subtract the mean) and spectral measure $f(\lambda)\dd\lambda$. As
+$\int\log f>-\infty$, $f>0$ a.e., so $\gamma(0)=\int f>0$ (Prerequisites, Proposition \emph{Null sets and the integral}(iv)). By Corollary~\ref{cor:pred}(c), $(X_t)$ is
+purely nondeterministic and $f=\frac{\sigma^2}{2\pi}\abs A^2$ a.e., where $\sum_j\abs{a_j}^2<\infty$ (Unit 3, Theorem \emph{Wold decomposition}(ii)); by
+Lemma~\ref{lem:hardy}, $g(z)=\sigma\sum_ja_jz^j$ lies in $H^2$, with boundary function $G=\sigma A$ and $g(0)=\sigma>0$.
+\end{proof}
+
+\needspace{0.4\textheight}
+\begin{remark}[Which factor?]
+The factor $g$ is not unique, even among those without zeros in $D$. Let $s(z)=\exp(-\frac{1+z}{1-z})$ $(z\in D)$. As
+$\Ree\frac{1+z}{1-z}=\Ree\frac{(1+z)(1-\bar z)}{\abs{1-z}^2}=\frac{1-\abs z^2}{\abs{1-z}^2}>0$ ($z-\bar z$ is imaginary), $0<\abs{s(z)}<1$ on $D$ (Prerequisites, Proposition \emph{Exponential function}(ii)); $s$ is holomorphic on $D$
+(Prerequisites, Lemma \emph{Rules of differentiation}(i)), so $s\in H^2$ as $\abs s<1$, $s(0)=e^{-1}$, and $s$ has no zeros. For $z=e^{i\vartheta}$, $0<\vartheta<2\pi$,
+$\frac{1+z}{1-z}=\frac{e^{-i\vartheta/2}+e^{i\vartheta/2}}{e^{-i\vartheta/2}-e^{i\vartheta/2}}=\frac{2\cos(\vartheta/2)}{-2i\sin(\vartheta/2)}=i\cot\frac\vartheta2$ (multiply numerator and denominator by $e^{-i\vartheta/2}$), so $\abs{s(e^{i\vartheta})}=1$, and $s(re^{-i\lambda})\to s(e^{-i\lambda})$ $(r\uparrow1)$ for
+$\lambda\ne0$ by continuity; by dominated convergence (Prerequisites, Theorem \emph{Dominated convergence theorem}), applied to $\abs{s(re^{-i\lambda})-s(e^{-i\lambda})}^2\le4$, the
+convergence holds in $L^2$, so by Lemma~\ref{lem:hardy}(c) the boundary function of $s$
+is $s(e^{-i\lambda})$ a.e., of modulus $1$. For white noise, $f=\sigma^2/2\pi$, both $g=\sigma$ and $g=\sigma s$ satisfy $f=\frac1{2\pi}\abs G^2$ a.e., with $g(0)>0$ and no zeros in $D$.
+This contradicts the uniqueness claimed in Beran, Theorem 8.3: uniqueness holds only among \emph{outer} functions (quoted: Rudin 1987, Definition~17.14 and Theorem~17.16(b)). Here the Wold factor is singled out by $a_0=1$ and $\varepsilon_t\in\calH_t$
+(Unit 3, Proposition \emph{When a moving average is the Wold decomposition}). For rational
+densities, flipping zeros into $D$ (Unit 9, Proposition \emph{Flipping zeros}) gives further factors.
+\end{remark}
+
+\begin{corollary}[Jensen's inequality for power series]\label{cor:jensen}
+Let $h(z)=\sum_{j\ge0}h_jz^j$ with $\sum_j\abs{h_j}<\infty$ and $h(z)\ne0$ for $\abs z=1$. Then $\lambda\mapsto\log\abs{h(e^{-i\lambda})}$ is continuous and
+\[
+\frac1{2\pi}\int_{-\pi}^{\pi}\log\abs{h(e^{-i\lambda})}\dd\lambda\ \ge\ \log\abs{h_0}\qquad(\log0=-\infty).
+\]
+\end{corollary}
+
+\begin{proof}
+$\lambda\mapsto h(e^{-i\lambda})$ is a uniform limit of continuous functions, hence continuous (Prerequisites, Theorem \emph{Uniform convergence}(i), (ii)),
+and $2\pi$-periodic, so $f(\lambda)=\abs{h(e^{-i\lambda})}^2$ is continuous, positive and periodic. By Theorem~\ref{thm:ks}(b), with $F(\dd\lambda)=f(\lambda)\dd\lambda$,
+$S(F)=2\pi\exp(\frac1\pi\int\log\abs{h(e^{-i\lambda})}\dd\lambda)$. For a polynomial $c$ with $c(0)=1$, $c(z)h(z)=\sum_jd_jz^j$ $(\abs z\le1)$ with $\sum_j\abs{d_j}<\infty$ and
+$d_0=h_0$ (Prerequisites, Lemma \emph{Absolutely summable families}(iii)); termwise integration (Prerequisites, Theorem \emph{Uniform convergence}(i), (iii)) gives
+$\int_{-\pi}^{\pi}c(e^{-i\lambda})h(e^{-i\lambda})\dd\lambda=2\pi h_0$. By Prerequisites, Theorem \emph{Properties of the integral}(iii), and Cauchy--Schwarz for $\abs{ch}$ and $1$
+(Prerequisites, Lemma \emph{Cauchy--Schwarz and Minkowski for integrals}),
+\[
+4\pi^2\abs{h_0}^2\le\Bigl(\int\abs{c(e^{-i\lambda})h(e^{-i\lambda})}\dd\lambda\Bigr)^2\le2\pi\int\abs{c(e^{-i\lambda})}^2\dd F(\lambda).
+\]
+So $S(F)\ge2\pi\abs{h_0}^2$, that is, $\exp(\frac1\pi\int\log\abs{h(e^{-i\lambda})}\dd\lambda)\ge\abs{h_0}^2$; take logarithms.
+\end{proof}
+
+\begin{corollary}[Invertible Wold decompositions]\label{cor:invwold}
+Let $(X_t)$ be weakly stationary with mean $0$, $\gamma(0)>0$, purely nondeterministic, with Wold decomposition $X_t=\sum_{j\ge0}a_j\varepsilon_{t-j}$. Let
+$\abs{a_j}\le Cr^j$ $(j\ge0)$ for some $C<\infty$ and $0<r<1$, so that $a(z)=\sum_ja_jz^j$ converges absolutely for $\abs z<1/r$, and let $a(z)\ne0$ for
+$\abs z=1$. Then $a(z)\ne0$ for $\abs z\le1$; there are $R>1$ and $b_j$ with $1/a(z)=\sum_{j\ge0}b_jz^j$ for $\abs z<R$, $b_0=1$ and $\sum_j\abs{b_j}<\infty$; and
+$\varepsilon_t=\sum_{j\ge0}b_jX_{t-j}$ a.s.: the Wold decomposition is invertible (Unit 4, Definition \emph{Invertibility}). (Beran, Theorem 8.4, where
+$a(z)\ne0$ for $\abs z<1$ is taken from the uniqueness claim of Theorem 8.3.)
+\end{corollary}
+
+\needspace{0.3\textheight}
+\begin{proof}
+\emph{Step 1: $\int\log\abs{a(e^{-i\lambda})}\dd\lambda=0$.} By Unit 6, Theorem \emph{Linear processes have spectral densities}, $F$ has the density
+$f=\frac{\sigma^2}{2\pi}\abs{a(e^{-i\lambda})}^2$, continuous, positive and periodic. By Theorem~\ref{thm:ks}(b), (d),
+$\sigma^2=2\pi\exp(\frac1{2\pi}\int\log f)=\sigma^2\exp(\frac1\pi\int\log\abs{a(e^{-i\lambda})}\dd\lambda)$.
+\emph{Step 2: no zeros in $D$.} Let $a(z_0)=0$ with $\abs{z_0}<1$; $z_0\ne0$ as $a(0)=a_0=1$. Put $h_j=-\sum_{i>j}a_iz_0^{i-j}$; then $\abs{h_j}\le\sum_{i>j}Cr^i=Cr^{j+1}/(1-r)$,
+so $\sum_j\abs{h_j}<\infty$, $h_0=-(a(z_0)-a_0)=1$, and $h_j-h_{j-1}/z_0=a_j$ for $j\ge1$, as $h_{j-1}/z_0=-\sum_{i\ge j}a_iz_0^{i-j}=h_j-a_j$. So $(1-z/z_0)\sum_jh_jz^j=a(z)$ for $\abs z\le1$, and $h(z)=\sum_jh_jz^j\ne0$
+for $\abs z=1$. Lemma~\ref{lem:logint}, with its parameter $1/z_0$, and Corollary~\ref{cor:jensen} give
+\[
+\frac1{2\pi}\int\log\abs{a(e^{-i\lambda})}\dd\lambda=\frac1{2\pi}\int\log\abs{1-z_0^{-1}e^{-i\lambda}}\dd\lambda+\frac1{2\pi}\int\log\abs{h(e^{-i\lambda})}\dd\lambda\ \ge\ \log\frac1{\abs{z_0}}+\log\abs{h_0}>0,
+\]
+contradicting Step 1. So $a\ne0$ on $\{\abs z\le1\}$.
+\emph{Step 3: the inverse.} $\abs a$ is continuous and positive on the compact circle, so $m=\min_{\abs w=1}\abs{a(w)}>0$ (Prerequisites, Theorem \emph{Uniform
+continuity on compacts}, applied to $-\abs a$). For $1\le\varrho<1/r$ and $\abs w=1$, $\abs{a(\varrho w)-a(w)}\le\sum_jCr^j(\varrho^j-1)=\frac C{1-r\varrho}-\frac C{1-r}$, which tends to $0$
+as $\varrho\downarrow1$; choose $R\in(1,1/r)$ with $\frac C{1-rR}-\frac C{1-r}<\frac m2$. Then, as the bound increases in $\varrho$, $\abs{a(\varrho w)}\ge\abs{a(w)}-\abs{a(\varrho w)-a(w)}\ge m/2$ for $1\le\varrho\le R$, $\abs w=1$; so $\abs{a(z)}\ge m/2$ for $1\le\abs z\le R$, and with Step 2, $a\ne0$ on
+$D(0,R)$. $a$ is holomorphic on $D(0,1/r)$ (Prerequisites, Theorem \emph{Operations on power series}(ii)), so $1/a$ is holomorphic on $D(0,R)$
+(Prerequisites, Lemma \emph{Rules of differentiation}(i)), $1/a(z)=\sum_jb_jz^j$ there, and $\abs{b_j}\le M(s)s^{-j}$ for $1<s<R$ (Prerequisites, Theorem
+\emph{Cauchy's integral formula and power series}(ii), (iii)); so $\sum_j\abs{b_j}<\infty$ and $b_0=1/a(0)=1$.
+\emph{Step 4.} $b$ is a causal filter with $b(z)a(z)=1$ for $\abs z=1$, and $\sum_j\abs{a_j}<\infty$; Unit 4, Proposition \emph{Invertibility and transfer
+functions}, gives $b(\Bop)X_t=\varepsilon_t$ a.s.
+\end{proof}
+
+\begin{remark}[Two-sided factors]
+The one-sided factor gives the one-sided Wold decomposition (Beran, Remark 8.4); two-sided factors exist for every spectral density $f$. Indeed,
+$\sqrt{2\pi f}\in L^2(-\pi,\pi)$, and the $e^{-ij\lambda}/\sqrt{2\pi}$, $j\in\Z$, are orthonormal there, with dense span (Unit 7, Lemma \emph{Trigonometric polynomials are
+dense}, for Lebesgue measure). By Unit 3, Proposition \emph{Projection onto an orthonormal sequence}, with $\Z$ enumerated and the closed span the whole space,
+$\sqrt{2\pi f}=\sum_{j\in\Z}c_je^{-ij\lambda}$ in $L^2$ with $c_j=\frac1{2\pi}\int\sqrt{2\pi f(\lambda)}\,e^{ij\lambda}\dd\lambda$, and by Unit 6, Theorem \emph{Linear processes have spectral
+densities}, $Y_t=\sum_jc_j\eta_{t-j}$ with $(\eta_t)\sim\mathrm{WN}(0,1)$ has spectral density $f$. For the low-pass density $f=\frac1{2\theta}\indc\{\abs\lambda\le\theta\}$,
+as $\int_{-\theta}^{\theta}e^{ij\lambda}\dd\lambda=2\sin(j\theta)/j$ $(j\ne0)$, $c_0=\sqrt{\theta/\pi}$ and $c_j=\sin(j\theta)/(j\sqrt{\pi\theta})$ $(j\ne0)$: a two-sided moving average of white noise that is deterministic (Corollary~\ref{cor:pred}(b)).
+\end{remark}
+
+% \periodmark{End of period 2 of 3.}
+
+%==============================================================================
+\section{Prediction from a finite past}\label{sec:12.3}
+%==============================================================================
+
+\begin{reading}
+Beran (2017) §8.4. Background: Brockwell and Davis (1991), §3.4 and §5.1--5.2; Durbin (1960); Levinson (1947).
+\end{reading}
+
+\begin{definition}[Finite-past predictors]\label{def:finpast}
+Let $(X_t)$ be real and weakly stationary with mean $0$ and $\gamma(0)>0$; the statements of this section concern this $(X_t)$ unless they specify the process. For $m\le n$ let $\calH_{m,n}=\cspan\{X_m,\ldots,X_n\}$, and $\calH_{m,n}=\{0\}$ for
+$m>n$. The predictor of $X_{n+k}$ $(k\ge1)$ from $X_1,\ldots,X_n$ and its error are
+\[
+\tilde X_{n+k}=P_{\calH_{1,n}}X_{n+k}=\sum_{j=1}^n\varphi_{nj}(k)X_{n+1-j},\qquad\MSE_n(k)=\expc(X_{n+k}-\tilde X_{n+k})^2.
+\]
+For $k=1$ write $\varphi_{nj}=\varphi_{nj}(1)$ and $v_n=\MSE_n(1)$; $v_0=\gamma(0)$. Let $\bSig_n=[\gamma(i-j)]_{i,j=1}^n$, $\bg_n(k)=(\gamma(k),\ldots,\gamma(k+n-1))'$ and
+$\bphi_n(k)=(\varphi_{n1}(k),\ldots,\varphi_{nn}(k))'$ (Beran, Definitions 8.2--8.3 and Notation 21). The projection determines the coefficients
+$\varphi_{nj}(k)$ if $\bSig_n$ is nonsingular (Unit 3, Proposition \emph{Projection onto a finite span}); if $\bSig_n$ is singular, one choice is fixed.
+\end{definition}
+
+\begin{proposition}[Normal equations]\label{prop:normal}
+\begin{enumerate}[label=\textup{(\alph*)}]
+\item $\bSig_n\bphi_n(k)=\bg_n(k)$. If $\bSig_n$ is nonsingular, then $\bphi_n(k)=\bSig_n^{-1}\bg_n(k)$ and $\MSE_n(k)=\gamma(0)-\bg_n(k)'\bSig_n^{-1}\bg_n(k)$. For every
+$m\in\Z$, $\sum_{j=1}^n\varphi_{nj}(k)X_{m+n+1-j}$ is the projection of $X_{m+n+k}$ onto $\calH_{m+1,m+n}$, with error $\MSE_n(k)$.
+\item $\MSE_n(k)\le\gamma(0)$, with equality iff $\gamma(k)=\cdots=\gamma(k+n-1)=0$.
+\item $\MSE_n(k)$ decreases in $n$ and tends to $\sigma_k^2$, the error from the infinite past.
+\end{enumerate}
+(Beran, Theorem 8.6 and Corollaries 8.2--8.3.)
+\end{proposition}
+
+\begin{proof}
+\emph{(a)} Apply Unit 3, Proposition \emph{Projection onto a finite span}, with $y_j=X_{m+n+1-j}$: $\ip{y_j}{y_l}=\gamma(l-j)=\gamma(j-l)$, as $\gamma$ is even, and
+$\ip{X_{m+n+k}}{y_l}=\gamma(k+l-1)$. These do not depend on $m$, so for every $m$ the normal equations read $\bSig_n\bc=\bg_n(k)$, every solution gives the
+projection, and $\bphi_n(k)$, a solution for $m=0$, is one. By Unit 3, Proposition \emph{Properties of projections}(i), the error is
+$\gamma(0)-\nrm{\sum_jc_jy_j}^2=\gamma(0)-\bc'\bSig_n\bc$, which equals $\gamma(0)-\bg_n(k)'\bSig_n^{-1}\bg_n(k)$ if $\bSig_n$ is nonsingular.
+\emph{(b)} The error is $\gamma(0)-\nrm{\tilde X_{n+k}}^2$; and $\tilde X_{n+k}=0$ iff $X_{n+k}\perp\calH_{1,n}$ (Unit 3, Theorem \emph{Characterisation of the projection}), that is,
+$\bg_n(k)=\bzero$.
+\emph{(c)} By (a) with $m=t-n$, $\MSE_n(k)$ is the error of predicting $X_{t+k}$ from $M_n=\calH_{t-n+1,t}$. As $M_n\subseteq M_{n+1}\subseteq\calH_t$, the errors
+decrease. The union of the $M_n$ contains all finite combinations of the $X_s$, $s\le t$, so its closure is $\calH_t$, and $P_{M_n}X_{t+k}\to\hat X_{t+k}$ (Unit 3,
+Proposition \emph{Projections onto monotone sequences}); the errors converge (Unit 3, Lemma \emph{Continuity of the inner product}).
+\end{proof}
+
+\begin{proposition}[Nonsingular covariance matrices]\label{prop:nonsing}
+Let $(X_t)$ be real and weakly stationary with mean $0$ and $\gamma(0)>0$. If $\gamma(k)\to0$ as $k\to\infty$, or if $f>0$ on a set of positive Lebesgue
+measure ($f$ as in Definition~\ref{def:acpart}), then every $\bSig_n$ is nonsingular.
+\end{proposition}
+
+\begin{proof}
+\emph{(i)} Let $\gamma(k)\to0$, and suppose some $\bSig_n$ is singular; let $r+1$ be the smallest such $n$. Then $r\ge1$, as $\bSig_1=\gamma(0)>0$. A $\bu\ne\bzero$
+with $\bSig_{r+1}\bu=\bzero$ has $\var(\sum_{j=1}^{r+1}u_jX_{j+h})=\bu'\bSig_{r+1}\bu=0$ for every $h\in\Z$, as $\bSig_{r+1}$ is the covariance matrix of $(X_{1+h},\ldots,X_{r+1+h})$;
+and $u_{r+1}\ne0$, as otherwise the first $r$ rows of $\bSig_{r+1}\bu=\bzero$ read $\bSig_r(u_1,\ldots,u_r)'=\bzero$, while $\bSig_r$ is nonsingular. So $X_{r+1+h}$ is a combination of $X_{1+h},\ldots,X_{r+h}$ for every $h$, and by induction on $n$,
+$X_n=\sum_{j=1}^rb_{n,j}X_j$ for all $n>r$. By Prerequisites, Corollary \emph{Rayleigh}, the smallest eigenvalue $\lambda_0$ of $\bSig_r$ satisfies
+$\bv'\bSig_r\bv\ge\lambda_0\abs\bv^2$; $\lambda_0\ge0$ as $\bSig_r$ is a covariance matrix, and $\lambda_0\ne0$ as $\bSig_r$ is nonsingular. So
+$\gamma(0)=\var X_n\ge\lambda_0\abs{\bb_n}^2$, the $\bb_n=(b_{n,1},\ldots,b_{n,r})'$ are bounded, and by Cauchy--Schwarz in $\Real^r$ (Unit 3, Lemma \emph{Cauchy--Schwarz, triangle inequality,
+parallelogram law}(i)), $\abs{\sum_{j=1}^rb_{n,j}\gamma(n-j)}\le\abs{\bb_n}(\sum_{j=1}^r\gamma(n-j)^2)^{1/2}$, so
+\[
+\gamma(0)=\cov\Bigl(X_n,\sum_{j=1}^rb_{n,j}X_j\Bigr)=\sum_{j=1}^rb_{n,j}\gamma(n-j)\to0\qquad(n\to\infty),
+\]
+a contradiction. \emph{(ii)} For $\bu\in\Real^n\setminus\{\bzero\}$, $p(\lambda)=\sum_{l=1}^nu_le^{-il\lambda}$ vanishes for at most $n-1$ values of $\lambda\in(-\pi,\pi]$, as
+$e^{i\lambda}p(\lambda)$ is the nonzero polynomial $\sum_lu_lz^{l-1}$ at $z=e^{-i\lambda}$ (Prerequisites, Corollary \emph{Liouville; fundamental theorem of algebra}(ii)). As in
+the proof of Lemma~\ref{lem:polymin}, $\bu'\bSig_n\bu=\int\abs p^2\dd F\ge\int\abs p^2f\dd\lambda>0$ (Prerequisites, Proposition \emph{Null sets and the integral}(iv)), so
+$\bSig_n\bu\ne\bzero$.
+\end{proof}
+
+\begin{remark}
+Without such hypotheses $\bSig_n$ can be singular: for $X_t=A\cos\lambda t+B\sin\lambda t$, $X_t-2\cos\lambda\,X_{t-1}+X_{t-2}=0$ (Unit 3, Example \emph{Harmonic
+processes are deterministic}), so $\bu=(1,-2\cos\lambda,1)'$ has $\bu'\bSig_3\bu=0$.
+\end{remark}
+
+\needspace{0.3\textheight}
+\begin{corollary}[Determinants and Szegő's limit theorem]\label{cor:szego}
+Let $f$ be as in Definition~\ref{def:acpart}. If every $\bSig_n$ is nonsingular, then $v_n>0$ and $\det\bSig_{n+1}=v_n\det\bSig_n$ for $n\ge0$ ($\det\bSig_0=1$), so $\det\bSig_n=v_0v_1\cdots v_{n-1}$; and
+$\frac1n\log\det\bSig_n\to\log\sigma^2=\frac1{2\pi}\int_{-\pi}^{\pi}\log(2\pi f(\lambda))\dd\lambda$ as $n\to\infty$, with the value $-\infty$ allowed, the second equality
+being Theorem~\ref{thm:ks}(c), (d), quoted in general.
+\end{corollary}
+
+\begin{proof}
+$\bSig_{n+1}$ is also the covariance matrix of $(X_{n+1},X_n,\ldots,X_1)'$, with blocks $\gamma(0)$, $\bg'$, $\bg$ and $\bSig_n$, where $\bg=\bg_n(1)$. Then
+\[
+\begin{pmatrix}1&-\bg'\bSig_n^{-1}\\\bzero&\bI_n\end{pmatrix}\bSig_{n+1}=\begin{pmatrix}\gamma(0)-\bg'\bSig_n^{-1}\bg&\bzero'\\\bg&\bSig_n\end{pmatrix},
+\]
+and we take determinants, using three facts of Prerequisites, Remark \emph{Assumed facts}: the determinant of a product is the product of the determinants; the
+left factor is upper triangular with unit diagonal, so its determinant is $1$; and the cofactor expansion of the right side along its first row, whose entries
+after the first are $0$ and whose first entry $\gamma(0)-\bg'\bSig_n^{-1}\bg$ has cofactor $\det\bSig_n$, gives $\det\bSig_{n+1}=(\gamma(0)-\bg'\bSig_n^{-1}\bg)\det\bSig_n=v_n\det\bSig_n$
+(Proposition~\ref{prop:normal}(a)); so $v_n\ne0$, and $v_n>0$. By Proposition~\ref{prop:normal}(c), $\log v_n\to\log\sigma^2$. If $\sigma^2>0$, the
+averages $\frac1n\log\det\bSig_n=\frac1n\sum_{m<n}\log v_m$ converge to the same limit (Prerequisites, Lemma \emph{Ces\`aro means; summation by parts}(i)). If
+$\sigma^2=0$, given $K$ there is $m_0$ with $\log v_m<-K$ for $m\ge m_0$, so $\frac1n\sum_{m<n}\log v_m\le\frac1n\sum_{m<m_0}\log v_m-K\frac{n-m_0}n\to-K$; hence the limit is $-\infty$.
+\end{proof}
+
+\begin{lemma}[Time reversal]\label{lem:reverse}
+For $n\ge1$, the backward predictor of $X_1$ from $X_2,\ldots,X_n$ has the forward coefficients and error:
+\[
+P_{\calH_{2,n}}X_1=\sum_{j=1}^{n-1}\varphi_{n-1,j}X_{1+j},\qquad\nrm{X_1-P_{\calH_{2,n}}X_1}^2=v_{n-1}.
+\]
+\end{lemma}
+
+\begin{proof}
+On $\calH_{1,n}$, the set of combinations of $X_1,\ldots,X_n$ (Unit 3, Proposition \emph{Projection onto a finite span}), let $R(\sum_jc_jX_j)=\sum_jc_jX_{n+1-j}$. As
+$\ip{X_{n+1-j}}{X_{n+1-l}}=\gamma(l-j)=\gamma(j-l)=\ip{X_j}{X_l}$, $R$ preserves inner products; so it is well defined (combinations with the same value have
+images at distance $0$), linear, $R^2$ is the identity, and $R$ maps $\calH_{1,n}$ onto itself. For a subspace $M$ of $\calH_{1,n}$ and $x\in\calH_{1,n}$,
+$RP_Mx=P_{RM}Rx$: $RP_Mx\in RM$, and $\ip{Rx-RP_Mx}{Ry}=\ip{x-P_Mx}y=0$ for $y\in M$ (Unit 3, Theorem \emph{Characterisation of the projection}). With $M=\calH_{2,n}$,
+$RM=\calH_{1,n-1}$ and $RX_1=X_n$, so $RP_{\calH_{2,n}}X_1=P_{\calH_{1,n-1}}X_n=\sum_{j=1}^{n-1}\varphi_{n-1,j}X_{n-j}$. Apply $R$; $R$ preserves norms.
+\end{proof}
+
+\begin{definition}[Partial autocorrelation]\label{def:pacf}
+Let $n\ge1$ and $v_{n-1}>0$. The residuals $u=X_{n+1}-P_{\calH_{2,n}}X_{n+1}$ and $r=X_1-P_{\calH_{2,n}}X_1$ both have squared norm $v_{n-1}$
+(Proposition~\ref{prop:normal}(a) with $m=1$; Lemma~\ref{lem:reverse}). The \emph{partial autocorrelation} at lag $n$ is
+\[
+\rpar(n)=\corr(u,r),
+\]
+the correlation of $X_{n+1}$ and $X_1$ after the linear effect of $X_2,\ldots,X_n$ is removed; $\rpar(1)=\rho(1)$ (Beran, Definition 8.4).
+\end{definition}
+
+\begin{theorem}[Durbin--Levinson algorithm]\label{thm:dl}
+Let every $\bSig_n$ be nonsingular. Then, with $v_0=\gamma(0)$, for $n\ge1$
+\[
+\varphi_{nn}=\frac{\gamma(n)-\sum_{j=1}^{n-1}\varphi_{n-1,j}\gamma(n-j)}{v_{n-1}},\qquad
+\varphi_{nj}=\varphi_{n-1,j}-\varphi_{nn}\varphi_{n-1,n-j}\quad(1\le j<n),
+\]
+\[
+v_n=v_{n-1}(1-\varphi_{nn}^2).
+\]
+Moreover $\rpar(n)=\varphi_{nn}$, and $\abs{\varphi_{nn}}<1$ (Beran, Lemma 8.4 and Theorem 8.7).
+\end{theorem}
+
+\begin{proof}
+By Corollary~\ref{cor:szego}, $v_{n-1}>0$, so $u$ and $r$ of Definition~\ref{def:pacf} have $\nrm u^2=\nrm r^2=v_{n-1}$. As $r\perp\calH_{2,n}$ and
+$X_1=r+P_{\calH_{2,n}}X_1$, $\calH_{1,n}=\calH_{2,n}\oplus\cspan\{r\}$, and Unit 3, Propositions \emph{Properties of projections}(iii) and \emph{Projection onto a finite
+span}, give
+\[
+\tilde X_{n+1}=P_{\calH_{2,n}}X_{n+1}+\frac{\ip{X_{n+1}}r}{v_{n-1}}\,r,\qquad\ip{X_{n+1}}r=\ip ur,
+\]
+the last because $r\perp\calH_{2,n}$. By Proposition~\ref{prop:normal}(a) with $m=1$, $P_{\calH_{2,n}}X_{n+1}=\sum_{j=1}^{n-1}\varphi_{n-1,j}X_{n+1-j}$, and by Lemma~\ref{lem:reverse},
+$r=X_1-\sum_j\varphi_{n-1,j}X_{1+j}$, where $X_{1+j}=X_{n+1-(n-j)}$. As $\bSig_n$ is nonsingular, the coefficients of $\tilde X_{n+1}$ are unique (Proposition~\ref{prop:normal}(a));
+comparing them gives $\varphi_{nn}=\ip{X_{n+1}}r/v_{n-1}$ and the middle formula, and $\ip{X_{n+1}}r=\gamma(n)-\sum_j\varphi_{n-1,j}\gamma(n-j)$. The error is $u-\varphi_{nn}r$, of
+squared norm $v_{n-1}-2\varphi_{nn}\ip ur+\varphi_{nn}^2v_{n-1}=v_{n-1}(1-\varphi_{nn}^2)$, and $\rpar(n)=\ip ur/v_{n-1}=\varphi_{nn}$. Finally $v_n>0$ forces $\abs{\varphi_{nn}}<1$.
+\end{proof}
+
+\needspace{0.25\textheight}
+\begin{remark}
+The recursion costs $O(n)$ operations per order, $O(n^2)$ for all orders up to $n$, against $O(n^3)$ for solving $\bSig_n\bphi=\bg_n(1)$ once by elimination,
+and it returns the whole partial autocorrelation function. Conversely, $\gamma(n)=v_{n-1}\varphi_{nn}+\sum_{j<n}\varphi_{n-1,j}\gamma(n-j)$, so $\gamma(0)$ and
+$\rpar(1),\rpar(2),\ldots$ determine $\gamma$, by induction on $n$.
+\end{remark}
+
+\begin{corollary}[Partial autocorrelations of an autoregression]\label{cor:arpacf}
+Let $(X_t)$ be a causal AR$(p)$ process, $X_t=\sum_{j=1}^p\varphi_jX_{t-j}+\varepsilon_t$ with $\varphi(z)\ne0$ for $\abs z\le1$ and $\varphi_p\ne0$. For $n\ge p$,
+$\varphi_{nj}=\varphi_j$ $(j\le p)$, $\varphi_{nj}=0$ $(p<j\le n)$ and $v_n=\sigma^2$. Hence $\rpar(p)=\varphi_p$ and $\rpar(n)=0$ for $n>p$ (Beran, Corollary 8.4).
+\end{corollary}
+
+\begin{proof}
+$(X_t)$ has the positive spectral density $(\sigma^2/2\pi)\abs{\varphi(e^{-i\lambda})}^{-2}$ (Unit 9, Theorem \emph{Existence and uniqueness}), so every
+$\bSig_n$ is nonsingular (Proposition~\ref{prop:nonsing}). By Unit 9, Corollary \emph{Innovations and one-step prediction}, $\hat X_{n+1}=\sum_{j=1}^p\varphi_jX_{n+1-j}$,
+with error $\sigma^2$. For $n\ge p$ it lies in $\calH_{1,n}\subseteq\calH_n$, so $\tilde X_{n+1}=P_{\calH_{1,n}}P_{\calH_n}X_{n+1}=P_{\calH_{1,n}}\hat X_{n+1}=\hat X_{n+1}$ (Unit 3,
+Proposition \emph{Properties of projections}(i), (ii)); the coefficients are unique, and Theorem~\ref{thm:dl} gives $\rpar(n)=\varphi_{nn}$.
+\end{proof}
+
+\begin{example}[The MA(1) process]\label{ex:ma1}
+Let $X_t=\varepsilon_t+\theta\varepsilon_{t-1}$ with real $\theta\ne0$ and $(\varepsilon_t)\sim\mathrm{WN}(0,\sigma^2)$, $\sigma^2>0$; so $\gamma(0)=\sigma^2(1+\theta^2)$, $\gamma(\pm1)=\sigma^2\theta$
+and $\gamma(k)=0$ for $\abs k\ge2$ (Unit 4, Lemma \emph{Convergence and autocovariances}(ii)). Let $S_n=\sum_{i=0}^n\theta^{2i}$. Then
+(a) $D_n=\det\bSig_n=\sigma^{2n}S_n$; (b) $v_n=\sigma^2S_{n+1}/S_n=\sigma^2(1+\theta^{2n+2}/S_n)$ and $\sigma_1^2=\lim_nv_n=\sigma^2\max(1,\theta^2)$; (c) $\rpar(n)=-(-\theta)^n/S_n$.
+So $\abs{\rpar(n)}\le\min(\abs\theta,1/\abs\theta)^n$ for $\abs\theta\ne1$, $\abs{\rpar(n)}=1/(n+1)$ for $\abs\theta=1$, and no $\rpar(n)$ vanishes. And
+$\frac1n\log D_n\to\log\sigma^2+2\log^+\abs\theta=\log\sigma_1^2$, as Corollary~\ref{cor:szego} predicts.
+
+\emph{(a)} $\bSig_n$ is tridiagonal. Expanding along the first row (Prerequisites, Remark \emph{Assumed facts}): the minor without row $1$
+and column $2$ has first column $(\sigma^2\theta,0,\ldots,0)'$, and expanding it along that column gives $\sigma^2\theta D_{n-2}$; so $D_n=\sigma^2(1+\theta^2)D_{n-1}-\sigma^4\theta^2D_{n-2}$
+$(n\ge2)$, $D_0=1$, $D_1=\sigma^2(1+\theta^2)$. Then $D_n/\sigma^{2n}$ and $S_n$ satisfy the same recursion $x_n=(1+\theta^2)x_{n-1}-\theta^2x_{n-2}$, as
+$(1+\theta^2)S_{n-1}-\theta^2S_{n-2}=S_{n-1}+\theta^2(S_{n-1}-S_{n-2})=S_{n-1}+\theta^{2n}=S_n$, with the same initial values $1$, $1+\theta^2$.
+\emph{(b)} As all $D_n>0$, Corollary~\ref{cor:szego} gives $v_n=D_{n+1}/D_n=\sigma^2S_{n+1}/S_n$, and $S_{n+1}=S_n+\theta^{2n+2}$. If $\abs\theta<1$, $\theta^{2n+2}\to0$ and
+$S_n\ge1$; if $\abs\theta=1$, $v_n=\sigma^2(n+2)/(n+1)$; if $\abs\theta>1$, by the geometric sums $S_n=(\theta^{2n+2}-1)/(\theta^2-1)$, $S_{n+1}/S_n=(\theta^{2n+4}-1)/(\theta^{2n+2}-1)\to\theta^2$. And $\sigma_1^2=\lim_nv_n$
+(Proposition~\ref{prop:normal}(c)).
+\emph{(c)} For $n\ge2$, $\gamma(n-j)=0$ for $0\le j\le n-2$, so Theorem~\ref{thm:dl} and (b) give
+$\varphi_{nn}=-\varphi_{n-1,n-1}\gamma(1)/v_{n-1}=-\theta\varphi_{n-1,n-1}S_{n-1}/S_n$. As $\varphi_{11}=\rho(1)=\theta/S_1$, induction gives $\rpar(n)=\varphi_{nn}=-(-\theta)^n/S_n$.
+By $\max(1,\theta^{2n})\le S_n\le(n+1)\max(1,\theta^{2n})$ the bounds hold, and
+$0\le\frac1n\log(D_n/\sigma^{2n})-2\log^+\abs\theta\le\frac1n\log(n+1)\to0$ gives the limit.
+\end{example}
+
+\begin{remark}[Identification; causality matters]
+The acvf of an MA$(q)$ vanishes beyond lag $q$ (Unit 9, Example \emph{MA($q$) and AR(1)}), the partial autocorrelations of a causal AR$(p)$ beyond lag $p$
+(Corollary~\ref{cor:arpacf}); those of an MA(1) with $\abs\theta\ne1$ decay geometrically without vanishing (Example~\ref{ex:ma1}). This suggests orders (Beran, Remark 8.6).
+Beran states Corollary~\ref{cor:arpacf} for every stationary AR$(p)$, but causality is needed: if $X_t=\varphi X_{t-1}+\varepsilon_t$ with $\abs\varphi>1$, then
+$\eta_t=X_t-\varphi^{-1}X_{t-1}$ is white noise and $(X_t)$ is the causal AR(1) $X_t=\varphi^{-1}X_{t-1}+\eta_t$ (Unit 9, Proposition \emph{Flipping zeros}), so
+$\rpar(1)=\rho(1)=1/\varphi\ne\varphi$ (Unit 9, Example \emph{MA($q$) and AR(1)}).
+\end{remark}
+
+%==============================================================================
+\needspace{0.85\textheight}
+\section{Computation in R}\label{sec:12.4}
+%==============================================================================
+
+\noindent Durbin--Levinson in a few lines, checked against \texttt{ARMAacf(\ldots, pacf = TRUE)} for the AR(2) with $\varphi=(0.5,0.3)$:
+
+\begin{keepends}
+<<dl, results="hold">>=
+dl <- function(g, nmax) {        # g: gamma(0), ..., gamma(nmax)
+  phi <- numeric(0); v <- g[1]; pac <- vn <- numeric(nmax)
+  for (n in 1:nmax) {            # for n = 1 the sum is empty
+    a <- (g[n + 1] - sum(phi * g[n:2])) / v       # phi_nn
+    phi <- c(phi - a * rev(phi), a); v <- v * (1 - a^2)
+    pac[n] <- a; vn[n] <- v
+  }
+  list(pac = pac, v = vn, phi = phi)
+}
+g <- ARMAacf(ar = c(0.5, 0.3), lag.max = 6)          # AR(2)
+round(rbind(dl = dl(g, 4)$pac,
+  R = ARMAacf(ar = c(0.5, 0.3), lag.max = 4, pacf = TRUE)), 6)
+@
+\end{keepends}
+
+\needspace{0.85\textheight}
+\noindent The MA(1) formula of Example~\ref{ex:ma1}(c), and the partial autocorrelations $d/(n-d)$ of FARIMA$(0,d,0)$ (Hosking
+1981; quoted: Brockwell and Davis 1991, Theorem~13.2.1, (13.2.10)), with $\rho$ from Unit 10, Theorem \emph{Autocorrelations of fractionally integrated noise}:
+
+\begin{keepends}
+<<dl2, results="hold">>=
+th <- 0.6; S <- (1 - th^(2 * (1:5) + 2)) / (1 - th^2)  # MA(1)
+round(rbind(dl = dl(c(1 + th^2, th, rep(0, 4)), 5)$pac,
+  formula = -(-th)^(1:5) / S), 6)
+d <- 0.3; k <- 1:50                         # FARIMA(0, d, 0)
+rho <- c(1, cumprod((k - 1 + d) / (k - d)))
+max(abs(dl(rho, 50)$pac - d / (k - d)))
+@
+\end{keepends}
+
+\begin{figure}[H]
+\centering
+<<fig-pred, echo=FALSE, fig.width=6.4, fig.height=1.6, out.width="0.66\\linewidth">>=
+op <- par(mfrow = c(1, 2), mar = c(3, 3, 1.6, 0.6), mgp = c(1.8, 0.5, 0), cex = 0.75)
+ph <- c(0.5, 0.3); set.seed(4); x <- as.numeric(arima.sim(list(ar = ph), 100))
+K <- 20; fc <- c(x[99:100], numeric(K))
+for (k in 1:K) fc[k + 2] <- ph[1] * fc[k + 1] + ph[2] * fc[k]
+fc <- fc[-(1:2)]; s <- sqrt(cumsum(c(1, ARMAtoMA(ar = ph, lag.max = K - 1))^2))
+g0 <- sum(c(1, ARMAtoMA(ar = ph, lag.max = 500))^2); yl <- c(-1, 1) * max(abs(x[61:100]), 2.2 * sqrt(g0))
+plot(61:100, x[61:100], type = "l", xlim = c(61, 100 + K), ylim = yl, xlab = "t", ylab = expression(X[t]),
+     main = "AR(2): forecasts, 95% intervals")
+abline(h = c(-1, 1) * 1.96 * sqrt(g0), col = "grey60", lty = 3)
+lines(100:(100 + K), c(x[100], fc), col = "#1E3A8A", lwd = 2)
+lines(101:(100 + K), fc + 1.96 * s, col = "#1E3A8A", lty = 2)
+lines(101:(100 + K), fc - 1.96 * s, col = "#1E3A8A", lty = 2)
+n <- 1:200; th <- 0.6; Sn <- (1 - th^(2 * n + 2)) / (1 - th^2)
+dd <- 0.3; rr <- c(1, cumprod((n - 1 + dd) / (n - dd)))
+fa <- dl(gamma(1 - 2 * dd) / gamma(1 - dd)^2 * rr, 200)$v - 1
+plot(n, fa, log = "xy", type = "l", lwd = 2, col = "#B45309", ylim = c(1e-6, 1), xlab = "n", yaxt = "n",
+     ylab = "", main = expression(bold(paste("finite-past one-step error  ", v[n] - sigma^2))))
+axis(2, at = 10^c(-6, -4, -2, 0), labels = expression(10^-6, 10^-4, 10^-2, 1))
+lines(n, 1 / (n + 1), lwd = 2, col = "#047857")
+lines(n, th^(2 * n + 2) / Sn, lwd = 2, col = "#1E3A8A")
+legend("bottomleft", c("MA(1), 0.6", "MA(1), -1", "FARIMA, 0.3"), col = c("#1E3A8A", "#047857", "#B45309"),
+       lwd = 2, bty = "n", cex = 0.85)
+par(op)
+@
+\caption{Left: Gaussian AR(2), $\varphi=(0.5,0.3)$; forecasts (Corollary~\ref{cor:armafc}) with the intervals $\pm1.96\,\sigma_k$ of Proposition~\ref{prop:pi},
+widening to $\pm1.96\sqrt{\gamma(0)}$ (grey). Right: $v_n-\sigma^2$ on log scales, $\sigma^2=1$.}\label{fig:pred}
+\end{figure}
+
+\begin{remark}[The rates in Figure~\ref{fig:pred}]
+For the MA(1), $v_n-\sigma^2=\sigma^2\theta^{2n+2}/S_n$ (Example~\ref{ex:ma1}(b)): geometric if $\abs\theta<1$, but only $\sigma^2/(n+1)$ if $\theta=-1$, where $f$
+vanishes at $0$. For FARIMA$(0,d,0)$ with $0<d<\frac12$, whose $f$ has a pole at $0$, the one-step error is again the noise variance $\sigma^2$, as
+$\varepsilon_t=\sum_j\pi_j(d)X_{t-j}\in\calH_t$ (Unit 10, Theorem \emph{Fractionally integrated noise}(b); Unit 3, Proposition \emph{When a moving average is the
+Wold decomposition}), and the figure shows $v_n-\sigma^2$ decaying like $1/n$ as well.
+\end{remark}
+
+\needspace{0.5\textheight}
+\noindent Theorem~\ref{thm:canon} as an algorithm: the cepstral coefficients of an ARMA(1,1) density by the FFT (a Riemann sum), the
+recursion of Lemma~\ref{lem:expser}, and the Kolmogorov--Szeg\H{o} formula, also for the non-invertible MA(1) with $\theta=2$
+(Example~\ref{ex:armaks}):
+
+\begin{keepends}
+<<cepstrum, results="hold">>=
+f <- function(l, ph, ps)       # ARMA(1, 1) density, sigma^2 = 1
+  Mod(1 + ps * exp(-1i * l))^2 /
+    (2 * pi * Mod(1 - ph * exp(-1i * l))^2)
+N <- 2^12; lam <- 2 * pi * (0:(N - 1)) / N
+ell <- Re(fft(log(f(lam, 0.5, 0.4)), inverse = TRUE)) / N  # ell_k
+a <- 1
+for (n in 1:6)                 # recursion of the exponentials lemma
+  a[n + 1] <- sum((1:n) * ell[2:(n + 1)] * a[n:1]) / n
+rbind(cepstrum = a[-1], ARMAtoMA = ARMAtoMA(0.5, 0.4, 6))
+c(sigma2 = 2 * pi * exp(ell[1]),                     # 1
+  ma.theta2 = 2 * pi * exp(mean(log(f(lam, 0, 2)))))  # 4
+@
+\end{keepends}
+
+\needspace{0.35\textheight}
+\noindent A low-pass process (Example~\ref{ex:lowpass}) with $f=\frac1{2\theta}\indc_{[-\theta,\theta]}$ and cut-off $\theta=\pi/4$ (no longer the MA(1) parameter), so that
+$\gamma(k)=\frac1{2\theta}\int_{-\theta}^{\theta}e^{ik\lambda}\dd\lambda=\sin(k\theta)/(k\theta)$ $(k\ne0)$: the errors $v_n$ are positive (Proposition~\ref{prop:nonsing}, Corollary~\ref{cor:szego})
+but tend to $0$ (Proposition~\ref{prop:normal}(c)), much faster than the bound $\gamma(0)\sin^{2n}\theta=2^{-n}$ for the explicit predictor:
+
+\begin{keepends}
+<<lowpass, results="hold">>=
+th <- pi / 4; k <- 1:13; g <- c(1, sin(k * th) / (k * th)); v <- dl(g, 13)$v
+signif(rbind(v = v[1:6], bound = sin(th)^(2 * (1:6))), 2)
+signif(sapply(setNames(8:13, paste0("n=", 8:13)), function(n) c(v = v[n],
+  lambda.min = min(eigen(toeplitz(g[1:n]))$values))), 2)   # of Sigma_n
+@
+\end{keepends}
+
+\noindent Up to $n=11$ the computed $v_n$ fall by a nearly constant factor; at $n=12$, $13$, where the smallest eigenvalue \texttt{lambda.min} of $\bSig_n$
+reaches the rounding level of double precision, they do not: rounding errors dominate. Almost perfect predictability means nearly singular $\bSig_n$.
+
+% \periodmark{End of period 3 of 3.}
+
+\needspace{0.6\textheight}
+%==============================================================================
+\section{Applications: forecasting GDP growth}\label{sec:12.app}
+%==============================================================================
+
+\begin{reading}
+Hanck, Arnold, Gerber and Schmelzer (2024), \emph{Introduction to Econometrics with R}, online edition, §14.5 (forecast uncertainty and fan
+charts), §14.8 (pseudo out-of-sample forecasts) and §16.1 (iterated and direct forecasts). Elliott and Timmermann (2016), \emph{Economic
+Forecasting}, §7.3.3 and §16.2. Lütkepohl (2005), \emph{New Introduction to Multiple Time Series Analysis}, §3.5.
+\end{reading}
+
+\subsection*{Forecast intervals and a fan chart}
+
+\emph{Question.} What did an autoregression of US GDP growth fitted to data up to 2000 predict for 2001--2004, how uncertain were these
+forecasts, and how did they fare?
+
+\emph{Data.} \texttt{USMacroSWQ} (R package AER; source: Stock and Watson 2007, \emph{Introduction to Econometrics}, 2nd ed.): quarterly US real
+GDP, 1947--2004, in billions of chained 2000 dollars, seasonally adjusted annual rate. $X_t=400(\log\mathrm{GDP}_t-\log\mathrm{GDP}_{t-1})$ is annualised growth in
+percent. The model is fitted to 1962:1--2000:4 ($T=156$, after two presample quarters); 2001:1--2004:4 is held out.
+
+\emph{Model and method.} The least-squares regression of $X_t$ on $1$, $X_{t-1}$, $X_{t-2}$ gives $\hat\nu$, $\hat\varphi_1$, $\hat\varphi_2$ and the residual standard
+deviation $\hat\sigma$; it is a computation, and no property of these estimates is used. Treat them as the parameters of a causal AR(2) process
+$X_t-\mu=\varphi_1(X_{t-1}-\mu)+\varphi_2(X_{t-2}-\mu)+\varepsilon_t$ with $\mu=\nu/(1-\varphi_1-\varphi_2)$ and iid $N(0,\sigma^2)$ innovations $\varepsilon_t$, and let $a_j$ be the Wold
+coefficients of $X_t-\mu$. By Corollary~\ref{cor:armafc} and Remark \emph{Special cases}(b), the forecasts from $t=2000{:}4$ satisfy (subtract $\mu$, and use $\mu(1-\varphi_1-\varphi_2)=\nu$)
+$\hat X_{t+k}=\nu+\varphi_1\hat X_{t+k-1}+\varphi_2\hat X_{t+k-2}$ ($\hat X_s=X_s$ for $s\le t$), and $e_{t+k}=\sum_{j<k}a_j\varepsilon_{t+k-j}$ is $N(0,\sigma_k^2)$, $\sigma_k^2=\sigma^2\sum_{j<k}a_j^2$
+(Prerequisites, Theorem \emph{Closure under affine maps}). So $G_k^{-1}(u)=\sigma_k\Phi^{-1}(u)$, $\Phi$ the standard normal distribution function, with $\Phi^{-1}(\alpha/2)=-\Phi^{-1}(1-\alpha/2)$ by symmetry, and by Proposition~\ref{prop:pi}(b), applied to $X_t-\mu$,
+$\hat X_{t+k}\pm\Phi^{-1}(1-\alpha/2)\sigma_k$ is a prediction interval of level $1-\alpha$. A \emph{fan chart} shows these intervals for several levels.
+
+\begin{keepends}
+<<arfan, results="hold">>=
+data("USMacroSWQ", package = "AER")
+gr <- 400 * diff(log(USMacroSWQ[, "gdp"]))          # annualised, percent
+z <- window(gr, start = c(1961, 3), end = c(2000, 4)); m <- length(z)
+fit <- lm(z[3:m] ~ z[2:(m - 1)] + z[1:(m - 2)])     # 1962:1-2000:4
+b <- unname(coef(fit)); s <- summary(fit)$sigma; mu <- b[1] / (1 - b[2] - b[3])
+round(c(T = m - 2, b = b, sigma = s, mu = mu,
+        zeros = Mod(polyroot(c(1, -b[2], -b[3]))), last = z[(m - 1):m]), 3)
+K <- 16; f <- z[(m - 1):m]                           # origin 2000:4
+for (k in 1:K) f[k + 2] <- b[1] + b[2] * f[k + 1] + b[3] * f[k]
+f <- f[-(1:2)]                                       # forecasts, k = 1..16
+sk <- s * sqrt(cumsum(c(1, ARMAtoMA(ar = b[2:3], lag.max = K - 1))^2))
+act <- window(gr, start = c(2001, 1), end = c(2004, 4))
+out <- rbind(forecast = f, sigma.k = sk, half95 = qnorm(0.975) * sk,
+             actual = act)[, c(1:4, 8, 16)]
+colnames(out) <- paste0("k=", c(1:4, 8, 16)); round(out, 2)
+inside <- function(q) sum(abs(act - f) <= qnorm(q) * sk)    # of 16
+c(in50 = inside(0.75), in80 = inside(0.9), in95 = inside(0.975))
+e <- resid(fit) / s; sdw <- function(a, b) sd(window(gr, a, c(b, 4)))   # a:1 to b:4
+round(c(kurtosis = mean(e^4) / mean(e^2)^2, quantile(e, c(0.025, 0.975)),
+        sd.1962.84 = sdw(1962, 1984), sd.1985.00 = sdw(1985, 2000)), 2)
+@
+\end{keepends}
+
+\begin{figure}[H]\centering
+<<fig-fan, echo=FALSE, fig.width=6.4, fig.height=1.9, out.width="0.7\\linewidth">>=
+op <- par(mar = c(3, 3, 1.6, 0.6), mgp = c(1.8, 0.5, 0), cex = 0.75)
+tf <- as.numeric(time(act)); hz <- window(gr, start = c(1995, 1), end = c(2000, 4))
+plot(hz, xlim = c(1995, 2005), ylim = c(-8, 12), xlab = "", ylab = "growth (% p.a.)",
+     main = "AR(2) fan chart from 2000:4")
+for (q in c(0.975, 0.9, 0.75))
+  polygon(c(tf, rev(tf)), c(f - qnorm(q) * sk, rev(f + qnorm(q) * sk)),
+          col = adjustcolor("#1E3A8A", 0.18), border = NA)
+lines(tf, f, col = "#1E3A8A", lwd = 2)
+points(tf, as.numeric(act), pch = 19, cex = 0.5, col = "#B91C1C")
+abline(h = mu, lty = 3, col = "grey50")
+par(op)
+@
+\caption{GDP growth to 2000:4 (black), the AR(2) forecasts (blue) with $50\%$, $80\%$ and $95\%$ intervals (shades), the fitted mean (dotted) and the
+outcomes 2001--2004 (red).}\label{fig:fan}
+\end{figure}
+
+\emph{Parameter uncertainty.} The intervals treat the estimates as the true parameters. For a stable VAR$(p)$ in $K$ variables with standard white
+noise, Lütkepohl (2005, §3.5, (3.5.4), (3.5.9), (3.5.13)) approximates the one-step mean squared error of the forecast with least-squares
+coefficients, estimated from $T$ observations of an independent copy of the process, by $(T+Kp+1)/T$ times the innovation variance; this is an
+asymptotic approximation, not a theorem. Lütkepohl (2005, §3.5.1) notes that it also holds asymptotically when the coefficients are estimated
+from the data up to the forecast origin, as here. Here $K=1$, $p=2$, $T=156$ give $159/156=1.019$: the one-step standard deviation grows by about $1\%$.
+
+\emph{Interpretation.} The zeros of $1-\hat\varphi_1z-\hat\varphi_2z^2$ have moduli $1.88$ and $3.22$, so the fitted AR(2) meets the hypothesis of
+Corollary~\ref{cor:armafc}; its mean is $\hat\mu=3.36\%$, and $\hat\sigma=3.32$ percentage points. After a weak second half of 2000 ($-0.459\%$ and $2.073\%$, \texttt{last}), the
+forecasts rise from $2.44\%$ to the mean within about two years, while $\sigma_k$ grows only
+from $3.32$ to $3.49$: beyond one quarter the past of growth says little, and the $95\%$ interval for 2004:4 is $3.36\pm6.85$ (row \texttt{half95}). The outcomes of 2001
+(Figure~\ref{fig:fan}), a recession year, were all below the forecasts, yet all 16 outcomes lie in the $95\%$ intervals, 15 in the $80\%$ and 12 in the $50\%$ intervals, where
+exact coverage would give $15.2$, $12.8$ and $8$ on average. The 16 errors share innovations and are strongly dependent, so this only suggests that
+the intervals were too wide.
+
+\emph{Caveats.} (i) The innovations do not look Gaussian: the standardised residuals have kurtosis $4.81$, and their $2.5\%$ and $97.5\%$ quantiles are
+$-2.20$ and $1.80$ instead of $\mp1.96$. (ii) The parameters do not look constant: the standard deviation of growth was $4.21$ in 1962--1984 but $2.00$ in
+1985--2000, so $\hat\sigma$ from 1962--2000 overstates the uncertainty after 2000, a possible reason why the intervals above were too wide. (iii) Parameter uncertainty is ignored, as discussed above.
+
+\subsection*{Iterated and direct multi-step forecasts}
+
+\emph{Question.} Should a $k$-step forecast iterate a one-step autoregression, or come from a regression of $X_{t+k}$ on $X_t,\ldots,X_{t-p+1}$
+(Hanck et al.\ 2024, §16.1)? And how does the one-step error of a fitted model compare with the errors of genuine forecasts?
+
+\emph{Method.} In population the direct predictor is a projection; the iterated one need not be.
+
+\needspace{0.3\textheight}
+\begin{proposition}[Direct and iterated multi-step predictors]\label{prop:direct}
+Let $(X_t)$ be real and weakly stationary with mean $0$ and $\gamma(0)>0$, and let $p,k\ge1$. The \emph{direct} predictor of $X_{t+k}$ from
+$X_t,\ldots,X_{t-p+1}$ is $D=P_{\calH_{t-p+1,t}}X_{t+k}=\sum_{j=1}^p\varphi_{pj}(k)X_{t+1-j}$ (Proposition~\ref{prop:normal}(a) with $m=t-p$). The \emph{iterated} predictor is
+$I=Y_{t+k}$, where $Y_s=X_s$ for $s\le t$ and $Y_{t+i}=\sum_{j=1}^p\varphi_{pj}Y_{t+i-j}$ for $i=1,\ldots,k$.
+\begin{enumerate}[label=\textup{(\alph*)}]
+\item $I\in\calH_{t-p+1,t}$, and $\expc(X_{t+k}-I)^2\ge\expc(X_{t+k}-D)^2=\MSE_p(k)$, with equality for $k=1$.
+\item If $(X_t)$ is a causal AR$(r)$ process with $1\le r\le p$ (as in Corollary~\ref{cor:arpacf}), then $I=D=\hat X_{t+k}$, the predictor from the infinite past.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+\emph{(a)} By induction on $i$, $Y_{t+i}\in\calH_{t-p+1,t}$ for $1\le i\le k$: each $Y_{t+i-j}$, $1\le j\le p$, is an $X_s$ with $t-p+1\le s\le t$ or a $Y_{t+i'}$ with
+$1\le i'<i$, and $\calH_{t-p+1,t}$ is a linear subspace. By Unit 3, Theorem \emph{Projection theorem}, $D$ is the point of $\calH_{t-p+1,t}$ nearest to $X_{t+k}$, so
+$\nrm{X_{t+k}-I}\ge\nrm{X_{t+k}-D}$, and $\nrm{X_{t+k}-D}^2=\MSE_p(k)$ by Proposition~\ref{prop:normal}(a). For $k=1$, $I=\sum_j\varphi_{pj}X_{t+1-j}=D$.
+\emph{(b)} By Corollary~\ref{cor:arpacf} with $n=p\ge r$, $\varphi_{pj}=\varphi_j$ for $j\le r$ and $\varphi_{pj}=0$ for $r<j\le p$; so the recursion for $Y$ is that of
+Corollary~\ref{cor:armafc} with $q=0$, and $I=\hat X_{t+k}=P_{\calH_t}X_{t+k}$. As $\calH_{t-p+1,t}\subseteq\calH_t$ and $I\in\calH_{t-p+1,t}$ by (a),
+$D=P_{\calH_{t-p+1,t}}P_{\calH_t}X_{t+k}=P_{\calH_{t-p+1,t}}I=I$ (Unit 3, Proposition \emph{Properties of projections}(i), (ii)).
+\end{proof}
+
+\noindent For $p=1$, Proposition~\ref{prop:normal}(a) gives $\varphi_{11}(k)=\rho(k)$ and $\varphi_{11}=\rho(1)$, so $D=\rho(k)X_t$, with the error
+$\gamma(0)(1-\rho(k)^2)$, and $I=\rho(1)^kX_t$, with the error $\gamma(0)(1-2\rho(1)^k\rho(k)+\rho(1)^{2k})$ (expand the square). In samples, the iterated forecast uses the one-step least-squares coefficients,
+and the direct one regresses $X_{t+k}$ on $1,X_t,\ldots,X_{t-p+1}$ for each $k$. A \emph{pseudo out-of-sample} evaluation imitates real forecasting: for each target
+quarter $s$ from 1985:1 to 2004:4, both are fitted to the data up to $s-k$ only, and the $80$ errors give the root mean squared forecast error
+$\mathrm{RMSFE}=(\frac1{80}\sum_se_s^2)^{1/2}$ (Elliott and Timmermann 2016, §16.2.1). The first chunk below computes the two population errors over
+$\gamma(0)$ for an AR(1) working model when the fitted AR(2) is the truth.
+
+\begin{keepends}
+<<direct, results="hold">>=
+rho <- ARMAacf(ar = b[2:3], lag.max = 5)[-1]; r1k <- rho[1]^(1:5)   # fitted AR(2)
+pm <- rbind(direct = 1 - rho^2, iterated = 1 - 2 * r1k * rho + r1k^2)
+colnames(pm) <- paste0("k=", 1:5); round(pm, 3)
+x <- window(gr, start = c(1961, 3), end = c(2004, 4)); tg <- which(time(x) >= 1985)
+fc <- function(z, k, direct, p = 2) {       # k-step forecast from the end of z
+  h <- if (direct) k else 1; E <- embed(z, p + h)
+  bh <- coef(lm(E[, 1] ~ E[, h + 1:p]))     # z_t on z_{t-h}, ..., z_{t-h-p+1}
+  w <- rev(tail(z, p))
+  for (j in seq_len(k / h)) w <- c(sum(bh * c(1, w)), w)[1:p]
+  w[1]
+}
+rmsfe <- function(k, direct, p = 2)
+  sqrt(mean(sapply(tg, function(i) x[i] - fc(x[1:(i - k)], k, direct, p))^2))
+out <- rbind(iterated = sapply(1:8, rmsfe, direct = FALSE),
+             direct = sapply(1:8, rmsfe, direct = TRUE))
+colnames(out) <- paste0("k=", 1:8); round(out, 3)
+@
+\end{keepends}
+
+\noindent One step ahead, $v_n$ of Definition~\ref{def:finpast} is the error of the best linear predictor from $n$ past values. Next: for the AR(2) fitted
+to 1962--1984, $\sqrt{v_0}$, $\sqrt{v_1}$, $\sqrt{v_2}$ by Theorem~\ref{thm:dl}, against the pseudo out-of-sample RMSFEs over 1985--2004 of the sample mean and of
+the AR(1) and AR(2) forecasts; then the zeros of that fit and the standard deviation of growth over 1985--2004. The zeros lie outside the unit
+disc, so the fit has a continuous positive spectral density (Unit 9, Theorem \emph{Existence and uniqueness}) and every $\bSig_n$ is nonsingular
+(Proposition~\ref{prop:nonsing}), as Theorem~\ref{thm:dl} requires.
+
+\begin{keepends}
+<<vn, results="hold">>=
+x0 <- window(x, end = c(1984, 4)); m0 <- length(x0)
+f0 <- lm(x0[3:m0] ~ x0[2:(m0 - 1)] + x0[1:(m0 - 2)])     # 1962:1-1984:4
+b0 <- coef(f0); s0 <- summary(f0)$sigma
+g0 <- s0^2 * sum(c(1, ARMAtoMA(ar = b0[2:3], lag.max = 500))^2) *
+  ARMAacf(ar = b0[2:3], lag.max = 2)                 # gamma(0), gamma(1), gamma(2)
+e0 <- sapply(tg, function(i) x[i] - mean(x[1:(i - 1)]))   # n = 0: the mean
+out <- rbind(model = sqrt(c(g0[1], dl(g0, 2)$v)),
+             poos = c(sqrt(mean(e0^2)), rmsfe(1, FALSE, 1), rmsfe(1, FALSE, 2)))
+colnames(out) <- paste0("n=", 0:2); round(out, 3)
+round(c(zeros = Mod(polyroot(c(1, -b0[2], -b0[3]))), sd.1985.04 = sd(x[tg])), 2)
+@
+\end{keepends}
+
+\emph{Interpretation.} With the AR(1) working model, the direct predictor beats the iterated one at $k=2$ and $3$ ($0.950$ against $0.974$ and $0.991$
+against $0.997$ times $\gamma(0)$), as Proposition~\ref{prop:direct}(a) says. In the pseudo out-of-sample comparison, where both use $p=2$, the RMSFEs
+differ by at most $0.032$, with no consistent sign: if an AR(2) is adequate the two coincide in population (Proposition~\ref{prop:direct}(b)), and these data
+cannot separate them. From $k=3$ on, the RMSFEs ($2.02$--$2.07$) are close to $2.04$, the one-step RMSFE of the recursive sample mean (row
+\texttt{poos}, column \texttt{n=0}): beyond two quarters the past of growth hardly helps. One step ahead, the model fitted to 1962--1984 has $\sqrt{v_n}=4.26$, $4.09$, $4.05$ for $n=0,1,2$: two lags reduce
+the error by $5\%$. The pseudo out-of-sample RMSFEs are less than half as large, $2.04$, $1.96$ and $1.87$ (a reduction by $8\%$), because growth was
+calmer after 1984 (standard deviation $2.01$ against $4.21$): $v_n$ describes the process that generated the estimation sample, not the one the
+forecasts faced.
+
+\emph{Caveats.} (i) Proposition~\ref{prop:direct} concerns population predictors. In samples, a correct autoregression lets the iterated forecast
+use the data more efficiently, while the direct regression, whose errors are autocorrelated for $k\ge2$, is more robust to a wrong model; which wins
+depends on the process and on the sample size (Elliott and Timmermann 2016, §7.3.3). (ii) The $80$ errors are serially dependent and no
+test of equal accuracy is made, so differences of a few hundredths are not evidence. (iii) The evaluation period, the expanding window and $p=2$ are
+choices.
+
+%==============================================================================
+\section{Exercises}\label{sec:12.5}
+%==============================================================================
+
+\begin{exercise}\label{ex:12-ma1ks}
+For the MA(1) of Example~\ref{ex:ma1} with $\abs\theta\ne1$, derive $\sigma_1^2=\sigma^2\max(1,\theta^2)$ from Lemma~\ref{lem:logint} and Theorem~\ref{thm:ks}. Compare with
+Unit 3, Exercise 3.5, and, for $\theta=-1$, with Unit 4, Example \emph{A predictor that is not a series}.
+\end{exercise}
+
+\begin{solution}
+By Unit 6, Theorem \emph{Linear processes have spectral densities}, $f(\lambda)=\frac{\sigma^2}{2\pi}\abs{1+\theta e^{-i\lambda}}^2\ge\frac{\sigma^2}{2\pi}(1-\abs\theta)^2>0$ (as $\abs{e^{-i\lambda}}=1$ and, by the triangle inequality, $\abs{1+\theta e^{-i\lambda}}\ge\bigl|1-\abs\theta\bigr|$),
+continuous and periodic. Lemma~\ref{lem:logint} with $a=-\theta$ gives $\frac1{2\pi}\int\log f=\log\frac{\sigma^2}{2\pi}+2\log^+\abs\theta$, and
+Theorem~\ref{thm:ks}(b), (d) gives $\sigma_1^2=\sigma^2e^{2\log^+\abs\theta}=\sigma^2\max(1,\theta^2)$, as in Example~\ref{ex:ma1}(b). For $\abs\theta>1$ this is the variance
+$\theta^2\sigma^2$ of the innovations found in Unit 3, Exercise 3.5. For $\theta=-1$ and $\sigma^2=1$, $f$ vanishes at $0$ and Theorem~\ref{thm:ks}(b) does not apply;
+Example~\ref{ex:ma1}(b) gives $v_n=1+\frac1{n+1}$, the errors of Unit 4, Example \emph{A predictor that is not a series}, and $\sigma_1^2=1$, the value of
+the quoted Theorem~\ref{thm:ks}(c).
+\end{solution}
+
+\begin{exercise}\label{ex:12-cep}
+For the causal invertible ARMA(1,1) of Example~\ref{ex:arma11fc}, show that $\ell_0=\log\frac{\sigma^2}{2\pi}$ and $\ell_j=(\varphi^j-(-\psi)^j)/j$ $(j\ge1)$, and recover
+$a_1$ and $a_2$ from the recursion of Lemma~\ref{lem:expser}.
+\end{exercise}
+
+\begin{solution}
+The zeros are $z_1=1/\varphi$ and $w_1=-1/\psi$, of modulus $>1$, so Example~\ref{ex:armaks} gives $\ell_0=\log\frac{\sigma^2}{2\pi}$ and
+$\ell_j=(z_1^{-j}-w_1^{-j})/j=(\varphi^j-(-\psi)^j)/j$. By Theorem~\ref{thm:canon}, the $a_j$ are the $h_j$ of Lemma~\ref{lem:expser} for $g_j=\ell_j$: $a_0=1$,
+$a_1=\ell_1a_0=\varphi+\psi$, and $2a_2=\ell_1a_1+2\ell_2a_0=(\varphi+\psi)^2+(\varphi^2-\psi^2)=2\varphi(\varphi+\psi)$. So $a_2=\varphi(\varphi+\psi)$, in agreement with
+$a_j=(\varphi+\psi)\varphi^{j-1}$ (Unit 9, Example \emph{ARMA(1,1)}).
+\end{solution}
+
+\begin{exercise}\label{ex:12-ar2}
+(a) For a causal AR(2), compute $\rpar(1)$ and $\rpar(2)$ by Durbin--Levinson from $\rho(1)=\varphi_1/(1-\varphi_2)$ and $\rho(2)=\varphi_1\rho(1)+\varphi_2$ (Unit 9, Example
+\emph{AR(2)}), and confirm Corollary~\ref{cor:arpacf}. (b) Which causal AR(2) has $\rpar(1)=0.5$ and $\rpar(2)=0.3$?
+\end{exercise}
+
+\begin{solution}
+(a) The spectral density is continuous and positive (Unit 9, Theorem \emph{Existence and uniqueness}), so every $\bSig_n$ is nonsingular
+(Proposition~\ref{prop:nonsing}), and Theorem~\ref{thm:dl} with $n=1,2$ gives $\rpar(1)=\varphi_{11}=\gamma(1)/\gamma(0)=\rho(1)$,
+$v_1=\gamma(0)(1-\rho(1)^2)$ and $\rpar(2)=\varphi_{22}=(\gamma(2)-\varphi_{11}\gamma(1))/v_1=(\rho(2)-\rho(1)^2)/(1-\rho(1)^2)$. Since $\varphi_1=\rho(1)(1-\varphi_2)$,
+$\rho(2)-\rho(1)^2=\rho(1)^2(1-\varphi_2)+\varphi_2-\rho(1)^2=\varphi_2(1-\rho(1)^2)$, so $\rpar(2)=\varphi_2$, as Corollary~\ref{cor:arpacf} states; it also gives $\rpar(n)=0$
+for $n\ge3$. (b) By (a), a causal AR(2) with these values has $\varphi_2=\rpar(2)=0.3$ and $\varphi_1=\rho(1)(1-\varphi_2)=0.5\cdot0.7=0.35$. Conversely, $(0.35,0.3)$
+is causal, as $\varphi_1+\varphi_2<1$, $\varphi_2-\varphi_1<1$, $\varphi_2>-1$ (Unit 9, Proposition \emph{Causal AR(2)}), and by (a) it has these values.
+\end{solution}
+
+\begin{exercise}\label{ex:12-lowpass}
+Let $f(\lambda)=\frac1{2\theta}\indc\{\abs\lambda\le\theta\}$ with $0<\theta<\pi$, the spectral density of a real process $(X_t)$ with mean $0$. (a) Show $\gamma(k)=\sin(k\theta)/(k\theta)$ for
+$k\ne0$ and $\gamma(0)=1$. (b) Show that $v_n>0$ for every $n$, but that the process is deterministic. (c) Let $(W_t)\sim\mathrm{WN}(0,\tau^2)$, $\tau^2>0$, be
+uncorrelated with $(X_t)$. Show that $X_t+W_t$ has one-step error $\tau^2(1+\pi/(\theta\tau^2))^{\theta/\pi}$, which tends to $0$ as $\tau\to0$.
+\end{exercise}
+
+\begin{solution}
+(a) $\gamma(k)=\frac1{2\theta}\int_{-\theta}^{\theta}e^{ik\lambda}\dd\lambda=\frac1{2\theta}\cdot\frac{e^{ik\theta}-e^{-ik\theta}}{ik}=\frac{\sin(k\theta)}{k\theta}$ for $k\ne0$, and $\gamma(0)=\frac{2\theta}{2\theta}=1$.
+(b) $f>0$ on $(-\theta,\theta)$, so every $\bSig_n$ is nonsingular (Proposition~\ref{prop:nonsing}) and $v_n>0$ (Corollary~\ref{cor:szego}). But $f=0$ on a set of
+positive measure, so $\sigma^2=0$ by Corollary~\ref{cor:pred}(b), which uses the quoted Theorem~\ref{thm:ks}(c). (c) The spectral measure of $X_t+W_t$ is the sum of those of $(X_t)$ and $(W_t)$ (Unit 6, Exercise 6.6), and $(W_t)$
+has the density $\tau^2/2\pi$ (Unit 6, Example \emph{White noise, MA(1), AR(1)}); so $X_t+W_t$ has the density $f+q$, $q=\tau^2/2\pi$. It equals $1/(2\theta)+q$ on
+$[-\theta,\theta]$ and $q$ elsewhere, so $\frac1{2\pi}\int\log(f+q)=\frac\theta\pi\log(\frac1{2\theta}+q)+(1-\frac\theta\pi)\log q=\log q+\frac\theta\pi\log(1+\frac1{2\theta q})$, and by the quoted Theorem~\ref{thm:ks}(c), (d) ($f+q$ is not continuous) the error is $2\pi q\,(1+\frac1{2\theta q})^{\theta/\pi}=\tau^2(1+\frac{\pi}{\theta\tau^2})^{\theta/\pi}$. As
+$\tau\to0$ it equals $\tau^{2(1-\theta/\pi)}(\tau^2+\pi/\theta)^{\theta/\pi}\to0$, since $\theta<\pi$.
+\end{solution}
+
+\begin{exercise}\label{ex:12-farima}
+Let $(X_t)$ be FARIMA$(0,d,0)$ with $0<\abs d<\frac12$ and noise variance $\sigma^2$ (Unit 10, Theorem \emph{Fractionally integrated noise}). (a) Show in two ways
+that the one-step error is $\sigma^2$: by part (b) of that theorem, and by the Kolmogorov--Szeg\H{o} formula. (b) Show $\rpar(1)=d/(1-d)$ and
+$\rpar(2)=d/(2-d)$. (c) Granting $\rpar(n)=d/(n-d)$ for all $n\ge1$ (Hosking 1981; quoted: Brockwell and Davis 1991, (13.2.10)), show that $v_n-\sigma^2\sim\sigma^2d^2/n$, the rate in
+Figure~\ref{fig:pred}.
+\end{exercise}
+
+\begin{solution}
+(a) By parts (b) and (a) of that theorem, $\varepsilon_t\in\calH_t$, as the $L^2$ limit of $\sum_{j\le n}\pi_j(d)X_{t-j}$, and $X_t=\sum_j\pi_j(-d)\varepsilon_{t-j}$ in
+$L^2$, so $\sum_j\pi_j(-d)^2<\infty$ (Unit 3, Lemma \emph{Orthogonal series}(i)); $\pi_0(-d)=1$. By Unit 3, Proposition \emph{When a moving average is the Wold
+decomposition}, the $\varepsilon_t$ are the innovations, of variance $\sigma^2$. Second, $\log f=\log(\sigma^2/2\pi)-2d\log\abs{1-e^{-i\lambda}}$, and Lemma~\ref{lem:logint}
+($a=1$) gives $\int\log f=2\pi\log(\sigma^2/2\pi)$; as $f$ is not continuous at $0$, the quoted Theorem~\ref{thm:ks}(c), (d) gives the error $\sigma^2$. (b) By Unit 10, Theorem
+\emph{Autocorrelations of fractionally integrated noise}, $\rho(1)=d/(1-d)$ and $\rho(2)=\rho(1)(1+d)/(2-d)$. As $f>0$ off $\lambda=0$, every $\bSig_n$ is
+nonsingular (Proposition~\ref{prop:nonsing}), and Theorem~\ref{thm:dl} gives $\rpar(1)=\rho(1)$ and, as in Exercise~\ref{ex:12-ar2}(a), $\rpar(2)=(\rho(2)-\rho(1)^2)/(1-\rho(1)^2)$. As
+$(1+d)(1-d)-d(2-d)=1-2d$, $\rho(2)-\rho(1)^2=\rho(1)(1-2d)/((1-d)(2-d))$, and $1-\rho(1)^2=(1-2d)/(1-d)^2$; so $\rpar(2)=\rho(1)(1-d)/(2-d)=d/(2-d)$.
+(c) Let $x_j=\rpar(j)^2=d^2/(j-d)^2$. For $N>n\ge1$, $v_N=v_n\prod_{n<j\le N}(1-x_j)$ (Theorem~\ref{thm:dl}) and $v_N\to\sigma^2$
+(Proposition~\ref{prop:normal}(c) and part (a)); so $\log(v_n/\sigma^2)=-\sum_{j>n}\log(1-x_j)$. Here $x_j<1/9$, as $j-d>3/2$, and $x\le-\log(1-x)=\sum_{m\ge1}x^m/m\le x+x^2/(2(1-x))\le x+x^2$ for $0\le x\le1/2$
+(Prerequisites, Proposition \emph{Principal logarithm and powers}(ii), (iii)). As
+$(x-d)^{-2}$ decreases on $(d,\infty)$, comparison with its integrals over $[j,j+1]$ and $[j-1,j]$ gives $1/(n+1-d)\le\sum_{j>n}(j-d)^{-2}\le1/(n-d)$,
+and $\sum_{j>n}x_j^2\le x_{n+1}\sum_{j>n}x_j$. So $y_n=\log(v_n/\sigma^2)$ satisfies $d^2/(n+1-d)\le y_n\le d^2/(n-d)+x_{n+1}d^2/(n-d)$; as
+$d^2/(n-d)-d^2/n=d^3/(n(n-d))$, $d^2/n-d^2/(n+1-d)=d^2(1-d)/(n(n+1-d))$ and $x_{n+1}d^2/(n-d)$ are $O(n^{-2})$, $y_n=d^2/n+O(n^{-2})$, and as $\abs{e^y-1-y}=\abs{\sum_{m\ge2}y^m/m!}\le y^2$ for
+$\abs y\le1$ (Prerequisites, Proposition \emph{Exponential function}), $v_n-\sigma^2=\sigma^2(e^{y_n}-1)=\sigma^2d^2/n+O(n^{-2})\sim\sigma^2d^2/n$, as $d\ne0$.
+\end{solution}
+
+\needspace{0.4\textheight}
+\begin{exercise}\label{ex:12-paramunc}
+Take the AR(2) fitted in Section~\ref{sec:12.app}, with iid $N(0,\hat\sigma^2)$ innovations, as the true process, so that $\nu=\hat\nu$,
+$\varphi_j=\hat\varphi_j$ and $\sigma^2=\hat\sigma^2$. Let $f=\nu+\varphi_1X_T+\varphi_2X_{T-1}$ be the one-step
+forecast of $X_{T+1}$ with the true coefficients, and $\hat f$ the forecast with the least-squares coefficients from $X_{-1},\ldots,X_T$, $T=156$ (put $\hat f=f$ where these coefficients are not unique). (a) Show that if
+$\expc(f-\hat f)^2<\infty$, then $\expc(X_{T+1}-\hat f)^2=\sigma^2+\expc(f-\hat f)^2$. (b) Estimate both terms from 4000 simulated samples and compare with the factor
+$1+3/T$ of the approximation in Section~\ref{sec:12.app}.
+\end{exercise}
+
+\begin{solution}
+(a) $X_{T+1}-f=\varepsilon_{T+1}$. Let $\calE_T=\sigma(\varepsilon_u:u\le T)$. By Step 1 of the proof of Proposition~\ref{prop:pi}, applied to $X_t-\mu$, each $X_s$,
+$s\le T$, is a.s.\ equal to an $\calE_T$-measurable $\tilde X_s$. So $f-\hat f=h(X_{-1},\ldots,X_T)$ with $h$ Borel ($h$ is rational, hence continuous, on the open set $U$ where the
+regressors' cross-product matrix is invertible, and $h=0$ off $U$; so each $h^{-1}(O)$, $O$ open, is Borel, and Prerequisites, Lemma \emph{Criteria for
+measurability}(i) applies), and $f-\hat f$ is a.s.\ equal to $W=h(\tilde X_{-1},\ldots,\tilde X_T)$,
+which is $\calE_T$-measurable (Prerequisites, Lemma \emph{Criteria for measurability}(iii), (iv)). As $\calE_T$ and $\sigma(\varepsilon_{T+1})$ are independent, so
+are $W$ and $\varepsilon_{T+1}$ (Prerequisites, Lemma \emph{Independence of generated $\sigma$-fields}(ii), (iii)). Both are square integrable, hence integrable
+(Prerequisites, Theorem \emph{H\"older's inequality}(iii)), and Prerequisites, Lemma \emph{Disjoint functions of independent variables}, with $N=2$, gives
+$\expc\varepsilon_{T+1}W=\expc\varepsilon_{T+1}\,\expc W=0$. So $\expc(X_{T+1}-\hat f)^2=\expc(\varepsilon_{T+1}+W)^2=\sigma^2+\expc(f-\hat f)^2$.
+\begin{keepends}
+<<ex-paramunc, results="hold">>=
+set.seed(12); N <- 4000; Tn <- 156; sim <- replicate(N, {
+  y <- mu + arima.sim(list(ar = b[2:3]), Tn + 3, sd = s, n.start = 200)
+  bh <- unname(coef(lm(y[3:(Tn + 2)] ~ y[2:(Tn + 1)] + y[1:Tn])))   # y[1]: X_{-1}
+  ft <- b[1] + b[2] * y[Tn + 2] + b[3] * y[Tn + 1]      # true coefficients
+  fh <- bh[1] + bh[2] * y[Tn + 2] + bh[3] * y[Tn + 1]   # estimated
+  c(e2 = (y[Tn + 3] - fh)^2, d2 = (ft - fh)^2) })
+v <- sim / s^2; round(c(mse = mean(v[1, ]), se = sd(v[1, ]) / sqrt(N),
+  extra = mean(v[2, ]), se.extra = sd(v[2, ]) / sqrt(N), approx = 3 / Tn), 4)
+@
+\end{keepends}
+The extra term, $0.0200\,\sigma^2$ (s.e.\ $0.0006\,\sigma^2$), is close to $3\sigma^2/T=0.0192\,\sigma^2$; the total, $1.015\,\sigma^2$ (s.e.\ $0.023\,\sigma^2$), is
+noisier. Parameter uncertainty adds about $1\%$ to the one-step standard deviation.
+\end{solution}
+
+\needspace{0.4\textheight}
+\begin{exercise}\label{ex:12-window}
+Refit the AR(2) of Section~\ref{sec:12.app} to 1985:1--2000:4 only, and redo the forecasts and intervals for 2001--2004. Compare $\hat\sigma$, $\hat\mu$,
+$\sigma_k$, the coverage and the root mean squared error of the 16 forecasts with those of the fit from 1962. What does the shorter window cost?
+\end{exercise}
+
+\begin{solution}
+As in Section~\ref{sec:12.app}, for the fit on 1985:1--2000:4 (its zeros lie outside the unit disc).
+\begin{keepends}
+<<ex-window, results="hold">>=
+z2 <- window(gr, start = c(1984, 3), end = c(2000, 4)); m2 <- length(z2)
+f2 <- lm(z2[3:m2] ~ z2[2:(m2 - 1)] + z2[1:(m2 - 2)])     # 1985:1-2000:4
+b2 <- unname(coef(f2)); s2 <- summary(f2)$sigma; p2 <- z2[(m2 - 1):m2]
+round(c(T = m2 - 2, b = b2, sigma = s2, mu = b2[1] / (1 - b2[2] - b2[3]),
+        zeros = Mod(polyroot(c(1, -b2[2], -b2[3])))), 3)
+for (k in 1:K) p2[k + 2] <- b2[1] + b2[2] * p2[k + 1] + b2[3] * p2[k]
+p2 <- p2[-(1:2)]
+sk2 <- s2 * sqrt(cumsum(c(1, ARMAtoMA(ar = b2[2:3], lag.max = K - 1))^2))
+out <- rbind(forecast = p2, ratio = sk2 / sk)[, c(1:4, 8, 16)]
+colnames(out) <- paste0("k=", c(1:4, 8, 16)); round(out, 2)
+in2 <- function(q) sum(abs(act - p2) <= qnorm(q) * sk2)
+c(in50 = in2(0.75), in80 = in2(0.9), in95 = in2(0.975))
+round(c(rmse.1962 = sqrt(mean((act - f)^2)),
+        rmse.1985 = sqrt(mean((act - p2)^2))), 3)
+@
+\end{keepends}
+The short window gives $\hat\sigma=1.89$ instead of $3.32$, a similar mean, $3.17$, and intervals $0.56$ to $0.58$ times as wide (row
+\texttt{ratio}). Of the 16 outcomes, 11,
+14 and 15 lie in the $50\%$, $80\%$ and $95\%$ intervals (long fit: 12, 15, 16; exact coverage: $8$, $12.8$, $15.2$ on average); the root mean
+squared error is $1.83$ against $1.97$. The cost: $T=64$ gives the factor $67/64=1.047$ of Section~\ref{sec:12.app} instead of $1.019$, and the
+window was chosen with hindsight.
+\end{solution}
+
+\end{document}

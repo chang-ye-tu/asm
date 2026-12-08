@@ -1,0 +1,1030 @@
+% Compile:  python build.py 09
+\documentclass[17pt]{extarticle}
+
+\input{tsa_preamble.tex}
+
+\fancyhead[L]{\small\color{hdrBG}\textbf{Unit\ 9\ \ ARMA Processes}}
+
+\setcounter{theorem}{0}\setcounter{example}{0}
+\renewcommand\thedefinition{9.\arabic{theorem}}
+\renewcommand\thetheorem  {9.\arabic{theorem}}
+\renewcommand\thelemma    {9.\arabic{theorem}}
+\renewcommand\theproposition{9.\arabic{theorem}}
+\renewcommand\thecorollary{9.\arabic{theorem}}
+\renewcommand\theexample  {9.\arabic{example}}
+\renewcommand\theexercise {9.\arabic{exercise}}
+\renewcommand\thefigure   {9.\arabic{figure}}
+
+\title{\color{hdrBG}\bfseries\Huge ARMA Processes}
+\author{}\date{}
+
+\makeatletter
+\newcommand{\keeplines}{\clubpenalty\@M \@clubpenalty\@M \widowpenalty\@M}
+\makeatother
+\AtBeginEnvironment{example}{\keeplines}
+\AtBeginEnvironment{solution}{\keeplines}
+\AtBeginEnvironment{theorem}{\keeplines}\AtBeginEnvironment{lemma}{\keeplines}
+\AtBeginEnvironment{proposition}{\keeplines}\AtBeginEnvironment{corollary}{\keeplines}
+\AtBeginEnvironment{definition}{\keeplines}\AtBeginEnvironment{remark}{\keeplines}
+\AtBeginEnvironment{proof}{\keeplines}\AtBeginEnvironment{exercise}{\keeplines}
+
+\begin{document}
+
+<<setup, include=FALSE>>=
+source("tsa_knitr_setup.R")
+knitr::opts_chunk$set(fig.path = "figs/unit09-")
+@
+
+\begin{titlepage}
+\thispagestyle{empty}
+\vspace*{\fill}
+\begin{center}
+{\color{hdrBG}\bfseries\fontsize{26}{32}\selectfont
+ Unit 9.\ ARMA Processes:\\[2mm] Existence, Causality, Invertibility\\[2mm] and Autocovariances}
+\end{center}
+\vspace*{\fill}
+\end{titlepage}
+
+\setcounter{page}{1}
+
+%==============================================================================
+\section{ARMA equations and their stationary solutions}\label{sec:9.1}
+%==============================================================================
+
+\begin{reading}
+Beran (2017) §6.1--6.2. Background: Brockwell and Davis (1991), \emph{Time Series: Theory and Methods}, 2nd ed., §3.1 and §4.4.
+\end{reading}
+
+\begin{definition}[ARMA process]\label{def:arma}
+Let $p,q\ge0$ be integers and
+\[
+\varphi(z)=1-\sum_{j=1}^p\varphi_jz^j,\qquad\psi(z)=1+\sum_{j=1}^q\psi_jz^j\qquad(z\in\C),
+\]
+with real coefficients, $\varphi_p\ne0$ if $p\ge1$ and $\psi_q\ne0$ if $q\ge1$. Let $(\varepsilon_t)\sim\mathrm{WN}(0,\sigma^2)$ be real,
+$\sigma^2>0$. A weakly stationary process $(X_t)$ that satisfies the \emph{ARMA equation}
+\[
+\varphi(\Bop)X_t=\psi(\Bop)\varepsilon_t,\quad\text{that is,}\quad X_t-\sum_{j=1}^p\varphi_jX_{t-j}=\varepsilon_t+\sum_{j=1}^q\psi_j\varepsilon_{t-j},
+\]
+a.s.\ for all $t\in\Z$, is an \emph{ARMA$(p,q)$ process}; $\varphi$ is its \emph{autoregressive} and $\psi$ its \emph{moving average
+polynomial}. For $q=0$ it is an \emph{AR$(p)$}, for $p=0$ an \emph{MA$(q)$} process. $(X_t)$ is an ARMA process
+\emph{with mean $\mu$} if $(X_t-\mu)$ is an ARMA process.
+\end{definition}
+
+\begin{remark}[Noise and mean]
+(a) Beran assumes iid noise. Weak stationarity needs only white noise; if $\varepsilon_t\sim\mathrm{IID}(0,\sigma^2)$, a solution
+$X_t=\sum_ja_j\varepsilon_{t-j}$ with $\sum_ja_j^2<\infty$ is a linear process, hence strictly stationary and ergodic (Unit 4,
+Corollary \emph{Linear processes are ergodic}). (b) With mean $\mu$ the equation reads $\varphi(\Bop)X_t=\alpha+\psi(\Bop)\varepsilon_t$
+with intercept $\alpha=\varphi(1)\mu$, since $\varphi(\Bop)\mu=\varphi(1)\mu$.
+\end{remark}
+
+\begin{lemma}[Zeros of a real polynomial]\label{lem:factor}
+Let $\varphi(z)=1-\sum_{j=1}^p\varphi_jz^j$ with $p\ge1$, $\varphi_j\in\Real$ and $\varphi_p\ne0$. Then
+\[
+\varphi(z)=\prod_{k=1}^p\Bigl(1-\frac z{z_k}\Bigr)\qquad(z\in\C),
+\]
+where $z_1,\ldots,z_p\ne0$ are the zeros of $\varphi$, repeated according to multiplicity. The list is unique up to order,
+and each non-real zero occurs in it as often as its conjugate. Two polynomials with value $1$ at $0$ and the same
+list of zeros are equal.
+\end{lemma}
+
+\begin{proof}
+By (Prerequisites, Corollary \emph{Liouville; fundamental theorem of algebra}(ii)), applied to $\varphi$, of degree $p$ with
+leading coefficient $-\varphi_p\ne0$, $\varphi(z)=-\varphi_p\prod_{k=1}^p(z-z_k)$, where the list $z_1,\ldots,z_p$ is unique up to order and,
+the coefficients being real, contains each non-real $z_k$ as often as $\bar z_k$. At $z=0$, $1=\varphi(0)=-\varphi_p\prod_k(-z_k)$; so every
+$z_k\ne0$, and
+\[
+\varphi(z)=-\varphi_p\prod_k(-z_k)\cdot\prod_k\frac{z-z_k}{-z_k}=\prod_k\Bigl(1-\frac z{z_k}\Bigr).
+\]
+The right side depends only on the list, which gives the last claim; the length of the list is the degree.
+\end{proof}
+
+\noindent For $p=0$, $\varphi\equiv1$ has no zeros, and products over its zeros are $1$.
+
+\begin{lemma}[Coefficients are determined by the function]\label{lem:coef}
+Let $d_j\in\C$ $(j\in\Z)$. (a) If $\sum_j\abs{d_j}<\infty$ and $\sum_jd_je^{-ij\lambda}=0$ for all $\lambda\in\Real$, then all $d_j=0$.
+(b) If $s>0$, $\sum_j\abs{d_j}s^j<\infty$ and $\sum_jd_jz^j=0$ for all $\abs z=s$, then all $d_j=0$. (c) If $\sum_j\abs{d_j}<\infty$,
+$(\varepsilon_t)\sim\mathrm{WN}(0,\sigma^2)$ with $\sigma^2>0$, and $\sum_jd_j\varepsilon_{t-j}=0$ a.s.\ for one $t$, then all $d_j=0$.
+\end{lemma}
+
+\begin{proof}
+(b) is (Prerequisites, Lemma \emph{Coefficients from values on a circle}) with centre $c=0$, $b_n=d_n$ and $b'_n=0$: the two
+series agree on the circle $\abs z=s$. (a) is (b) with $s=1$, since $e^{-i\lambda}$ runs through the unit circle as $\lambda$ runs
+through $\Real$. (c) By Unit 4, Proposition \emph{Filtering a stationary process}, the series converges a.s.\ and in $L^2$ to
+the same limit. Its terms $d_j\varepsilon_{t-j}$ are orthogonal with $\sum_j\nrm{d_j\varepsilon_{t-j}}^2=\sigma^2\sum_j\abs{d_j}^2<\infty$, so by Unit 3,
+Lemma \emph{Orthogonal series}, $0=\expc\abs{\sum_jd_j\varepsilon_{t-j}}^2=\sigma^2\sum_j\abs{d_j}^2$.
+\end{proof}
+
+\begin{lemma}[Laurent expansion of $1/\varphi$]\label{lem:laurent}
+Let $\varphi$ be as in Definition~\ref{def:arma}, with no zero on $\{\abs z=1\}$, and let $1<r\le\infty$ be such that $\varphi$ has no zero in
+the annulus $D_r=\{z:r^{-1}<\abs z<r\}$; $r=\min_k\max(\abs{z_k},\abs{z_k}^{-1})$ is one choice ($r=\infty$ if $p=0$).
+(a) There are unique $c_j\in\C$ with $\sum_{j\in\Z}\abs{c_j}\abs z^j<\infty$ and $1/\varphi(z)=\sum_{j\in\Z}c_jz^j$ for all $z\in D_r$. They are
+real and do not depend on $r$, and for each $s\in(1,r)$ there is $C_s<\infty$ with $\abs{c_j}\le C_ss^{-\abs j}$ $(j\in\Z)$.
+(b) If all zeros satisfy $\abs{z_k}>1$, then $c_j=0$ for $j<0$, and $\sum_{j\ge0}c_jz^j$ converges absolutely to $1/\varphi(z)$ for
+$\abs z<R=\min_k\abs{z_k}$ ($R=\infty$ if $p=0$).
+(c) Conversely, if $c_j=0$ for all $j<0$, then $\varphi$ has no zero in $\{\abs z\le1\}$.
+\end{lemma}
+
+\begin{proof}
+For $p=0$, $c_j=\indc\{j=0\}$ and all claims are trivial; let $p\ge1$.
+
+(a) \emph{Expansion.} The polynomial $\varphi$ is holomorphic on $\C$ and has no zero in the open annulus $D_r$, so $1/\varphi$ is
+holomorphic on $D_r$ (Prerequisites, Lemma \emph{Rules of differentiation}(i), quotients). Part (ii) of (Prerequisites,
+Theorem \emph{Laurent expansion}), with $f=1/\varphi$, centre $0$, $r_1=r^{-1}$ and $r_2=r$, gives coefficients $c_j$ with
+$1/\varphi(z)=\sum_jc_jz^j$ absolutely on $D_r$. Any two such coefficient sequences, also on two different annuli of this
+kind, give series that agree on the circle $\abs z=1$, which lies in every such annulus; part (iii) of that theorem makes
+them equal. For $s\in(1,r)$, (Prerequisites, Corollary \emph{Functions holomorphic near the unit circle}(i)), applied to
+$1/\varphi$ on $D_r$, gives $C_s$ with $\abs{c_j}\le C_ss^{-\abs j}$.
+\emph{Real coefficients.} For $z\in D_r$ also $\bar z\in D_r$, and $\varphi(\bar z)=\overline{\varphi(z)}$ as the coefficients of $\varphi$ are real.
+Hence $1/\varphi(z)=\overline{1/\varphi(\bar z)}=\sum_j\bar c_jz^j$, absolutely, and uniqueness gives $\bar c_j=c_j$.
+
+(b) As $\abs{z_k}\ge R>1$ for all $k$, $\varphi$ has no zero in the disc $D(0,R)$, so $1/\varphi$ is holomorphic there, and its
+Laurent coefficients on $D_R\subseteq D(0,R)$ are the $c_j$ (they do not depend on the annulus). (Prerequisites, Corollary
+\emph{Functions holomorphic near the unit circle}(iii)), with $r=R$, gives $c_j=0$ for $j<0$ and absolute convergence of
+$c(z)=\sum_{j\ge0}c_jz^j$ on $D(0,R)$. By (Prerequisites, Theorem \emph{Operations on power series}(i)), $\varphi(z)c(z)$ is a power
+series converging absolutely on $D(0,R)$, as the polynomial $\varphi$ has radius of convergence $\infty$. It equals $1$ on $\abs z=1$,
+so by Lemma~\ref{lem:coef}(a) its coefficients are those of the constant $1$: $\varphi(z)c(z)=1$ for $\abs z<R$.
+
+(c) Let $c_j=0$ for $j<0$. By (Prerequisites, Corollary \emph{Functions holomorphic near the unit circle}(iii)), $c(z)=\sum_{j\ge0}c_jz^j$
+converges absolutely on $D(0,r)$ and equals $1/\varphi$ on $D_r$. As in (b), $\varphi(z)c(z)=1$ for $\abs z<r$. A zero $z_0$ of $\varphi$ with
+$\abs{z_0}\le1<r$ would give $0=1$.
+\end{proof}
+
+\begin{theorem}[Existence and uniqueness]\label{thm:exist}
+Let $\varphi(z)\ne0$ for all $\abs z=1$, and let $r$, $D_r$ and $c_j$ be as in Lemma~\ref{lem:laurent}. The ARMA equation has, up to a.s.\ equality,
+exactly one weakly stationary solution, $X_t=\sum_{j\in\Z}a_j\varepsilon_{t-j}$ (a.s.\ and in $L^2$) with $a_j=\sum_{l=0}^q\psi_lc_{j-l}$ ($\psi_0=1$). The $a_j$ are real, $\psi(z)/\varphi(z)=\sum_ja_jz^j$ absolutely for $z\in D_r$, and for each $s\in(1,r)$ there is $C$ with $\abs{a_j}\le Cs^{-\abs j}$
+$(j\in\Z)$. The spectral density of $(X_t)$ is $f(\lambda)=\frac{\sigma^2}{2\pi}\abs{\psi(e^{-i\lambda})/\varphi(e^{-i\lambda})}^2$.
+\end{theorem}
+
+\begin{proof}
+\emph{Coefficients.} For $z\in D_r$, $\psi(z)/\varphi(z)=\sum_{l=0}^q\sum_m\psi_lc_mz^{l+m}$, a finite sum of absolutely convergent series;
+grouping the terms by $j=l+m$ (Prerequisites, Lemma \emph{Absolutely summable families}(ii)) gives $\sum_ja_jz^j$, and
+$\sum_j\abs{a_j}\abs z^j\le\sum_l\abs{\psi_l}\abs z^l\sum_m\abs{c_m}\abs z^m<\infty$. The $a_j$ are real as the $\psi_l$ and $c_m$ are. With $C_s$ of
+Lemma~\ref{lem:laurent}(a) and $\abs{j-l}\ge\abs j-l$, $\abs{a_j}\le C_s\sum_l\abs{\psi_l}s^{l}\cdot s^{-\abs j}$. In particular $\sum_j\abs{a_j}<\infty$, so $a$ is a filter
+(Unit 4, Definition \emph{Filter; backshift}).
+
+\emph{Existence.} $X=a(\Bop)\varepsilon$ converges a.s.\ and in $L^2$ and is weakly stationary (Unit 4, Proposition
+\emph{Filtering a stationary process}). By Unit 4, Proposition \emph{Composition of filters}, $\varphi(\Bop)X=d(\Bop)\varepsilon$ a.s., where
+the filter $d$ has transfer function $d(z)=\varphi(z)a(z)=\psi(z)$ on $\abs z=1$. Lemma~\ref{lem:coef}(a), applied to the coefficients of
+$d(z)-\psi(z)$, gives $d_j=\psi_j$ for $0\le j\le q$ and $d_j=0$ otherwise: $\varphi(\Bop)X_t=\psi(\Bop)\varepsilon_t$.
+
+\emph{Uniqueness.} Let $(Y_t)$ be a weakly stationary solution. By composition, $c(\Bop)(\varphi(\Bop)Y)=e(\Bop)Y$ a.s., where the
+filter $e$ has transfer function $c(z)\varphi(z)=1$ on $\abs z=1$; by Lemma~\ref{lem:coef}(a), $e_0=1$ and $e_j=0$ for $j\ne0$, so
+$c(\Bop)\varphi(\Bop)Y_t=Y_t$. Likewise $c(\Bop)(\psi(\Bop)\varepsilon)=a(\Bop)\varepsilon=X$, as the coefficients of the composed filter are
+$\sum_l\psi_lc_{j-l}=a_j$. Applying $c(\Bop)$ to the processes $\varphi(\Bop)Y$ and $\psi(\Bop)\varepsilon$, which agree a.s.\ at every $t$, gives $Y_t=X_t$
+a.s.
+
+\emph{Density.} Unit 6, Theorem \emph{Linear processes have spectral densities}, gives $f=\frac{\sigma^2}{2\pi}\abs{a(e^{-i\lambda})}^2$, and
+$a(e^{-i\lambda})=\psi(e^{-i\lambda})/\varphi(e^{-i\lambda})$ as $e^{-i\lambda}\in D_r$.
+\end{proof}
+
+\begin{remark}[AR(1)]
+For an AR(1) or ARMA(1,1) we write $\varphi$, $\psi$ also for the coefficients $\varphi_1$, $\psi_1$; the argument $z$ marks the polynomial.
+For $\varphi(z)=1-\varphi z$, $\varphi\ne0$, the zero is $z_1=1/\varphi$, so $r\le1/\abs\varphi$ if $\abs\varphi<1$ and $r\le\abs\varphi$ if $\abs\varphi>1$. If $\abs\varphi<1$, the
+geometric series gives $1/\varphi(z)=\sum_{j\ge0}\varphi^jz^j$, absolutely for $\abs z<1/\abs\varphi$; if $\abs\varphi>1$, it gives
+$1/\varphi(z)=-(\varphi z)^{-1}/(1-(\varphi z)^{-1})=-\sum_{m\ge1}\varphi^{-m}z^{-m}$, absolutely for $\abs z>1/\abs\varphi$. Both regions contain $D_r$, so by the
+uniqueness in Lemma~\ref{lem:laurent}(a), $c_j=\varphi^j$ $(j\ge0)$ and $c_j=0$ $(j<0)$ if $\abs\varphi<1$, and $c_j=-\varphi^{j}$ $(j\le-1)$ and $c_j=0$ $(j\ge0)$ if
+$\abs\varphi>1$. With $q=0$, $a_j=c_j$, and Theorem~\ref{thm:exist} gives the solutions $X_t=\sum_{j\ge0}\varphi^j\varepsilon_{t-j}$ and
+$X_t=-\sum_{m\ge1}\varphi^{-m}\varepsilon_{t+m}$ of Unit 4, Proposition \emph{Stationary solutions of the AR(1) equation}.
+\end{remark}
+
+\begin{proposition}[No stationary solution with a unit-circle zero]\label{prop:unitroot}
+Let $\varphi$ and $\psi$ have no common zero, and let $\varphi(z_0)=0$ for some $\abs{z_0}=1$. Then the ARMA equation
+has no weakly stationary solution.
+\end{proposition}
+
+\begin{proof}
+Suppose $(X_t)$ is one. Write $z_0=e^{-i\lambda_0}$ and, by Lemma~\ref{lem:factor}, $\varphi(z)=(1-z/z_0)\tilde\varphi(z)$ with a polynomial
+$\tilde\varphi$ (complex coefficients). $W_t=\tilde\varphi(\Bop)X_t$ is weakly stationary (Unit 4, Proposition \emph{Filtering a
+stationary process}), and $W_t-z_0^{-1}W_{t-1}=\varphi(\Bop)X_t=U_t$ (Unit 4, Proposition \emph{Composition of filters}, with the filters $1-z/z_0$ and $\tilde\varphi$) with $U_t=\psi(\Bop)\varepsilon_t$. As $z_0^{-1}=e^{i\lambda_0}$, multiplying by
+$e^{-it\lambda_0}$ and summing over $t=1,\ldots,n$ telescopes:
+\[
+e^{-in\lambda_0}W_n-W_0=\sum_{t=1}^ne^{-it\lambda_0}U_t .
+\]
+The left side has $L^2$ norm at most $\nrm{W_n}+\nrm{W_0}=2\nrm{W_0}$ (Prerequisites, Lemma \emph{Cauchy--Schwarz and Minkowski for integrals}; $\abs{e^{-in\lambda_0}}=1$, and $\expc\abs{W_n}^2=\expc\abs{W_0}^2$ by weak stationarity). By Theorem~\ref{thm:exist} with $p=0$, $(U_t)$ has the continuous
+spectral density $g(\lambda)=\frac{\sigma^2}{2\pi}\abs{\psi(e^{-i\lambda})}^2$, and $g(\lambda_0)>0$ as $\psi(z_0)\ne0$. With the Fejér kernel $K_n$ (Unit 6,
+Definition \emph{Fourier coefficients; Fejér kernel}), $\abs{\sum_{t=1}^ne^{itu}}^2=\sum_{s,t=1}^ne^{i(s-t)u}=\sum_{\abs k<n}(n-\abs k)e^{iku}=2\pi nK_n(u)$ ($n-\abs k$ pairs $(s,t)$ have $s-t=k$), so
+\[
+\begin{aligned}
+\expc\Bigl|\sum_{t=1}^ne^{-it\lambda_0}U_t\Bigr|^2&=\sum_{s,t=1}^ne^{-i(s-t)\lambda_0}\int_{-\pi}^{\pi}e^{i(s-t)\lambda}g(\lambda)\dd\lambda
+=\int_{-\pi}^{\pi}\Bigl|\sum_{t=1}^ne^{it(\lambda-\lambda_0)}\Bigr|^2g(\lambda)\dd\lambda\\
+&=2\pi n\int_{-\pi}^{\pi}K_n(\lambda-\lambda_0)g(\lambda)\dd\lambda=2\pi n\,\sigma_ng(\lambda_0),
+\end{aligned}
+\]
+the last step by the substitution $u=\lambda_0-\lambda$ and (Prerequisites, Lemma \emph{Translation invariance of Lebesgue measure}(ii)), as $K_n$ is even and $K_n$, $g$ are $2\pi$-periodic, and Unit 6, Lemma \emph{Properties of the Fejér kernel}(iv). By Unit 6, Theorem
+\emph{Fejér}, $\sigma_ng(\lambda_0)\to g(\lambda_0)>0$. So the right side has $L^2$ norm tending to $\infty$, a contradiction.
+\end{proof}
+
+\begin{example}[Common zeros]\label{ex:common}
+(Beran, Example 6.1.) (a) $X_t-X_{t-1}=\varepsilon_t-\varepsilon_{t-1}$ is solved by $X_t=\varepsilon_t+U$ for every $U\in L^2$ uncorrelated
+with all $\varepsilon_s$: infinitely many stationary solutions, despite the zero $z=1$ of $\varphi$. (b) $X_t-0.5X_{t-1}=\varepsilon_t-0.5\varepsilon_{t-1}$
+has the unique stationary solution $X_t=\varepsilon_t$ ($\psi/\varphi=1$ in Theorem~\ref{thm:exist}): an ``ARMA(1,1)'' that is white
+noise, whose parameter $0.5$ the data cannot reveal. One therefore assumes that $\varphi$ and $\psi$ have \emph{no
+common zeros}.
+\end{example}
+
+% \periodmark{End of period 1 of 3.}
+
+%==============================================================================
+\section{Causality and invertibility}\label{sec:9.2}
+%==============================================================================
+
+\begin{reading}
+Beran (2017) §6.3--6.4. Background: Brockwell and Davis (1991), §3.1 and §4.4.
+\end{reading}
+
+\begin{definition}[Causal; invertible]\label{def:causal}
+An ARMA process is \emph{causal} if $X_t=\sum_{j\ge0}a_j\varepsilon_{t-j}$ for all $t$, with $\sum_j\abs{a_j}<\infty$, and \emph{invertible}
+if $\varepsilon_t=\sum_{j\ge0}b_jX_{t-j}$ for all $t$, with $\sum_j\abs{b_j}<\infty$ (equalities a.s.). Both properties concern the pair
+$(X,\varepsilon)$, as in Unit 4, Definition \emph{Invertibility}.
+\end{definition}
+
+\needspace{0.35\textheight}
+\begin{theorem}[Causality]\label{thm:causal}
+A stationary solution of the ARMA equation is causal if $\varphi(z)\ne0$ for all $\abs z\le1$; if $\varphi$ and $\psi$ have no
+common zero, it is causal only if $\varphi(z)\ne0$ for all $\abs z\le1$. If $\varphi(z)\ne0$ for all $\abs z\le1$, the $a_j$ are the coefficients of the power series
+$\psi(z)/\varphi(z)=\sum_{j\ge0}a_jz^j$ $(\abs z<R)$, $R>1$ the smallest modulus of a zero of $\varphi$ ($R=\infty$ if $p=0$), and $a_j=\psi_j+\sum_{l=1}^{\min(j,p)}\varphi_la_{j-l}$
+$(j\ge0)$, with $\psi_0=1$ and $\psi_j=0$ for $j>q$.
+\end{theorem}
+
+\begin{proof}
+($\Leftarrow$) If $\varphi\ne0$ on $\abs z\le1$, all zeros satisfy $\abs{z_k}>1$; Lemma~\ref{lem:laurent}(b) gives $c_j=0$ for $j<0$, hence
+$a_j=\sum_l\psi_lc_{j-l}=0$ for $j<0$, and the unique solution of Theorem~\ref{thm:exist} is causal. By Lemma~\ref{lem:laurent}(b),
+$\sum_{j\ge0}c_jz^j=1/\varphi(z)$ for $\abs z<R$; multiplying by the polynomial $\psi$ (Prerequisites, Theorem \emph{Operations on power
+series}(i)) gives $\psi(z)/\varphi(z)=\sum_{j\ge0}a_jz^j$, absolutely, for $\abs z<R$.
+
+($\Rightarrow$) Let $X_t=\sum_{j\ge0}a_j\varepsilon_{t-j}$ with $\sum_j\abs{a_j}<\infty$. By Unit 4, Proposition \emph{Composition of filters},
+$\varphi(\Bop)X=e(\Bop)\varepsilon$ a.s., with $e_j=a_j-\sum_{l=1}^{\min(j,p)}\varphi_la_{j-l}$ for $j\ge0$ and $e_j=0$ for $j<0$. Then
+$\sum_j(e_j-\psi_j)\varepsilon_{t-j}=\varphi(\Bop)X_t-\psi(\Bop)\varepsilon_t=0$ a.s., with $\psi_j=0$ for $j<0$; Lemma~\ref{lem:coef}(c) gives $e_j=\psi_j$ for all $j$,
+which is the recursion; this argument uses only causality, so by ($\Leftarrow$) the recursion holds whenever $\varphi\ne0$ on $\abs z\le1$. It determines the $a_j$, so they are the coefficients found in ($\Leftarrow$) once $\varphi\ne0$ on $\abs z\le1$ is
+shown. For $\abs z\le1$ the series $a(z)=\sum_{j\ge0}a_jz^j$ converges absolutely, and its Cauchy product with $\varphi(z)$ (Prerequisites,
+Lemma \emph{Absolutely summable families}(iii)) is $\varphi(z)a(z)=\sum_je_jz^j=\psi(z)$. If $\varphi(z_0)=0$ with $\abs{z_0}\le1$, then
+$\psi(z_0)=\varphi(z_0)a(z_0)=0$: a common zero, which is excluded.
+\end{proof}
+
+\begin{theorem}[Invertibility]\label{thm:invert}
+Let $\varphi(z)\ne0$ for $\abs z=1$. The ARMA process of Theorem~\ref{thm:exist} is invertible if $\psi(z)\ne0$ for all $\abs z\le1$; if
+$\varphi$ and $\psi$ have no common zero, it is invertible only if $\psi(z)\ne0$ for all $\abs z\le1$. If $\psi(z)\ne0$ for all $\abs z\le1$, the $b_j$ are the coefficients of
+the power series of $\varphi(z)/\psi(z)$, which converges absolutely for $\abs z<R_\psi$, $R_\psi>1$ the smallest modulus of a zero of $\psi$
+($R_\psi=\infty$ if $q=0$).
+\end{theorem}
+
+\begin{proof}
+($\Leftarrow$) Lemma~\ref{lem:laurent}(b), applied to $\psi$ in place of $\varphi$, gives $h_j$ $(j\ge0)$ with $\sum_jh_jz^j=1/\psi(z)$ absolutely for
+$\abs z<R_\psi$. Let $b(z)=h(z)\varphi(z)=\sum_{j\ge0}b_jz^j$, a power series converging
+absolutely for $\abs z<R_\psi$ (Prerequisites, Theorem \emph{Operations on power series}(i)); in particular $\sum_j\abs{b_j}<\infty$. By Unit 4,
+Proposition \emph{Composition of filters}, $b(\Bop)X=h(\Bop)(\varphi(\Bop)X)=h(\Bop)(\psi(\Bop)\varepsilon)=\varepsilon$ a.s., where the last step uses that
+the filter composed of $\psi$ and $h$ has transfer function $h(z)\psi(z)=1$ on $\abs z=1$, so it is the identity by
+Lemma~\ref{lem:coef}(a).
+
+($\Rightarrow$) Let $\varepsilon=b(\Bop)X$ with $b_j=0$ for $j<0$ and $\sum\abs{b_j}<\infty$. With $X=a(\Bop)\varepsilon$, composition gives $\varepsilon=e(\Bop)\varepsilon$
+a.s., with $e(z)=b(z)a(z)$ on $\abs z=1$; Lemma~\ref{lem:coef}(c), applied to $e_j-\indc\{j=0\}$, gives $b(z)a(z)=1$ on $\abs z=1$. There
+$a(z)=\psi(z)/\varphi(z)$ (Theorem~\ref{thm:exist}), so $b(z)\psi(z)=\varphi(z)$ on $\abs z=1$. Both sides are power series converging
+absolutely on $\abs z\le1$ (Prerequisites, Lemma \emph{Absolutely summable families}(iii)), so by Lemma~\ref{lem:coef}(a) their
+coefficients agree, and $b(z)\psi(z)=\varphi(z)$ for all $\abs z\le1$. If $\varphi$ and $\psi$ have no common zero, a zero of $\psi$ in the closed disc would be a
+common zero, so $\psi\ne0$ on $\abs z\le1$; in the last sentence of the theorem this is assumed. Then $b=\varphi/\psi$ on $\abs z\le1$; the power series of ($\Leftarrow$) also equals $\varphi/\psi$ on $\abs z=1$, so by Lemma~\ref{lem:coef}(a) the
+two have the same coefficients.
+\end{proof}
+
+\needspace{0.42\textheight}
+\begin{corollary}[Innovations and one-step prediction]\label{cor:innov}
+If $\varphi$ and $\psi$ have no zeros in $\{\abs z\le1\}$, then the $\varepsilon_t$ are the innovations of $(X_t)$ (Unit 3, Definition
+\emph{Innovations}), $X_t=\sum_{j\ge0}a_j\varepsilon_{t-j}$ is its Wold decomposition, and, with $\calH_t$ as in Unit 3, Definition
+\emph{Linear past and linear prediction}, $\hat X_{t+1}=P_{\calH_t}X_{t+1}=-\sum_{j\ge1}b_jX_{t+1-j}$ and $\expc(X_{t+1}-\hat X_{t+1})^2=\sigma^2$.
+For an AR$(p)$ process, $\hat X_{t+1}=\sum_{j=1}^p\varphi_jX_{t+1-j}$.
+\end{corollary}
+
+\begin{proof}
+By Theorems~\ref{thm:causal} and~\ref{thm:invert}, $X_t=\sum_{j\ge0}a_j\varepsilon_{t-j}$ with $a_0=\psi(0)/\varphi(0)=1$, and $\varepsilon_t=\sum_{j\ge0}b_jX_{t-j}$ with
+$b_0=\varphi(0)/\psi(0)=1$. So $X_{t+1}=\varepsilon_{t+1}-S$ with $S=\sum_{j\ge1}b_jX_{t+1-j}$, which by Unit 4, Proposition \emph{Filtering a stationary process}, is also the $L^2$ limit of partial sums in $\calH_t$, hence in
+the closed subspace $\calH_t$. By causality each $X_s$, $s\le t$, lies in $\cspan\{\varepsilon_r:r\le t\}$, which is orthogonal to $\varepsilon_{t+1}$
+(Unit 3, Lemma \emph{Continuity of the inner product}); so $\varepsilon_{t+1}\perp\calH_t$. Unit 3, Theorem \emph{Characterisation of
+the projection}, gives $P_{\calH_t}X_{t+1}=-S$, with error $\varepsilon_{t+1}$: the $\varepsilon_t$ are the innovations, with variance $\sigma^2$. As
+$\varepsilon_t=\sum_jb_jX_{t-j}\in\calH_t$ and $a_0=1$, Unit 3, Proposition \emph{When a moving average is the Wold decomposition},
+gives the Wold decomposition. For an AR$(p)$, $b(z)=\varphi(z)$, so $b_j=-\varphi_j$ for $1\le j\le p$ and $b_j=0$ for $j>p$.
+\end{proof}
+
+\needspace{0.4\textheight}
+\begin{example}[ARMA(1,1)]\label{ex:arma11}
+$X_t-\varphi X_{t-1}=\varepsilon_t+\psi\varepsilon_{t-1}$ with $\varphi+\psi\ne0$ (for $\varphi\psi\ne0$ the zeros are $1/\varphi$ and $-1/\psi$). A stationary
+solution exists iff $\abs\varphi\ne1$; it is causal iff $\abs\varphi<1$ and invertible iff $\abs\psi<1$ (Beran, Example 6.2). The
+recursion of Theorem~\ref{thm:causal} gives $a_0=1$, $a_1=\psi+\varphi$, $a_j=\varphi a_{j-1}$ $(j\ge2)$, so
+\[
+a_j=(\varphi+\psi)\varphi^{j-1},\qquad b_j=-(\varphi+\psi)(-\psi)^{j-1}\qquad(j\ge1),
+\]
+the latter from $\frac{1-\varphi z}{1+\psi z}=(1-\varphi z)\sum_j(-\psi)^jz^j$. Hence, if $\abs\varphi<1$ and $\abs\psi<1$, Corollary~\ref{cor:innov} gives $\hat X_{t+1}=(\varphi+\psi)\sum_{j\ge0}(-\psi)^jX_{t-j}$.
+\end{example}
+
+\begin{proposition}[Causal AR(2)]\label{prop:ar2}
+$X_t=\varphi_1X_{t-1}+\varphi_2X_{t-2}+\varepsilon_t$ has a causal stationary solution if and only if
+\[
+\varphi_1+\varphi_2<1,\qquad\varphi_2-\varphi_1<1,\qquad\varphi_2>-1,
+\]
+a triangle with vertices $(-2,-1)$, $(2,-1)$, $(0,1)$. The zeros of $\varphi$ are non-real iff $\varphi_1^2+4\varphi_2<0$.
+\end{proposition}
+
+\begin{proof}
+Let $\xi_1,\xi_2$ be the roots of $P(\xi)=\xi^2-\varphi_1\xi-\varphi_2$. Then $\xi_1+\xi_2=\varphi_1$, $\xi_1\xi_2=-\varphi_2$ and
+$\varphi(z)=(1-\xi_1z)(1-\xi_2z)$, so the zeros of $\varphi$ are the $1/\xi_k$ with $\xi_k\ne0$. By Theorems~\ref{thm:exist} and~\ref{thm:causal}
+($\psi=1$ has no zeros) and Proposition~\ref{prop:unitroot}, a causal stationary solution exists iff $\abs{\xi_1},\abs{\xi_2}<1$. Also
+$P(1)=1-\varphi_1-\varphi_2=(1-\xi_1)(1-\xi_2)$ and $P(-1)=1+\varphi_1-\varphi_2=(1+\xi_1)(1+\xi_2)$.
+($\Rightarrow$) $\abs{\varphi_2}=\abs{\xi_1\xi_2}<1$. For real roots in $(-1,1)$ both products are positive; for a conjugate pair they
+are $\abs{1\mp\xi_1}^2>0$.
+($\Leftarrow$) Adding the first two conditions gives $\varphi_2<1$, so $\abs{\varphi_2}<1$. Non-real roots: $\abs{\xi_1}^2=\xi_1\bar\xi_1=\xi_1\xi_2=-\varphi_2<1$.
+Real roots: $\abs{\xi_1\xi_2}<1$, so one root, say $\xi_1$, lies in $(-1,1)$. $P\le0$ exactly on the interval between the roots, which
+contains $\xi_1$; as $P(\pm1)>0$, it contains neither $1$ nor $-1$, so it lies in $(-1,1)$, and so does $\xi_2$. The roots are non-real iff
+the discriminant $\varphi_1^2+4\varphi_2$ is negative.
+\end{proof}
+
+\noindent The condition $\varphi_2<1$ follows from the first two. Beran (Example 6.3) writes the triangle as
+$-1<\varphi_2<\min\{1-\varphi_1,1+\varphi_1\}$.
+
+\needspace{0.44\textheight}
+\begin{proposition}[Flipping zeros]\label{prop:flip}
+Let $\varphi$ and $\psi$ have no zeros on $\{\abs z=1\}$, let $(X_t)$ be the ARMA process of Theorem~\ref{thm:exist}, and
+let $z_k$, $w_k$ denote the zeros of $\varphi$, $\psi$. Let $\tilde\varphi$, $\tilde\psi$ arise from $\varphi$, $\psi$ by replacing every factor $1-z/z_k$
+with $\abs{z_k}<1$ by $1-\bar z_kz$, and likewise for the $w_k$. Then $\tilde\varphi,\tilde\psi$ have real coefficients, value $1$ at $0$,
+and no zeros in $\{\abs z\le1\}$, and $\eta_t=h(\Bop)X_t$, with $h(z)=\tilde\varphi(z)/\tilde\psi(z)$, is white noise with variance $\tilde\sigma^2=\sigma^2\prod_{\abs{z_k}<1}\abs{z_k}^2\big/\prod_{\abs{w_k}<1}\abs{w_k}^2$. Moreover
+$\tilde\varphi(\Bop)X_t=\tilde\psi(\Bop)\eta_t$, this representation is causal and invertible, and $\eta_t$ are the innovations of $(X_t)$.
+\end{proposition}
+
+\begin{proof}
+\emph{The new polynomials.} $1-\bar z_kz=1-z/(1/\bar z_k)$, and $\abs{1/\bar z_k}>1$. The list of zeros of $\varphi$ is closed under conjugation
+(Lemma~\ref{lem:factor}), and conjugation maps the zeros with $\abs{z_k}<1$ to such zeros and $1/\bar z_k$ to $1/z_k$; so the new list is closed
+under conjugation, $\overline{\tilde\varphi(\bar z)}=\tilde\varphi(z)$ for all $z$ (conjugating the factors permutes them), and comparing the coefficients of these polynomials on $\abs z=1$ (Lemma~\ref{lem:coef}(a)) shows that those of $\tilde\varphi$ are real. Likewise for $\tilde\psi$.
+\emph{Moduli on the circle.} For $\abs z=1$, $\bar z=1/z$ and
+\[
+\Bigl|1-\frac z{z_k}\Bigr|=\frac{\abs{z_k-z}}{\abs{z_k}}=\frac{\abs{\bar z_k-\bar z}}{\abs{z_k}}=\frac{\abs{1-\bar z_kz}}{\abs{z_k}},
+\]
+so $\abs{\varphi(z)}=\abs{\tilde\varphi(z)}\prod_{\abs{z_k}<1}\abs{z_k}^{-1}$ there, and likewise for $\psi$.
+\emph{White noise.} By Lemma~\ref{lem:laurent}(b) for $\tilde\psi$ and (Prerequisites, Theorem \emph{Operations on power
+series}(i)), $h$ is a causal filter with $h(z)=\tilde\varphi(z)/\tilde\psi(z)$ for $\abs z\le1$. Unit 6, Theorem \emph{Filtering multiplies the
+spectrum}, and Theorem~\ref{thm:exist} give
+\[
+f_\eta=\frac{\abs{\tilde\varphi}^2}{\abs{\tilde\psi}^2}\,\frac{\sigma^2}{2\pi}\,\frac{\abs\psi^2}{\abs\varphi^2}=\frac{\tilde\sigma^2}{2\pi},
+\]
+so $\gamma_\eta(k)=\int e^{ik\lambda}f_\eta\dd\lambda=\tilde\sigma^2\indc\{k=0\}$, and $\expc\eta_t=0$.
+\emph{Representation.} By composition, $\tilde\psi(\Bop)\eta=\tilde\varphi(\Bop)X$, since $\tilde\psi(z)h(z)=\tilde\varphi(z)$ on $\abs z=1$ (Lemma~\ref{lem:coef}(a)). So $X$ is a
+stationary solution of the ARMA equation $(\tilde\varphi,\tilde\psi)$ with noise $\eta$; by Theorems~\ref{thm:exist} and~\ref{thm:causal} it is causal, and
+$\eta=h(\Bop)X$ shows that it is invertible. Corollary~\ref{cor:innov} gives the innovations.
+\end{proof}
+
+\begin{remark}[Which representation?]
+(a) The MA(1) with $\psi(z)=1+\theta z$, $\abs\theta>1$, has $w_1=-1/\theta$, so $\tilde\psi(z)=1+\theta^{-1}z$ and $\tilde\sigma^2=\theta^2\sigma^2$: the
+invertible representation of Unit 3, Exercise 3.5, and of Unit 6, Remark \emph{Different processes, same spectral density}.
+(b) A non-causal AR(1) with $\abs\varphi>1$ becomes $X_t-\varphi^{-1}X_{t-1}=\eta_t$, $\tilde\sigma^2=\sigma^2/\varphi^2$. (c) So one process satisfies several
+ARMA equations with different noises, and second-order quantities ($\gamma$ or $f$) cannot tell them apart. By
+Corollary~\ref{cor:innov}, $\tilde\sigma^2$ is the one-step prediction error.
+\end{remark}
+
+% \periodmark{End of period 2 of 3.}
+
+\needspace{0.42\textheight}
+%==============================================================================
+\section{Autocovariances}\label{sec:9.3}
+%==============================================================================
+
+\begin{reading}
+Beran (2017) §6.5.1--6.5.4. Background: Brockwell and Davis (1991), §3.3, §3.5 and §3.6.
+\end{reading}
+
+\begin{remark}[Spectral integral]
+By Theorem~\ref{thm:exist}, $\gamma(k)=\frac{\sigma^2}{2\pi}\int_{-\pi}^{\pi}e^{ik\lambda}\abs{\psi(e^{-i\lambda})}^2\abs{\varphi(e^{-i\lambda})}^{-2}\dd\lambda$ (Beran, Lemma 6.2, which assumes
+causality and invertibility needlessly). Numerical integration of this oscillating integrand is inaccurate for large $k$
+(Beran, Problem 6.4).
+\end{remark}
+
+\begin{definition}[Autocovariance generating function]\label{def:acgf}
+Let $(X_t)$ be a real weakly stationary process with acvf $\gamma$, and $D_G=\{z\in\C\setminus\{0\}:\sum_{k\in\Z}\abs{\gamma(k)}\abs z^k<\infty\}$. The
+function $G(z)=\sum_{k\in\Z}\gamma(k)z^k$ $(z\in D_G)$ is the \emph{autocovariance generating function}.
+\end{definition}
+
+\needspace{0.49\textheight}
+\begin{lemma}[Where the generating function converges]\label{lem:acgfdom}
+Let $\gamma$, $D_G$ and $G$ be as in Definition~\ref{def:acgf}, and $L=\limsup_{k\to\infty}\abs{\gamma(k)}^{1/k}$. (a) $L\le1$. $D_G\ne\emptyset$ if and only if $\sum_k\abs{\gamma(k)}<\infty$, and
+then $\{\abs z=1\}\subseteq D_G$; and $z\in D_G$ if and only if $1/z\in D_G$. (b) If $L<1$ and $R=1/L$ ($R=\infty$ if $L=0$), then
+$D_R=\{R^{-1}<\abs z<R\}\subseteq D_G\subseteq\{R^{-1}\le\abs z\le R\}$, $G$ is holomorphic on $D_R$, and its Laurent coefficients there are the $\gamma(k)$.
+(c) If $L=1$, then $D_G\subseteq\{\abs z=1\}$. (d) If $\sum_k\abs{\gamma(k)}<\infty$, then $f(\lambda)=G(e^{-i\lambda})/(2\pi)$ is a continuous spectral density
+of $(X_t)$, and $\gamma(k)=0$ for all $k\ne0$ if and only if $G$ is constant on $\{\abs z=1\}$.
+\end{lemma}
+
+\needspace{0.3\textheight}
+\begin{proof}
+(a) By Unit 1, Proposition \emph{Properties of an acvf}, $\gamma(-k)=\gamma(k)$ (the process is real) and $\abs{\gamma(k)}\le\gamma(0)$. If $\gamma(0)=0$,
+then $\gamma\equiv0$ and $L=0$; otherwise $\abs{\gamma(k)}^{1/k}\le\gamma(0)^{1/k}\to1$, so $L\le1$ (Prerequisites, Definition \emph{Upper and lower
+limits}). By symmetry,
+\[
+\sum_{k\in\Z}\abs{\gamma(k)}\abs z^k=\gamma(0)+\sum_{k\ge1}\abs{\gamma(k)}\bigl(\abs z^k+\abs z^{-k}\bigr),
+\]
+which does not change when $z$ is replaced by $1/z$. As $x+x^{-1}=(\sqrt x-1/\sqrt x)^2+2\ge2$ for $x>0$, it is at least $2\sum_{k\ge1}\abs{\gamma(k)}$, and
+for $\abs z=1$ it equals $\sum_k\abs{\gamma(k)}$.
+(b) (Prerequisites, Proposition \emph{Laurent series converge on annuli}) with $a_n=\gamma(n)$ and centre $0$ has
+$r_2=1/\limsup_n\abs{\gamma(n)}^{1/n}=R$ and $r_1=\limsup_n\abs{\gamma(-n)}^{1/n}=L=R^{-1}<r_2$: the series converges absolutely on $D_R$, and $G$ is
+holomorphic there. If $\abs z>R$, (Prerequisites, Theorem \emph{Radius of convergence}(ii)) for $\sum_{n\ge0}\gamma(n)z^n$ gives $\abs{\gamma(n)z^n}>1$ for
+infinitely many $n$, so $z\notin D_G$; if $0<\abs z<R^{-1}$, then $1/z\notin D_G$, so $z\notin D_G$ by (a). The Laurent coefficients of $G$ on $D_R$
+are the $\gamma(k)$ by part (iii) of (Prerequisites, Theorem \emph{Laurent expansion}), applied on the circle $\abs z=1$.
+(c) As in (b), with radius of convergence $1/L=1$.
+(d) $G(e^{-i\lambda})=\sum_k\gamma(k)e^{-ik\lambda}$, and Unit 6, Theorem \emph{Absolutely summable acvf}, shows that $f$ is a continuous
+spectral density. If $\gamma(k)=0$ for $k\ne0$, then $G\equiv\gamma(0)$. Conversely, if $G=c$ on $\abs z=1$, Lemma~\ref{lem:coef}(a), applied to
+$d_k=\gamma(k)-c\indc\{k=0\}$, gives $\gamma(k)=c\indc\{k=0\}$ (Beran, Lemma 6.4).
+\end{proof}
+
+\needspace{0.48\textheight}
+\begin{proposition}[Generating function of a linear process]\label{prop:acgf}
+Let $X_t=\sum_ja_j\varepsilon_{t-j}$ be a linear process in white noise $(\varepsilon_t)\sim\mathrm{WN}(0,\sigma^2)$ (Unit 4, Definition \emph{Linear process}, with $\mu=0$), and let $\sum_j\abs{a_j}\abs z^j<\infty$ for all $z$ in
+$D_r=\{r^{-1}<\abs z<r\}$, $r>1$. Then $D_r\subseteq D_G$ and $G(z)=\sigma^2a(z)a(z^{-1})$ on $D_r$. In particular, for an ARMA process with
+$\varphi\ne0$ on $\abs z=1$ and $D_r$ as in Lemma~\ref{lem:laurent},
+\[
+G(z)=\sigma^2\,\frac{\psi(z)\psi(z^{-1})}{\varphi(z)\varphi(z^{-1})}\qquad(z\in D_r).
+\]
+\end{proposition}
+
+\begin{proof}
+By Unit 4, Lemma \emph{Convergence and autocovariances}, $\gamma(k)=\sigma^2\sum_ja_{j+k}a_j$. For $z\in D_r$ also $z^{-1}\in D_r$, and, substituting
+$m=j+k$,
+\[
+\sum_{k,j}\abs{a_{j+k}}\abs{a_j}\abs z^{j+k}\abs z^{-j}=\sum_m\abs{a_m}\abs z^m\sum_j\abs{a_j}\abs z^{-j}<\infty
+\]
+(Prerequisites, Lemma \emph{Absolutely summable families}(ii)). Hence $\sum_k\abs{\gamma(k)}\abs z^k<\infty$, so $z\in D_G$, and summing the
+double series in the other order gives $G(z)=\sigma^2\sum_ja_jz^{-j}\sum_ka_{j+k}z^{j+k}=\sigma^2a(z^{-1})a(z)$. For ARMA, $a(z)=\psi(z)/\varphi(z)$ on
+$D_r$ (Theorem~\ref{thm:exist}).
+\end{proof}
+
+\needspace{0.83\textheight}
+\begin{example}[MA($q$) and AR(1)]\label{ex:maq}
+(a) MA$(q)$: with $\psi_0=1$ and $z\ne0$, $G(z)=\sigma^2\psi(z)\psi(z^{-1})=\sigma^2\sum_{j,l=0}^q\psi_j\psi_lz^{j-l}$. Grouping by $k=j-l$ and comparing
+coefficients on $\abs z=1$ (Lemma~\ref{lem:coef}(a)),
+\[
+\gamma(k)=\sigma^2\sum_{j=0}^{q-\abs k}\psi_j\psi_{j+\abs k}\quad(\abs k\le q),\qquad\gamma(k)=0\quad(\abs k>q):
+\]
+the acvf of an MA$(q)$ vanishes beyond lag $q$. (b) AR(1), $\abs\varphi<1$: for $\abs\varphi<\abs z<1/\abs\varphi$, partial fractions (the numerator over the common denominator is $(1-\varphi z^{-1})+\varphi z^{-1}(1-\varphi z)=1-\varphi^2$) and two
+geometric series give
+\[
+\frac1{(1-\varphi z)(1-\varphi z^{-1})}=\frac1{1-\varphi^2}\Bigl(\frac1{1-\varphi z}+\frac{\varphi z^{-1}}{1-\varphi z^{-1}}\Bigr)=\frac{\sum_{k\in\Z}\varphi^{\abs k}z^k}{1-\varphi^2},
+\]
+and Lemma~\ref{lem:coef}(a) again gives $\gamma(k)=\sigma^2\varphi^{\abs k}/(1-\varphi^2)$.
+\end{example}
+
+\needspace{0.9\textheight}
+\begin{example}[Domains of generating functions]\label{ex:acgfdom}
+(a) AR(1), $\abs\varphi<1$: $X_t=\sum_{j\ge0}\varphi^j\varepsilon_{t-j}$ (Unit 4, Proposition \emph{Stationary solutions of the AR(1) equation}), so
+$\gamma(k)=\sigma^2\sum_j\varphi^j\varphi^{j+\abs k}=\sigma^2\varphi^{\abs k}/(1-\varphi^2)$ (Unit 4, Lemma \emph{Convergence and autocovariances}), and $L=\abs\varphi$ (Beran,
+Example 6.4). On $\abs z=1/\abs\varphi$ the terms $\abs{\gamma(k)}\abs z^k=\sigma^2/(1-\varphi^2)$ $(k\ge0)$ do not tend to $0$; so $D_G$ contains no $z$ with $\abs z=1/\abs\varphi$, nor, by Lemma~\ref{lem:acgfdom}(a), with $\abs z=\abs\varphi$, and Lemma~\ref{lem:acgfdom}(b) gives $D_G=D_R$ with
+$R=1/\abs\varphi$.
+
+(b) Let $0<\theta\le1$, $a_j=\theta^j(1+j)^{-2}$ $(j\ge0)$ and $X_t=\sum_{j\ge0}a_j\varepsilon_{t-j}$. For $k\ge0$, $\gamma(k)=\sigma^2\sum_ja_ja_{j+k}$ (Unit 4,
+Lemma \emph{Convergence and autocovariances}); the terms are positive, the term $j=0$ is $\theta^k(1+k)^{-2}$, and
+$a_{j+k}\le\theta^k(1+k)^{-2}$. With $\sum_{j\ge0}(1+j)^{-2}\le1+\sum_{n\ge2}\bigl(\frac1{n-1}-\frac1n\bigr)=2$,
+\[
+\sigma^2\theta^k(1+k)^{-2}\le\gamma(k)\le\sigma^2\theta^k(1+k)^{-2}\sum_{j\ge0}a_j\le2\sigma^2\theta^k(1+k)^{-2}.
+\]
+As $(1+k)^{-2/k}\to1$, $\sigma^{2/k}\to1$ and $2^{1/k}\to1$, $L=\theta$; and $\sum_{k\ge0}\gamma(k)\theta^{-k}\le2\sigma^2\sum_k(1+k)^{-2}<\infty$. For $\theta<1$, $D_G$ is
+therefore the closed annulus $\{\theta\le\abs z\le\theta^{-1}\}$ (Lemma~\ref{lem:acgfdom}(a), (b)): Beran's Lemma 6.3 and Corollary 6.2, which
+give convergence exactly on the open annulus, fail on its boundary. For $\theta=1$, $\sum_k\abs{\gamma(k)}<\infty$ but $D_G=\{\abs z=1\}$
+(Lemma~\ref{lem:acgfdom}(c)): no annulus exists, contrary to Beran's Corollaries 6.1 and 6.3.
+
+(c) Write $x_k\sim y_k$ if $x_k/y_k\to1$. Let $\gamma(k)\sim ck^{-\alpha}$ with $c\ne0$ and $\alpha>0$ (\emph{hyperbolic decay}). Then
+$\abs{\gamma(k)}^{1/k}\to1$, as $\abs c^{1/k}\to1$, $k^{-\alpha/k}\to1$ and $\abs{\gamma(k)}/(\abs ck^{-\alpha})\in[\frac12,2]$ for large $k$. So $L=1$ and
+$D_G\subseteq\{\abs z=1\}$ (Beran, Example 6.5). By comparison with $\sum_kk^{-\alpha}$ (Prerequisites, Corollary \emph{Power sums}(i)) and Lemma~\ref{lem:acgfdom}(a), $D_G$ is the unit circle if $\alpha>1$ and empty if $\alpha\le1$.
+\end{example}
+
+\needspace{0.42\textheight}
+\begin{proposition}[Difference equations for $\gamma$]\label{prop:recur}
+Let $(X_t)$ be a causal ARMA$(p,q)$ process, $X_t=\sum_{j\ge0}a_j\varepsilon_{t-j}$, and put $\psi_0=1$ and $\psi_j=0$ for $j>q$.
+(a) $\gamma(k)=\sigma^2\sum_{j\ge0}a_ja_{j+\abs k}$, and for $k\ge0$, $\gamma(k)-\sum_{l=1}^p\varphi_l\gamma(k-l)=\sigma^2\sum_{j=k}^q\psi_ja_{j-k}$, the right side being $0$ for $k>q$. In particular $\gamma(k)=\sum_{l=1}^p\varphi_l\gamma(k-l)$ for $k\ge q+1$.
+(b) Let $\varphi$ have no zero in $\{\abs z\le1\}$. If real $v(0),\ldots,v(p)$ satisfy $v(k)=\sum_{l=1}^p\varphi_lv(\abs{k-l})$ for $k=0,\ldots,p$, then
+$v=0$. Hence the $p+1$ equations of (a) for $k=0,\ldots,p$, with $\gamma(-l)=\gamma(l)$, determine $\gamma(0),\ldots,\gamma(p)$.
+\end{proposition}
+
+\begin{proof}
+(a) The first formula is Unit 4, Lemma \emph{Convergence and autocovariances}, with $a_j=0$ for $j<0$. Multiply
+$X_t-\sum_l\varphi_lX_{t-l}=\sum_{j=0}^q\psi_j\varepsilon_{t-j}$ by $X_{t-k}$ and take expectations. On the left this gives $\gamma(k)-\sum_l\varphi_l\gamma(k-l)$. On the right,
+$\expc\varepsilon_{t-j}X_{t-k}=\lim_M\sum_{m\le M}a_m\expc\varepsilon_{t-j}\varepsilon_{t-k-m}=\sigma^2a_{j-k}$ (Unit 3, Lemma \emph{Continuity of the inner product}),
+which is $0$ for $j<k$.
+
+(b) \emph{Extension.} Put $v(-k)=v(k)$ for $1\le k\le p$, and recursively $v(k)=\sum_{l=1}^p\varphi_lv(k-l)$ and $v(-k)=v(k)$ for $k>p$. By the
+hypothesis and the symmetry, $v(k)=\sum_{l=1}^p\varphi_lv(k-l)$ for all $k\ge0$.
+\emph{Decay.} For $k\ge0$ let $u_k=v(k)-\sum_{l=1}^{\min(k,p)}\varphi_lv(k-l)$, which is $\sum_{l=k+1}^p\varphi_lv(k-l)$ for $k<p$ and $0$ for $k\ge p$, and
+$P(z)=\sum_{k=0}^{p-1}u_kz^k$. Let $R>1$ be the smallest modulus of a zero of $\varphi$ ($R=\infty$ if $p=0$). By Lemma~\ref{lem:laurent}(b) and (Prerequisites, Theorem
+\emph{Operations on power series}(i)), $w(z)=P(z)/\varphi(z)=\sum_{k\ge0}w_kz^k$ absolutely for $\abs z<R$, and the coefficients of $\varphi(z)w(z)=P(z)$
+are $w_k-\sum_{l=1}^{\min(k,p)}\varphi_lw_{k-l}=u_k$ (part (iii) of the same theorem). Both $(v(k))_{k\ge0}$ and $(w_k)_{k\ge0}$ satisfy
+$x_k=u_k+\sum_{l=1}^{\min(k,p)}\varphi_lx_{k-l}$, which fixes $x_k$ given $x_0,\ldots,x_{k-1}$; by induction $v(k)=w_k$. Fix $s\in(1,R)$; with
+$C=\sum_k\abs{w_k}s^k<\infty$, $\abs{v(k)}\le Cs^{-\abs k}$ for all $k\in\Z$.
+\emph{Generating functions.} So $V(z)=\sum_{k\in\Z}v(k)z^k$ converges absolutely on $D_s=\{s^{-1}<\abs z<s\}$, and $V(1/z)=V(z)$. On $D_s$,
+$W(z)=\varphi(z)V(z)=\sum_k\omega_kz^k$ with $\omega_k=v(k)-\sum_{l=1}^p\varphi_lv(k-l)$ (Prerequisites, Lemma \emph{Absolutely summable families}(ii)),
+and $\omega_k=0$ for $k\ge0$. Then
+\[
+W(z)\varphi(1/z)=\varphi(z)\varphi(1/z)V(z)=\varphi(z)\varphi(1/z)V(1/z)=\varphi(z)W(1/z)\qquad(z\in D_s).
+\]
+The left side is an absolutely convergent series in the powers $z^m$, $m\le-1$ (a series in $z^{-1}$ times a polynomial in $z^{-1}$),
+the right side one in the powers $z^m$, $m\ge1$. By Lemma~\ref{lem:coef}(a) on $\abs z=1$, all their coefficients vanish, so
+$W(z)\varphi(1/z)=0$ on $D_s$. For $\abs z=1$, $\varphi(1/z)=\varphi(\bar z)=\overline{\varphi(z)}\ne0$; hence $W=0$ and $V=W/\varphi=0$ on $\abs z=1$, and
+Lemma~\ref{lem:coef}(a) gives $v=0$.
+\emph{Conclusion.} The equations for $k=0,\ldots,p$ are $p+1$ linear equations in $\gamma(0),\ldots,\gamma(p)$; the homogeneous system has only
+the trivial solution, so the coefficient matrix is nonsingular and the solution is unique.
+\end{proof}
+
+\needspace{0.47\textheight}
+\begin{theorem}[Exponential decay]\label{thm:decay}
+Let $\varphi$ have no zero in $\{\abs z\le1\}$, $(X_t)$ the ARMA process of Theorem~\ref{thm:exist}, causal by Theorem~\ref{thm:causal},
+and $R>1$ the smallest modulus of a zero of $\varphi$ ($R=\infty$ if $p=0$). For each $s\in(1,R)$ there is $C$ with
+\[
+\abs{a_j}\le Cs^{-j}\quad(j\ge0),\qquad\abs{\gamma(k)}\le Cs^{-\abs k}\quad(k\in\Z).
+\]
+Hence $\sum_k\abs{\gamma(k)}<\infty$, and $\sum_k\gamma(k)=2\pi f(0)=\sigma^2\psi(1)^2/\varphi(1)^2$: an ARMA process has short memory if
+$\psi(1)\ne0$ and is antipersistent if $\psi(1)=0$ (Unit 5, Definition \emph{Memory}).
+\end{theorem}
+
+\begin{proof}
+By Theorem~\ref{thm:causal} the series $\sum_ja_jz^j$ converges absolutely at $z=s$, so $C_1=\sum_j\abs{a_j}s^j<\infty$ and $\abs{a_j}\le C_1s^{-j}$. By
+Proposition~\ref{prop:recur}(a), for $k\ge0$,
+$\abs{\gamma(k)}\le\sigma^2\sum_j\abs{a_j}\abs{a_{j+k}}\le\sigma^2C_1^2\sum_js^{-2j-k}=\sigma^2C_1^2s^{-k}/(1-s^{-2})$, and $\gamma(-k)=\gamma(k)$; take $C=\max(C_1,\sigma^2C_1^2/(1-s^{-2}))$.
+By Proposition~\ref{prop:acgf}, $1\in D_G$ and $\sum_k\gamma(k)=G(1)=\sigma^2\psi(1)^2/\varphi(1)^2$, and $G(1)=2\pi f(0)$ by Lemma~\ref{lem:acgfdom}(d). This
+sum is positive if and only if $\psi(1)\ne0$.
+\end{proof}
+
+\begin{remark}[Computing $\gamma$]\label{rem:computegamma}
+(1) Compute $a_0,a_1,\ldots$ by the recursion of Theorem~\ref{thm:causal}. (2) Get $\gamma(0),\ldots,\gamma(p)$ either from
+$\gamma(k)=\sigma^2\sum_ja_ja_{j+k}$, truncated (the error is geometrically small by Theorem~\ref{thm:decay}), or by solving the $p+1$ linear
+equations of Proposition~\ref{prop:recur}(a), uniquely solvable by Proposition~\ref{prop:recur}(b). (3) Continue with the recursion of
+Proposition~\ref{prop:recur}(a) (Beran, Remark 6.4 and Lemma 6.9). For an AR$(p)$ the equations for $k=0,\ldots,p$,
+\[
+\gamma(0)=\sum_{l=1}^p\varphi_l\gamma(l)+\sigma^2,\qquad\gamma(k)=\sum_{l=1}^p\varphi_l\gamma(k-l)\quad(k\ge1),
+\]
+are the \emph{Yule--Walker equations} (Beran, Lemma 6.8). For the AR(1) they read $\gamma(0)=\varphi\gamma(1)+\sigma^2$, $\gamma(1)=\varphi\gamma(0)$, so
+$\gamma(0)=\sigma^2/(1-\varphi^2)$ and $\gamma(k)=\varphi^{\abs k}\gamma(0)$ (Beran, Example 6.6).
+\end{remark}
+
+\needspace{0.95\textheight}
+\begin{example}[AR(2)]\label{ex:ar2acf}
+Let $(X_t)$ be a causal AR(2), $\rho(k)=\gamma(k)/\gamma(0)$. Proposition~\ref{prop:recur}(a) with $k=1$ gives $\rho(1)=\varphi_1+\varphi_2\rho(1)$, and $k=0$,
+with $\gamma(2)=\varphi_1\gamma(1)+\varphi_2\gamma(0)$ and $\gamma(1)=\rho(1)\gamma(0)$, gives $\gamma(0)\bigl(1-\varphi_2^2-\varphi_1(1+\varphi_2)\rho(1)\bigr)=\sigma^2$:
+\[
+\rho(1)=\frac{\varphi_1}{1-\varphi_2},\qquad\rho(k)=\varphi_1\rho(k-1)+\varphi_2\rho(k-2)\quad(k\ge2),
+\]
+\[
+\gamma(0)=\frac{\sigma^2}{1-\varphi_2^2-\varphi_1^2\frac{1+\varphi_2}{1-\varphi_2}}=\frac{\sigma^2(1-\varphi_2)}{(1+\varphi_2)\bigl((1-\varphi_2)^2-\varphi_1^2\bigr)}.
+\]
+Let $\xi_1\ne\xi_2$ be as in Proposition~\ref{prop:ar2}. As $\xi_i^2=\varphi_1\xi_i+\varphi_2$, the sequence $c_1\xi_1^k+c_2\xi_2^k$ satisfies the recursion; with
+$c_1+c_2=1$ and $c_1\xi_1+c_2\xi_2=\rho(1)$ (a nonsingular system) it has the initial values of $\rho$, so by induction $\rho(k)=c_1\xi_1^k+c_2\xi_2^k$
+$(k\ge0)$. For non-real $\xi_{1,2}=\abs{\xi_1}e^{\pm i\nu}$, conjugating the system shows that $(\bar c_2,\bar c_1)$ solves it too, so $c_2=\bar c_1$, $\rho(k)=c_1\xi_1^k+\overline{c_1\xi_1^k}=2\Ree(c_1\xi_1^k)$, and, by $\abs{\xi_1}^2=\xi_1\xi_2=-\varphi_2$ and $2\abs{\xi_1}\cos\nu=\xi_1+\xi_2=\varphi_1$,
+\[
+\rho(k)=2\abs{c_1}\abs{\xi_1}^k\cos(k\nu+\arg c_1),\qquad\abs{\xi_1}=\sqrt{-\varphi_2},\quad\cos\nu=\frac{\varphi_1}{2\sqrt{-\varphi_2}}:
+\]
+a damped oscillation with \emph{pseudo-period} $2\pi/\nu$.
+\end{example}
+
+%==============================================================================
+\section{State-space form}\label{sec:9.4}
+%==============================================================================
+
+\begin{reading}
+Beran (2017) §6.5.5 (Problems 6.5--6.7). Background: Brockwell and Davis (1991), §3.6 and §12.1.
+\end{reading}
+
+\noindent Beran reaches the decay of the $a_j$ (Theorem~\ref{thm:decay}) through a state-space form.
+
+\begin{definition}[Companion matrix]\label{def:companion}
+For $p\ge1$ let $\bY_t=(X_t,X_{t-1},\ldots,X_{t-p+1})'$, $\mathbf{e}_1=(1,0,\ldots,0)'$ and
+\[
+\bPhi=\begin{pmatrix}\varphi_1&\varphi_2&\cdots&\varphi_{p-1}&\varphi_p\\1&0&\cdots&0&0\\0&1&\cdots&0&0\\\vdots&&\ddots&&\vdots\\0&0&\cdots&1&0\end{pmatrix}.
+\]
+An AR$(p)$ process satisfies the \emph{state-space equation} $\bY_t=\bPhi\bY_{t-1}+\varepsilon_t\mathbf{e}_1$: the first row is the AR
+equation, the other rows shift (Unit 5, Remark \emph{Markov in a larger state}).
+\end{definition}
+
+\noindent The noise vectors have $\cov(\varepsilon_s\mathbf{e}_1,\varepsilon_t\mathbf{e}_1)=\sigma^2\indc\{s=t\}\mathbf{e}_1\mathbf{e}_1'$, a matrix of rank $1$, singular for
+$p\ge2$ (Beran, Remark 6.7). Beran (Notation 15) lists the coordinates of $\bY_t$ in the reverse order.
+
+For a complex $p\times p$ matrix $\bM$, the \emph{eigenvalues} $\xi_1,\ldots,\xi_p$, repeated according to their multiplicity, are given by
+$\det(\xi\bI-\bM)=\prod_{k=1}^p(\xi-\xi_k)$ (Prerequisites, Definition \emph{Eigenvalues of a square matrix}).
+
+\begin{remark}[Markov property]\label{rem:markov}
+Let $(\varepsilon_t)$ be iid and $(X_t)$ a causal AR$(p)$ process, so $X_s=\sum_{j\ge0}a_j\varepsilon_{s-j}$ a.s.\ (Theorem~\ref{thm:causal}). Take for $X_s$ the
+a.s.\ limit of the partial sums, and $0$ where the limit does not exist, as in Unit 5, Example \emph{AR(1) and random walk}. Then $X_s$ is
+$\sigma(\varepsilon_r:r\le s)$-measurable (Prerequisites, Proposition \emph{Operations preserving measurability}(ii)), so
+$\calF_{t-1}=\sigma(\bY_s:s<t)\subseteq\sigma(\varepsilon_r:r<t)$, which is independent of $\sigma(\varepsilon_t)$ (Prerequisites, Lemma
+\emph{Independence of generated $\sigma$-fields}(ii)), and $(\bY_t)$ is Markov (Unit 5, Proposition \emph{Stochastic recursions are Markov},
+with $g(\by,e)=\bPhi\by+e\mathbf{e}_1$). The process $(X_t)$ itself need not be Markov: for $\varepsilon_t\sim N(0,\sigma^2)$, $\sigma^2>0$, $p=2$ and $\varphi_2\ne0$ it is not
+(Unit 5, Remark \emph{Markov in a larger state}), since $(X_t)$, with mean $0$ and each $X_s=\sum_{j\ge0}a_j\varepsilon_{s-j}$ (Theorem~\ref{thm:causal}) real
+and in $\cspan\{\varepsilon_r:r\in\Z\}$, is then a weakly stationary Gaussian process (Unit 4, Lemma \emph{The linear span of a Gaussian process
+is Gaussian}, applied to $(\varepsilon_t)$).
+\end{remark}
+
+\begin{example}[An AR(2) process that is Markov]\label{ex:markovar2}
+Let $b_t$ be iid with $\prb(b_t=0)=\prb(b_t=1)=\frac12$, $\varepsilon_t=b_t-\frac12$, and let $(X_t)$ be the causal solution of
+$X_t=\frac7{12}X_{t-1}-\frac1{12}X_{t-2}+\varepsilon_t$. Then $(X_t)$ is Markov, although $\varphi_2\ne0$. This refutes Beran's claim (Example 2.31)
+that no AR$(p)$ process with $p\ge2$ and $\varphi_j\ne0$ for some $j\ge2$ is Markov.
+
+\emph{Weights.} $\varphi(z)=(1-z/3)(1-z/4)$ and $\frac1{\varphi(z)}=\frac4{1-z/3}-\frac3{1-z/4}$ (as $4(1-z/4)-3(1-z/3)=1$), so by Theorem~\ref{thm:causal} and two geometric series
+$a_j=4\cdot3^{-j}-3\cdot4^{-j}>0$ (as $4^{j+1}>3^{j+1}$). The tails $T_j=\sum_{k>j}a_k=4\cdot\frac{3^{-j}}2-3\cdot\frac{4^{-j}}3=2\cdot3^{-j}-4^{-j}$ satisfy $a_j-T_j=2(3^{-j}-4^{-j})$: $T_0=a_0=1$, and $T_j<a_j$
+for $j\ge1$.
+
+\emph{Decoding.} $X_t=V_t-1$ with $V_t=\sum_{k\ge0}a_kb_{t-k}$, as $\sum_ka_k=2$. Let $N_t$ be the event that the $b_{t-k}$, $k\ge1$, are all $0$ or all
+$1$; $\prb(N_t)=0$, as the events that $b_{t-1},\ldots,b_{t-n}$ are all $0$ (all $1$) decrease in $n$ and have probability $2^{-n}$ by independence (Prerequisites, Proposition \emph{Properties of measures}(v)). Put $R_0=V_t$, $\beta_0=\indc\{R_0>1\}$, and for $j\ge1$,
+$R_j=R_{j-1}-a_{j-1}\beta_{j-1}$ and $\beta_j=\indc\{R_j\ge a_j\}$. Off $N_t$, $\beta_j=b_{t-j}$ for all $j$, by induction: if $R_j=\sum_{k\ge j}a_kb_{t-k}$, then
+$b_{t-j}=1$ gives $R_j\ge a_j$, and $b_{t-j}=0$ gives $R_j\le T_j$, which is $<a_j$ for $j\ge1$; for $j=0$ both inequalities are strict off $N_t$,
+as all $a_k>0$. Each $\beta_j$ is a Borel function of $V_t$, so $X_{t-1}=\sum_ja_j(\beta_{j+1}-\frac12)=h(X_t)$ off $N_t$, with $h$ Borel.
+
+\emph{Markov.} Hence $X_t=\frac7{12}X_{t-1}-\frac1{12}h(X_{t-1})+\varepsilon_t$ a.s. Take $X_s=V_s-1$ with the series $V_s$, which converges everywhere as $0\le a_kb_{s-k}\le a_k$; then
+$X_s$ is $\sigma(b_r:r\le s)$-measurable (Prerequisites, Proposition \emph{Operations preserving measurability}(ii)), so
+$\calF_{t-1}=\sigma(X_s:s<t)\subseteq\sigma(b_r:r<t)$, which is independent of $\sigma(b_t)\supseteq\sigma(\varepsilon_t)$ (Prerequisites, Lemma
+\emph{Independence of generated $\sigma$-fields}(ii)). Unit 5, Proposition \emph{Stochastic recursions are Markov}, applies with
+$g(x,e)=\frac7{12}x-\frac1{12}h(x)+e$.
+\end{example}
+
+\begin{lemma}[Eigenvalues of the companion matrix]\label{lem:compeig}
+For real $\varphi_1,\ldots,\varphi_p$, $\det(\xi\bI-\bPhi)=\xi^p-\varphi_1\xi^{p-1}-\cdots-\varphi_p$, which equals $\xi^p\varphi(1/\xi)$ for $\xi\ne0$. Hence
+$\det\bPhi=(-1)^{p-1}\varphi_p$, so $\bPhi$ is invertible if and only if $\varphi_p\ne0$ (Beran, Corollary 6.5). If $\varphi_p\ne0$,
+$\det(\xi\bI-\bPhi)=\prod_k(\xi-1/z_k)$: the eigenvalues of $\bPhi$, with multiplicities, are the reciprocals of the zeros of $\varphi$.
+\end{lemma}
+
+\needspace{0.2\textheight}
+\begin{proof}
+Expand $\det(\xi\bI-\bPhi)$ along the first row (cofactor expansion; Prerequisites, Remark \emph{Assumed facts}), whose entries are $\xi-\varphi_1,-\varphi_2,\ldots,-\varphi_p$. Row $i\ge2$ of $\xi\bI-\bPhi$ has $-1$ in
+column $i-1$, $\xi$ in column $i$, and zeros elsewhere. Deleting row $1$ and column $j$ therefore leaves zeros except an upper bidiagonal
+$(j-1)\times(j-1)$ block with diagonal $-1$ (rows $2,\ldots,j$) at the top left and a lower bidiagonal $(p-j)\times(p-j)$ block with diagonal $\xi$
+at the bottom right. For $j\ge2$ its first column has the single non-zero entry $-1$, at the top; expanding along it leaves $-1$ times the same
+form with top block of size $j-2$. After $j-1$ steps the triangular block, with determinant $\xi^{p-j}$, remains (Prerequisites, Remark
+\emph{Assumed facts}; for $j=p$ the factor is $1$), so the minor is $(-1)^{j-1}\xi^{p-j}$, and
+\[
+\det(\xi\bI-\bPhi)=(\xi-\varphi_1)\xi^{p-1}+\sum_{j=2}^p(-1)^{1+j}(-\varphi_j)(-1)^{j-1}\xi^{p-j}=\xi^p-\sum_{j=1}^p\varphi_j\xi^{p-j}.
+\]
+At $\xi=0$: $\det(-\bPhi)=\det(-\bI)\det\bPhi=(-1)^p\det\bPhi=-\varphi_p$ (Prerequisites, Remark \emph{Assumed facts}). If $\varphi_p\ne0$, Lemma~\ref{lem:factor} gives $\xi^p\varphi(1/\xi)=\prod_k\xi\bigl(1-\frac1{\xi z_k}\bigr)=\prod_k(\xi-1/z_k)$ for $\xi\ne0$; two polynomials
+that agree at infinitely many points are equal (Prerequisites, Corollary \emph{Liouville; fundamental theorem of algebra}(ii)).
+\end{proof}
+
+\needspace{0.45\textheight}
+\begin{corollary}[State-space solution]\label{cor:statespace}
+For a causal AR$(p)$ process, $\bY_t=\sum_{j\ge0}\bPhi^j\mathbf{e}_1\varepsilon_{t-j}$ in $L^2$, and $a_j=(\bPhi^j)_{11}$.
+\end{corollary}
+
+\begin{proof}
+Iterating the state-space equation, $\bY_t=\sum_{j=0}^{n-1}\bPhi^j\mathbf{e}_1\varepsilon_{t-j}+\bPhi^n\bY_{t-n}$. By Theorem~\ref{thm:causal} ($\psi=1$ has no zeros) the zeros satisfy
+$\abs{z_k}\ge R>1$, so by Lemma~\ref{lem:compeig}, as $\varphi_p\ne0$ (Definition~\ref{def:arma}), the eigenvalues $1/z_k$ have modulus $\le1/R<1$. Prerequisites, Lemma \emph{Powers of a matrix}, with $\rho\in(1/R,1)$ gives
+$\abs{(\bPhi^n)_{rs}}\le C\rho^n$, so the $r$th entry $\sum_s(\bPhi^n)_{rs}X_{t-n-s+1}$ of $\bPhi^n\bY_{t-n}$, with $\nrm{X_u}=\gamma(0)^{1/2}$ as $\expc X_u=0$ for the causal $X_u=\sum_ja_j\varepsilon_{u-j}$, has $L^2$ norm at most $pC\rho^n\gamma(0)^{1/2}\to0$ (Prerequisites, Lemma \emph{Cauchy--Schwarz and Minkowski for
+integrals}). The
+first coordinate gives $X_t=\sum_j(\bPhi^j)_{11}\varepsilon_{t-j}$ in $L^2$, with $\sum_j\abs{(\bPhi^j)_{11}}\le C\sum_j\rho^j<\infty$. Both $L^2$ sums are also a.s.\ sums (Unit 4, Proposition \emph{Filtering a stationary process}); subtracting $X_t=\sum_ja_j\varepsilon_{t-j}$ and applying
+Lemma~\ref{lem:coef}(c) gives $(\bPhi^j)_{11}=a_j$.
+\end{proof}
+
+\needspace{0.3\textheight}
+\begin{remark}[Beran's diagonalisation]
+Beran (Corollaries 6.6--6.8) diagonalises $\bPhi$ with orthonormal eigenvectors. That is not possible in general:
+$\bPhi$ is not symmetric, and for $\varphi(z)=(1-z/2)^2$, i.e.\ $\bPhi=\bigl(\begin{smallmatrix}1&-1/4\\1&0\end{smallmatrix}\bigr)$, the only eigenvalue $1/2$ has a
+one-dimensional eigenspace, as $\bPhi-\frac12\bI=\bigl(\begin{smallmatrix}1/2&-1/4\\1&-1/2\end{smallmatrix}\bigr)$ has rank $1$. Prerequisites, Lemma \emph{Powers of a matrix}, needs no eigenvectors. Beran's bound $C\abs\lambda_{\max}^j$ (Corollaries 6.9 and
+6.11--6.13, $\abs\lambda_{\max}$ the largest modulus of an eigenvalue) fails here too: $1/\varphi(z)=\sum_j(j+1)2^{-j}z^j$ for $\abs z<2$ (Cauchy product of $\sum_j2^{-j}z^j$ with itself; Prerequisites, Theorem \emph{Operations on power series}(i)), so $a_j=(j+1)2^{-j}$, while
+$\abs\lambda_{\max}=\frac12$. That lemma gives the bound for every $\rho>\abs\lambda_{\max}$, which is what Theorem~\ref{thm:decay} needs.
+\end{remark}
+
+%==============================================================================
+\section{Computation in R}\label{sec:9.5}
+%==============================================================================
+
+\begin{keepends}
+<<ar2, results="hold">>=
+phi <- c(1.5, -0.75)                    # AR(2), complex zeros
+z <- polyroot(c(1, -phi))               # zeros of phi(z)
+c(Mod(z), period = 2 * pi / abs(Arg(1 / z[1])))
+aa <- c(1, ARMAtoMA(ar = phi, lag.max = 300)) # a_j
+acv <- function(k) sum(aa[1:(301 - k)] * aa[(1 + k):301])
+rbind(weights = sapply(0:4, acv) / acv(0),
+      ARMAacf = ARMAacf(ar = phi, lag.max = 4))
+Phi <- rbind(phi, c(1, 0)); P <- diag(2)
+for (j in 1:10) P <- P %*% Phi
+c(companion = P[1, 1], weight = aa[11]) # a_10 = (Phi^10)_11
+@
+\end{keepends}
+
+\noindent The zeros have modulus $1.155>1$ (causal), and the pseudo-period is $12$. The autocorrelations from the
+weights $a_j$ agree with \texttt{ARMAacf}, and $a_{10}=(\bPhi^{10})_{11}$ (Corollary~\ref{cor:statespace}). Distinct real zeros give a combination
+$c_1\xi_1^k+c_2\xi_2^k$ of two geometric sequences, for $\varphi=(0.5,0.3)$ a monotone decay; complex zeros a damped cycle (Example~\ref{ex:ar2acf}):
+
+\begin{figure}[H]\centering
+<<fig-ar2, echo=FALSE, fig.width=6.4, fig.height=2.0, out.width="0.72\\linewidth">>=
+op <- par(mfrow = c(1, 2), mar = c(3, 3, 1.6, 0.6), mgp = c(1.8, 0.5, 0), cex = 0.75)
+plot(NA, xlim = c(-2, 2), ylim = c(-1, 1), xlab = expression(varphi[1]),
+     ylab = expression(varphi[2]), main = "causal AR(2)")
+polygon(c(-2, 2, 0), c(-1, -1, 1), col = "#DBEAFE", border = "#1E3A8A")
+x <- seq(-2, 2, length.out = 200); lines(x, -x^2 / 4, lty = 2)
+points(c(0.5, 1.5), c(0.3, -0.75), pch = 19, col = c("#B45309", "#15803D"))
+text(0, 0.42, "real zeros", cex = 0.8); text(0, -0.62, "complex zeros", cex = 0.8)
+r1 <- ARMAacf(ar = c(0.5, 0.3), lag.max = 24)
+r2 <- ARMAacf(ar = c(1.5, -0.75), lag.max = 24)
+plot(0:24 - 0.15, r1, type = "h", lwd = 2, col = "#B45309", ylim = c(-0.7, 1),
+     xlab = "lag k", ylab = expression(rho(k)), main = "autocorrelations")
+lines(0:24 + 0.15, r2, type = "h", lwd = 2, col = "#15803D")
+abline(h = 0, col = "grey60")
+par(op)
+@
+\caption{Left: the causal AR(2) region, split by $\varphi_1^2+4\varphi_2=0$ (dashed) into real and complex zeros.
+Right: $\rho(k)$ for $\varphi=(0.5,0.3)$ (orange) and $\varphi=(1.5,-0.75)$ (green, pseudo-period 12).}\label{fig:ar2}
+\end{figure}
+
+\needspace{0.32\textheight}
+\begin{keepends}
+<<flip>>=
+f <- function(l, ar, ma, s2) {  # ARMA spectral density
+  z <- exp(-1i * l); P <- function(c) sum(c * z^seq_along(c))
+  s2 / (2 * pi) * Mod(1 + P(ma))^2 / Mod(1 - P(ar))^2
+}
+l <- c(0.1, 1, 2)                       # X_t + 0.6 X_{t-2} = ...
+rbind(sapply(l, f, ar = c(0, -0.6), ma = 1.2, s2 = 1),
+      sapply(l, f, ar = c(0, -0.6), ma = 1 / 1.2, s2 = 1.44))
+@
+\end{keepends}
+
+\noindent The rows agree: flipping the zero $-1/1.2$ of $\psi$ (Proposition~\ref{prop:flip}) multiplies the noise variance by $1.2^2$
+and leaves the spectral density unchanged.
+
+% \periodmark{End of period 3 of 3.}
+
+%==============================================================================
+\section{Applications: GDP growth and distributed lags}\label{sec:9.app}
+%==============================================================================
+
+\begin{reading}
+Hanck et al.\ (2024), \emph{Introduction to Econometrics with R}, online edition, §14.3, §15.5.
+\end{reading}
+
+\subsection*{An AR(2) for GDP growth}
+
+\emph{Question and data.} What does an AR(2) fitted to quarterly US GDP growth imply for causality,
+persistence and autocorrelations (Hanck et al.\ 2024, §14.3)? \texttt{gdp} in \texttt{USMacroSWQ} (R package \texttt{AER}) is US
+real GDP, 1947:Q1--2004:Q4, in billions of chained 2000 dollars, seasonally adjusted, at an annual rate;
+$X_t=400(\log\texttt{gdp}_t-\log\texttt{gdp}_{t-1})$ is its growth in percent per year, for $t$ from 1962:Q1 to 2004:Q4 ($n=172$).
+
+\emph{Model and method.} An AR(2) with mean $\mu$ is $X_t=\alpha+\varphi_1X_{t-1}+\varphi_2X_{t-2}+\varepsilon_t$, $\alpha=\varphi(1)\mu$ (Definition~\ref{def:arma}
+and Remark \emph{Noise and mean}(b)). Least squares of $X_t$ on $1,X_{t-1},X_{t-2}$ gives $\hat\alpha$ and $\hat\varphi$, as a computation (no claim on
+their accuracy is made). The AR(2) with coefficients $\hat\varphi$ is analysed with Proposition~\ref{prop:ar2}, Theorem~\ref{thm:causal}
+(weights $a_j$, \texttt{ARMAtoMA}; $\sum_ja_j=1/\varphi(1)$, the series at $z=1<R$) and Example~\ref{ex:ar2acf} (autocorrelations $\rho(k)$,
+\texttt{ARMAacf}); the $\rho(k)$ are compared with the sample autocorrelations $\hat\rho(k)=\hat\gamma(k)/\hat\gamma(0)$, $\hat\gamma$ as in
+Unit 2, Example \emph{Moments and autocovariances}, computed by \texttt{acf}.
+
+\begin{keepends}
+<<gdp-ar2>>=
+data("USMacroSWQ", package = "AER")                  # quarterly, 1947:1-2004:4
+g <- 400 * diff(log(USMacroSWQ[, "gdp"]))             # growth in percent per year
+x <- as.numeric(window(g, c(1961, 3), c(2004, 4)))
+Z <- embed(x, 3); ar2 <- lm(Z[, 1] ~ Z[, 2:3])        # row: X_t, X_{t-1}, X_{t-2}
+phi <- unname(coef(ar2)[2:3])
+aa <- c(1, ARMAtoMA(ar = phi, lag.max = 60))          # a_0, ..., a_60
+round(c(phi = phi, disc = phi[1]^2 + 4 * phi[2], zero = Re(polyroot(c(1, -phi))),
+        sum.a = sum(aa)), 3)
+round(rbind(a = aa[1:9], rho = ARMAacf(ar = phi, lag.max = 8),
+            acf = acf(Z[, 1], lag.max = 8, plot = FALSE)$acf[, 1, 1]), 3)
+@
+\end{keepends}
+
+\begin{figure}[H]\centering
+<<fig-gdpar2, echo=FALSE, fig.width=6.4, fig.height=1.65, out.width="0.58\\linewidth">>=
+op <- par(mfrow = c(1, 2), mar = c(3, 3, 1.6, 0.6), mgp = c(1.8, 0.5, 0), cex = 0.75)
+plot(NA, xlim = c(-2, 2), ylim = c(-1, 1), xlab = expression(varphi[1]),
+     ylab = expression(varphi[2]), main = "causal AR(2)")
+polygon(c(-2, 2, 0), c(-1, -1, 1), col = "#DBEAFE", border = "#1E3A8A")
+u <- seq(-2, 2, length.out = 200); lines(u, -u^2 / 4, lty = 2)
+points(phi[1], phi[2], pch = 19, col = "#B91C1C")
+text(phi[1], phi[2], "GDP growth", pos = 4, cex = 0.8)
+plot(0:12 - 0.15, ARMAacf(ar = phi, lag.max = 12), type = "h", lwd = 2, col = "#1E3A8A",
+     ylim = c(-0.3, 1), xlab = "lag k", ylab = "autocorrelation", main = "model and sample")
+points(0:12 + 0.15, acf(Z[, 1], lag.max = 12, plot = FALSE)$acf, pch = 16, cex = 0.6,
+       col = "#B45309")
+abline(h = 0, col = "grey60")
+par(op)
+@
+\caption{The AR(2) fitted to GDP growth, 1962:Q1--2004:Q4. Left: its coefficients in the causal region of
+Figure~\ref{fig:ar2}. Right: $\rho(k)$ of the fitted model (bars) and the sample autocorrelations $\hat\rho(k)$ (dots).}\label{fig:gdpar2}
+\end{figure}
+
+\emph{Interpretation.} $\hat\varphi=(0.229,0.171)$ (Figure~\ref{fig:gdpar2}, left) lies well inside the triangle of Proposition~\ref{prop:ar2} ($\hat\varphi_1+\hat\varphi_2=0.40$,
+$\hat\varphi_2-\hat\varphi_1=-0.06$, $\hat\varphi_2>-1$): the fitted AR(2) is causal, with real zeros $1.84$ and $-3.17$, as $\hat\varphi_1^2+4\hat\varphi_2=0.738>0$.
+A shock $\varepsilon_t$ of one percentage point raises growth by $a_1=0.23$ points in the next quarter and by $a_2=0.22$ in
+the one after; the weights then decay geometrically (Theorem~\ref{thm:decay}), and the growth rates from $t$ on rise
+by $\sum_ja_j=1/\hat\varphi(1)=1.67$ points in total: the level of GDP ends up $1.67/4=0.42$ percent higher. The model's
+$\rho(1)=0.276$ and $\rho(2)=0.235$ are close to $\hat\rho(1)=0.272$ and $\hat\rho(2)=0.232$. But its $\rho(k)$ are positive for all $k$
+(the recursion of Example~\ref{ex:ar2acf}, $\hat\varphi_1,\hat\varphi_2>0$), whereas $\hat\rho(5),\ldots,\hat\rho(8)$ are negative, down to $-0.14$.
+
+\emph{Caveats.} (i) The precision of $\hat\varphi$ is not assessed, nor whether the negative $\hat\rho(k)$ exceed sampling
+noise. (ii) Causality and the zeros are properties of the fitted model, not of the process behind the data.
+(iii) One AR(2) with constant coefficients is assumed for all of 1962--2004.
+
+\subsection*{Distributed-lag multipliers from an ADL model}
+
+\emph{Question.} The DL(18) of Unit 8, Section \emph{Applications: freezes and orange-juice prices}, uses $19$
+coefficients for the response of real orange-juice price changes $Y_t$ to freezing degree days $X_t$. What
+multipliers does an \emph{autoregressive distributed lag} (ADL) model with few lags imply (Hanck et al.\ 2024, §15.5)?
+With real polynomials $\varphi(z)=1-\sum_{j=1}^p\varphi_jz^j$ and $\beta(z)=\sum_{j=0}^q\beta_jz^j$, the ADL$(p,q)$ model is
+\[
+Y_t=\alpha+\sum_{j=1}^p\varphi_jY_{t-j}+\sum_{j=0}^q\beta_jX_{t-j}+u_t,\quad\text{that is,}\quad\varphi(\Bop)Y_t=\alpha+\beta(\Bop)X_t+u_t .
+\]
+
+\needspace{0.3\textheight}
+\begin{proposition}[Distributed-lag form of an ADL model]\label{prop:adl}
+Let $\varphi$ have no zero in $\{\abs z\le1\}$, $1/\varphi(z)=\sum_{j\ge0}c_jz^j$ for $\abs z<R$ as in Lemma~\ref{lem:laurent}(b), and let $(X_t)$,
+$(Y_t)$, $(u_t)$ be weakly stationary and satisfy the ADL equation a.s.\ for all $t$. Then $\beta(z)/\varphi(z)=\sum_{j\ge0}\delta_jz^j$
+absolutely for $\abs z<R$, where $\delta_j=\beta_j+\sum_{l=1}^{\min(j,p)}\varphi_l\delta_{j-l}$ ($\beta_j=0$ for $j>q$), $\sum_j\delta_j=\beta(1)/\varphi(1)$, and for all $t$
+\[
+Y_t=\frac\alpha{\varphi(1)}+\sum_{j\ge0}\delta_jX_{t-j}+\sum_{j\ge0}c_ju_{t-j}\quad\text{a.s.,}
+\]
+both series converging absolutely a.s.\ and in $L^2$.
+\end{proposition}
+
+\needspace{0.25\textheight}
+\begin{proof}
+The $c_j$ form a causal filter with $c(z)\varphi(z)=1$ for $\abs z=1$ (Lemma~\ref{lem:laurent}(b)), so $Y_t=c(\Bop)W_t$ a.s.\ for
+$W=\varphi(\Bop)Y$ (Unit 4, Lemma \emph{Inverse filters}). $W$, $V=\beta(\Bop)X$ and $u$ are weakly stationary (Unit 4, Proposition
+\emph{Filtering a stationary process}), so $c(\Bop)$ applied to each converges absolutely a.s.\ and in $L^2$, and $W_s=\alpha+V_s+u_s$ a.s.\ for
+all $s$ gives $c(\Bop)W_t=\alpha\sum_jc_j+c(\Bop)V_t+c(\Bop)u_t$ a.s., where $\sum_jc_j=1/\varphi(1)$ ($z=1<R$). By Unit 4, Proposition
+\emph{Composition of filters}, $\delta_j=\sum_{l=0}^q\beta_lc_{j-l}$ defines a filter, so $\delta(\Bop)X_t$ also converges absolutely a.s.\ and in
+$L^2$, and $c(\Bop)V_t=\delta(\Bop)X_t$ a.s.; the $\delta_j$ are the coefficients of the Cauchy product
+of $\beta(z)$ and $\sum_jc_jz^j$; so $\sum_j\delta_jz^j=\beta(z)/\varphi(z)$ absolutely for $\abs z<R$ (Prerequisites, Theorem \emph{Operations on
+power series}(i)). Comparing coefficients in $\varphi(z)\sum_j\delta_jz^j=\beta(z)$ (parts (i) and (iii) there) gives the recursion,
+and $z=1$ gives $\sum_j\delta_j=\beta(1)/\varphi(1)$.
+\end{proof}
+
+So the ADL model is a distributed lag of infinite order, with noise $\sum_jc_ju_{t-j}$ and the multipliers $\delta_h$, $\sum_{j\le h}\delta_j$,
+$\beta(1)/\varphi(1)$ of Unit 8. If $\beta_0\ne0$, the $\delta_j/\beta_0$ follow the recursion of Theorem~\ref{thm:causal} with $\psi_j=\beta_j/\beta_0$,
+computed by \texttt{ARMAtoMA}. Below, both models are fitted by least squares, as computations, for July 1951
+to December 2000.
+
+\begin{keepends}
+<<oj-adl>>=
+data("FrozenJuice", package = "AER"); fdd <- as.numeric(FrozenJuice[, "fdd"])
+dp <- c(NA, 100 * diff(log(FrozenJuice[, "price"] / FrozenJuice[, "ppi"])))
+tt <- 19:length(fdd)                     # t = 1951:7, ..., 2000:12
+L <- function(v, j) v[tt - j]            # v_{t-j} for these t
+dl <- lm(L(dp, 0) ~ sapply(0:18, L, v = fdd))                          # DL(18)
+adl <- lm(L(dp, 0) ~ L(dp, 1) + L(dp, 2) + L(fdd, 0) + L(fdd, 1) + L(fdd, 2))
+cf <- setNames(coef(adl)[-1], c("phi1", "phi2", "beta0", "beta1", "beta2"))
+phi <- cf[1:2]; beta <- cf[3:5]
+d <- beta[1] * c(1, ARMAtoMA(ar = phi, ma = beta[2:3] / beta[1], lag.max = 18))
+d.rec <- stats::filter(c(beta, rep(0, 16)), phi, method = "recursive")  # recursion
+round(c(cf, zero = Re(polyroot(c(1, -phi))), check = max(abs(d - d.rec))), 3)
+h <- c(0, 1, 2, 3, 6, 7, 12, 18)
+m <- rbind(DL18 = cumsum(coef(dl)[-1]), ADL22 = cumsum(d), delta = d)[, h + 1]
+colnames(m) <- paste0("h=", h); round(m, 3)
+round(c(LR = sum(beta) / (1 - sum(phi)), s2.DL = sigma(dl)^2,
+        s2.ADL = sigma(adl)^2), 3)
+@
+\end{keepends}
+
+\emph{Interpretation.} $\hat\varphi=(0.107,0.049)$ has the zeros $3.55$ and $-5.71$, outside the unit circle, so the
+power-series part of Proposition~\ref{prop:adl} (the recursion and $\sum_j\delta_j=\beta(1)/\varphi(1)$), whose proof uses only the
+zeros of $\varphi$, holds for the fitted coefficients; \texttt{ARMAtoMA} agrees with the recursion (\texttt{check}). The impact
+multiplier $\hat\delta_0=\hat\beta_0=0.47$ percent per freezing degree day is close to the DL's $0.51$, and $\hat\delta_1=0.14$, $\hat\delta_2=0.06$:
+the cumulative multipliers reach the long-run multiplier $\hat\beta(1)/\hat\varphi(1)=0.69$ within half a year, while those of
+the DL(18) reach $0.91$ after seven months and fall to $0.37$. The ADL(2,2) cannot show such a reversal: as $\hat\beta_0,\hat\beta_1,\hat\beta_2,\hat\varphi_1,\hat\varphi_2>0$,
+its recursion gives $\hat\delta_h>0$ for all $h$ by induction. With $6$ coefficients instead of $20$, it has about the
+same residual variance ($22.00$ against $22.20$).
+
+\emph{Caveats.} (i) As in Unit 8, the multipliers describe a response to the input only if the noise is
+uncorrelated with the whole input; their precision is not assessed. (ii) The orders $p=q=2$ are ad hoc.
+(iii) The distributed-lag form of Proposition~\ref{prop:adl} assumes weakly stationary processes, but \texttt{fdd} is
+seasonal (Unit 8, Section \emph{Applications: freezes and orange-juice prices}, caveat (iii)). The $\delta_h$ remain the
+responses of the ADL equation to a unit input at one date: if two input paths differ by $1$ at time $s$ only,
+with the same $u$ and the same outputs before $s$, the difference $D_t$ of the outputs is $0$ for $t<s$ and
+satisfies $D_t=\beta_{t-s}+\sum_{l=1}^p\varphi_lD_{t-l}$ ($\beta_k=0$ for $k<0$ or $k>q$), so $D_{s+h}=\delta_h$ by the recursion for $\delta_h$ and induction on $h$.
+
+%==============================================================================
+\section{Exercises}\label{sec:9.6}
+%==============================================================================
+
+\begin{exercise}\label{ex:9-arma11}
+For the causal ARMA(1,1) of Example~\ref{ex:arma11}, show $\gamma(k)=\varphi^{k-1}\gamma(1)$ $(k\ge1)$ and
+\[
+\gamma(0)=\sigma^2\frac{1+2\varphi\psi+\psi^2}{1-\varphi^2},\qquad\gamma(1)=\sigma^2\frac{(1+\varphi\psi)(\varphi+\psi)}{1-\varphi^2}.
+\]
+\end{exercise}
+
+\needspace{0.35\textheight}
+\begin{solution}
+By Proposition~\ref{prop:recur}(a) with $p=q=1$, $\gamma(k)=\varphi\gamma(k-1)$ for $k\ge2$, so $\gamma(k)=\varphi^{k-1}\gamma(1)$ for $k\ge1$ by induction. With $a_0=1$,
+$a_j=(\varphi+\psi)\varphi^{j-1}$ $(j\ge1)$ and $\gamma(k)=\sigma^2\sum_ja_ja_{j+k}$:
+$\gamma(0)=\sigma^2\bigl(1+(\varphi+\psi)^2\sum_{j\ge0}\varphi^{2j}\bigr)=\sigma^2\frac{1-\varphi^2+\varphi^2+2\varphi\psi+\psi^2}{1-\varphi^2}$, and
+$\gamma(1)=\sigma^2\bigl(a_1+\sum_{j\ge1}a_ja_{j+1}\bigr)=\sigma^2(\varphi+\psi)\bigl(1+\frac{\varphi(\varphi+\psi)}{1-\varphi^2}\bigr)=\sigma^2(\varphi+\psi)\frac{1+\varphi\psi}{1-\varphi^2}$.
+\end{solution}
+
+\begin{exercise}\label{ex:9-cancel}
+Let $\varphi=\theta\tilde\varphi$, $\psi=\theta\tilde\psi$ with real polynomials $\theta,\tilde\varphi,\tilde\psi$ of value $1$ at $0$, and $\varphi\ne0$ on $\abs z=1$. Show that
+the ARMA equations $(\varphi,\psi)$ and $(\tilde\varphi,\tilde\psi)$ have the same stationary solution. Which ARMA orders does
+$X_t-1.1X_{t-1}+0.3X_{t-2}=\varepsilon_t-0.5\varepsilon_{t-1}$ really have?
+\end{exercise}
+
+\begin{solution}
+The zeros of $\tilde\varphi$ and of $\theta$ are zeros of $\varphi$, so $\tilde\varphi\ne0$ and $\theta\ne0$ on $\abs z=1$, and Theorem~\ref{thm:exist} gives each equation
+exactly one stationary solution, $\sum_ja_j\varepsilon_{t-j}$ and $\sum_j\tilde a_j\varepsilon_{t-j}$, with $\sum_ja_jz^j=\psi(z)/\varphi(z)$ and
+$\sum_j\tilde a_jz^j=\tilde\psi(z)/\tilde\varphi(z)$ on $\abs z=1$. These functions are equal there, so $a_j=\tilde a_j$ by Lemma~\ref{lem:coef}(a). Here
+$1-1.1z+0.3z^2=(1-0.5z)(1-0.6z)$ and $\psi(z)=1-0.5z$, so the process is the causal AR(1) $X_t=0.6X_{t-1}+\varepsilon_t$.
+\end{solution}
+
+\begin{exercise}\label{ex:9-classify}
+Decide existence of a stationary solution, causality and invertibility; where possible give the causal
+invertible representation and its noise variance. (a) $X_t+0.6X_{t-2}=\varepsilon_t+1.2\varepsilon_{t-1}$.
+(b) $X_t=2X_{t-1}+\varepsilon_t$. (c) $X_t-X_{t-1}+0.25X_{t-2}=\varepsilon_t+0.25\varepsilon_{t-1}$. (d) $X_t=X_{t-2}+\varepsilon_t-0.5\varepsilon_{t-1}$.
+\end{exercise}
+
+\begin{solution}
+In each case $\varphi$ and $\psi$ have no common zero. (a) $\varphi(z)=1+0.6z^2$ has the zeros $\pm i/\sqrt{0.6}$, of modulus $1.29>1$: a stationary
+solution exists and is causal (Theorems~\ref{thm:exist} and~\ref{thm:causal}). $\psi(z)=1+1.2z$ has the zero $-1/1.2$ inside the disc: not
+invertible (Theorem~\ref{thm:invert}). Flipping (Proposition~\ref{prop:flip}): $X_t+0.6X_{t-2}=\eta_t+\frac56\eta_{t-1}$, $\tilde\sigma^2=1.44\sigma^2$, as checked
+numerically in Section~\ref{sec:9.5}. (b) The zero $1/2$ lies inside the disc but not on the circle: stationary, not causal, and
+invertible ($\psi=1$, $\varepsilon_t=X_t-2X_{t-1}$); flipping gives $X_t-0.5X_{t-1}=\eta_t$ with $\tilde\sigma^2=\sigma^2/4$. (c) $\varphi(z)=(1-z/2)^2$ has the
+double zero $2$, and $\psi$ the zero $-4$: causal and invertible. (d) $\varphi(z)=1-z^2$ has the zeros $\pm1$, and $\psi(\pm1)\ne0$: no stationary
+solution (Proposition~\ref{prop:unitroot}).
+\end{solution}
+
+\begin{exercise}\label{ex:9-ident}
+Let $(\sigma_i^2,\varphi_i,\psi_i)$, $i=1,2$, be such that $\varphi_i,\psi_i$ have no common zero and no zero in $\{\abs z\le1\}$. Show that if the
+two ARMA processes have the same spectral density, then $\varphi_1=\varphi_2$, $\psi_1=\psi_2$ and $\sigma_1^2=\sigma_2^2$.
+\end{exercise}
+
+\begin{solution}
+For real coefficients and $\abs z=1$, $\bar z=1/z$ and $\abs{\psi(z)}^2=\psi(z)\psi(1/z)$. By Theorem~\ref{thm:exist}, equal densities give, on $\abs z=1$,
+\[
+\sigma_1^2\,\psi_1(z)\varphi_2(z)\,\psi_1(\tfrac1z)\varphi_2(\tfrac1z)=\sigma_2^2\,\psi_2(z)\varphi_1(z)\,\psi_2(\tfrac1z)\varphi_1(\tfrac1z).\qquad(*)
+\]
+Multiplied by $z^N$, $N=\max(\deg\psi_1\varphi_2,\deg\psi_2\varphi_1)$, both sides of $(*)$ become polynomials that agree on the circle, an infinite
+set; so they are equal (Prerequisites, Corollary \emph{Liouville; fundamental theorem of algebra}(ii)), and $(*)$ holds for all
+$z\ne0$. For $\abs z>1$ the factors in $1/z$ do not vanish, as all zeros of $\psi_i,\varphi_i$ have modulus $>1$. Hence the zeros in $\{\abs z>1\}$ of
+the two polynomials, with multiplicities, are those of $\psi_1\varphi_2$ and of $\psi_2\varphi_1$, respectively, and these two polynomials have all
+their zeros there and value $1$ at $0$. By the uniqueness of the list of zeros and Lemma~\ref{lem:factor}, $\psi_1\varphi_2=\psi_2\varphi_1$. A zero of
+$\varphi_1$ of multiplicity $m$ is not a zero of $\psi_1$, so it is a zero of $\varphi_2$ of multiplicity at least $m$; by symmetry $\varphi_1$ and $\varphi_2$ have
+the same list of zeros, and $\varphi_1=\varphi_2$ (Lemma~\ref{lem:factor}). Then $\psi_1=\psi_2$ at the infinitely many points where $\varphi_1\ne0$, so $\psi_1=\psi_2$.
+Finally $(*)$ at $z=1$, where $\psi_1(1)\varphi_1(1)\ne0$, gives $\sigma_1^2=\sigma_2^2$.
+\end{solution}
+
+\begin{exercise}\label{ex:9-noise}
+Let $Y_t=\varphi Y_{t-1}+\varepsilon_t$ be a causal AR(1) with $\varphi\ne0$, $(W_t)\sim\mathrm{WN}(0,\sigma_w^2)$, $\sigma_w^2>0$, uncorrelated with all $\varepsilon_s$, and
+$X_t=Y_t+W_t$. Show that $(1-\varphi\Bop)X_t=\eta_t+\vartheta\eta_{t-1}$ for a white noise $(\eta_t)$ and some $0<\abs\vartheta<\abs\varphi$: an AR(1)
+observed with noise is an ARMA(1,1).
+\end{exercise}
+
+\begin{solution}
+$U_t=(1-\varphi\Bop)X_t=\varepsilon_t+W_t-\varphi W_{t-1}$ has mean $0$, $\gamma_U(0)=\sigma^2+(1+\varphi^2)\sigma_w^2$, $\gamma_U(\pm1)=-\varphi\sigma_w^2$, and $\gamma_U(k)=0$ for
+$\abs k\ge2$. So $c=\gamma_U(1)/\gamma_U(0)$ has $0<\abs c<\abs\varphi/(1+\varphi^2)\le\frac12$, as $\sigma^2>0$ and $1+\varphi^2-2\abs\varphi=(1-\abs\varphi)^2\ge0$. The equation $\vartheta/(1+\vartheta^2)=c$, i.e.\ $c\vartheta^2-\vartheta+c=0$,
+has two real roots with product $1$; the roots $(1\pm\sqrt{1-4c^2})/(2c)$ are distinct as $4c^2<1$, and $\vartheta=(1-\sqrt{1-4c^2})/(2c)$, the one of smaller modulus since $0<1-\sqrt{1-4c^2}<1+\sqrt{1-4c^2}$, has $0<\abs\vartheta<1$ and the sign of $c$. With $\tau^2=\gamma_U(1)/\vartheta>0$,
+$\tau^2(1+\vartheta^2)=\gamma_U(1)/c=\gamma_U(0)$ and $\tau^2\vartheta=\gamma_U(1)$, so, as $\abs{1+\vartheta e^{-i\lambda}}^2=1+\vartheta^2+2\vartheta\cos\lambda$ and by Unit 6, Theorem \emph{Absolutely summable acvf},
+$f_U(\lambda)=\frac1{2\pi}(\gamma_U(0)+2\gamma_U(1)\cos\lambda)=\frac{\tau^2}{2\pi}\abs{1+\vartheta e^{-i\lambda}}^2$. The causal filter $h_j=(-\vartheta)^j$ $(j\ge0)$ has
+$h(z)=(1+\vartheta z)^{-1}$ on $\abs z=1$, so $\eta=h(\Bop)U$ has $f_\eta=\abs{h(e^{-i\lambda})}^2f_U=\tau^2/(2\pi)$ (Unit 6, Theorem \emph{Filtering multiplies the
+spectrum}): $\eta_t\sim\mathrm{WN}(0,\tau^2)$. By composition and Lemma~\ref{lem:coef}(a), $(1+\vartheta\Bop)\eta=U$. As $\abs\varphi<1$ and $t\mapsto t/(1+t^2)$, with $\frac t{1+t^2}-\frac s{1+s^2}=\frac{(t-s)(1-st)}{(1+s^2)(1+t^2)}$, is odd and increasing
+on $[-1,1]$, $\abs\vartheta/(1+\vartheta^2)=\abs c<\abs\varphi/(1+\varphi^2)$ gives $\abs\vartheta<\abs\varphi$; so the zeros $1/\varphi$ and $-1/\vartheta$ differ.
+\end{solution}
+
+\begin{exercise}\label{ex:9-ar2}
+For $X_t=X_{t-1}-0.5X_{t-2}+\varepsilon_t$, verify causality, and find $\gamma(0)$, $\rho(k)$ in closed form, and the pseudo-period.
+\end{exercise}
+
+\begin{solution}
+$\varphi_1+\varphi_2=0.5$, $\varphi_2-\varphi_1=-1.5$ and $\varphi_2=-0.5$: inside the triangle of Proposition~\ref{prop:ar2}, and $\varphi_1^2+4\varphi_2=-1<0$. By
+Example~\ref{ex:ar2acf}, $\gamma(0)=\sigma^2\frac{1.5}{0.5\cdot1.25}=2.4\sigma^2$ and $\rho(1)=\frac23$. The roots of $\xi^2-\xi+\frac12$ are $\frac{1\pm i}2=2^{-1/2}e^{\pm i\pi/4}$. From
+$c_1+\bar c_1=1$ and $2\Ree(c_1\xi_1)=\frac23$: with $c_1=\frac12+iy$, $2\Ree(c_1\xi_1)=\frac12-y$, so $c_1=\frac12-\frac i6$, hence $\rho(k)=2\Ree(c_1\xi_1^k)=2^{-k/2}\bigl(\cos\frac{k\pi}4+\frac13\sin\frac{k\pi}4\bigr)$:
+$1,\frac23,\frac16,-\frac16,-\frac14,\ldots$ The pseudo-period is $2\pi/(\pi/4)=8$.
+\end{solution}
+
+\needspace{0.3\textheight}
+\begin{exercise}\label{ex:9-tbill}
+\texttt{tbill} in \texttt{USMacroSWQ} is the 3-month Treasury bill rate in percent per year. Fit an AR(2) to it as in
+Section~\ref{sec:9.app}, for $t$ from 1962:Q1 to 2004:Q4. Is the fitted AR(2) causal? Find its zeros, $\sum_ja_j$ and the last
+$j$ with $a_j\ge\frac12$, and compare with GDP growth. Which result of this unit concerns the edge $\varphi_1+\varphi_2=1$ of
+the triangle, and what does it say?
+\end{exercise}
+
+\needspace{0.35\textheight}
+\begin{solution}
+<<tbill-ar2>>=
+tb <- as.numeric(window(USMacroSWQ[, "tbill"], c(1961, 3), c(2004, 4)))
+Zb <- embed(tb, 3); pb <- unname(coef(lm(Zb[, 1] ~ Zb[, 2:3]))[2:3])
+ab <- c(1, ARMAtoMA(ar = pb, lag.max = 400))          # a_0, ..., a_400
+round(c(phi = pb, disc = pb[1]^2 + 4 * pb[2], zero = Re(polyroot(c(1, -pb))),
+        sum.a = sum(ab), last = max(which(ab >= 0.5)) - 1), 3)
+@
+
+\noindent $\hat\varphi=(1.173,-0.226)$ satisfies the inequalities of Proposition~\ref{prop:ar2}, so the fitted AR(2) is causal,
+but $\hat\varphi_1+\hat\varphi_2=0.95$ is close to $1$. Of its real zeros $1.07$ and $4.13$, the first slows the decay of the weights:
+the last $j$ with $a_j\ge\frac12$ is $13$ ($0$ for GDP growth), and $\sum_ja_j=1/\hat\varphi(1)=19.1$ ($1.67$ for GDP growth). On the
+edge, $\varphi(1)=0$ and $\psi=1$ has no zero, so the AR(2) equation has no weakly stationary solution
+(Proposition~\ref{prop:unitroot}); whether the data rule out the edge needs a sampling theory.
+\end{solution}
+
+\needspace{0.15\textheight}
+\begin{exercise}\label{ex:9-adl12}
+Fit an ADL(2,12) (inputs $X_t,\ldots,X_{t-12}$) for the $t$ of Section~\ref{sec:9.app} and compare its multipliers with
+those of the ADL(2,2) and the DL(18). Why can it show a reversal?
+\end{exercise}
+
+\needspace{0.4\textheight}
+\begin{solution}
+<<oj-adl12>>=
+adl12 <- lm(L(dp, 0) ~ L(dp, 1) + L(dp, 2) + sapply(0:12, L, v = fdd))
+p12 <- coef(adl12)[2:3]; b12 <- coef(adl12)[-(1:3)]          # beta_0, ..., beta_12
+d12 <- b12[1] * c(1, ARMAtoMA(ar = p12, ma = b12[-1] / b12[1], lag.max = 18))
+round(rbind(m[1:2, ], ADL212 = cumsum(d12)[h + 1]), 3)
+round(c(LR = sum(b12) / (1 - sum(p12)), zero = Re(polyroot(c(1, -p12))),
+        neg.beta = sum(b12 < 0)), 3)
+@
+
+\noindent Its zeros lie outside the unit circle, and five of its $\hat\beta_j$ are negative, so $\hat\delta_h$ can be negative, unlike
+for the ADL(2,2). Its cumulative multipliers (percent per freezing degree day) rise to $0.87$ after seven months and fall to $0.51$ after twelve, as
+for the DL(18); its long-run multiplier, $0.48$, differs from $0.69$ (ADL(2,2)) and $0.37$ (DL(18)).
+\end{solution}
+
+\end{document}

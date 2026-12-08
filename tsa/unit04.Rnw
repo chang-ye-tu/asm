@@ -1,0 +1,1280 @@
+% Compile:  python build.py 04
+\documentclass[17pt]{extarticle}
+
+\input{tsa_preamble.tex}
+
+\fancyhead[L]{\small\color{hdrBG}\textbf{Unit\ 4\ \ Linear Processes and Invertibility}}
+
+\setcounter{theorem}{0}\setcounter{example}{0}
+\renewcommand\thedefinition{4.\arabic{theorem}}
+\renewcommand\thetheorem  {4.\arabic{theorem}}
+\renewcommand\thelemma    {4.\arabic{theorem}}
+\renewcommand\theproposition{4.\arabic{theorem}}
+\renewcommand\thecorollary{4.\arabic{theorem}}
+\renewcommand\theexample  {4.\arabic{example}}
+\renewcommand\theexercise {4.\arabic{exercise}}
+\renewcommand\thefigure   {4.\arabic{figure}}
+
+\title{\color{hdrBG}\bfseries\Huge Linear Processes and Invertibility}
+\author{}\date{}
+
+\makeatletter
+\newcommand{\keeplines}{\clubpenalty\@M \@clubpenalty\@M \widowpenalty\@M}
+\makeatother
+\AtBeginEnvironment{example}{\keeplines}
+\AtBeginEnvironment{solution}{\keeplines}
+\AtBeginEnvironment{theorem}{\keeplines}\AtBeginEnvironment{lemma}{\keeplines}
+\AtBeginEnvironment{proposition}{\keeplines}\AtBeginEnvironment{corollary}{\keeplines}
+\AtBeginEnvironment{definition}{\keeplines}\AtBeginEnvironment{remark}{\keeplines}
+\AtBeginEnvironment{proof}{\keeplines}\AtBeginEnvironment{exercise}{\keeplines}
+
+\begin{document}
+
+<<setup, include=FALSE>>=
+source("tsa_knitr_setup.R")
+knitr::opts_chunk$set(fig.path = "figs/unit04-")
+@
+
+\begin{titlepage}
+\thispagestyle{empty}
+\vspace*{\fill}
+\begin{center}
+{\color{hdrBG}\bfseries\fontsize{26}{32}\selectfont
+ Unit 4.\ Linear Processes and Invertibility}
+\end{center}
+\vspace*{\fill}
+\end{titlepage}
+
+\setcounter{page}{1}
+
+%==============================================================================
+\section{Linear processes}\label{sec:4.1}
+%==============================================================================
+
+\begin{reading}
+Beran (2017) §2.1.4 (Lemmas 2.13--2.17), §2.2.2, §2.2.3 (Lemma 2.23) and §2.2.4.
+\end{reading}
+
+\begin{lemma}[Powers of order at most one]\label{lem:subadd}
+Let $0<\beta\le1$. For complex $x,y$, $\abs{x+y}^\beta\le\abs x^\beta+\abs y^\beta$, and
+$\abs x\le\abs x^\beta$ if $\abs x\le1$.
+\end{lemma}
+
+\begin{proof}
+For $0<s\le1$, $s^\beta=s\cdot s^{\beta-1}\ge s$, as $\beta-1\le0$; this is the second claim. Let
+$r=\abs x+\abs y$; if $r=0$ both sides of the first claim vanish. If $r>0$, then $u=\abs x/r$ and
+$v=\abs y/r$ lie in $[0,1]$ with $u+v=1$, so $u^\beta+v^\beta\ge u+v=1$. As $\abs{x+y}\le r$ and
+$s\mapsto s^\beta$ is increasing,
+$\abs{x+y}^\beta\le r^\beta\le r^\beta(u^\beta+v^\beta)=\abs x^\beta+\abs y^\beta$.
+\end{proof}
+
+\needspace{0.6\textheight}
+\begin{lemma}[The spaces $\ell^\beta$]\label{lem:lbeta}
+Let $J$ be $\Z$ or $\{0,1,2,\ldots\}$. For $0<\beta<\infty$ let $\ell^\beta$ be the set of complex
+sequences $a=(a_j)_{j\in J}$ with $\nrm a_\beta=\bigl(\sum_{j\in J}\abs{a_j}^\beta\bigr)^{1/\beta}<\infty$.
+\begin{enumerate}[label=\textup{(\roman*)}]
+\item If $0<\beta<\beta'$, then $\ell^\beta\subseteq\ell^{\beta'}$.
+\item For $\beta\ge1$, $\nrm\cdot_\beta$ is a norm on $\ell^\beta$, and $\ell^\beta$ is complete:
+if $a^{(n)}\in\ell^\beta$ and for every $\delta>0$ there is $N$ with
+$\nrm{a^{(n)}-a^{(m)}}_\beta<\delta$ for $m,n\ge N$, then $\nrm{a^{(n)}-a}_\beta\to0$ for some
+$a\in\ell^\beta$.
+\item For $0<\beta<1$, $\nrm\cdot_\beta$ violates the triangle inequality, whereas
+$d_\beta(a,b)=\sum_{j\in J}\abs{a_j-b_j}^\beta$ is a metric on $\ell^\beta$: it is finite,
+$d_\beta(a,b)=d_\beta(b,a)\ge0$ with equality only for $a=b$, and
+$d_\beta(a,c)\le d_\beta(a,b)+d_\beta(b,c)$.
+\item $\ip ab=\sum_{j\in J}a_j\bar b_j$ is an inner product on $\ell^2$ with norm $\nrm\cdot_2$, and
+$\ell^2$ is a Hilbert space. For $\beta\ge1$, $\beta\ne2$, no inner product on $\ell^\beta$ has
+the norm $\nrm\cdot_\beta$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+With counting measure $\nu$ on $J$, $\int\abs a^\beta\dd\nu=\sum_j\abs{a_j}^\beta$ (Prerequisites,
+Lemma \emph{Absolutely summable families}), so $\ell^\beta=L^\beta(\nu)$, no two elements being
+identified, as $\emptyset$ is the only $\nu$-null set.
+(i) At most $\nrm a_\beta^\beta$ indices have $\abs{a_j}>1$, and for the others
+$\abs{a_j}^{\beta'}=\abs{a_j}^\beta\abs{a_j}^{\beta'-\beta}\le\abs{a_j}^\beta$; so $\sum_j\abs{a_j}^{\beta'}$ is at most a sum of finitely many terms plus $\nrm a_\beta^\beta$.
+(ii) $\nrm a_\beta=0$ forces $a=0$, and $\nrm{ca}_\beta=\abs c\nrm a_\beta$; the triangle inequality and
+completeness are Prerequisites, Theorems \emph{Minkowski's inequality}(i) and \emph{Completeness of
+$L^p$}, for $\mu=\nu$ and $p=\beta$.
+(iii) If $u$ and $v$ have a single entry $1$, at two different indices, then
+$\nrm{u+v}_\beta=2^{1/\beta}>2=\nrm u_\beta+\nrm v_\beta$. Lemma~\ref{lem:subadd} gives
+$\abs{a_j-c_j}^\beta\le\abs{a_j-b_j}^\beta+\abs{b_j-c_j}^\beta$ and
+$\abs{a_j-b_j}^\beta\le\abs{a_j}^\beta+\abs{b_j}^\beta$; summing over $j$ gives the triangle
+inequality and $d_\beta(a,b)<\infty$. The other properties are immediate.
+(iv) $\sum_j\abs{a_j\bar b_j}\le\nrm a_2\nrm b_2$ (Prerequisites, Theorem \emph{H\"older's
+inequality}(ii), $p=q=2$), so $\ip ab$ converges absolutely; the axioms of Unit 3, Definition
+\emph{Inner product space; Hilbert space}, hold term by term (Prerequisites, Theorem \emph{Properties
+of the integral}(i), for $\nu$), $\ip aa=\nrm a_2^2$, and completeness is (ii). The norm of an inner
+product satisfies the parallelogram law (Unit 3, Lemma \emph{Cauchy--Schwarz, triangle inequality,
+parallelogram law}(iii)); for $u,v$ as in (iii),
+$\nrm{u+v}_\beta^2+\nrm{u-v}_\beta^2=2^{1+2/\beta}$, which equals $2\nrm u_\beta^2+2\nrm v_\beta^2=4$
+only for $\beta=2$.
+\end{proof}
+
+\needspace{0.5\textheight}
+\begin{lemma}[Convergence and autocovariances]\label{lem:linacvf}
+Let $(\varepsilon_t)\sim\mathrm{WN}(0,\sigma^2)$ (Unit 1, Definition \emph{White noise}), real or
+complex, $\mu\in\C$, and $a,b\in\ell^2$, indexed by $\Z$.
+\begin{enumerate}[label=\textup{(\roman*)}]
+\item For every $t$ the series $\sum_{j\in\Z}a_j\varepsilon_{t-j}$ converges in $L^2$ along every
+enumeration of $\Z$, to a limit $X_t(a)$ that does not depend on the enumeration; in particular
+$\sum_{\abs j\le N}a_j\varepsilon_{t-j}\to X_t(a)$ as $N\to\infty$. Moreover
+$X_t(a)-X_t(b)=X_t(a-b)$ and $\nrm{X_t(a)-X_t(b)}^2=\sigma^2\nrm{a-b}_2^2$. So, if $\sigma^2>0$
+and $a^{(n)}\in\ell^2$ $(n\ge1)$, $(X_t(a^{(n)}))_n$ is Cauchy in $L^2$ if and only if $(a^{(n)})_n$ is
+Cauchy in $\ell^2$.
+\item $X_t=\mu+X_t(a)$ is weakly stationary with mean $\mu$ and acvf
+$\gamma(k)=\sigma^2\sum_{j\in\Z}a_{j+k}\bar a_j$ $(k\in\Z)$, the series converging absolutely.
+\item $\gamma(k)\to0$ as $\abs k\to\infty$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(i) The means vanish, so $\ip{\varepsilon_s}{\varepsilon_r}=\cov(\varepsilon_s,\varepsilon_r)=\sigma^2\indc\{s=r\}$
+(Unit 1, Remark \emph{Setting}). Hence the terms $e_j=a_j\varepsilon_{t-j}$ satisfy
+$\ip{e_j}{e_l}=a_j\bar a_l\ip{\varepsilon_{t-j}}{\varepsilon_{t-l}}=\sigma^2\abs{a_j}^2\indc\{j=l\}$: they
+are pairwise orthogonal, with $\sum_j\nrm{e_j}^2=\sigma^2\nrm a_2^2<\infty$. Unit 3, Lemma
+\emph{Orthogonal series}(ii), gives the convergence along every enumeration, to a limit
+$X_t(a)$ independent of the enumeration, with $\nrm{X_t(a)}^2=\sigma^2\nrm a_2^2$. The sums over
+$\abs j\le N$ are the partial sums after $2N+1$ terms along the enumeration $0,1,-1,2,-2,\ldots$,
+so they converge to $X_t(a)$. Along this enumeration the partial sums for $a-b$ are the
+differences of those for $a$ and $b$, so $X_t(a-b)=X_t(a)-X_t(b)$, of squared norm
+$\sigma^2\nrm{a-b}_2^2$. For $a=a^{(n)}$, $b=a^{(m)}$ this reads
+$\nrm{X_t(a^{(n)})-X_t(a^{(m)})}=\sigma\nrm{a^{(n)}-a^{(m)}}_2$, which gives the last claim.
+
+(ii) The partial sums have mean $0$, so $\expc X_t(a)=0$ (Unit 3, Lemma \emph{Continuity of the
+inner product}), and $\expc X_t=\mu$. By Hölder's inequality for sums (Prerequisites, Theorem
+\emph{H\"older's inequality}(ii), $p=q=2$), $\sum_j\abs{a_{j+k}a_j}\le\nrm a_2^2$. For $N\ge\abs k$,
+bilinearity and $\ip{\varepsilon_{t+k-j}}{\varepsilon_{t-l}}=\sigma^2\indc\{j=l+k\}$ give
+\[
+\Bigl\langle\sum_{\abs j\le N}a_j\varepsilon_{t+k-j},\sum_{\abs l\le N}a_l\varepsilon_{t-l}\Bigr\rangle
+=\sigma^2\sum_{l\in F_N}a_{l+k}\bar a_l,\qquad F_N=\{l:\abs l\le N,\ \abs{l+k}\le N\}.
+\]
+As $N\to\infty$ the left side tends to $\ip{X_{t+k}(a)}{X_t(a)}=\cov(X_{t+k},X_t)$ (Unit 3, Lemma
+\emph{Continuity of the inner product}). $F_N$ contains every $l$ with $\abs l\le N-\abs k$, so the
+right side differs from $\sigma^2\sum_la_{l+k}\bar a_l$ by at most
+$\sigma^2\sum_{\abs l>N-\abs k}\abs{a_{l+k}a_l}\to0$. So $\cov(X_{t+k},X_t)=\gamma(k)$, which does
+not depend on $t$, and $\expc\abs{X_t}^2<\infty$.
+
+(iii) Let $\delta>0$ and choose $M$ with $\sum_{\abs j>M}\abs{a_j}^2<\delta^2$. Splitting the sum in
+(ii) at $\abs j=M$ and applying Hölder's inequality for sums to each part,
+\[
+\abs{\gamma(k)}/\sigma^2\le\Bigl(\sum_{\abs j\le M}\abs{a_{j+k}}^2\Bigr)^{1/2}\nrm a_2+\nrm a_2\,\delta .
+\]
+For $\abs k>M$ the first sum runs over indices $i=j+k$ with $\abs i\ge\abs k-M$, so it is at
+most $\sum_{\abs i\ge\abs k-M}\abs{a_i}^2$, which tends to $0$ as $\abs k\to\infty$. Hence
+$\limsup_{\abs k\to\infty}\abs{\gamma(k)}\le\sigma^2\nrm a_2\delta$ for every $\delta>0$.
+\end{proof}
+
+\begin{definition}[Linear process]\label{def:linear}
+Let $(\varepsilon_t)\sim\mathrm{WN}(0,\sigma^2)$ be real, $\mu\in\Real$ and $a\in\ell^2$ real,
+indexed by $\Z$. The process
+\[
+X_t=\mu+\sum_{j\in\Z}a_j\varepsilon_{t-j}\qquad(t\in\Z),
+\]
+the series converging in $L^2$ by Lemma~\ref{lem:linacvf}, is a \emph{linear process in white
+noise}; if $\varepsilon_t\sim\mathrm{IID}(0,\sigma^2)$, it is a \emph{linear process}. It is
+\emph{causal} if $a_j=0$ for all $j<0$. Its partial sums are
+$X_{t,N}=\mu+\sum_{\abs j\le N}a_j\varepsilon_{t-j}$.
+\end{definition}
+
+\begin{remark}
+(a) By Lemma~\ref{lem:linacvf}, a linear process in white noise is weakly stationary with mean
+$\mu$, $\gamma(k)=\sigma^2\sum_ja_{j+k}a_j$ and $\gamma(k)\to0$; so
+$\bar x_n=n^{-1}\sum_{t=1}^nX_t\convL\mu$ (Unit 2, Theorem \emph{Mean ergodic theorem}). The same
+holds for the moving-average part $Y_t=\sum_{j\ge0}a_j\varepsilon_{t-j}$ of a Wold decomposition
+(Unit 3, Theorem \emph{Wold decomposition}), to which the lemma applies with $a_j=0$ for $j<0$.
+(b) A causal linear process in white noise with $a_0=1$ and $\sigma^2>0$ is the Wold
+decomposition of $(X_t-\mu)$ if and only if $\varepsilon_t\in\calH_t=\cspan\{X_s-\mu:s\le t\}$
+for all $t$ (Unit 3, Proposition \emph{When a moving average is the Wold decomposition}), and Unit
+3, Example \emph{A moving average that is not its Wold decomposition}, shows that this can fail.
+\end{remark}
+
+\needspace{0.4\textheight}
+\begin{proposition}[Autocovariance matrices]\label{prop:mvacvf}
+Let $\varepsilon_t\in\Real^l$ $(t\in\Z)$ satisfy $\expc\varepsilon_t=\bzero$,
+$\expc\varepsilon_t\varepsilon_t'=\bSig_\varepsilon$ and $\expc\varepsilon_s\varepsilon_t'=\bzero$ for
+$s\ne t$; let $\bmu\in\Real^m$ and $\bA_j\in\Real^{m\times l}$ $(j\in\Z)$ with
+$\sum_j\nrm{\bA_j}_F^2<\infty$, where $\nrm\bA_F^2$ is the sum of the squared entries of $\bA$.
+Then for every $t$ each coordinate of $\bX_t=\bmu+\sum_{j\in\Z}\bA_j\varepsilon_{t-j}$ converges in
+$L^2$ along every enumeration of $\Z$, to the same limit; $\expc\bX_t=\bmu$; and
+\[
+\bGam(k)=\expc(\bX_{t+k}-\bmu)(\bX_t-\bmu)'=\sum_{j\in\Z}\bA_{j+k}\bSig_\varepsilon\bA_j',\qquad
+\bGam(-k)=\bGam(k)'\qquad(k\in\Z),
+\]
+the series converging absolutely in each entry. In particular $\bGam(k)$ does not depend on $t$.
+\end{proposition}
+
+\begin{proof}
+Let $\lambda$ be the largest eigenvalue of $\bSig_\varepsilon$, so $\bu'\bSig_\varepsilon\bu\le\lambda\abs\bu^2$
+for $\bu\in\Real^l$ (Prerequisites, Corollary \emph{Rayleigh}). As
+$\bu'\bSig_\varepsilon\bv=\expc(\bu'\varepsilon_t)(\bv'\varepsilon_t)$, the Cauchy--Schwarz inequality
+(Prerequisites, Lemma \emph{Cauchy--Schwarz and Minkowski for integrals}) gives
+$\abs{\bu'\bSig_\varepsilon\bv}\le(\bu'\bSig_\varepsilon\bu\,\bv'\bSig_\varepsilon\bv)^{1/2}\le\lambda\abs\bu\abs\bv$.
+Let $\balpha_j^{(i)}$ be the $i$-th row of $\bA_j$, so $\abs{\balpha_j^{(i)}}\le\nrm{\bA_j}_F$. The
+proof of Lemma~\ref{lem:linacvf}(i), (ii) applies to the $i$-th coordinate
+$\mu_i+\sum_j\balpha_j^{(i)}\varepsilon_{t-j}$, with one change: the inner products of the terms are
+$\expc(\balpha_j^{(i)}\varepsilon_{t+k-j})(\balpha_q^{(r)}\varepsilon_{t-q})=\balpha_j^{(i)}\bSig_\varepsilon\balpha_q^{(r)\prime}\indc\{j=q+k\}$,
+of modulus at most $\lambda\nrm{\bA_j}_F\nrm{\bA_q}_F$. So, for each coordinate, the terms are
+orthogonal with summable squared norms, and the $(i,r)$ entry of the covariance matrix of the
+partial sums over $\abs j\le N$ at times $t+k$ and $t$ is
+$\sum_{q\in F_N}(\bA_{q+k}\bSig_\varepsilon\bA_q')_{ir}$, which tends to the absolutely convergent
+$\sum_q(\bA_{q+k}\bSig_\varepsilon\bA_q')_{ir}$ (its terms have modulus at most $\lambda\nrm{\bA_{q+k}}_F\nrm{\bA_q}_F$, and $\sum_q\nrm{\bA_{q+k}}_F\nrm{\bA_q}_F\le\sum_q\nrm{\bA_q}_F^2$ by Prerequisites, Theorem \emph{H\"older's inequality}(ii), with exponents $2,2$), the difference being at most
+$\lambda\sum_{\abs q>N-\abs k}\nrm{\bA_{q+k}}_F\nrm{\bA_q}_F$. Finally, by the formula at time $t-k$,
+$\bGam(-k)=\expc(\bX_{t-k}-\bmu)(\bX_t-\bmu)'=\bigl[\expc(\bX_t-\bmu)(\bX_{t-k}-\bmu)'\bigr]'=\bGam(k)'$.
+\end{proof}
+
+\begin{definition}[Multivariate linear process]\label{def:mvlinear}
+The process $(\bX_t)$ of Proposition~\ref{prop:mvacvf} is an \emph{$m$-variate linear process} (no independence
+of the $\varepsilon_t$ is assumed; for $m=l=1$ it is a linear process in white noise,
+Definition~\ref{def:linear});
+it is \emph{causal} if $\bA_j=\bzero$ for $j<0$. Convergence in $L^2$ of $\Real^m$-valued
+variables, $\expc\abs{\bX_n-\bX}^2\to0$, is convergence in $L^2$ of every coordinate. (Beran
+requires, in addition, iid $\varepsilon_t$ with nonsingular $\bSig_\varepsilon$.)
+\end{definition}
+
+\needspace{0.4\textheight}
+\begin{example}[Lagged coordinates]\label{ex:biv}
+Let $(\varepsilon_t)\sim\mathrm{WN}(0,1)$ be real ($l=1$) and $\bX_t=(\varepsilon_t,\varepsilon_{t-1})'$:
+$\bA_0=(1,0)'$, $\bA_1=(0,1)'$ and $\bA_j=\bzero$ otherwise. By Proposition~\ref{prop:mvacvf},
+only $j=0$ contributes to $\bGam(1)$:
+\[
+\bGam(1)=\bA_1\bA_0'=\begin{pmatrix}0&0\\1&0\end{pmatrix},\qquad
+\bGam(-1)=\bGam(1)'=\begin{pmatrix}0&1\\0&0\end{pmatrix}.
+\]
+So $\bGam(1)\ne\bGam(1)'$: $\cov(X_{t+1,2},X_{t,1})=\var\varepsilon_t=1$, while
+$\cov(X_{t+1,1},X_{t,2})=\cov(\varepsilon_{t+1},\varepsilon_{t-1})=0$.
+\end{example}
+
+% \periodmark{End of period 1 of 3.}
+
+%==============================================================================
+\section{Almost sure convergence and heavy tails}\label{sec:4.2}
+%==============================================================================
+
+\begin{reading}
+Beran (2017) §2.2.2 (Problem 2.5, Corollaries 2.7--2.9) and §2.2.3. Background: Billingsley
+(1995), \emph{Probability and Measure}, 3rd ed., §22.
+\end{reading}
+
+\begin{definition}[Linear process in the a.s.\ sense]\label{def:aslinear}
+Let $\varepsilon_t$ $(t\in\Z)$ be iid real random variables, $\mu\in\Real$ and $a_j\in\Real$
+$(j\in\Z)$. If for every $t$ the partial sums $X_{t,N}=\mu+\sum_{\abs j\le N}a_j\varepsilon_{t-j}$
+converge a.s.\ as $N\to\infty$, a process with $X_t=\lim_NX_{t,N}$ a.s.\ for every $t$ is a
+\emph{linear process in the a.s.\ sense}; it is \emph{causal} if $a_j=0$ for $j<0$. No moments
+of $\varepsilon_t$ are assumed. For iid $\varepsilon_t\in\Real^l$ and matrices $\bA_j$ the definition
+is the same.
+\end{definition}
+
+\needspace{0.35\textheight}
+\begin{proposition}[Linear processes in the a.s.\ sense are ergodic]\label{prop:asergodic}
+Let $(X_t)$ be a real linear process in the a.s.\ sense.
+\begin{enumerate}[label=\textup{(\roman*)}]
+\item There is a measurable $g:\Real^\Z\to\Real$ with $X_t=g\bigl((\varepsilon_{t+s})_{s\in\Z}\bigr)$
+a.s.\ for every $t$.
+\item $(X_t)$ is strictly stationary and ergodic.
+\item If $\expc\abs{X_0}<\infty$, then $\bar x_n\convas\expc X_0$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+(i) On $\Real^\Z$ with its product $\sigma$-field the coordinates $\omega\mapsto\omega_s$ are
+measurable, and so are $s_N(\omega)=\mu+\sum_{\abs j\le N}a_j\omega_{-j}$ (Prerequisites,
+Proposition \emph{Operations preserving measurability}(i)). The set where $(s_N)$ converges to a finite
+limit is, by the Cauchy criterion (Prerequisites, Proposition \emph{Cauchy criterion}),
+$C=\bigcap_{k\ge1}\bigcup_{N\ge1}\bigcap_{m,n\ge N}\{\abs{s_m-s_n}<1/k\}$; each set in it is
+measurable (part (i) there and Prerequisites, Lemma \emph{Criteria for measurability}(ii)), so $C$ is
+measurable. So are $s_N\indc_C$ (parts (i), (iv) there), and $g=\lim_Ns_N\indc_C$, a real
+pointwise limit (part (ii) there); and $g=\lim_Ns_N$ on $C$. For each $t$, $s_N\bigl((\varepsilon_{t+s})_s\bigr)=X_{t,N}$ converges a.s.; so
+$(\varepsilon_{t+s})_s\in C$ a.s., and there $g\bigl((\varepsilon_{t+s})_s\bigr)=\lim_NX_{t,N}=X_t$.
+
+(ii) The iid sequence $(\varepsilon_t)$ is strictly stationary and ergodic (Unit 2, Theorem
+\emph{Mixing implies ergodic}). By (i), $X_t=g\bigl((\varepsilon_{t+s})_s\bigr)$ a.s.\ for every
+$t$, so Unit 2, Theorem \emph{Functions of an ergodic process}, applied to $g$, shows that $(X_t)$
+is strictly stationary and ergodic.
+
+(iii) Unit 2, Theorem \emph{Birkhoff's ergodic theorem}, applied to $(X_t)$.
+\end{proof}
+
+\begin{corollary}[Linear processes are ergodic]\label{cor:linas}
+Let $X_t=\mu+\sum_ja_j\varepsilon_{t-j}$ be a linear process, $\varepsilon_t\sim\mathrm{IID}(0,\sigma^2)$
+(Definition~\ref{def:linear}). Then $X_{t,N}\convas X_t$ for every $t$, so $(X_t)$ is a linear
+process in the a.s.\ sense; it is strictly stationary and ergodic, and $\bar x_n\convas\mu$.
+\end{corollary}
+
+\begin{proof}
+Fix $t$, and let $Y_0=a_0\varepsilon_t$ and $Y_n=a_n\varepsilon_{t-n}+a_{-n}\varepsilon_{t+n}$ for $n\ge1$,
+so that $X_{t,N}=\mu+\sum_{n\le N}Y_n$. For each $n$, $(Y_0,\ldots,Y_{n-1})$ and $Y_n$ are
+functions of the disjoint blocks $(\varepsilon_{t-j})_{\abs j<n}$ and
+$(\varepsilon_{t-n},\varepsilon_{t+n})$ of independent variables, so they are independent
+(Prerequisites, Lemma \emph{Disjoint functions of independent variables}); induction on $n$ gives
+$\prb(Y_0\in B_0,\ldots,Y_n\in B_n)=\prod_{i\le n}\prb(Y_i\in B_i)$, so the $Y_n$ are independent
+(Prerequisites, Definition \emph{Independence}). Moreover $\expc Y_n=0$ and
+$\var Y_n=\sigma^2(a_n^2+a_{-n}^2)$ for $n\ge1$, as $\varepsilon_{t-n}$ and $\varepsilon_{t+n}$ are
+uncorrelated; so $\sum_n\var Y_n=\sigma^2\nrm a_2^2<\infty$. By Prerequisites, Theorem
+\emph{Series of independent terms}, $\sum_nY_n$ converges a.s.\ and in $L^2$, to the same limit.
+The $L^2$ limit of $X_{t,N}$ is $X_t$ (Lemma~\ref{lem:linacvf}(i)), so $X_{t,N}\convas X_t$.
+Proposition~\ref{prop:asergodic} applies, and $\expc\abs{X_0}\le(\expc X_0^2)^{1/2}<\infty$
+(Prerequisites, Theorem \emph{H\"older's inequality}(i)) with $\expc X_0=\mu$
+(Lemma~\ref{lem:linacvf}(ii)) gives $\bar x_n\convas\mu$.
+\end{proof}
+
+\begin{remark}
+For white noise that is only uncorrelated, $X_{t,N}$ need not converge a.s.: there are
+orthonormal functions $\phi_j$ on $[0,1]$ and $\sum_jc_j^2<\infty$ with $\sum_jc_j\phi_j$ divergent
+almost everywhere (Menshov 1923, \emph{Fund.\ Math.}\ 4, 82--105; quoted: Kashin and Saakyan 1989, \emph{Orthogonal Series}, Chapter VIII, §1, Corollary 1). Let $\nu$ be half of Lebesgue measure on $[0,2]$, a probability measure, and let $\psi_j$ equal
+$\phi_j$ on $[0,1)$ and $-\phi_j(x-1)$ on $[1,2]$. By Prerequisites, Lemma \emph{Translation invariance of Lebesgue
+measure}(i), applied to $g\indc_{[0,1]}$ and to $\indc_N$, $\int_{[1,2]}g(x-1)\,\dd x=\int_0^1g$ for integrable $g$, and
+$\{x:x-1\in N\}$ is null for null $N$. So $\int\psi_j\,\dd\nu=\frac12(\int_0^1\phi_j-\int_0^1\phi_j)=0$,
+$\int\psi_j\psi_k\,\dd\nu=\frac12(\indc\{j=k\}+\indc\{j=k\})=\indc\{j=k\}$, and $\sum_jc_j\psi_j(x)$ diverges for
+$\nu$-almost every $x$. On $[0,2]^2$ with $\nu\otimes\nu$ put $\varepsilon_{-j}(x,y)=\psi_j(x)$ $(j\ge1)$ and $\varepsilon_s(x,y)=\psi_{s+1}(y)$ $(s\ge0)$.
+These have mean $0$, variance $1$, and are uncorrelated: within each family by orthonormality, and
+$\int\psi_j(x)\psi_k(y)\,\dd(\nu\otimes\nu)(x,y)=\int\psi_j\,\dd\nu\int\psi_k\,\dd\nu=0$ (Prerequisites, Theorem
+\emph{Fubini--Tonelli theorem}); so $(\varepsilon_t)\sim\mathrm{WN}(0,1)$. With $a_j=c_j$ $(j\ge1)$ and
+$a_j=0$ otherwise, $a\in\ell^2$ and $X_{0,N}=\sum_{j=1}^Nc_j\psi_j(x)$ diverges for almost every
+$(x,y)$.
+\end{remark}
+
+\needspace{0.3\textheight}
+\begin{example}[Stable and Cauchy noise]\label{ex:cauchy}
+Let $\varepsilon$ be standard Cauchy, with density $f(x)=1/(\pi(1+x^2))$ (Unit 1, Lemma
+\emph{Cauchy characteristic function}). For $x>0$, by Prerequisites, Lemma \emph{Integration
+against a density}, the symmetry of $f$ and $1+u^2\ge u^2$,
+\[
+\prb(\abs\varepsilon>x)=2\int_x^\infty\frac{\dd u}{\pi(1+u^2)}\le\frac2\pi\int_x^\infty\frac{\dd u}{u^2}=\frac2{\pi x}
+\]
+(Prerequisites, Remark \emph{Integrals over intervals}), so $\expc\abs\varepsilon^\beta<\infty$ for
+$0<\beta<1$ by Prerequisites, Lemma \emph{Moments from tails}. But $1+u^2\le2u^2$ for $u\ge1$ gives
+$\expc\abs\varepsilon=2\int_0^\infty\frac{u\,\dd u}{\pi(1+u^2)}\ge\frac1\pi\int_1^\infty\frac{\dd u}u=\infty$.
+A nondegenerate (not a.s.\ constant) real random variable $\varepsilon$ has an
+\emph{$\alpha$-stable} law, $\alpha\in(0,2]$, if for every $n\ge2$ and iid copies
+$\varepsilon_1,\ldots,\varepsilon_n$ of $\varepsilon$ there is $d_n\in\Real$ with
+$\varepsilon_1+\cdots+\varepsilon_n\eqd n^{1/\alpha}\varepsilon+d_n$ (Samorodnitsky and Taqqu 1994,
+\emph{Stable Non-Gaussian Random Processes}, Definition 1.1.4 and display (1.1.4), p.~3). Writing $u(x)\sim v(x)$ for
+$u(x)/v(x)\to1$ as $x\to\infty$, an $\alpha$-stable law with $\alpha\in(0,2)$ has
+$\prb(\abs\varepsilon>x)\sim Cx^{-\alpha}$ for some $C>0$, and
+for $\beta>0$, $\expc\abs\varepsilon^\beta<\infty$ exactly when $\beta<\alpha$ (same book, Properties 1.2.15 and
+1.2.16; quoted). Such noise
+has no variance, and Definition~\ref{def:linear} does not apply.
+\end{example}
+
+\needspace{0.35\textheight}
+\begin{proposition}[Linear processes with heavy-tailed noise]\label{prop:heavy}
+Let $\varepsilon_t$ $(t\in\Z)$ be iid real with $\expc\abs{\varepsilon_0}^\beta<\infty$ for some
+$\beta\in(0,1]$, $\mu\in\Real$ and $a\in\ell^\beta$ real, indexed by $\Z$.
+\begin{enumerate}[label=\textup{(\roman*)}]
+\item For every $t$, $\sum_j\abs{a_j\varepsilon_{t-j}}<\infty$ a.s. So
+$X_t=\mu+\sum_ja_j\varepsilon_{t-j}$ is a linear process in the a.s.\ sense, and it is strictly
+stationary and ergodic.
+\item $\expc\abs{X_t-\mu}^\beta\le\expc\abs{\varepsilon_0}^\beta\,\nrm a_\beta^\beta$.
+\item If $\expc\abs{\varepsilon_0}<\infty$, then $\expc\abs{X_0}<\infty$,
+$\expc X_0=\mu+\expc\varepsilon_0\sum_ja_j$, and $\bar x_n\convas\expc X_0$; in particular
+$\bar x_n\convas\mu$ if $\expc\varepsilon_0=0$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+(i) The $\varepsilon_{t-j}$ have the law of $\varepsilon_0$, so $\expc\abs{\varepsilon_{t-j}}^\beta=\expc\abs{\varepsilon_0}^\beta$
+(Prerequisites, Theorem \emph{Change of variables}), and Prerequisites, Corollary \emph{Integral
+of a series}(i), gives
+\[
+\expc\sum_j\abs{a_j\varepsilon_{t-j}}^\beta=\sum_j\abs{a_j}^\beta\expc\abs{\varepsilon_0}^\beta
+=\nrm a_\beta^\beta\,\expc\abs{\varepsilon_0}^\beta<\infty .
+\]
+So $\sum_j\abs{a_j\varepsilon_{t-j}}^\beta<\infty$ a.s.\ (Prerequisites, Proposition \emph{Null
+sets and the integral}(v)). There $\abs{a_j\varepsilon_{t-j}}\le1$ for all but finitely many $j$,
+and for those $\abs{a_j\varepsilon_{t-j}}\le\abs{a_j\varepsilon_{t-j}}^\beta$ (Lemma~\ref{lem:subadd});
+so $\sum_j\abs{a_j\varepsilon_{t-j}}<\infty$ and $X_{t,N}$ converges. Proposition~\ref{prop:asergodic}
+applies.
+
+(ii) By Lemma~\ref{lem:subadd} and induction on the number of terms,
+$\abs{X_{t,N}-\mu}^\beta\le\sum_{\abs j\le N}\abs{a_j\varepsilon_{t-j}}^\beta\le\sum_j\abs{a_j\varepsilon_{t-j}}^\beta$.
+Letting $N\to\infty$ and taking expectations gives the bound, by the computation in (i).
+
+(iii) $a\in\ell^1$ by Lemma~\ref{lem:lbeta}(i), and, as in (i),
+$\expc\sum_j\abs{a_j\varepsilon_{-j}}=\nrm a_1\expc\abs{\varepsilon_0}<\infty$. As $\abs{X_{0,N}}\le\abs\mu+\sum_j\abs{a_j\varepsilon_{-j}}$ for every $N$, the limit $X_0$ satisfies the same bound a.s., so $\expc\abs{X_0}<\infty$,
+and dominated convergence (Prerequisites, Theorem \emph{Dominated convergence theorem}), with the
+dominating function $\abs\mu+\sum_j\abs{a_j\varepsilon_{-j}}$, gives
+$\expc X_0=\lim_N\expc X_{0,N}=\mu+\expc\varepsilon_0\sum_ja_j$. Proposition~\ref{prop:asergodic}(iii)
+gives the limit of $\bar x_n$.
+\end{proof}
+
+\begin{corollary}[Noise with power tails]\label{cor:regvar}
+Let $\varepsilon_t$ be iid real, $\alpha\in(0,2)$ and $C_1,C_2>0$ with
+$\prb(\varepsilon_0>x)\sim C_1x^{-\alpha}$ and $\prb(\varepsilon_0<-x)\sim C_2x^{-\alpha}$ as
+$x\to\infty$. Let $\mu\in\Real$ and $a\in\ell^\beta$ be real, indexed by $\Z$, for some
+$\beta\in I_\alpha$, where $I_\alpha=(0,\alpha)$
+if $\alpha\le1$ and $I_\alpha=(0,1]$ if $1<\alpha<2$. Then $X_{t,N}$ converges a.s.\ for every
+$t$, and the limit is a strictly stationary and ergodic linear process in the a.s.\ sense.
+\end{corollary}
+
+\needspace{4\baselineskip}
+\begin{proof}
+In both cases $\beta\le1$ and $\beta<\alpha$. By the tail assumptions there is $x_0>0$ with
+$\prb(\varepsilon_0>x)\le2C_1x^{-\alpha}$ and $\prb(\varepsilon_0<-x)\le2C_2x^{-\alpha}$ for $x\ge x_0$,
+so $\prb(\abs{\varepsilon_0}>x)\le2(C_1+C_2)x^{-\alpha}$ there. Prerequisites, Lemma \emph{Moments from tails},
+gives $\expc\abs{\varepsilon_0}^\beta<\infty$, and Proposition~\ref{prop:heavy}(i) applies.
+\end{proof}
+
+\needspace{0.35\textheight}
+\begin{example}[Cauchy linear process]\label{ex:cauchylin}
+Let $\varepsilon_t$ be iid standard Cauchy, $\mu=0$, and $a_j\ge0$ $(j\in\Z)$, not all $0$, with
+$a\in\ell^\beta$ for some $\beta\in(0,1)$. This holds if $a_j\le C\abs j^{-1-\delta}$ for $j\ne0$,
+with $C,\delta>0$ and $\beta\in(1/(1+\delta),1)$: then $a_j^\beta\le C^\beta\abs j^{-p}$ with
+$p=\beta(1+\delta)>1$, and grouping the $2^{k+1}$ indices with $2^k\le\abs j<2^{k+1}$
+(Prerequisites, Lemma \emph{Absolutely summable families}(ii)) gives
+$\sum_{j\ne0}\abs j^{-p}\le\sum_{k\ge0}2^{k+1}2^{-kp}<\infty$. By Example~\ref{ex:cauchy} and
+Proposition~\ref{prop:heavy}, $X_t=\sum_ja_j\varepsilon_{t-j}$ is a strictly stationary, ergodic
+linear process in the a.s.\ sense, and $s=\sum_ja_j<\infty$ (Lemma~\ref{lem:lbeta}(i)).
+
+(a) \emph{$X_t$ has the law of $s\varepsilon_0$.} By Unit 1, Lemma \emph{Cauchy characteristic
+function}, and Prerequisites, Proposition \emph{Elementary properties}(iv),
+$\expc e^{iua_j\varepsilon_{t-j}}=e^{-a_j\abs u}$. In $X_{t,N}$ each partial sum is independent of
+the next term (Prerequisites, Lemma \emph{Disjoint functions of independent variables}), so part
+(iii) of the same proposition, applied $2N$ times, gives
+$\expc e^{iuX_{t,N}}=\exp(-\abs u\sum_{\abs j\le N}a_j)$. As $X_{t,N}\convas X_t$ and
+$\abs{e^{iux}}=1$, dominated convergence gives $\expc e^{iuX_t}=e^{-s\abs u}$, which is also the
+characteristic function of $s\varepsilon_0$; Prerequisites, Corollary \emph{Uniqueness}, concludes.
+
+(b) \emph{$\bar x_n$ has the law of $s\varepsilon_0$ for every $n$.} A.s.,
+$n\bar x_n=\lim_N\sum_{t=1}^nX_{t,N}$, and $\sum_{t=1}^nX_{t,N}=\sum_rw_{r,N}\varepsilon_r$ with
+$w_{r,N}=\sum_{t=1}^na_{t-r}\indc\{\abs{t-r}\le N\}\ge0$, a finite sum of independent terms. As in
+(a), its characteristic function is $\exp(-\abs u\sum_rw_{r,N})$, and
+$\sum_rw_{r,N}=\sum_{t=1}^n\sum_{\abs j\le N}a_j\to ns$. Letting $N\to\infty$ by dominated convergence, as in (a), $\expc e^{iun\bar x_n}=e^{-ns\abs u}$,
+that is, $\expc e^{iu\bar x_n}=e^{-s\abs u}$ for all $u$.
+
+(c) \emph{$\bar x_n$ converges neither in probability to a constant nor a.s.} If $\bar x_n\convp c$
+for a constant $c$, then $\bar x_n\convd c$ (Prerequisites, Proposition \emph{The hierarchy}),
+and Prerequisites, Definition \emph{Modes of convergence}(iii), applied to the bounded continuous
+functions $\cos(ux)$ and $\sin(ux)$, gives $e^{-s\abs u}=\expc e^{iu\bar x_n}\to e^{iuc}$,
+impossible for $u\ne0$, as $\abs{e^{iuc}}=1>e^{-s\abs u}$. If $\bar x_n$ converged a.s., its finite
+limit would equal $h(\bX)$ a.s., with $h(\omega)=\limsup_nn^{-1}\sum_{t=1}^n\omega_t$ shift-invariant
+(Unit 2, Example \emph{Invariant events}); by ergodicity it would be an a.s.\ constant (Unit 2,
+Lemma \emph{Invariant functions are constant}), and $\bar x_n$ would converge to it in
+probability (Prerequisites, Proposition \emph{The hierarchy}), which was just excluded. Birkhoff's theorem does not apply, as
+$\expc\abs{X_0}=s\,\expc\abs{\varepsilon_0}=\infty$ by (a) and Example~\ref{ex:cauchy}.
+\end{example}
+
+% \periodmark{End of period 2 of 3.}
+
+%==============================================================================
+\section{Gaussian processes}\label{sec:4.3}
+%==============================================================================
+
+\begin{reading}
+Beran (2017) §2.2.1 and §2.2.2, Lemma 2.22. Background: Brockwell and Davis (1991), \emph{Time Series: Theory and Methods}, 2nd ed., §1.6 and §2.7.
+\end{reading}
+
+\begin{remark}[Gaussian vectors and processes]
+For a symmetric $m\times m$ matrix $\bSig$ write $\bSig\ge0$ (\emph{positive semidefinite}) if
+$\bu'\bSig\bu\ge0$ for all $\bu\in\Real^m$, and $\bSig>0$ (\emph{positive definite}) if
+$\bu'\bSig\bu>0$ for $\bu\ne\bzero$. A symmetric matrix is a covariance matrix if and only if it is
+$\ge0$: $\bu'(\var\bY)\bu=\var(\bu'\bY)\ge0$ (Prerequisites, Proposition \emph{Variance under a
+linear map}); conversely, if $\bSig\ge0$ and $\mathbf Z$ has independent $N(0,1)$ coordinates, then
+$\bSig^{1/2}\mathbf Z\sim N(\bzero,\bSig)$ has covariance matrix $\bSig$ (Prerequisites, Theorem
+\emph{Symmetric square root} and Definition \emph{Multivariate normal}). An $\Real^m$-valued process
+$(\bX_t)$ is \emph{Gaussian} if every $(\bX_{t_1}',\ldots,\bX_{t_n}')'$ is multivariate normal, that
+is, if the real process of all coordinates of all $\bX_t$ is Gaussian (Unit 1, Definition
+\emph{Positive semidefinite kernel; Gaussian process}).
+\end{remark}
+
+\needspace{0.25\textheight}
+\begin{remark}[Real processes in a complex space]\label{rem:real}
+Let $(X_t)$ be real and weakly stationary with mean $0$. The spaces $\calH_t$, $\calH$ and
+$\calH_{-\infty}$ (Unit 3, Definition \emph{Linear past and linear prediction}) are closed spans
+with complex coefficients. Let $M$ be one of them. The conjugate of a finite combination
+$\sum_jc_jX_{s_j}$ is $\sum_j\bar c_jX_{s_j}$, and $\abs{\bar Z}=\abs Z$, so $\bar z\in M$ for
+$z\in M$ (for $\calH_{-\infty}$, apply this to every $\calH_t$). If $Y\in\Ltwo$ is real, then
+$\overline{P_MY}\in M$ and, for $w\in M$,
+$\ip{Y-\overline{P_MY}}{w}=\overline{\ip{Y-P_MY}{\bar w}}=0$; by Unit 3, Theorem
+\emph{Characterisation of the projection}, $\overline{P_MY}=P_MY$: projections of real variables are
+real. Hence the innovations $\varepsilon_t=X_t-P_{\calH_{t-1}}X_t$, the Wold coefficients
+$a_j=\ip{X_t}{\varepsilon_{t-j}}/\sigma^2$ and the $V_t=P_{\calH_{-\infty}}X_t$ (Unit 3, Theorem
+\emph{Wold decomposition}) are real. Moreover, if complex combinations $W_n$ of the $X_s$,
+$s\le t$, converge to a real $Y$, so do their real parts, as $\abs{\Ree W_n-Y}\le\abs{W_n-Y}$; so
+the real elements of $\calH_t$ form Beran's real closed span $L_t$, and for real $Y$ the
+projection $P_{\calH_t}Y\in L_t$ is also the best approximation of $Y$ in $L_t$.
+\end{remark}
+
+\begin{lemma}[The linear span of a Gaussian process is Gaussian]\label{lem:gaussspan}
+Let $(X_t)$ be a real Gaussian process with mean $0$ and $\calH=\cspan\{X_s:s\in\Z\}$, the
+closed span in $\Ltwo$. If $Y_1,\ldots,Y_m\in\calH$ are real, then $(Y_1,\ldots,Y_m)'\sim
+N(\bzero,\bSig)$ with $\bSig=[\expc Y_iY_j]_{i,j}$.
+\end{lemma}
+
+\begin{proof}
+For each $i$ there are finite combinations $W_{n,i}$ of the $X_s$ with $\nrm{W_{n,i}-Y_i}\to0$. Their
+real parts $Z_{n,i}$ are real combinations, and $\nrm{Z_{n,i}-Y_i}\le\nrm{W_{n,i}-Y_i}$, as
+$\abs{\Ree w-y}\le\abs{w-y}$ for real $y$. For each $n$, $(Z_{n,1},\ldots,Z_{n,m})'$ is a linear
+image of a vector $(X_{s_1},\ldots,X_{s_k})'$, normal with mean $\bzero$ (Unit 1, Definition
+\emph{Positive semidefinite kernel; Gaussian process}), so it is $N(\bzero,\bSig_n)$ for some
+$\bSig_n$ (Prerequisites, Theorem \emph{Closure under affine maps}). Prerequisites, Lemma \emph{$L^2$
+limits of normal vectors}, applied to these vectors and $(Y_1,\ldots,Y_m)'$, concludes.
+\end{proof}
+
+\needspace{0.3\textheight}
+\begin{lemma}[Prediction errors independent of the past]\label{lem:indeppast}
+Let $(X_t)$ be real and weakly stationary with mean $0$, $t\in\Z$, $Y\in\Ltwo$ real and
+$\hat Y\in L^2(\calF_t)$ real (Unit 3, Definition \emph{Linear past and linear prediction}).
+Suppose that $R=Y-\hat Y$ has mean $0$ and that $R$ and $(X_{s_1},\ldots,X_{s_m})$ are
+independent for all $m\ge1$ and $s_1,\ldots,s_m\le t$. Then $R$ is independent of every
+$\calF_t$-measurable random vector, and $\expc(Y\mid\calF_t)=\hat Y$ a.s. If moreover
+$\hat Y\in\calH_t$, then $\hat Y=P_{\calH_t}Y$.
+\end{lemma}
+
+\begin{proof}
+By Prerequisites, Lemma \emph{Independence of generated $\sigma$-fields}(i), applied to the
+families $(R)$ and $(X_s)_{s\le t}$, the $\sigma$-fields $\sigma(R)$ and $\calF_t=\sigma(X_s:s\le t)$
+are independent, and by part (iii) there $R$ is independent of every $\calF_t$-measurable random
+vector. Let $W\in L^2(\calF_t)$, with an $\calF_t$-measurable version $W'$. $R$ and $W'$ are
+integrable (Prerequisites, Theorem \emph{H\"older's inequality}(i)), so Prerequisites, Lemma
+\emph{Disjoint functions of independent variables}, applied to $R$ and to the real and imaginary
+parts of $W'$, gives $\ip RW=\expc(R\overline{W'})=\expc R\,\expc\overline{W'}=0$. So
+$Y-\hat Y\perp L^2(\calF_t)$, a closed linear subspace containing $\hat Y$ (Unit 3, Theorem
+\emph{Conditional expectation is a projection}(i)); by Unit 3, Theorem \emph{Characterisation of the
+projection}, $\hat Y=P_{L^2(\calF_t)}Y$, which is $\expc(Y\mid\calF_t)$ by part (ii) of the first
+theorem. If $\hat Y\in\calH_t$, then $Y-\hat Y\perp\calH_t$, as $\calH_t\subseteq L^2(\calF_t)$
+(part (iii) there), and the characterisation gives $\hat Y=P_{\calH_t}Y$.
+\end{proof}
+
+\begin{proposition}[Gaussian prediction is linear]\label{prop:gausspred}
+Let $(X_t)$ be a real, weakly stationary Gaussian process with mean $0$, $Y\in\calH$ real and
+$t\in\Z$. Then $R=Y-P_{\calH_t}Y\sim N(0,\nrm R^2)$, $R$ is independent of every
+$\calF_t$-measurable random vector, and
+\[
+\expc(Y\mid\calF_t)=P_{\calH_t}Y\quad\text{a.s.}
+\]
+In particular, for $k\ge1$ the prediction error $X_{t+k}-\hat X_{t+k}\sim N(0,\sigma_k^2)$ is
+independent of $\calF_t$, and for every $c>0$
+\[
+\prb\bigl(\abs{X_{t+k}-\hat X_{t+k}}\le c\bigm|\calF_t\bigr)=\prb(\abs R\le c)\quad\text{a.s.},
+\]
+where $\prb(A\mid\calF_t)=\expc(\indc_A\mid\calF_t)$ (Prerequisites, Lemma \emph{Conditional
+expectation in $L^1$}); if $\sigma_k>0$, with $c=1.96\,\sigma_k$,
+$\hat X_{t+k}\pm1.96\,\sigma_k$ is a $95\%$ prediction interval given $\calF_t$.
+\end{proposition}
+
+\begin{proof}
+By Remark \emph{Real processes in a complex space}, $P_{\calH_t}Y$ and $R$ are real, and $R\in\calH$. For
+$s_1,\ldots,s_m\le t$ the vector $(R,X_{s_1},\ldots,X_{s_m})$ has real components in $\calH$, so
+it is normal with mean $\bzero$ (Lemma~\ref{lem:gaussspan}); in particular $R\sim N(0,\nrm R^2)$.
+Since $R\perp\calH_t\ni X_{s_i}$ (Unit 3, Theorem \emph{Characterisation of the projection}),
+$\cov(R,X_{s_i})=\ip R{X_{s_i}}=0$, and Prerequisites, Theorem \emph{Uncorrelated blocks are
+independent}, makes $R$ and $(X_{s_1},\ldots,X_{s_m})$ independent. As $\expc R=0$ (Unit 3, Lemma
+\emph{Innovations are white noise}: elements of $\calH$ have mean $0$) and
+$P_{\calH_t}Y\in\calH_t\subseteq L^2(\calF_t)$ (Unit 3, Theorem \emph{Conditional expectation is a
+projection}(iii)), Lemma~\ref{lem:indeppast} applies with $\hat Y=P_{\calH_t}Y$. For the last
+claims take $Y=X_{t+k}$, so $\nrm R^2=\sigma_k^2$. The constant $p=\prb(\abs R\le c)$ is
+$\calF_t$-measurable, and for bounded $\calF_t$-measurable $W$, the independence and Prerequisites,
+Lemma \emph{Disjoint functions of independent variables}, give
+$\expc[\indc\{\abs R\le c\}W]=p\,\expc W$; so $p=\prb(\abs R\le c\mid\calF_t)$ by the uniqueness in
+Prerequisites, Lemma \emph{Conditional expectation in $L^1$}. For $c=1.96\,\sigma_k$ (and
+$\sigma_k>0$), $p=\prb(\abs{N(0,1)}\le1.96)=0.95$ to two decimals.
+\end{proof}
+
+\needspace{0.3\textheight}
+\begin{proposition}[Gaussian Wold decomposition]\label{prop:gausswold}
+Let $(X_t)$ be a real, weakly stationary Gaussian process with mean $0$ and one-step prediction
+error $\sigma^2>0$, with Wold decomposition $X_t=\sum_{j\ge0}a_j\varepsilon_{t-j}+V_t$ (Unit 3,
+Theorem \emph{Wold decomposition}). Then the $a_j$ are real, the innovations $\varepsilon_t$ are
+iid $N(0,\sigma^2)$, and for all $s_1,\ldots,s_m$ the family $(\varepsilon_t)_{t\in\Z}$ is
+independent of $(V_{s_1},\ldots,V_{s_m})$ (Prerequisites, Definition \emph{Independence}). If
+$(X_t)$ is purely nondeterministic, then $V_t=0$ and $X_t=\sum_{j\ge0}a_j\varepsilon_{t-j}$ is a
+causal linear process (Definition~\ref{def:linear}).
+\end{proposition}
+
+\begin{proof}
+By Remark \emph{Real processes in a complex space}, the $a_j$, $\varepsilon_t$ and $V_t$ are real, and $\varepsilon_t\in\calH$,
+$V_t\in\calH_{-\infty}\subseteq\calH$ (Unit 3, Lemma \emph{Innovations are white noise} and Theorem
+\emph{Wold decomposition}(iii)). Fix $s_1,\ldots,s_m$, write $\bV=(V_{s_1},\ldots,V_{s_m})'$, and
+let $t_1,\ldots,t_n$ be distinct. The vector $(\bV',\varepsilon_{t_1},\ldots,\varepsilon_{t_n})'$ is
+normal with mean $\bzero$ (Lemma~\ref{lem:gaussspan}), with $\cov(\varepsilon_{t_i},\varepsilon_{t_j})
+=\sigma^2\indc\{i=j\}$ and $\cov(V_{s_k},\varepsilon_{t_i})=\ip{V_{s_k}}{\varepsilon_{t_i}}=0$ (Unit 3,
+Theorem \emph{Wold decomposition}(i), (iii)). For $r=1,\ldots,n$ the blocks
+$(\bV',\varepsilon_{t_1},\ldots,\varepsilon_{t_{r-1}})'$ and $\varepsilon_{t_r}$ are therefore independent
+(Prerequisites, Theorem \emph{Uncorrelated blocks are independent}), and induction on $r$ gives
+$\prb(\bV\in B,\varepsilon_{t_1}\in B_1,\ldots,\varepsilon_{t_n}\in B_n)=\prb(\bV\in B)\prod_i\prb(\varepsilon_{t_i}\in B_i)$
+for Borel sets $B,B_1,\ldots,B_n$. With $B=\Real^m$ this says that the $\varepsilon_t$ are
+independent, each $N(0,\sigma^2)$ by Lemma~\ref{lem:gaussspan}; in general it is the claimed
+independence. If $(X_t)$ is purely nondeterministic, $\calH_{-\infty}=\{0\}$, so
+$V_t=P_{\calH_{-\infty}}X_t=0$, and $\sum_ja_j^2<\infty$ (Unit 3, Theorem \emph{Wold decomposition}(ii))
+makes $X$ a causal linear process in the iid $N(0,\sigma^2)$ noise $(\varepsilon_t)$.
+\end{proof}
+
+\begin{example}[A Gaussian process that is not linear]\label{ex:gaussharm}
+Let $A,B$ be iid $N(0,1)$, $\lambda\in(0,\pi)$ and $X_t=A\cos\lambda t+B\sin\lambda t$. Every vector
+$(X_{t_1},\ldots,X_{t_k})'$ is a linear image of $(A,B)'\sim N(\bzero,\bI)$, hence normal
+(Prerequisites, Theorem \emph{Closure under affine maps}). So $(X_t)$ is a Gaussian process with
+mean $0$ and $\gamma(k)=\cos\lambda k$ (Unit 1, Example \emph{Harmonic process}, $J=1$), weakly
+and hence strictly stationary (Unit 1, Proposition \emph{Strict and weak stationarity differ}).
+It is deterministic (Unit 3, Example \emph{Harmonic processes are deterministic}), so its Wold
+decomposition is $X_t=V_t$. It is not a linear process, not even in white noise: by
+Lemma~\ref{lem:linacvf}(iii) that would give $\gamma(k)\to0$, but if $\cos\lambda k\to0$, then
+$\cos2\lambda k=2\cos^2\lambda k-1\to-1$, although $(\cos2\lambda k)_k$ is a subsequence of
+$(\cos\lambda k)_k$. So a weakly stationary Gaussian process need not be a linear process; this
+one has one-step prediction error $0$ and so lies outside Proposition~\ref{prop:gausswold}.
+\end{example}
+
+%==============================================================================
+\section{Linear filters and the backshift operator}\label{sec:4.4}
+%==============================================================================
+
+\begin{reading}
+Beran (2017) §2.2.2, Definition 2.22, and §2.2.5, Definitions 2.29--2.30 and Lemma 2.29.
+Background: Brockwell and Davis (1991), §3.1.
+\end{reading}
+
+\begin{definition}[Filter; backshift]\label{def:filter}
+A \emph{filter} is a complex sequence $c=(c_j)_{j\in\Z}$ with $\nrm c_1=\sum_j\abs{c_j}<\infty$; it
+is \emph{causal} if $c_j=0$ for $j<0$. Its \emph{transfer function} $c(z)=\sum_jc_jz^j$ converges
+absolutely for $\abs z=1$. The \emph{backshift} $\Bop$ maps a sequence $x=(x_t)_{t\in\Z}$, of numbers
+or random variables, to $\Bop x=(x_{t-1})_{t\in\Z}$, so $(\Bop^jx)_t=x_{t-j}$ $(j\in\Z)$. For a process
+$(X_t)$, $c(\Bop)X_t=\sum_jc_jX_{t-j}$ whenever the series converges absolutely a.s.; for $a\in\ell^2$ and white
+noise, $a(\Bop)\varepsilon_t$ is the $L^2$ sum of Lemma~\ref{lem:linacvf}, so a linear process in
+white noise is $X_t=\mu+a(\Bop)\varepsilon_t$.
+\end{definition}
+
+\needspace{0.3\textheight}
+\begin{proposition}[Filtering a stationary process]\label{prop:filter}
+Let $(X_t)$ be weakly stationary with mean $\mu$ and acvf $\gamma_X$, and $c$ a filter. Then for
+every $t$ the series $\sum_jc_jX_{t-j}$ converges absolutely a.s., its sum $Y_t=c(\Bop)X_t$ does not
+depend on the order of summation, and $\sum_{\abs j\le N}c_jX_{t-j}\to Y_t$ in $L^2$. $(Y_t)$ is
+weakly stationary with mean $\mu\sum_jc_j$ and
+\[
+\gamma_Y(k)=\sum_{j,l\in\Z}c_j\bar c_l\,\gamma_X(k-j+l),
+\]
+the double series converging absolutely. For $X=\varepsilon$ white noise, $c(\Bop)\varepsilon_t$ agrees
+a.s.\ with the $L^2$ sum of Lemma~\ref{lem:linacvf}.
+\end{proposition}
+
+\begin{proof}
+All $X_t$ have the norm $m=(\gamma_X(0)+\abs\mu^2)^{1/2}$ (Unit 3, Theorem \emph{$L^2(\Omega)$ is a
+Hilbert space}(i)), so $\sum_j\nrm{c_jX_{t-j}}=m\nrm c_1<\infty$. Prerequisites, Theorem
+\emph{Minkowski's inequality}(ii), with $p=2$ and the terms in the order
+$j=0,1,-1,2,-2,\ldots$, gives $\sum_j\abs{c_jX_{t-j}}<\infty$ a.s.\ and the $L^2$ convergence of the
+partial sums to the sum; on the event of absolute convergence the sum does not depend on the
+order (Prerequisites, Lemma \emph{Absolutely summable families}(i)). By Unit 3, Lemma
+\emph{Continuity of the inner product}, $\expc Y_t=\lim_N\sum_{\abs j\le N}c_j\mu$, and
+\[
+\cov(Y_{t+k},Y_t)=\lim_N\sum_{\abs j\le N}\sum_{\abs l\le N}c_j\bar c_l\cov(X_{t+k-j},X_{t-l})
+=\lim_N\sum_{\abs j,\abs l\le N}c_j\bar c_l\gamma_X(k-j+l),
+\]
+by bilinearity. As $\abs{\gamma_X}\le\gamma_X(0)$ (Unit 1, Proposition \emph{Properties of an
+acvf}(ii)), the family $(c_j\bar c_l\gamma_X(k-j+l))_{(j,l)\in\Z^2}$ has absolute sum at most
+$\gamma_X(0)\nrm c_1^2$, so its sums over the squares $\abs j,\abs l\le N$ tend to its sum
+(Prerequisites, Lemma \emph{Absolutely summable families}(i), along an enumeration of $\Z^2$ that
+runs through these squares one after another); the limit does not depend on $t$. For
+$X=\varepsilon$, Lemma~\ref{lem:linacvf} applies as $c\in\ell^1\subseteq\ell^2$ (Lemma~\ref{lem:lbeta}(i)), and both sums are $L^2$ limits of the same partial sums $\sum_{\abs j\le N}c_j\varepsilon_{t-j}$.
+\end{proof}
+
+\needspace{0.3\textheight}
+\begin{proposition}[Composition of filters]\label{prop:compose}
+Let $c,d$ be filters and $e_j=\sum_{l\in\Z}d_lc_{j-l}$ $(j\in\Z)$. Then $e$ is a filter with
+$\nrm e_1\le\nrm d_1\nrm c_1$ and $e_j=\sum_rc_rd_{j-r}$, $e(z)=d(z)c(z)$ for $\abs z=1$, and for
+every weakly stationary $(X_t)$ and every $t$
+\[
+d(\Bop)\bigl(c(\Bop)X\bigr)_t=e(\Bop)X_t=c(\Bop)\bigl(d(\Bop)X\bigr)_t\quad\text{a.s.}
+\]
+\end{proposition}
+
+\begin{proof}
+The family $(d_lc_r)_{(l,r)\in\Z^2}$ has absolute sum $\nrm d_1\nrm c_1$ (Prerequisites, Lemma
+\emph{Absolutely summable families}(ii), summing over $r$ for fixed $l$ first). The sets
+$\{(l,r):l+r=j\}$, $j\in\Z$, partition $\Z^2$; grouping by them (part (ii) again) gives
+$\sum_j\abs{e_j}\le\sum_j\sum_{l+r=j}\abs{d_lc_r}=\nrm d_1\nrm c_1$ and $e_j=\sum_{l+r=j}d_lc_r
+=\sum_rc_rd_{j-r}$. For $\abs z=1$ the family $(d_lc_rz^{l+r})$ has the same absolute values;
+grouping by $l$ gives $d(z)c(z)$, grouping by $j=l+r$ gives $e(z)$.
+
+Now let $(X_t)$ be weakly stationary; $c(\Bop)X$ and $d(\Bop)X$ are weakly stationary
+(Proposition~\ref{prop:filter}), so the three expressions are defined. With $m=\nrm{X_0}$ and
+$\expc\abs{X_s}\le m$ (Prerequisites, Theorem \emph{H\"older's inequality}(i)), Prerequisites,
+Corollary \emph{Integral of a series}(i), gives
+$\expc\sum_{l,r}\abs{d_lc_rX_{t-l-r}}\le m\nrm d_1\nrm c_1<\infty$. So a.s.\ the double series
+$\sum_{l,r}d_lc_rX_{t-l-r}$ converges absolutely, and a.s., for every $l$,
+$(c(\Bop)X)_{t-l}=\sum_rc_rX_{t-l-r}$ (Proposition~\ref{prop:filter} and Prerequisites, Proposition
+\emph{Null sets and the integral}(vi)). On the intersection of these events, summing over $r$
+first gives $\sum_ld_l(c(\Bop)X)_{t-l}$, which is $d(\Bop)(c(\Bop)X)_t$; grouping by $j=l+r$ gives
+$\sum_je_jX_{t-j}=e(\Bop)X_t$; and summing over $l$ first gives $c(\Bop)(d(\Bop)X)_t$, by the same
+argument with $c$ and $d$ exchanged.
+\end{proof}
+
+\needspace{0.3\textheight}
+\begin{lemma}[Inverse filters]\label{lem:inverse}
+Let $\delta$ be the filter with $\delta_0=1$ and $\delta_j=0$ for $j\ne0$, so that
+$\delta(\Bop)X_t=X_t$. If $c,d$ are filters with $d(z)c(z)=1$ for $\abs z=1$, then the filter $e$
+of Proposition~\ref{prop:compose} is $\delta$, and
+$d(\Bop)(c(\Bop)X)_t=X_t=c(\Bop)(d(\Bop)X)_t$ a.s.\ for every weakly stationary $(X_t)$ and every
+$t$. Given $c$, there is at most one such $d$.
+\end{lemma}
+
+\begin{proof}
+$e(z)=d(z)c(z)=1=\delta(z)$ for $\abs z=1$, so $e=\delta$ by Prerequisites, Lemma
+\emph{Coefficients from values on a circle} (with $s=1$ and centre $0$), and
+Proposition~\ref{prop:compose} gives the identities. If also $d'(z)c(z)=1$ on $\abs z=1$, then
+$d'(z)=d'(z)c(z)d(z)=d(z)$ there, and $d'=d$ by the same lemma.
+\end{proof}
+
+\needspace{0.28\textheight}
+\begin{proposition}[Stationary solutions of the AR(1) equation]\label{prop:ar1unique}
+Let $(\varepsilon_t)\sim\mathrm{WN}(0,\sigma^2)$ be real, $\sigma^2>0$ and $\varphi\in\Real$. Up to
+a.s.\ equality, the equation $X_t=\varphi X_{t-1}+\varepsilon_t$ $(t\in\Z)$ has exactly one weakly
+stationary solution if $\abs\varphi\ne1$, namely $X_t=\sum_{j\ge0}\varphi^j\varepsilon_{t-j}$ if
+$\abs\varphi<1$ and $X_t=-\sum_{j\ge1}\varphi^{-j}\varepsilon_{t+j}$ if $\abs\varphi>1$, and none if
+$\abs\varphi=1$.
+\end{proposition}
+
+\begin{proof}
+Let $c_j=\varphi^j$ for $j\ge0$ and $c_j=0$ otherwise if $\abs\varphi<1$, and $c_{-j}=-\varphi^{-j}$
+for $j\ge1$ and $c_j=0$ otherwise if $\abs\varphi>1$; in both cases $\nrm c_1<\infty$
+(geometric series). For $\abs z=1$ the series telescope:
+\[
+\begin{aligned}
+(1-\varphi z)\sum_{j\ge0}\varphi^jz^j&=\sum_{j\ge0}\varphi^jz^j-\sum_{j\ge1}\varphi^jz^j=1,\\
+-(1-\varphi z)\sum_{j\ge1}\varphi^{-j}z^{-j}&=\sum_{j\ge0}\varphi^{-j}z^{-j}-\sum_{j\ge1}\varphi^{-j}z^{-j}=1 .
+\end{aligned}
+\]
+So $c(z)(1-\varphi z)=1$ on $\abs z=1$, where $1-\varphi z$ is the transfer function of the filter
+$\rho$ with $\rho_0=1$, $\rho_1=-\varphi$, and $\rho(\Bop)X_t=X_t-\varphi X_{t-1}$.
+\emph{Existence.} $X=c(\Bop)\varepsilon$ is weakly stationary (Proposition~\ref{prop:filter}), and
+$\rho(\Bop)X_t=\varepsilon_t$ a.s.\ by Lemma~\ref{lem:inverse}. \emph{Uniqueness.} If $Y$ is weakly
+stationary and $\rho(\Bop)Y_t=\varepsilon_t$ a.s.\ for every $t$, then by Lemma~\ref{lem:inverse}
+$Y_t=c(\Bop)(\rho(\Bop)Y)_t=c(\Bop)\varepsilon_t=X_t$ a.s., the series for $c(\Bop)$ being unchanged
+a.s.\ when each term is changed on a null set. \emph{$\abs\varphi=1$.} Iterating the equation $n$
+times gives $Y_t-\varphi^nY_{t-n}=\sum_{j<n}\varphi^j\varepsilon_{t-j}$ a.s., whose variance is
+$n\sigma^2$, as $\varphi^{2j}=1$; but by Minkowski's inequality (Prerequisites, Theorem
+\emph{Minkowski's inequality}(i)) the centred left side has norm at most $2\gamma_Y(0)^{1/2}$, so
+$n\sigma^2\le4\gamma_Y(0)$ for all $n$, a contradiction.
+\end{proof}
+
+\begin{remark}
+For $\abs\varphi>1$ the stationary solution depends on future noise: it is not causal. For iid
+noise and $\abs\varphi<1$, Unit 1, Proposition \emph{The AR(1) equation}, gave the same solution as
+an a.s.\ limit.
+\end{remark}
+
+%==============================================================================
+\section{Invertibility}\label{sec:4.5}
+%==============================================================================
+
+\begin{reading}
+Beran (2017) §2.2.5.
+\end{reading}
+
+\begin{remark}[Prediction from a finite past]\label{rem:finitepast}
+Let $(X_t)$ be weakly stationary with mean $0$. If it is purely nondeterministic with one-step
+prediction error $\sigma^2>0$,
+$\hat X_{t+k}=\sum_{j\ge k}a_j\varepsilon_{t+k-j}$ is a series in the innovations, and
+$\sigma_k^2\uparrow\gamma(0)$ as $k\to\infty$ (Unit 3, Corollary \emph{Autocovariances and
+prediction}). Is it also a series $\sum_j\beta_j(k)X_{t-j}$ in the observations? For $k=1$ let
+$V_n=\cspan\{X_{t-1},\ldots,X_{t-n}\}$. By Unit 3, Proposition \emph{Projection onto a finite
+span}, $P_{V_n}X_t=\sum_{j=1}^nb_{j,n}X_{t-j}$ for every solution of the normal equations
+$\sum_{j=1}^nb_{j,n}\gamma(l-j)=\gamma(l)$ $(l=1,\ldots,n)$, as $\ip{X_{t-j}}{X_{t-l}}=\gamma(l-j)$.
+The $V_n$ increase, lie in $\calH_{t-1}$, and their union contains every finite combination of the
+$X_s$, $s\le t-1$; so the closure of the union is $\calH_{t-1}$, and $P_{V_n}X_t\to P_{\calH_{t-1}}X_t$
+(Unit 3, Proposition \emph{Projections onto monotone sequences}). But the $b_{j,n}$ may change with
+$n$; they do not if the $X_{t-j}$ are orthonormal (Unit 3, Proposition \emph{Projection onto an
+orthonormal sequence}).
+\end{remark}
+
+\needspace{0.3\textheight}
+\begin{example}[A predictor that is not a series]\label{ex:unitma}
+Let $X_t=\varepsilon_t-\varepsilon_{t-1}$, $(\varepsilon_t)\sim\mathrm{WN}(0,1)$, so $\gamma(0)=2$,
+$\gamma(\pm1)=-1$ and $\gamma(k)=0$ otherwise. The normal equations read
+$2b_l-b_{l-1}-b_{l+1}=-\indc\{l=1\}$ $(1\le l\le n)$, with $b_0=b_{n+1}=0$. The linear function
+$\tilde b_j=j/(n+1)-1$ $(0\le j\le n+1)$ has zero second differences, $\tilde b_{n+1}=0$ and
+$\tilde b_0=-1$; so $b_{j,n}=\tilde b_j$ solves the equations for $l\ge2$, and for $l=1$,
+$2\tilde b_1-\tilde b_2=\tilde b_0=-1$. Substituting $X_{t-j}=\varepsilon_{t-j}-\varepsilon_{t-j-1}$
+and collecting terms, the coefficient of $\varepsilon_{t-m}$ $(1\le m\le n+1)$ being $\tilde b_{m-1}-\tilde b_m=-1/(n+1)$ ($\tilde b_0=-1$ is the coefficient of $\varepsilon_{t-1}$ in $X_t$, and $\tilde b_{n+1}=0$),
+\[
+X_t-P_{V_n}X_t=\varepsilon_t-\frac1{n+1}\sum_{j=1}^{n+1}\varepsilon_{t-j},\qquad
+\expc\bigl(X_t-P_{V_n}X_t\bigr)^2=1+\frac1{n+1}.
+\]
+As $n\to\infty$ the error tends to $\varepsilon_t$ in $L^2$, and $P_{V_n}X_t\to P_{\calH_{t-1}}X_t$
+(Remark \emph{Prediction from a finite past}); so $X_t-P_{\calH_{t-1}}X_t=\varepsilon_t$: the innovations are the
+$\varepsilon_t$, $\varepsilon_t\in\calH_t$, $P_{\calH_{t-1}}X_t=-\varepsilon_{t-1}$, and
+$X_t=\varepsilon_t-\varepsilon_{t-1}$ is the Wold decomposition (Unit 3, Proposition \emph{When a
+moving average is the Wold decomposition}, with $a_0=1$, $\sigma^2=1$). Yet no series
+$\sum_{j\ge1}\beta_jX_{t-j}$ converges to $-\varepsilon_{t-1}$ in $L^2$: the vector
+$\varepsilon_{t-1}+\sum_{j=1}^n\beta_jX_{t-j}=(1+\beta_1)\varepsilon_{t-1}+\sum_{j=2}^n(\beta_j-\beta_{j-1})\varepsilon_{t-j}-\beta_n\varepsilon_{t-n-1}$
+is a combination of the orthonormal $\varepsilon_{t-1},\ldots,\varepsilon_{t-n-1}$, so by Pythagoras
+(Unit 3, Lemma \emph{Cauchy--Schwarz, triangle inequality, parallelogram law}(iv)),
+\[
+\Bigl\|\varepsilon_{t-1}+\sum_{j=1}^n\beta_jX_{t-j}\Bigr\|^2=(1+\beta_1)^2+\sum_{j=2}^n(\beta_j-\beta_{j-1})^2+\beta_n^2 .
+\]
+If this tends to $0$, each of $(1+\beta_1)^2$ and $(\beta_j-\beta_{j-1})^2$, which do not depend on
+$n$, must vanish; then $\beta_j=-1$ for all $j$, and $\beta_n^2=1$ for all $n$, a contradiction.
+\end{example}
+
+\begin{definition}[Invertibility]\label{def:invert}
+A filter $c$ is \emph{invertible} if there is a filter $d$ with $d(z)c(z)=1$ for $\abs z=1$; $d$ is
+unique (Lemma~\ref{lem:inverse}) and written $c^{-1}$. A linear process
+$X_t=\mu+\sum_ja_j\varepsilon_{t-j}$ in white noise is \emph{invertible with respect to}
+$(\varepsilon_t)$ if there is a causal filter $b$ with
+$\varepsilon_t=b(\Bop)(X-\mu)_t=\sum_{j\ge0}b_j(X_{t-j}-\mu)$ a.s.\ for every $t$. A Wold
+decomposition $X_t=a(\Bop)\varepsilon_t$ with $a$ a filter is \emph{invertible} if $a$ is invertible
+and $a^{-1}$ is causal.
+\end{definition}
+
+\needspace{0.25\textheight}
+\begin{proposition}[Invertibility and transfer functions]\label{prop:invfilter}
+Let $X_t=\mu+\sum_ja_j\varepsilon_{t-j}$ be a linear process in white noise with $\sigma^2>0$ and
+$\nrm a_1<\infty$, and $b$ a filter. Then $b(\Bop)(X-\mu)_t=\varepsilon_t$ a.s.\ for every $t$ if and
+only if $b(z)a(z)=1$ for $\abs z=1$. So $(X_t)$ is invertible with respect to $(\varepsilon_t)$ if
+and only if $a$ is invertible with causal inverse.
+\end{proposition}
+
+\begin{proof}
+$X_t-\mu=a(\Bop)\varepsilon_t$ a.s.\ (Proposition~\ref{prop:filter}), so Proposition~\ref{prop:compose}
+gives $b(\Bop)(X-\mu)_t=e(\Bop)\varepsilon_t$ a.s., with $e_j=\sum_rb_ra_{j-r}$ and $e(z)=b(z)a(z)$. If
+$e(z)=1$ on $\abs z=1$, then $e=\delta$ (Lemma~\ref{lem:inverse}) and $e(\Bop)\varepsilon_t=\varepsilon_t$.
+Conversely, if $e(\Bop)\varepsilon_t=\varepsilon_t$ a.s., then $e-\delta\in\ell^1\subseteq\ell^2$
+(Lemma~\ref{lem:lbeta}(i)), and by Lemma~\ref{lem:linacvf}(i) and Proposition~\ref{prop:filter},
+$0=\nrm{e(\Bop)\varepsilon_t-\varepsilon_t}^2=\sigma^2\nrm{e-\delta}_2^2$; so $e=\delta$, and
+$b(z)a(z)=e(z)=1$. The last claim follows with Definition~\ref{def:invert}.
+\end{proof}
+
+\begin{example}[Invertibility depends on the noise]\label{ex:invnoise}
+Let $(\varepsilon_t)\sim\mathrm{WN}(0,\sigma^2)$ be real, $\sigma^2>0$.
+(a) $X_t=\varepsilon_{t-1}$ is not invertible with respect to $(\varepsilon_t)$: by
+Proposition~\ref{prop:filter}, $\varepsilon_t=\sum_{j\ge0}b_jX_{t-j}$ would also hold as an $L^2$
+limit of combinations of $X_s$, $s\le t$, so $\varepsilon_t\in\calH_t$; but
+$\varepsilon_t\perp\varepsilon_{t-1-j}=X_{t-j}$ for all $j\ge0$, so $\varepsilon_t\perp\calH_t$ (Unit 3,
+Theorem \emph{Characterisation of the projection}), and $\nrm{\varepsilon_t}^2=\ip{\varepsilon_t}{\varepsilon_t}=0$, a
+contradiction. It is invertible with respect to $\tilde\varepsilon_t=\varepsilon_{t-1}$, with $b=\delta$.
+(b) $X_t=\varepsilon_t-\varepsilon_{t-1}$, with $\sigma^2=1$, is not invertible with respect to
+$(\varepsilon_t)$: otherwise $\varepsilon_{t-1}=\sum_{j\ge0}b_jX_{t-1-j}$, and $-\varepsilon_{t-1}$ would be an
+$L^2$ convergent series $\sum_{j\ge1}(-b_{j-1})X_{t-j}$ (Proposition~\ref{prop:filter}), which
+Example~\ref{ex:unitma} excludes; here $a(z)=1-z$ vanishes at $z=1$. For a nonlinear function
+$X_t=g(\varepsilon_t,\varepsilon_{t-1},\ldots)$ of iid noise, invertibility asks instead that each
+$\varepsilon_t$ be a measurable function of $(X_s)_{s\le t}$ (cf.\ Beran, Remark 2.19).
+\end{example}
+
+\needspace{0.35\textheight}
+\begin{proposition}[Prediction for invertible processes]\label{prop:invpred}
+Let $X_t=\mu+\sum_{j\ge0}a_j\varepsilon_{t-j}$ with $a_0=1$, $\nrm a_1<\infty$ and
+$(\varepsilon_t)\sim\mathrm{WN}(0,\sigma^2)$, $\sigma^2>0$, be invertible with respect to
+$(\varepsilon_t)$, with causal filter $b$. Put $Y_t=X_t-\mu$ and $\calH_t=\cspan\{Y_s:s\le t\}$. Then
+the $\varepsilon_t$ are the innovations of $(Y_t)$, $Y_t=\sum_{j\ge0}a_j\varepsilon_{t-j}$ is its Wold
+decomposition, and for $k\ge1$
+\[
+\hat Y_{t+k}=P_{\calH_t}Y_{t+k}=\sum_{j\ge0}\beta_j(k)Y_{t-j}\ \text{a.s.},\qquad
+\beta_j(k)=\sum_{l=0}^ja_{l+k}b_{j-l},
+\]
+with $\sum_j\abs{\beta_j(k)}\le\nrm a_1\nrm b_1$ and prediction error
+$\sigma_k^2=\sigma^2\sum_{j=0}^{k-1}a_j^2$.
+\end{proposition}
+
+\begin{proof}
+By Proposition~\ref{prop:filter}, $\varepsilon_t=b(\Bop)Y_t$ is the $L^2$ limit of
+$\sum_{j\le N}b_jY_{t-j}\in\calH_t$, so $\varepsilon_t\in\calH_t$; Unit 3, Proposition \emph{When a
+moving average is the Wold decomposition}, gives the first two claims and that $(Y_t)$ is purely
+nondeterministic; its one-step prediction error is $\nrm{\varepsilon_t}^2=\sigma^2>0$. So Unit 3, Corollary
+\emph{Autocovariances and prediction}, gives $\hat Y_{t+k}=\sum_{l\ge0}a_{l+k}\varepsilon_{t-l}$ in
+$L^2$ and the error. With the causal filter $a^{(k)}_l=a_{l+k}\indc\{l\ge0\}$ this sum is
+$a^{(k)}(\Bop)\varepsilon_t$ a.s.\ (Proposition~\ref{prop:filter}). As $\varepsilon_s=b(\Bop)Y_s$ a.s.\
+for every $s$, Proposition~\ref{prop:compose} gives $a^{(k)}(\Bop)\varepsilon_t=\beta(\Bop)Y_t$ a.s.,
+with $\beta_j=\sum_la^{(k)}_lb_{j-l}=\sum_{l=0}^ja_{l+k}b_{j-l}$ for $j\ge0$ and $\beta_j=0$ for
+$j<0$, both filters being causal, and $\nrm\beta_1\le\nrm{a^{(k)}}_1\nrm b_1\le\nrm a_1\nrm b_1$.
+\end{proof}
+
+\begin{example}[AR(1) and MA(1)]\label{ex:arma1pred}
+Let $(\varepsilon_t)\sim\mathrm{WN}(0,\sigma^2)$ be real, $\sigma^2>0$, $\mu=0$ and $\varphi,\theta\in\Real$.
+(a) $X_t=\sum_{j\ge0}\varphi^j\varepsilon_{t-j}$, $\abs\varphi<1$: $\varepsilon_t=X_t-\varphi X_{t-1}$
+(Unit 3, Example \emph{AR(1)}), so $b=(1,-\varphi,0,\ldots)$, and $\beta_j(k)=\varphi^{j+k}\cdot1
++\varphi^{j-1+k}\cdot(-\varphi)=0$ for $j\ge1$, from the terms $l=j$ and $l=j-1$, while
+$\beta_0(k)=\varphi^k$: $\hat X_{t+k}=\varphi^kX_t$.
+(b) $X_t=\varepsilon_t+\theta\varepsilon_{t-1}$, $\abs\theta<1$: $b_j=(-\theta)^j$ $(j\ge0)$ is a causal
+filter with $b(z)(1+\theta z)=\sum_{j\ge0}(-\theta)^jz^j-\sum_{j\ge1}(-\theta)^jz^j=1$ for $\abs z=1$,
+so $\varepsilon_t=\sum_{j\ge0}(-\theta)^jX_{t-j}$ (Proposition~\ref{prop:invfilter}). Then
+$\beta_j(1)=a_1b_j=\theta(-\theta)^j$ and $\beta_j(k)=0$ for $k\ge2$:
+$\hat X_{t+1}=\theta\sum_{j\ge0}(-\theta)^jX_{t-j}$, $\hat X_{t+k}=0$ $(k\ge2)$.
+(c) $X_t=\varepsilon_t+\theta\varepsilon_{t-1}$, $\abs\theta>1$: the filter $a=(1,\theta,0,\ldots)$ is
+invertible, with $a^{-1}(z)=\sum_{j\ge1}(-1)^{j-1}\theta^{-j}z^{-j}$, since
+$(1+\theta z)\sum_{j\ge1}(-1)^{j-1}\theta^{-j}z^{-j}=\sum_{j\ge1}(-1)^{j-1}\theta^{-j}z^{-j}
++\sum_{j\ge0}(-1)^j\theta^{-j}z^{-j}=1$. By Lemma~\ref{lem:inverse},
+$\varepsilon_t=\sum_{j\ge1}(-1)^{j-1}\theta^{-j}X_{t+j}$ depends on the future; as $a^{-1}$ is unique
+and not causal, $(X_t)$ is not invertible with respect to $(\varepsilon_t)$
+(Proposition~\ref{prop:invfilter}). Its Wold decomposition $X_t=\eta_t+\theta^{-1}\eta_{t-1}$, with
+$\var\eta_t=\theta^2\sigma^2$ (Unit 3, Exercise 3.5), is invertible, by (b) with $\theta^{-1}$.
+\end{example}
+
+%==============================================================================
+\section{Computation in R}\label{sec:4.6}
+%==============================================================================
+
+\begin{keepends}
+<<unitma>>=
+g <- function(k) ifelse(k == 0, 2, ifelse(abs(k) == 1, -1, 0))   # e_t - e_{t-1}
+bcoef <- function(n) solve(outer(1:n, 1:n, function(i, j) g(i - j)), g(1:n))
+n <- 6; rbind(normal_eq = bcoef(n), formula = (1:n) / (n + 1) - 1)
+sapply(c(1, 4, 9, 99), function(n) g(0) - sum(bcoef(n) * g(1:n)))  # 1 + 1/(n+1)
+@
+\end{keepends}
+
+<<heavy>>=
+set.seed(8); n <- 5000
+lin <- function(e) stats::filter(e, 0.6, method = "recursive")[-(1:100)]
+rm_norm   <- sapply(1:3, function(i) cumsum(lin(rnorm(n + 100))) / (1:n))
+rm_cauchy <- sapply(1:3, function(i) cumsum(lin(rcauchy(n + 100))) / (1:n))
+@
+
+\begin{figure}[H]\centering
+<<fig-heavy, echo=FALSE, fig.width=6.4, fig.height=2.1, out.width="0.72\\linewidth">>=
+op <- par(mfrow = c(1, 2), mar = c(3, 3, 1.6, 0.6), mgp = c(1.8, 0.5, 0), cex = 0.75)
+cols <- c("#1E3A8A", "#B45309", "#15803D")
+matplot(rm_norm, type = "l", lty = 1, log = "x", col = cols, xlab = "n",
+        ylab = "running mean", main = "normal noise")
+abline(h = 0, lty = 2)
+matplot(rm_cauchy, type = "l", lty = 1, log = "x", col = cols, xlab = "n",
+        ylab = "running mean", main = "Cauchy noise")
+abline(h = 0, lty = 2)
+par(op)
+@
+\caption{Running means of $X_t=\sum_{j\ge0}0.6^j\varepsilon_{t-j}$ for three paths. With normal
+noise they settle at $0$ (Corollary~\ref{cor:linas}); with Cauchy noise $\bar x_n$ has the law of
+$2.5\,\varepsilon_0$ for every $n$ and does not converge (Example~\ref{ex:cauchylin}).}\label{fig:heavy}
+\end{figure}
+
+\begin{remark}
+The recursion $X_t=0.6X_{t-1}+\varepsilon_t$ started at $0$ gives
+$\sum_{j<t}0.6^j\varepsilon_{t-j}$, which differs from the causal solution by $0.6^tX_0$; the first
+$100$ values are dropped. By Proposition~\ref{prop:heavy} the Cauchy-driven process is well
+defined, although $\expc\abs{X_t}=\infty$ (Example~\ref{ex:cauchylin}).
+\end{remark}
+
+% \periodmark{End of period 3 of 3.}
+
+%==============================================================================
+\section{Applications: filters in practice}\label{sec:4.app}
+%==============================================================================
+
+\begin{reading}
+Hanck, Arnold, Gerber and Schmelzer (2024), \emph{Introduction to Econometrics with R}, online
+edition, §14.2, §15.1, §15.3 and §15.6.
+\end{reading}
+
+\subsection{Growth rates and R's lags}
+
+\emph{Question.} Which filters produce the annualised quarterly and the year-on-year growth rates
+of a series, how are the two related, and how do R's lag functions implement the backshift
+$\Bop$?
+
+\emph{Data.} $x_t=\log Y_t$ for US real GDP, quarterly, 1947:Q1--2004:Q4 (Unit 1, Section
+\emph{Applications: US real GDP}).
+
+\emph{Method.} The annualised growth rate $g_t=400(1-\Bop)x_t$ is the output of the causal filter
+with $c_0=400$, $c_1=-400$ and transfer function $c(z)=400(1-z)$ (Definition~\ref{def:filter}). The
+year-on-year growth rate is $q_t=100(\log Y_t-\log Y_{t-4})=100(1-\Bop^4)x_t$. As
+$100(1-z^4)=\frac14(1+z+z^2+z^3)\cdot400(1-z)$, the convolution of
+Proposition~\ref{prop:compose} gives
+$q_t=\frac14(1+\Bop+\Bop^2+\Bop^3)g_t=\frac14(g_t+g_{t-1}+g_{t-2}+g_{t-3})$; for filters with
+finitely many nonzero coefficients its proof is a finite rearrangement of sums, valid for every
+sequence, such as the nonstationary $x_t$. Both transfer functions vanish at $z=1$: a constant
+level is removed, and $a+bt$ is mapped to $400b$ by both.
+If $(g_t)$ is weakly stationary with acvf $\gamma_g$, Proposition~\ref{prop:filter} gives
+$\var q_t=\frac1{16}\sum_{j,l=0}^3\gamma_g(j-l)$.
+
+\begin{keepends}
+<<growth-filters>>=
+data("USMacroSWQ", package = "AER")
+gdp <- USMacroSWQ[, "gdp"]; x <- log(gdp)
+g <- 400 * diff(x); q <- 100 * diff(x, lag = 4)
+qa <- stats::filter(g, rep(1 / 4, 4), sides = 1)        # (1 + B + B^2 + B^3) g / 4
+gam <- acf(g, lag.max = 3, type = "covariance", plot = FALSE)$acf[, 1, 1]
+c(max_dev = max(abs(q - qa), na.rm = TRUE), sd_g = sd(g), sd_q = sd(q),
+  sd_q_formula = sqrt(sum(gam[abs(outer(0:3, 0:3, "-")) + 1]) / 16))
+@
+\end{keepends}
+
+Hanck et al.\ (2024, §14.2) compute growth as \texttt{log(Y/lag(Y))} for \texttt{xts} objects (the time-indexed series of package \texttt{xts}), on which \texttt{lag(Y)} is $Y_{t-1}$; on
+a \texttt{ts}, \texttt{lag(Y)} is $Y_{t+1}$, and the same expression gives $\log(Y_t/Y_{t+1})$.
+
+In R the backshift depends on the class of the object:
+\begin{center}\small
+\begin{tabular}{lll}
+\hline
+expression & object & value at time $t$\\
+\hline
+\texttt{stats::lag(x, k)} & \texttt{ts}, \texttt{zoo} & $x_{t+k}$, that is $\Bop^{-k}x$\\
+\texttt{lag(x, k)} & \texttt{xts} & $x_{t-k}$, that is $\Bop^kx$\\
+\texttt{diff(x, lag = k)} & all of these & $x_t-x_{t-k}$\\
+\texttt{stats::filter(x, c(c0, c1), sides = 1)} & \texttt{ts}, vector & $c_0x_t+c_1x_{t-1}$\\
+\texttt{L(x, k)} in a \texttt{dynlm} formula & \texttt{ts}, \texttt{zoo} & $x_{t-k}$\\
+\hline
+\end{tabular}
+\end{center}
+
+\needspace{0.35\textheight}
+\begin{keepends}
+<<lag-ts>>=
+y <- window(gdp, start = c(2004, 2))                  # ts, 2004 Q2 - 2004 Q4
+cbind(y, lag_1 = stats::lag(y, 1), g = 400 * diff(log(y)),
+      ts_lg = 400 * log(y / stats::lag(y)))
+@
+\end{keepends}
+
+\needspace{0.2\textheight}
+\begin{keepends}
+<<lag-vector-xts, message=FALSE, warning=FALSE>>=
+as.numeric(as.numeric(y) - stats::lag(as.numeric(y)))  # a plain vector: all 0
+library(xts)                                          # lag() on xts: x_{t-1}
+yx <- as.xts(y); as.numeric(400 * log(yx / lag(yx)))  # 2004 Q2, Q3, Q4
+@
+\end{keepends}
+
+\emph{Interpretation.} The year-on-year rate is exactly the average of the last four annualised
+quarterly rates (\texttt{max\_dev} is $0$). Averaging lowers the standard deviation from $3.99$ to
+$2.59$ percentage points; the formula of Proposition~\ref{prop:filter}, with the sample acvf of
+$g_t$ for $\gamma_g$, gives $2.57$. On the \texttt{ts}, \texttt{stats::lag(y, 1)} holds next
+quarter's value, so \texttt{400 * log(y / stats::lag(y))} is minus next quarter's growth: $-3.923$
+at 2004:Q2, where $g_t$ for 2004:Q3 is $3.923$. On a plain vector \texttt{stats::lag} returns
+the same values with time stamps attached, which arithmetic with the vector ignores: the difference
+is $0$. On the \texttt{xts} the same expression gives the growth rates, in their own quarters.
+
+\emph{Caveats.} The variance formula assumes that $g_t$ is weakly stationary, which its falling
+variance puts in doubt (Unit 1, Section \emph{Applications: US real GDP}). R silently aligns
+\texttt{ts} objects by their time stamps, so an error of sign in a lag produces plausible numbers
+in the wrong quarters: printing the series with their dates, as above, is the check.
+
+\subsection{Dynamic multipliers: orange juice prices and freezes}
+
+\emph{Question.} How does the price of frozen orange juice respond, month by month, to freezing
+weather in Florida (Hanck et al.\ 2024, §15.1, §15.3 and §15.6)?
+
+\emph{Data.} \texttt{FrozenJuice} (package \texttt{AER}), monthly, 1950:1--2000:12: \texttt{price},
+the frozen orange juice component of the producer price index; \texttt{ppi}, the producer price
+index for finished goods; \texttt{fdd}, freezing degree days at Orlando airport, the sum of
+$\max(0,32-\text{daily minimum temperature in }^\circ\mathrm F)$ over the days from the 11th of the
+previous month to the 10th. We use the monthly percentage change of the real price
+$P_t=\texttt{price}_t/\texttt{ppi}_t$, $Y_t=100(\log P_t-\log P_{t-1})$, and $X_t=\texttt{fdd}_t$.
+
+\emph{Model and method.} The distributed lag model of order $r$ is
+\[
+Y_t=\beta_0+\sum_{j=0}^rc_jX_{t-j}+u_t=\beta_0+c(\Bop)X_t+u_t ,
+\]
+with a causal finite filter $c$ and an error $u_t$ with mean $0$, uncorrelated with
+$X_t,\ldots,X_{t-r}$. Fed with an impulse $x_s=\indc\{s=t_0\}$, the filter returns
+$c(\Bop)x_{t_0+h}=c_h$: the \emph{dynamic multipliers}. Fed with a step $x_s=\indc\{s\ge t_0\}$, it returns
+$\sum_{j\le\min(h,r)}c_j=C_{\min(h,r)}$, where $C_h=c_0+\cdots+c_h$ are the \emph{cumulative
+multipliers}; as $Y$ is a percentage change, $C_h$ is also the percentage effect on the real price
+level $h$ months after a single extra freezing degree day. The \emph{long-run multiplier} is
+$C_r=c(1)$: by Proposition~\ref{prop:filter}, for a weakly stationary $(X_t)$ with mean $\mu$ the
+mean of $c(\Bop)X_t$ is $c(1)\mu$, so a rise of $\mu$ by one degree day raises the mean of $Y_t$ by
+$c(1)$. The cumulative multipliers are themselves
+regression coefficients: for every sequence $x$,
+\[
+\sum_{j=0}^rc_jx_{t-j}=\sum_{j=0}^{r-1}C_j(x_{t-j}-x_{t-j-1})+C_rx_{t-r},
+\]
+since the right side equals
+$\sum_{j=0}^{r-1}C_jx_{t-j}-\sum_{j=1}^rC_{j-1}x_{t-j}+C_rx_{t-r}=C_0x_t+\sum_{j=1}^r(C_j-C_{j-1})x_{t-j}$
+and $C_j-C_{j-1}=c_j$. The map $c\mapsto C$ is invertible, so the regressors
+$X_t-X_{t-1},\ldots,X_{t-r+1}-X_{t-r},X_{t-r}$ span the same space as $X_t,\ldots,X_{t-r}$.
+Least squares projects onto the span of $1$ and the regressors for the empirical law of the
+sample (Unit 3, Section \emph{Applications: GDP forecasts}), so the two fits coincide; as the
+Gram matrix of $1,X_t,\ldots,X_{t-r}$ over the sample is nonsingular here, the coefficients of the
+second regression are the cumulative sums of those of the first. We compute the least-squares
+coefficients $\hat c_0,\ldots,\hat c_{18}$ and their sums $\hat C_h$ on 1951:7--2000:12; nothing
+proved so far relates them to the $c_h$, and no standard errors are computed.
+
+\needspace{0.3\textheight}
+\begin{keepends}
+<<oj-dl, message=FALSE, warning=FALSE>>=
+library(dynlm)                            # L(x, k) is x_{t-k}; d(x) is (1 - B) x
+data("FrozenJuice", package = "AER")
+Y <- 100 * diff(log(FrozenJuice[, "price"] / FrozenJuice[, "ppi"]))
+X <- FrozenJuice[, "fdd"]
+dl <- dynlm(Y ~ L(X, 0:18)); cj <- unname(coef(dl)[-1]); Cj <- cumsum(cj)
+cm <- dynlm(Y ~ d(L(X, 0:17)) + L(X, 18))              # differences and X_{t-18}
+round(c(fdd_pos = mean(X > 0), fdd_max = max(X), n = nobs(dl),
+        max_dev = max(abs(coef(cm)[-1] - Cj)), h_peak = which.max(Cj) - 1), 3)
+tab <- rbind(c = cj, C = Cj); colnames(tab) <- 0:18     # columns: h = 0, ..., 18
+round(tab[, c(0:3, 6, 7, 12, 18) + 1], 3)
+@
+\end{keepends}
+
+\begin{figure}[H]\centering
+<<fig-oj, echo=FALSE, fig.width=6.4, fig.height=1.9, out.width="0.76\\linewidth">>=
+op <- par(mfrow = c(1, 3), mar = c(3, 3, 1.6, 0.6), mgp = c(1.8, 0.5, 0), cex = 0.75)
+plot(Y, col = "#1E3A8A", xlab = "", ylab = "", main = "real price change, %")
+plot(X, type = "h", col = "#B45309", xlab = "", ylab = "",
+     main = "freezing degree days")
+plot(0:18, cj, type = "h", lwd = 3, col = "#1E3A8A", ylim = c(-0.2, 1),
+     xlab = "h (months)", ylab = "", main = "multipliers")
+abline(h = 0); lines(0:18, Cj, type = "b", pch = 16, cex = 0.6, col = "#B91C1C")
+par(op)
+@
+\caption{Orange juice, 1950--2000: the monthly percentage change of the real price (left); freezing
+degree days (middle); least-squares coefficients $\hat c_h$ (bars) and their cumulative sums
+$\hat C_h$ (red), $h=0,\ldots,18$ (right).}\label{fig:oj}
+\end{figure}
+
+\emph{Interpretation.} Freezes are rare: \texttt{fdd} is positive in $8.3\%$ of the months of
+1950--2000, with a maximum of $37$. The least-squares coefficients are $\hat c_0=0.51$ and
+$\hat c_1=0.17$, $\hat c_2=0.07$, $\hat c_3=0.07$: in the fitted equation each freezing degree day
+goes with a real price change of $0.51\%$ in the month of the freeze and smaller changes in the
+next three months. Their cumulative sums peak at $\hat C_7=0.915$ (\texttt{h\_peak}) and decline
+to $\hat C_{18}=0.366$, the computed counterpart of the long-run multiplier $c(1)$: in the fitted
+equation about two fifths of the peak change of the real price level persists after $18$ months.
+The regression on differences reproduces the cumulative sums to rounding error
+(\texttt{max\_dev}).
+
+\emph{Caveats.} No standard errors are computed, so nothing here says which $c_h$ differ from $0$;
+the negative $\hat c_h$ at lags $8$ to $16$ (Figure~\ref{fig:oj}) may be noise. The $c_h$
+measure the effect of a freeze only if $u_t$ neither responds to nor moves with current and past
+freezes: plausible for weather, which prices do not change, but an assumption. The model is
+linear: a $37$-degree-day freeze is assumed to have $37$ times the effect of one degree day. The
+long-run multiplier depends on the truncation $r$, and the response may change over time.
+
+%==============================================================================
+\section{Exercises}\label{sec:4.7}
+%==============================================================================
+
+\begin{exercise}\label{ex:4-series}
+Let $\varepsilon_t\sim\mathrm{IID}(0,\sigma^2)$, $\sigma^2>0$. Show that $\sum_{t\ge1}\varepsilon_t/t$
+converges a.s.\ and in $L^2$. Does $\sum_{t\ge1}\varepsilon_t/\sqrt t$ converge in $L^2$?
+\end{exercise}
+
+\begin{solution}
+The variables $\varepsilon_t/t$ are independent, as functions of the separate independent
+$\varepsilon_t$ (Prerequisites, Definition \emph{Independence}), with mean $0$ and
+$\sum_t\var(\varepsilon_t/t)=\sigma^2\sum_tt^{-2}=\sigma^2\pi^2/6<\infty$ (Prerequisites, Lemma
+\emph{Sum of reciprocal squares}). Prerequisites, Theorem \emph{Series of independent terms},
+gives a.s.\ and $L^2$ convergence. The terms $\varepsilon_t/\sqrt t$ are orthogonal with
+$\sum_t\nrm{\varepsilon_t/\sqrt t}^2=\sigma^2\sum_t t^{-1}=\infty$, since
+$\sum_{2^k<t\le2^{k+1}}t^{-1}\ge2^k\cdot2^{-k-1}=\frac12$ for every $k\ge0$; by Unit 3, Lemma
+\emph{Orthogonal series}(i), the series does not converge in $L^2$.
+\end{solution}
+
+\begin{exercise}\label{ex:4-ar1}
+Let $\varphi\in\Real$, $\abs\varphi>1$, $(\varepsilon_t)\sim\mathrm{WN}(0,\sigma^2)$ real with $\sigma^2>0$, and
+$X_t=-\sum_{j\ge1}\varphi^{-j}\varepsilon_{t+j}$. Show $\gamma(k)=\sigma^2\varphi^{-\abs k}/(\varphi^2-1)$,
+that $\eta_t=X_t-\varphi^{-1}X_{t-1}$ are the innovations, with variance $\sigma^2/\varphi^2$, and
+that $X_t=\sum_{j\ge0}\varphi^{-j}\eta_{t-j}$ is the Wold decomposition.
+\end{exercise}
+
+\begin{solution}
+Here $a_{-j}=-\varphi^{-j}$ for $j\ge1$ and $a_j=0$ otherwise. For $k\ge0$,
+the nonzero terms $a_{i+k}a_i$ of Lemma~\ref{lem:linacvf}(ii) have $i=-j-k$ with $j\ge1$ and equal $\varphi^{-j}\varphi^{-j-k}$, so it gives
+$\gamma(k)=\sigma^2\sum_{j\ge1}\varphi^{-j-k}\varphi^{-j}=\sigma^2\varphi^{-k}\varphi^{-2}/(1-\varphi^{-2})
+=\sigma^2\varphi^{-k}/(\varphi^2-1)$, and $\gamma(-k)=\gamma(k)$ (Unit 1, Proposition \emph{Properties
+of an acvf}(i)). $\eta_t\in\calH_t$, a combination of $X_t$ and $X_{t-1}$, and for $s<t$, with $k=t-s\ge1$,
+$\cov(\eta_t,X_s)=\gamma(k)-\varphi^{-1}\gamma(k-1)=0$; so $\eta_t\perp\calH_{t-1}$ (Unit 3, Theorem
+\emph{Characterisation of the projection}). As $X_t=\varphi^{-1}X_{t-1}+\eta_t$ with
+$\varphi^{-1}X_{t-1}\in\calH_{t-1}$, the same theorem gives $P_{\calH_{t-1}}X_t=\varphi^{-1}X_{t-1}$,
+so $\eta_t$ is the innovation (Unit 3, Definition \emph{Innovations}). Its variance is
+$\gamma(0)(1+\varphi^{-2})-2\varphi^{-1}\gamma(1)=\gamma(0)(1-\varphi^{-2})=\sigma^2/\varphi^2$, and
+$(\eta_t)\sim\mathrm{WN}(0,\sigma^2/\varphi^2)$ (Unit 3, Lemma \emph{Innovations are white noise}).
+So $X$ is a weakly stationary solution of $X_t=\varphi^{-1}X_{t-1}+\eta_t$ with $\abs{\varphi^{-1}}<1$,
+and Proposition~\ref{prop:ar1unique} gives $X_t=\sum_{j\ge0}\varphi^{-j}\eta_{t-j}$ a.s. As
+$\eta_t\in\calH_t$, this is the Wold decomposition (Unit 3, Proposition \emph{When a moving
+average is the Wold decomposition}).
+\end{solution}
+
+\begin{exercise}\label{ex:4-gauss}
+Let $\varepsilon_t$ be iid $N(0,\sigma^2)$, $\sigma^2>0$, $\varphi\in(-1,1)$, and
+$X_t=\sum_{j\ge0}\varphi^j\varepsilon_{t-j}$. Show that $(X_t)$ is a Gaussian process, that
+$\expc(X_{t+2}\mid\calF_t)=\varphi^2X_t$, and that the error $X_{t+2}-\varphi^2X_t$ is
+$N(0,\sigma^2(1+\varphi^2))$ and independent of $\calF_t$. Give a $95\%$ prediction interval for
+$X_{t+2}$ given $\calF_t$.
+\end{exercise}
+
+\begin{solution}
+$(\varepsilon_t)$ is a real Gaussian process with mean $0$: for distinct times,
+$(\varepsilon_{t_1},\ldots,\varepsilon_{t_k})'=\sigma\mathbf Z$ with independent standard normal
+coordinates, which is $N(\bzero,\sigma^2\bI)$ (Prerequisites, Definition \emph{Multivariate normal}),
+and repeated times give linear images of such vectors (Prerequisites, Theorem \emph{Closure under
+affine maps}). Every $X_s$ lies in $\cspan\{\varepsilon_r:r\in\Z\}$ (Lemma~\ref{lem:linacvf}(i)) and
+is real, so Lemma~\ref{lem:gaussspan}, applied to $(\varepsilon_t)$, makes every
+$(X_{s_1},\ldots,X_{s_m})'$ normal: $(X_t)$ is a Gaussian process, weakly stationary with mean $0$
+by Lemma~\ref{lem:linacvf}(ii). By Example~\ref{ex:arma1pred}(a) with $k=2$,
+$\hat X_{t+2}=\varphi^2X_t$; by Proposition~\ref{prop:invpred}, applied there, the $\varepsilon_t$ are
+the innovations of $(X_t)$, so $(X_t)$ is purely nondeterministic (Unit 3, Proposition \emph{When a moving
+average is the Wold decomposition}) with one-step prediction error $\nrm{\varepsilon_t}^2=\sigma^2>0$, and by
+Unit 3, Corollary \emph{Autocovariances and prediction},
+$\sigma_2^2=\sigma^2(1+\varphi^2)$. Proposition~\ref{prop:gausspred} with $Y=X_{t+2}$ gives
+$\expc(X_{t+2}\mid\calF_t)=\varphi^2X_t$ and an error $N(0,\sigma^2(1+\varphi^2))$ independent of
+$\calF_t$, and the interval $\varphi^2X_t\pm1.96\,\sigma\sqrt{1+\varphi^2}$.
+\end{solution}
+
+\needspace{0.45\textheight}
+\begin{exercise}\label{ex:4-season}
+Let $\varphi\in(-1,1)$, $\varepsilon_t\sim\mathrm{IID}(0,\sigma^2)$ with $\sigma^2>0$, and
+$X_t=\sum_{j\ge0}\varphi^j\varepsilon_{t-12j}$, the process of Unit 3, Exercise 3.4. Show that
+$\expc(X_{t+12}\mid\calF_t)=\varphi X_t=P_{\calH_t}X_{t+12}$: the best linear predictor is the
+optimal predictor, although the noise need not be normal.
+\end{exercise}
+
+\begin{solution}
+\emph{A.s.\ sums.} As $\sum_j\nrm{\varphi^j\varepsilon_{s-12j}}=\sigma\sum_j\abs\varphi^j<\infty$,
+Prerequisites, Theorem \emph{Minkowski's inequality}(ii), with $p=2$, shows that the series
+converges absolutely a.s., to a sum that equals its $L^2$ sum $X_s$ a.s. The partial sums satisfy
+$\sum_{j\le n}\varphi^j\varepsilon_{t+12-12j}-\varphi\sum_{j\le n}\varphi^j\varepsilon_{t-12j}
+=\varepsilon_{t+12}-\varphi^{n+1}\varepsilon_{t-12n}$ (the second sum is $\sum_{i=1}^{n+1}\varphi^i\varepsilon_{t+12-12i}$), and the last term, a term of an absolutely
+convergent series, tends to $0$ a.s.; so $R=X_{t+12}-\varphi X_t=\varepsilon_{t+12}$ a.s., and
+$\expc R=0$.
+
+\emph{Independence.} Let $s_1,\ldots,s_m\le t$ and $\calG=\sigma(\varepsilon_r:r\le t)$. For each
+$i$, $X'_{s_i}=\limsup_n\sum_{j\le n}\varphi^j\varepsilon_{s_i-12j}$, set to $0$ where it is not
+finite, is $\calG$-measurable (Prerequisites, Proposition \emph{Operations preserving
+measurability}(i), (ii)) and equals $X_{s_i}$ a.s. By Prerequisites, Lemma \emph{Independence of
+generated $\sigma$-fields}(ii) and (iii), $(X'_{s_1},\ldots,X'_{s_m})$ and $\varepsilon_{t+12}$ are
+independent, $\calG$ and $\sigma(\varepsilon_{t+12})$ being independent. Changing variables on null
+sets does not change the joint law, so $R$ and $(X_{s_1},\ldots,X_{s_m})$ are independent.
+
+\emph{Conclusion.} $\varphi X_t\in\calH_t$, so Lemma~\ref{lem:indeppast} with $Y=X_{t+12}$ and
+$\hat Y=\varphi X_t$ gives $\expc(X_{t+12}\mid\calF_t)=\varphi X_t=P_{\calH_t}X_{t+12}$.
+\end{solution}
+
+\begin{exercise}\label{ex:4-unitroot}
+Let $(\varepsilon_t)\sim\mathrm{WN}(0,\sigma^2)$ be real, $\sigma^2>0$. Show that
+$X_t=X_{t-1}+\varepsilon_t$ $(t\in\Z)$ has no weakly stationary solution, while
+$X_t=c+\sum_{s=1}^t\varepsilon_s$ $(t\ge1)$, with a constant $c$, solves it for $t\ge2$ and has
+$\var X_t=t\sigma^2$.
+\end{exercise}
+
+\begin{solution}
+The first part is the case $\varphi=1$ of Proposition~\ref{prop:ar1unique}. For $t\ge2$,
+$X_t-X_{t-1}=\varepsilon_t$, and $\var X_t=\sum_{s=1}^t\var\varepsilon_s=t\sigma^2$, the
+$\varepsilon_s$ being uncorrelated; it depends on $t$.
+\end{solution}
+
+\begin{exercise}\label{ex:4-oj}
+With the orange juice data of Section~\ref{sec:4.app}, compute $\hat C_0$, the largest $\hat C_h$
+and its $h$, and $\hat C_r$, the computed long-run multiplier, for $r=6,12,18,24$ on the common
+sample 1952:1--2000:12.
+Which of them depend on $r$?
+\end{exercise}
+
+\needspace{0.6\textheight}
+\begin{solution}
+<<ex-oj-r>>=
+cum <- function(r, start = c(1952, 1), end = c(2000, 12)) {
+  Cj <- cumsum(unname(coef(dynlm(Y ~ L(X, 0:r), start = start, end = end))[-1]))
+  c(C0 = Cj[[1]], C_peak = max(Cj), h_peak = which.max(Cj) - 1, C_r = Cj[[r + 1]])
+}
+round(sapply(c(r6 = 6, r12 = 12, r18 = 18, r24 = 24), cum), 3)
+@
+$\hat C_0$ ($0.47$ to $0.51$) and the peak ($0.86$ to $0.94$, after $6$ or $7$ months) hardly
+depend on $r$. The computed long-run multiplier does: $0.86$, $0.50$, $0.35$ and $0.54$; it sums
+many small coefficients of both signs, and with $r=6$ it is the peak itself.
+\end{solution}
+
+\needspace{0.5\textheight}
+\begin{exercise}\label{ex:4-oj-halves}
+Compute the quantities of Exercise~\ref{ex:4-oj} for $r=18$ on 1951:7--1975:12 and on
+1976:1--2000:12. How do the computed responses of the two halves compare?
+\end{exercise}
+
+\begin{solution}
+<<ex-oj-halves>>=
+round(cbind(r18_1951_75 = cum(18, c(1951, 7), c(1975, 12)),   # cum of Exercise 4.6
+            r18_1976_00 = cum(18, c(1976, 1), c(2000, 12))), 3)
+@
+The computed response is weaker in the second half: $0.802$ against $0.426$ on impact, $1.226$
+against $0.811$ at the peak and $0.765$ against $0.227$ after $18$ months. The full-sample numbers
+of Section~\ref{sec:4.app}, $0.508$, $0.915$ and $0.366$, lie between those of the halves. Whether
+the differences exceed sampling error needs standard errors, which are not available here; a
+genuine change in the response would make the full-sample numbers describe neither half.
+\end{solution}
+
+\end{document}

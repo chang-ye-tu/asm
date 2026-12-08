@@ -1,0 +1,1153 @@
+% Compile:  python build.py 07
+\documentclass[17pt]{extarticle}
+\input{tsa_preamble.tex}
+\fancyhead[L]{\small\color{hdrBG}\textbf{Unit\ 7\ \ Spectral Representation}}
+\setcounter{theorem}{0}\setcounter{example}{0}
+\renewcommand\thedefinition{7.\arabic{theorem}}
+\renewcommand\thetheorem  {7.\arabic{theorem}}
+\renewcommand\thelemma    {7.\arabic{theorem}}
+\renewcommand\theproposition{7.\arabic{theorem}}
+\renewcommand\thecorollary{7.\arabic{theorem}}
+\renewcommand\theexample  {7.\arabic{example}}
+\renewcommand\theexercise {7.\arabic{exercise}}
+\renewcommand\thefigure   {7.\arabic{figure}}
+\title{\color{hdrBG}\bfseries\Huge The Spectral Representation}
+\author{}\date{}
+\makeatletter
+\newcommand{\keeplines}{\clubpenalty\@M \@clubpenalty\@M \widowpenalty\@M}
+\makeatother
+\AtBeginEnvironment{example}{\keeplines}
+\AtBeginEnvironment{solution}{\keeplines}
+\AtBeginEnvironment{theorem}{\keeplines}\AtBeginEnvironment{lemma}{\keeplines}
+\AtBeginEnvironment{proposition}{\keeplines}\AtBeginEnvironment{corollary}{\keeplines}
+\AtBeginEnvironment{definition}{\keeplines}\AtBeginEnvironment{remark}{\keeplines}
+\AtBeginEnvironment{proof}{\keeplines}\AtBeginEnvironment{exercise}{\keeplines}
+\begin{document}
+<<setup, include=FALSE>>=
+source("tsa_knitr_setup.R")
+knitr::opts_chunk$set(fig.path = "figs/unit07-")
+@
+\begin{titlepage}
+\thispagestyle{empty}
+\vspace*{\fill}
+\begin{center}
+{\color{hdrBG}\bfseries\fontsize{26}{32}\selectfont
+ Unit 7.\ The Spectral Representation}
+\end{center}
+\vspace*{\fill}
+\end{titlepage}
+\setcounter{page}{1}
+
+%==============================================================================
+\section{Harmonic processes}\label{sec:7.1}
+%==============================================================================
+
+\begin{reading}
+Beran (2017) §4.1--4.2. Background: Brockwell and Davis (1991), \emph{Time Series: Theory and Methods}, 2nd ed., §4.2.
+\end{reading}
+
+\begin{definition}[Harmonic process]\label{def:harm}
+Let $-\pi<\lambda_1<\cdots<\lambda_m\le\pi$ and let $A_1,\ldots,A_m\in\Ltwo$ be complex with
+$\expc A_j=0$ and $\expc A_j\overline{A_l}=\sigma_j^2\indc\{j=l\}$. Then
+$X_t=\sum_{j=1}^mA_je^{it\lambda_j}$ $(t\in\Z)$ is a \emph{harmonic process} with \emph{frequencies} $\lambda_j$ and \emph{amplitudes} $A_j$ (Beran, Definition 4.1).
+\end{definition}
+
+\begin{lemma}[Harmonic processes]\label{lem:harm}
+Let $(X_t)$ be a harmonic process as in Definition~\ref{def:harm} (Beran, Lemmas 4.1--4.2).
+\begin{enumerate}[label=\textup{(\alph*)}]
+\item $(X_t)$ is weakly stationary with mean $0$ and $\gamma(k)=\sum_j\sigma_j^2e^{ik\lambda_j}$; its spectral
+measure is $F=\sum_j\sigma_j^2\delta_{\lambda_j}$, where $\delta_\lambda$ is the unit mass at $\lambda$.
+\item Let $Z(\lambda)=\sum_{j:\lambda_j\le\lambda}A_j$ and $Z(\lambda^-)=\sum_{j:\lambda_j<\lambda}A_j$ for $-\pi\le\lambda\le\pi$.
+Then $\expc\abs{Z(b)-Z(a)}^2=F((a,b])$ for $-\pi\le a<b\le\pi$, increments over disjoint intervals
+are uncorrelated, $Z(\lambda_j)-Z(\lambda_j^-)=A_j$, and $X_t=\sum_je^{it\lambda_j}\bigl(Z(\lambda_j)-Z(\lambda_j^-)\bigr)$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(a) $\expc X_t=\sum_je^{it\lambda_j}\expc A_j=0$, and by the orthogonality of the amplitudes
+\[
+\expc X_{t+k}\overline{X_t}=\sum_{j,l}e^{i(t+k)\lambda_j}e^{-it\lambda_l}\expc A_j\overline{A_l}
+=\sum_j\sigma_j^2e^{ik\lambda_j}=\int e^{ik\lambda}\dd F(\lambda),
+\]
+which does not depend on $t$. So the finite measure $F$ has the Fourier coefficients of $\gamma$, and
+it is the spectral measure by Unit 6, Corollary \emph{Uniqueness}(a).
+
+(b) For $a<b$, $Z(b)-Z(a)=\sum_{j\in J}A_j$ with $J=\{j:a<\lambda_j\le b\}$, so
+$\expc\abs{Z(b)-Z(a)}^2=\sum_{j\in J}\sigma_j^2=F((a,b])$. Disjoint intervals give disjoint index sets $J$, $J'$,
+and then $\expc\bigl(\sum_{j\in J}A_j\bigr)\overline{\bigl(\sum_{l\in J'}A_l\bigr)}=\sum_{j\in J,\,l\in J'}\expc A_j\overline{A_l}=0$.
+Finally $Z(\lambda_j)-Z(\lambda_j^-)$ is the sum of the $A_l$ with $\lambda_l=\lambda_j$, which is $A_j$.
+\end{proof}
+
+\begin{example}[Weakly but not strictly stationary]\label{ex:notstrict}
+Let $A,B$ be independent with $\prb(A=\pm1)=\prb(B=\pm1)=\frac12$ and
+$X_t=A\cos(\pi t/4)+B\sin(\pi t/4)$. Since $\cos x=\frac12(e^{ix}+e^{-ix})$ and
+$\sin x=\frac1{2i}(e^{ix}-e^{-ix})$, $X_t=A_1e^{-it\pi/4}+A_2e^{it\pi/4}$ with $A_1=\frac12(A+iB)$ and
+$A_2=\frac12(A-iB)$. Here $\expc A_1=\expc A_2=0$, $\expc\abs{A_1}^2=\expc\abs{A_2}^2=\frac14(\expc A^2+\expc B^2)=\frac12$, and
+$\expc A_2\overline{A_1}=\frac14\expc(A-iB)^2=\frac14(\expc A^2-\expc B^2-2i\expc AB)=0$, because
+$\expc AB=\expc A\,\expc B=0$ (Prerequisites, Lemma \emph{Disjoint functions of independent variables}).
+So $(X_t)$ is a harmonic process, weakly stationary by Lemma~\ref{lem:harm}. It is not strictly
+stationary: $X_0=A\in\{-1,1\}$, whereas $X_1=(A+B)/\sqrt2$ equals $0$ with probability $\frac12$. Beran's
+Lemma 4.1, which calls every harmonic process strictly stationary, is therefore false.
+\end{example}
+
+\begin{proposition}[Strictly stationary harmonic processes]\label{prop:strictharm}
+A harmonic process is strictly stationary in each of the following cases.
+\begin{enumerate}[label=\textup{(\alph*)}]
+\item $A_1,\ldots,A_m$ are independent, and each is rotation invariant: $A_je^{i\theta}$ has the law of $A_j$
+for every $\theta\in\Real$.
+\item Every $X_t$ is real, and $\bv=(\Ree A_1,\Imm A_1,\ldots,\Ree A_m,\Imm A_m)'$ is multivariate normal.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+Fix $t_1,\ldots,t_n\in\Z$ and $h\in\Z$. We show that $(X_{t_1+h},\ldots,X_{t_n+h})$ and $(X_{t_1},\ldots,X_{t_n})$
+have the same law.
+
+(a) Let $\Phi:\C^m\to\C^n$, $\Phi(\ba)_k=\sum_ja_je^{it_k\lambda_j}$; it is continuous, hence Borel. The two
+vectors are $\Phi(A_1e^{ih\lambda_1},\ldots,A_me^{ih\lambda_m})$ and $\Phi(A_1,\ldots,A_m)$. For Borel $B_j\subseteq\C$,
+\[
+\prb\{A_je^{ih\lambda_j}\in B_j\ \forall j\}=\prb\{A_j\in e^{-ih\lambda_j}B_j\ \forall j\}=\prod_j\prb\{A_j\in e^{-ih\lambda_j}B_j\},
+\]
+so the $A_je^{ih\lambda_j}$ are independent, and $A_je^{ih\lambda_j}$ has the law of $A_j$. By Prerequisites,
+Definition \emph{Independence}, the joint law of independent variables is the product of their
+laws; so the two amplitude vectors have the same law, and so have their images under $\Phi$.
+
+(b) $\bv$ has mean $\bzero$, as $\expc A_j=0$. Since $X_t=\Ree X_t=\sum_j\bigl(\Ree A_j\cos(t\lambda_j)-\Imm A_j\sin(t\lambda_j)\bigr)$,
+$(X_{t_1+h},\ldots,X_{t_n+h})'=\bB_h\bv$ for a real $n\times2m$ matrix $\bB_h$, so this vector is
+$N(\bzero,\bB_h\var(\bv)\bB_h')$ (Prerequisites, Theorem \emph{Closure under affine maps}). The entries
+$\expc X_{t_k+h}X_{t_l+h}=\gamma(t_k-t_l)$ of its covariance matrix do not depend on $h$. Normal laws
+with equal means and covariance matrices have equal characteristic functions (Prerequisites,
+Proposition \emph{The Gaussian characteristic function}), hence are equal (Prerequisites, Corollary
+\emph{Uniqueness}).
+\end{proof}
+
+\begin{proposition}[Real harmonic processes]\label{prop:realharm}
+Let $(X_t)$ be a harmonic process. Adding frequencies with amplitude $0$ if necessary, assume that $0$
+and $\pi$ are frequencies, with amplitudes $A_0$ and $A_\pi$, and that with each $\lambda_j$, $0<\abs{\lambda_j}<\pi$, also
+$-\lambda_j$ is a frequency; call its amplitude $A_{-j}$ (Beran, Remark 4.1 and Lemma 4.3).
+\begin{enumerate}[label=\textup{(\alph*)}]
+\item All $X_t$ are real a.s.\ if and only if $A_0$ and $A_\pi$ are real a.s.\ and $A_{-j}=\overline{A_j}$ a.s.\ for
+every $\lambda_j\in(0,\pi)$.
+\item In this case, with $C_j=2\Ree A_j$ and $D_j=-2\Imm A_j$,
+\[
+X_t=A_0+A_\pi(-1)^t+\sum_{j:0<\lambda_j<\pi}\bigl(C_j\cos(\lambda_jt)+D_j\sin(\lambda_jt)\bigr),
+\]
+and $\var C_j=\var D_j=2\sigma_j^2$, $\cov(C_j,D_j)=0$ for $0<\lambda_j<\pi$; the variables $A_0$, $A_\pi$ and $C_j$, $D_j$
+$(0<\lambda_j<\pi)$ are pairwise uncorrelated.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+(a) If the conditions hold, the terms at $\pm\lambda_j$ add up to
+$A_je^{it\lambda_j}+\overline{A_je^{it\lambda_j}}=2\Ree(A_je^{it\lambda_j})$, and $A_0+A_\pi e^{it\pi}$ is real. Conversely, let
+all $X_t$ be real off a null set $N$ (a countable union of null sets). As
+$\overline{X_t}=\sum_l\overline{A_l}e^{-it\lambda_l}$ and $e^{-it\pi}=e^{it\pi}$, on $N^c$
+\[
+0=X_t-\overline{X_t}=\sum_jc_je^{it\lambda_j}\qquad(t\in\Z),
+\]
+with $c_j=A_j-\overline{A_{-j}}$ if $0<\abs{\lambda_j}<\pi$, and $c_j=A_j-\overline{A_j}$ at the frequencies $0$ and $\pi$.
+Fix a frequency $\lambda_l$. For $\lambda_j\ne\lambda_l$, $\theta=\lambda_j-\lambda_l\in(-2\pi,2\pi)\setminus\{0\}$, so $e^{i\theta}\ne1$ and
+$\bigl|\frac1n\sum_{t=0}^{n-1}e^{it\theta}\bigr|=\frac{\abs{e^{in\theta}-1}}{n\abs{e^{i\theta}-1}}\le\frac2{n\abs{e^{i\theta}-1}}\to0$, by the geometric sum and $\abs{e^{in\theta}-1}\le\abs{e^{in\theta}}+1=2$. Hence
+\[
+0=\frac1n\sum_{t=0}^{n-1}e^{-it\lambda_l}\sum_jc_je^{it\lambda_j}=c_l+\sum_{j\ne l}c_j\,\frac1n\sum_{t=0}^{n-1}e^{it(\lambda_j-\lambda_l)}\longrightarrow c_l,
+\]
+so $c_l=0$.
+
+(b) With $A_j=\frac12(C_j-iD_j)$, $2\Ree(A_je^{it\lambda_j})=C_j\cos(\lambda_jt)+D_j\sin(\lambda_jt)$. For $0<\lambda_j<\pi$ the
+frequencies $\lambda_j$ and $-\lambda_j$ differ, so $0=\expc A_j\overline{A_{-j}}=\expc A_j^2=\frac14\bigl(\expc C_j^2-\expc D_j^2-2i\expc C_jD_j\bigr)$,
+and $\sigma_j^2=\expc\abs{A_j}^2=\frac14(\expc C_j^2+\expc D_j^2)$. So $\expc C_j^2=\expc D_j^2=2\sigma_j^2$ and $\expc C_jD_j=0$; as $\expc C_j=\expc D_j=0$, these are the claims within
+one frequency. For $0<\lambda_j,\lambda_l<\pi$, $l\ne j$, the frequencies $\lambda_l$ and $-\lambda_l$ both differ from $\lambda_j$, so
+$\expc A_j\overline{A_l}=0$ and $\expc A_jA_l=\expc A_j\overline{A_{-l}}=0$. With $C=A+\overline A$ and $D=i(A-\overline A)$ for $(A,C,D)=(A_j,C_j,D_j)$
+and $(A_l,C_l,D_l)$, each of $\expc C_jC_l$, $\expc C_jD_l$, $\expc D_jC_l$, $\expc D_jD_l$ is a linear combination of
+$\expc A_jA_l$, $\expc A_j\overline{A_l}$ and their conjugates, hence $0$. Likewise $\expc A_0\overline{A_j}=0$ and, $A_0$ being real, $\expc A_0A_j=\overline{\expc A_0\overline{A_j}}=0$, which
+give $\expc A_0C_j=\expc A_0D_j=0$, and the same holds for $A_\pi$; finally $\expc A_0A_\pi=0$.
+\end{proof}
+
+\begin{remark}
+Beran's Lemma 4.3 states the conclusion of (b) also at the frequency $0$. There $A_0$ is real, so
+$\var(\Imm A_0)=0$, and $\var(\Ree A_0)=\var(\Imm A_0)$ would force $A_0=0$ a.s.; the relation holds for
+$0<\lambda_j<\pi$ only (it fails at $\pi$ for the same reason). The real form in (b) is the harmonic process
+of Unit 1, Example \emph{Harmonic process}, once sine coefficients with the variances of $A_0$ and $A_\pi$,
+uncorrelated with all other coefficients, are attached to the frequencies $0$ and $\pi$; as
+$\sin(0\cdot t)=\sin(\pi t)=0$ for integer $t$, they change no $X_t$.
+\end{remark}
+
+\needspace{0.6\textheight}
+%==============================================================================
+\section{Orthogonal increments and the stochastic integral}\label{sec:7.2}
+%==============================================================================
+
+\begin{reading}
+Beran (2017) §4.3.1. Background: Brockwell and Davis (1991), §4.6--4.7.
+\end{reading}
+
+\begin{definition}[Orthogonal increment process]\label{def:oip}
+A family $\{Z(\lambda):-\pi\le\lambda\le\pi\}\subseteq\Ltwo$ with $Z(-\pi)=0$ and $\expc Z(\lambda)=0$ for all $\lambda$ is an
+\emph{orthogonal increment process} if
+\begin{enumerate}[label=\textup{(\roman*)}]
+\item $\ip{Z(\lambda_2)-Z(\lambda_1)}{Z(\lambda_4)-Z(\lambda_3)}=0$ for $-\pi\le\lambda_1<\lambda_2\le\lambda_3<\lambda_4\le\pi$, and
+\item $Z$ is right-continuous in $L^2$: $\nrm{Z(\lambda+\delta)-Z(\lambda)}\to0$ as $\delta\downarrow0$, for $-\pi\le\lambda<\pi$.
+\end{enumerate}
+(Beran, Definition 4.2.)
+\end{definition}
+
+\needspace{0.35\textheight}
+\begin{lemma}[The measure of $Z$]\label{lem:zmeasure}
+Let $Z$ be an orthogonal increment process and $G(\lambda)=\nrm{Z(\lambda)}^2$ $(-\pi\le\lambda\le\pi)$. Then
+$G(\lambda_2)-G(\lambda_1)=\nrm{Z(\lambda_2)-Z(\lambda_1)}^2$ for $\lambda_1\le\lambda_2$, and $G$ is nondecreasing and
+right-continuous with $G(-\pi)=0$. There is exactly one measure $G$ on the Borel sets of $(-\pi,\pi]$
+with $G((\lambda_1,\lambda_2])=\nrm{Z(\lambda_2)-Z(\lambda_1)}^2$ for $-\pi\le\lambda_1<\lambda_2\le\pi$. It is finite, and is called the \emph{measure of $Z$} (Beran, Lemma 4.4 and Definition 4.3).
+\end{lemma}
+
+\begin{proof}
+For $\lambda_1=-\pi$ or $\lambda_1=\lambda_2$ the identity is trivial. For $-\pi<\lambda_1<\lambda_2$,
+$Z(\lambda_2)=\bigl(Z(\lambda_2)-Z(\lambda_1)\bigr)+\bigl(Z(\lambda_1)-Z(-\pi)\bigr)$ is a sum of two terms that are orthogonal
+by (i), and Pythagoras (Unit 3, Lemma \emph{Cauchy--Schwarz, triangle inequality, parallelogram
+law}(iv)) gives the identity. Hence $G$ is nondecreasing, and it is right-continuous by (ii). Prerequisites, Proposition
+\emph{Measures from distribution functions}(ii), applied to $G$ on $[-\pi,\pi]$, gives the measure.
+\end{proof}
+
+\begin{definition}[The space $L^2(G)$]\label{def:l2f}
+For a finite measure $G$ on the Borel sets of $(-\pi,\pi]$, $L^2(G)$ is the set of Borel
+$g:(-\pi,\pi]\to\C$ with $\int\abs g^2\dd G<\infty$, functions equal $G$-a.e.\ being identified, with
+$\ip gh_G=\int g\bar h\dd G$ and $\nrm g_G=\ip gg_G^{1/2}$. Let $e_t(\lambda)=e^{it\lambda}$ $(t\in\Z)$. A \emph{step
+function} is a function $\sum_{k=1}^mc_k\indc_{(\lambda_{k-1},\lambda_k]}$ with $-\pi=\lambda_0<\lambda_1<\cdots<\lambda_m=\pi$ and
+$c_k\in\C$; a \emph{trigonometric polynomial} is a finite sum $\sum_{\abs t\le n}c_te_t$, $c_t\in\C$ (Beran, Notation 11).
+\end{definition}
+
+\noindent $L^2(G)$ is a Hilbert space (Unit 3, Definition \emph{Inner product space; Hilbert space}):
+$g\bar h$ is integrable by Prerequisites, Theorem \emph{H\"older's inequality}, with $p=q=2$; the rules
+for $\ip\cdot\cdot_G$ follow from linearity of the integral (Prerequisites, Theorem \emph{Properties of the
+integral}(i)); $\nrm g_G=0$ only if $g=0$ $G$-a.e.\ (Prerequisites, Proposition \emph{Null sets and the
+integral}(iv)); and Cauchy sequences converge (Prerequisites, Theorem \emph{Completeness of $L^p$}),
+$p=2$. Step functions, the $e_t$ and trigonometric polynomials are bounded, hence lie in $L^2(G)$.
+
+\needspace{0.3\textheight}
+\begin{lemma}[Trigonometric polynomials are dense]\label{lem:trigdense}
+Let $G$ be a finite measure on $(-\pi,\pi]$, $g\in L^2(G)$ and $\varepsilon>0$ (Beran, Lemmas 4.7 and 4.9).
+\begin{enumerate}[label=\textup{(\alph*)}]
+\item There is a step function $s$ with $\nrm{g-s}_G<\varepsilon$.
+\item There is a trigonometric polynomial $q$ with $\nrm{g-q}_G<\varepsilon$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(a) This is Prerequisites, Proposition \emph{Dense classes}(ii), with $p=2$ and $(a,b]=(-\pi,\pi]$.
+
+(b) \textbf{Step 1: a step function.} By (a) take $s=\sum_{k=1}^mc_k\indc_{(\lambda_{k-1},\lambda_k]}$ with
+$\nrm{g-s}_G<\varepsilon/3$. If $m\ge2$, $\indc_{(\lambda_{m-1},\pi]}=1-\indc_{(-\pi,\lambda_{m-1}]}$; so $s$ is the constant $c_m$ plus a
+combination of at most $m$ indicators $\indc_{(c,d]}$ with $-\pi\le c<d<\pi$. Let $C$ be the sum of the moduli of
+their coefficients.
+
+\textbf{Step 2: a continuous periodic function.} For such $(c,d]$ and integers $n>1/(\pi-d)$ let
+\[
+h_n(\lambda)=\min\bigl\{1,\ n(\lambda-c)^+,\ n(d+1/n-\lambda)^+\bigr\}\qquad(-\pi\le\lambda\le\pi).
+\]
+$h_n$ is continuous, $0\le h_n\le1$, and $h_n(-\pi)=0=h_n(\pi)$, as $-\pi\le c$ and $d+1/n<\pi$. For each
+$\lambda\in(-\pi,\pi]$, $h_n(\lambda)\to\indc_{(c,d]}(\lambda)$: if $\lambda\le c$, $h_n(\lambda)=0$; if $c<\lambda\le d$, $h_n(\lambda)=1$ once
+$n(\lambda-c)\ge1$; if $\lambda>d$, $h_n(\lambda)=0$ once $n(\lambda-d)\ge1$. As $\abs{h_n-\indc_{(c,d]}}^2\le1$ and $G$ is finite,
+$\nrm{h_n-\indc_{(c,d]}}_G\to0$ by dominated convergence (Prerequisites, Theorem \emph{Dominated
+convergence theorem}). Replace each indicator in $s$ by such an $h_n$ with
+$\nrm{h_n-\indc_{(c,d]}}_G<\varepsilon/(3C+3)$. The result $h$ is continuous on $[-\pi,\pi]$ with $h(-\pi)=h(\pi)$, and
+$\nrm{s-h}_G<\varepsilon/3$ by Prerequisites, Theorem \emph{Minkowski's inequality}(i).
+
+\textbf{Step 3: a trigonometric polynomial.} Extend $h$ to $\Real$ with period $2\pi$; as $h(-\pi)=h(\pi)$, the
+extension is continuous. By Unit 6, Theorem \emph{Fejér}(ii), the trigonometric polynomials $\sigma_nh$
+converge to $h$ uniformly; take $n$ with $\sup_\lambda\abs{h(\lambda)-\sigma_nh(\lambda)}^2\,(G((-\pi,\pi])+1)<\varepsilon^2/9$. Then
+$\nrm{h-\sigma_nh}_G^2=\int\abs{h-\sigma_nh}^2\dd G<\varepsilon^2/9$.
+
+\textbf{Step 4: conclusion.} By Minkowski's inequality,
+$\nrm{g-\sigma_nh}_G\le\nrm{g-s}_G+\nrm{s-h}_G+\nrm{h-\sigma_nh}_G<\varepsilon$; take $q=\sigma_nh$.
+\end{proof}
+
+\begin{definition}[Integral of a step function]\label{def:stepint}
+Let $Z$ be an orthogonal increment process. For a step function
+$g=\sum_{k=1}^mc_k\indc_{(\lambda_{k-1},\lambda_k]}$ $(-\pi=\lambda_0<\cdots<\lambda_m=\pi)$ put $I(g)=\sum_{k=1}^mc_k\bigl(Z(\lambda_k)-Z(\lambda_{k-1})\bigr)$ (Beran, Notation 10 and Definition 4.4).
+\end{definition}
+
+\needspace{0.3\textheight}
+\begin{lemma}[Isometry on step functions]\label{lem:stepiso}
+Let $Z$ be an orthogonal increment process with measure $G$. The step functions form a linear
+subspace $S$ of $L^2(G)$, $I(g)$ depends only on the element $g$ of $L^2(G)$, $I:S\to\Ltwo$ is linear, and $\expc I(g)=0$ and $\ip{I(g)}{I(h)}=\ip gh_G$ for $g,h\in S$ (Beran, Lemmas 4.5--4.6).
+\end{lemma}
+
+\begin{proof}
+\emph{Refinement.} Refining the partition by a point $\lambda'\in(\lambda_{k-1},\lambda_k)$ and giving both new intervals
+the coefficient $c_k$ replaces $c_k(Z(\lambda_k)-Z(\lambda_{k-1}))$ by $c_k(Z(\lambda_k)-Z(\lambda'))+c_k(Z(\lambda')-Z(\lambda_{k-1}))$, which has
+the same sum. By induction, passing to a finer partition does not change $I(g)$.
+
+\emph{Linearity.} Any two step functions can be written on the union of their partitions, and on a
+fixed partition the coefficient of each interval is the value of the function there. So $ag+bh$ is
+a step function with coefficients $ac_k+bd_k$, and $I(ag+bh)=aI(g)+bI(h)$.
+
+\emph{Moments.} $\expc I(g)=0$ because $\expc Z(\lambda)=0$. On a common partition, with coefficients $c_k$ of $g$ and
+$d_k$ of $h$, the terms with $k\ne l$ vanish by Definition~\ref{def:oip}(i), and
+\[
+\ip{I(g)}{I(h)}=\sum_kc_k\bar d_k\nrm{Z(\lambda_k)-Z(\lambda_{k-1})}^2=\sum_kc_k\bar d_kG((\lambda_{k-1},\lambda_k])=\int g\bar h\dd G .
+\]
+In particular, if $g=h$ $G$-a.e., then $\nrm{I(g)-I(h)}=\nrm{I(g-h)}=\nrm{g-h}_G=0$.
+\end{proof}
+
+\begin{definition}[Isometry; isomorphism]\label{def:iso}
+Let $H_1,H_2$ be Hilbert spaces and $D\subseteq H_1$ a linear subspace. A linear map $U:D\to H_2$ with
+$\ip{Ux}{Uy}=\ip xy$ for all $x,y\in D$ is an \emph{isometry}. An isometry of $H_1$ onto $H_2$ is an
+\emph{isomorphism}. It is a bijection ($\nrm{Ux}=\nrm x$ makes $U$ injective), and its inverse is again an
+isomorphism. (Some authors call these maps isometric isomorphisms; Beran, Definition 4.6 and Remark 4.2.)
+\end{definition}
+
+\begin{theorem}[The stochastic integral]\label{thm:stochint}
+Let $Z$ be an orthogonal increment process with measure $G$. There is exactly one map
+$I:L^2(G)\to\Ltwo$ that agrees with Definition~\ref{def:stepint} on step functions and satisfies
+$I(g_n)\to I(g)$ in $\Ltwo$ whenever $g_n\to g$ in $L^2(G)$. It is an isometry with $\expc I(g)=0$, and it is an
+isomorphism of $L^2(G)$ onto $\cspan\{Z(\lambda):-\pi\le\lambda\le\pi\}$. We write $I(g)=\int g\dd Z=\int g(\lambda)\dd Z(\lambda)$; so
+\[
+\expc\Bigl(\int g\dd Z\Bigr)\overline{\Bigl(\int h\dd Z\Bigr)}=\int g\bar h\dd G\qquad(g,h\in L^2(G)).
+\]
+(Beran, Problem 4.2, Corollary 4.1, Definition 4.5 and Lemma 4.8.)
+\end{theorem}
+
+\begin{proof}
+By Lemma~\ref{lem:stepiso}, $I$ is a linear, norm-preserving map from the subspace $S$ of step
+functions into $\Ltwo=L^2(\prb)$, and $S$ is dense in $L^2(G)$ by Lemma~\ref{lem:trigdense}(a). By Prerequisites, Lemma \emph{Extension of
+isometries}, which uses that $\Ltwo$ and $L^2(G)$ are complete (Prerequisites, Theorem \emph{Completeness
+of $L^p$}, $p=2$), $I$ has exactly one extension with the continuity property; the extension is linear, preserves inner products, and its range is the
+closure of $I(S)$. Now $I(S)$ is the set of finite linear combinations of the $Z(\lambda)$: each $I(g)$ is such
+a combination, and $Z(\lambda)=I(\indc_{(-\pi,\lambda]})$ since $Z(-\pi)=0$. So the range is $\cspan\{Z(\lambda)\}$ (Unit 3,
+Definition \emph{Closed linear span}). Finally, for step functions $g_n\to g$, $\expc I(g)=\ip{I(g)}{1}$ is the
+limit of $\expc I(g_n)=0$ (Unit 3, Lemma \emph{Continuity of the inner product}).
+\end{proof}
+
+\begin{remark}[Notation]\label{rem:znotation}
+For Borel $A\subseteq(-\pi,\pi]$ put $Z(A)=\int\indc_A\dd Z$ and $\int_Ag\dd Z=\int g\indc_A\dd Z$. Then $Z((a,b])=Z(b)-Z(a)$
+and $\expc Z(A)\overline{Z(B)}=\int\indc_A\indc_B\dd G=G(A\cap B)$: amplitudes over disjoint sets are uncorrelated, and
+in Beran's symbolic notation (Notation 12) $\expc\abs{\dd Z(\lambda)}^2=\dd G(\lambda)$. The integral is an $L^2$ limit; it is not
+defined path by path.
+\end{remark}
+
+\begin{lemma}[Real and imaginary parts]\label{lem:reim}
+Let $Z$ be an orthogonal increment process with measure $G$, let $A,B\subseteq(-\pi,\pi]$ be Borel, and write $Z(A)=U+iV$ and
+$Z(B)=U'+iV'$ with $U,V,U',V'$ real. Then
+\[
+\expc(UU'+VV')=G(A\cap B),\qquad\expc(VU'-UV')=0 .
+\]
+In particular $\expc U^2+\expc V^2=G(A)$; and if $A\cap B=\emptyset$, then $\expc UU'=-\expc VV'$ and $\expc VU'=\expc UV'$ (Beran, Lemma 4.11,
+for disjoint intervals).
+\end{lemma}
+
+\begin{proof}
+$U,V,U',V'$ are square integrable, as $\abs U,\abs V\le\abs{Z(A)}$ and $\abs{U'},\abs{V'}\le\abs{Z(B)}$, so the products of two of them
+are integrable (Prerequisites, Lemma \emph{Cauchy--Schwarz and Minkowski for integrals}). Expanding,
+$Z(A)\overline{Z(B)}=(U+iV)(U'-iV')=UU'+VV'+i(VU'-UV')$, and by Remark \emph{Notation} its expectation is $G(A\cap B)$, a real number.
+Comparing real and imaginary parts gives the two identities. For $B=A$ the first reads $\expc U^2+\expc V^2=G(A)$; for $A\cap B=\emptyset$,
+$G(A\cap B)=0$, so the first gives $\expc UU'=-\expc VV'$, and the second is $\expc VU'=\expc UV'$.
+\end{proof}
+
+% \periodmark{End of period 1 of 3.}
+
+%==============================================================================
+\section{The spectral representation theorem}\label{sec:7.3}
+%==============================================================================
+
+\begin{reading}
+Beran (2017) §4.3.2--4.3.3. Background: Brockwell and Davis (1991), §4.8--4.9.
+\end{reading}
+
+\noindent From now on $(X_t)_{t\in\Z}$ is complex-valued and weakly stationary with mean $0$, acvf
+$\gamma(k)=\expc X_{t+k}\overline{X_t}$ and spectral measure $F$ (Unit 6, Definition \emph{Spectral measure
+and density}), unless stated otherwise.
+
+\begin{theorem}[Kolmogorov's isomorphism]\label{thm:kolmiso}
+Let $\calH=\cspan\{X_t:t\in\Z\}$. There is exactly one isomorphism $\Psi$ of $\calH$ onto $L^2(F)$ with $\Psi(X_t)=e_t$ for all $t\in\Z$
+(Beran, Theorem 4.1 and Remark 4.3).
+\end{theorem}
+
+\begin{proof}
+\emph{Finite combinations.} For $\xi=\sum_ja_jX_{t_j}$ (a finite sum) put $\Psi_0(\xi)=\sum_ja_je_{t_j}$. By Unit 6,
+Theorem \emph{Herglotz}, and linearity of the integral,
+\[
+\Bigl\|\sum_ja_jX_{t_j}\Bigr\|^2=\sum_{j,l}a_j\bar a_l\gamma(t_j-t_l)=\int\Bigl|\sum_ja_je^{it_j\lambda}\Bigr|^2\dd F(\lambda)
+=\Bigl\|\sum_ja_je_{t_j}\Bigr\|_F^2 .
+\]
+If two combinations are equal in $\Ltwo$, their difference is a combination of norm $0$, so their
+images differ by an element of norm $0$: $\Psi_0$ is well defined. It is linear and norm-preserving on the
+span $D$ of the $X_t$.
+
+\emph{Extension.} By Prerequisites, Lemma \emph{Extension of isometries}, $\Psi_0$ extends to an isometry
+$\Psi$ of the closure $\calH$ of $D$ into $L^2(F)$, whose range is the closure of $\Psi_0(D)$, the set of
+trigonometric polynomials. By Lemma~\ref{lem:trigdense}(b) this closure is $L^2(F)$.
+
+\emph{Uniqueness.} An isometry $\Psi'$ with $\Psi'(X_t)=e_t$ agrees with $\Psi$ on $D$ by linearity, and on $\calH$
+because $\nrm{\Psi'\xi_n-\Psi'\xi}=\nrm{\xi_n-\xi}$ for $\xi_n\in D$, $\xi_n\to\xi$.
+\end{proof}
+
+\begin{theorem}[Spectral representation]\label{thm:specrep}
+Let $Z(\lambda)=\Psi^{-1}(\indc_{(-\pi,\lambda]})$ for $-\pi\le\lambda\le\pi$ (so $Z(-\pi)=0$). Then $Z$ is an orthogonal
+increment process with measure $F$, $\int g\dd Z=\Psi^{-1}(g)$ for all $g\in L^2(F)$, and
+\[
+X_t=\int_{(-\pi,\pi]}e^{it\lambda}\dd Z(\lambda)\qquad(t\in\Z).
+\]
+$Z$ is unique: if $W$ is an orthogonal increment process with $X_t=\int e_t\dd W$ for all $t$, then
+$W(\lambda)=Z(\lambda)$ a.s.\ for every $\lambda$. $Z$ is called the \emph{spectral process} of $(X_t)$ (Beran,
+Definition 4.7: spectral measure). (Beran, Problems 4.1 and 4.3, Theorems 4.2--4.3 and Lemma 4.10.)
+\end{theorem}
+
+\begin{proof}
+\emph{Orthogonal increments.} $\Psi^{-1}$ preserves inner products, so for $\lambda_1<\lambda_2\le\lambda_3<\lambda_4$
+\[
+\ip{Z(\lambda_2)-Z(\lambda_1)}{Z(\lambda_4)-Z(\lambda_3)}=\ip{\indc_{(\lambda_1,\lambda_2]}}{\indc_{(\lambda_3,\lambda_4]}}_F=F(\emptyset)=0,
+\]
+and $\nrm{Z(\lambda_2)-Z(\lambda_1)}^2=F((\lambda_1,\lambda_2])$, which tends to $0$ as $\lambda_2\downarrow\lambda_1$ (Prerequisites,
+Proposition \emph{Properties of measures}(v)). Elements of $\calH$ have mean $0$, being limits of
+combinations of the $X_t$ (Unit 3, Lemma \emph{Continuity of the inner product}). So $Z$ is an
+orthogonal increment process, and its measure is $F$ by the uniqueness in Lemma~\ref{lem:zmeasure}.
+
+\emph{The integral.} For step functions, $\int g\dd Z=\Psi^{-1}(g)$ by linearity, as
+$Z(\lambda_k)-Z(\lambda_{k-1})=\Psi^{-1}(\indc_{(\lambda_{k-1},\lambda_k]})$. Both sides are continuous in $g\in L^2(F)$, so they agree on
+$L^2(F)$ by Lemma~\ref{lem:trigdense}(a). For $g=e_t$: $\int e_t\dd Z=\Psi^{-1}(e_t)=X_t$.
+
+\emph{Uniqueness.} Let $G$ be the measure of $W$. Then $\gamma(k)=\ip{\int e_{t+k}\dd W}{\int e_t\dd W}=\int e^{ik\lambda}\dd G$,
+so $G=F$ (Unit 6, Corollary \emph{Uniqueness}(a)). The isometries $g\mapsto\int g\dd W$ and $g\mapsto\int g\dd Z$ of
+$L^2(F)$ agree on every $e_t$, hence on trigonometric polynomials, hence on $L^2(F)$ by continuity and
+Lemma~\ref{lem:trigdense}(b). Apply both to $\indc_{(-\pi,\lambda]}$.
+\end{proof}
+
+\begin{remark}[The shift; harmonic processes]\label{rem:shift}
+(i) The shift isometry $U$ of Unit 3, Lemma \emph{The shift isometry} ($UX_t=X_{t+1}$) equals $\Psi^{-1}M\Psi$,
+where $(Mg)(\lambda)=e^{i\lambda}g(\lambda)$. Indeed $M$ is linear and norm-preserving on $L^2(F)$, so $\Psi^{-1}M\Psi$ maps $\calH$
+into itself, is linear, preserves inner products, and maps $X_t$ to $\Psi^{-1}(e_{t+1})=X_{t+1}$; the uniqueness
+in that lemma applies. In the spectral domain the shift is multiplication by $e^{i\lambda}$.
+
+(ii) For a harmonic process the spectral process is the process $Z$ of Lemma~\ref{lem:harm}(b). That $Z$
+is an orthogonal increment process (constant between frequencies, hence right-continuous) with
+measure $F=\sum_j\sigma_j^2\delta_{\lambda_j}$. Take $\delta>0$ smaller than $\lambda_1+\pi$ and than the gaps $\lambda_{j+1}-\lambda_j$. The
+step function $s=\sum_je^{it\lambda_j}\indc_{(\lambda_j-\delta,\lambda_j]}$ equals $e_t$ at each $\lambda_j$, hence $F$-a.e., so
+$\int e_t\dd Z=I(s)=\sum_je^{it\lambda_j}A_j=X_t$, and the uniqueness in Theorem~\ref{thm:specrep} applies.
+\end{remark}
+
+\needspace{0.3\textheight}
+\begin{corollary}[Computing $Z$]\label{cor:computez}
+(Beran, Problem 4.4.)
+\begin{enumerate}[label=\textup{(\alph*)}]
+\item For $\lambda_0\in(-\pi,\pi]$, $\frac1n\sum_{t=0}^{n-1}e^{-it\lambda_0}X_t\convL Z(\{\lambda_0\})$.
+\item If $-\pi<a<b<\pi$, $F(\{a\})=F(\{b\})=0$ and $\hat h(t)=\frac1{2\pi}\int_a^be^{-it\lambda}\dd\lambda$, then
+\[
+\sum_{\abs t<n}\Bigl(1-\frac{\abs t}n\Bigr)\hat h(t)X_t\convL Z(b)-Z(a).
+\]
+\end{enumerate}
+\end{corollary}
+
+\begin{proof}
+(a) By linearity the left side is $\Psi^{-1}(k_n)$ with $k_n(\lambda)=\frac1n\sum_{t=0}^{n-1}e^{it(\lambda-\lambda_0)}$. Here $\abs{k_n}\le\frac1n\sum_{t<n}\abs{e^{it(\lambda-\lambda_0)}}=1$,
+$k_n(\lambda_0)=1$, and for $\lambda\ne\lambda_0$, $e^{i(\lambda-\lambda_0)}\ne1$ and $\abs{k_n(\lambda)}\le2/(n\abs{e^{i(\lambda-\lambda_0)}-1})\to0$ (as in the proof of Proposition~\ref{prop:realharm}(a)). So
+$k_n\to\indc_{\{\lambda_0\}}$ pointwise, $\abs{k_n-\indc_{\{\lambda_0\}}}^2\le4$, and dominated convergence gives $k_n\to\indc_{\{\lambda_0\}}$
+in $L^2(F)$. As $\Psi^{-1}$ is continuous, $\Psi^{-1}(k_n)\to\Psi^{-1}(\indc_{\{\lambda_0\}})=Z(\{\lambda_0\})$ (Theorem~\ref{thm:specrep}).
+
+(b) Let $h=\indc_{(a,b]}$, extended with period $2\pi$; $\hat h(t)$ are its Fourier coefficients (Unit 6,
+Definition \emph{Fourier coefficients; Fejér kernel}), and the left side is $\Psi^{-1}(\sigma_nh)$. By Unit 6,
+Theorem \emph{Fejér}(iii),(i), $\abs{\sigma_nh}\le1$ and $\sigma_nh(\lambda)\to h(\lambda)$ wherever $h$ is continuous, that is for
+$\lambda\notin\{a,b\}$ (as $-\pi<a<b<\pi$, $h$ vanishes near $\pm\pi$). The set $\{a,b\}$ is $F$-null, so dominated
+convergence gives $\sigma_nh\to h$ in $L^2(F)$, and $\Psi^{-1}(\sigma_nh)\to\Psi^{-1}(h)=Z((a,b])=Z(b)-Z(a)$.
+\end{proof}
+
+\begin{remark}[Symmetric partial sums]
+Beran's Theorem 4.4 states (b) with the symmetric sums $\sum_{\abs t\le n}\hat h(t)X_t=\Psi^{-1}(S_nh)$,
+$S_nh=\sum_{\abs t\le n}\hat h(t)e_t$ (Unit 6, Definition \emph{Fourier coefficients; Fejér kernel}). This version holds too, by the proof of (b) with $S_nh$ in place of $\sigma_nh$,
+given two facts on Fourier series of functions of bounded variation (Unit 6, Remark \emph{Unweighted partial
+sums}) such as $h$, which we quote
+(Grafakos 2014, \emph{Classical Fourier Analysis}, 3rd ed., Theorems 3.5.4 and 3.5.5):
+$\sup_{n,\lambda}\abs{S_nh(\lambda)}<\infty$, and $S_nh(\lambda)\to h(\lambda)$ wherever $h$ is continuous.
+\end{remark}
+
+\begin{corollary}[$L^2$ ergodic theorem]\label{cor:l2erg}
+Let $(X_t)$ be weakly stationary with mean $\mu$, and let $Z$ and $F$ be the spectral process and the
+spectral measure of $(X_t-\mu)$. Then $\bar x_n=\frac1n\sum_{t=1}^nX_t\convL\mu+Z(\{0\})$, and $\expc\abs{Z(\{0\})}^2=F(\{0\})$.
+Hence $\bar x_n\convL\mu$ if and only if $F(\{0\})=0$.
+\end{corollary}
+
+\begin{proof}
+$\bar x_n-\mu=\frac1n\sum_{t=1}^n(X_t-\mu)=\Psi^{-1}(e_1k_n)$, with $k_n$ as in the proof of
+Corollary~\ref{cor:computez}(a) for $\lambda_0=0$. There $k_n\to\indc_{\{0\}}$ boundedly; as $\abs{e_1}=1$ and $e_1(0)=1$,
+$e_1k_n\to\indc_{\{0\}}$ in $L^2(F)$ by the same argument, and $\bar x_n-\mu\convL Z(\{0\})$. By Remark
+\emph{Notation}, $\expc\abs{Z(\{0\})}^2=F(\{0\})$; so the limit is $\mu$ if and only if $F(\{0\})=0$.
+\end{proof}
+
+\begin{example}[A random level]\label{ex:level}
+Let $X_t=Y+\varepsilon_t$, where $\expc Y=0$, $\var Y=\tau^2$, $(\varepsilon_t)\sim\mathrm{WN}(0,\sigma^2)$, and $Y$ is
+uncorrelated with every $\varepsilon_t$. Then $\gamma(k)=\tau^2+\sigma^2\indc\{k=0\}=\int e^{ik\lambda}\dd F$ for
+$F=\tau^2\delta_0+\frac{\sigma^2}{2\pi}\dd\lambda$ (meaning $F(B)=\tau^2\indc_B(0)+\frac{\sigma^2}{2\pi}\int_B\dd\lambda$), so $F$ is the spectral
+measure (Unit 6, Corollary \emph{Uniqueness}(a)). By Corollary~\ref{cor:computez}(a), $Z(\{0\})=\lim_n\frac1n\sum_{t<n}X_t=Y$, as
+$\expc\abs{\frac1n\sum_{t<n}\varepsilon_t}^2=\sigma^2/n\to0$; and $\var Z(\{0\})=\tau^2=F(\{0\})$. The sample mean converges to the
+random level $Y$, not to $\expc X_t=0$, unless $\tau^2=0$.
+\end{example}
+
+\begin{remark}
+Corollary~\ref{cor:l2erg} strengthens Unit 2, Theorem \emph{Mean ergodic theorem}: the sample mean of
+a weakly stationary process always converges in $L^2$, and its limit is random exactly when the
+spectral measure has an atom at $0$, as in Example~\ref{ex:level}.
+\end{remark}
+
+\needspace{0.3\textheight}
+\begin{proposition}[Real processes]\label{prop:realz}
+Let every $X_t$ be real. Let $r(\lambda)=-\lambda$ for $-\pi<\lambda<\pi$, $r(\pi)=\pi$, and $-A=r(A)$ for $A\subseteq(-\pi,\pi]$.
+\begin{enumerate}[label=\textup{(\alph*)}]
+\item $\overline{\int g\dd Z}=\int Jg\dd Z$ for $g\in L^2(F)$, where $(Jg)(\lambda)=\overline{g(r(\lambda))}$. In particular
+$\overline{Z(A)}=Z(-A)$ for Borel $A$, and $Z(\{0\})$, $Z(\{\pi\})$ are real.
+\item For Borel $A,B\subseteq(0,\pi)$: $\expc Z(A)Z(B)=0$, $\expc\Ree Z(A)\Ree Z(B)=\expc\Imm Z(A)\Imm Z(B)=\frac12F(A\cap B)$
+and $\expc\Ree Z(A)\Imm Z(B)=0$.
+\item $X_t=Z(\{0\})+(-1)^tZ(\{\pi\})+2\Ree\int_{(0,\pi)}e^{it\lambda}\dd Z(\lambda)$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+(a) $\gamma$ is real, so $F(-A)=F(A)$ for Borel $A\subseteq(-\pi,\pi)$ (Unit 6, Proposition \emph{Real processes});
+as $r(\pi)=\pi$, splitting $A$ into $A\cap(-\pi,\pi)$ and $A\cap\{\pi\}$ gives $F(r(A))=F(A)$ for every Borel $A$; as $r\circ r$ is the identity, $r^{-1}(A)=r(A)$, so $F\circ r^{-1}=F$. By
+Prerequisites, Theorem \emph{Change of variables}, with $T=r$, $\nrm{Jg}_F^2=\int\abs{g\circ r}^2\dd F=\nrm g_F^2$; $J$ is
+additive and $J(cg)=\bar cJg$. For a finite combination $\xi=\sum_ja_jX_{t_j}$, $\bar\xi=\sum_j\bar a_jX_{t_j}$ and
+$\Psi(\bar\xi)=\sum_j\bar a_je_{t_j}=J\Psi(\xi)$, because $\overline{e_t(r(\lambda))}=e_t(\lambda)$ for all $\lambda$ (at $\pi$:
+$e^{-it\pi}=e^{it\pi}$). For $\xi\in\calH$ take such $\xi_n\to\xi$; then $\bar\xi_n\to\bar\xi$, so $\bar\xi\in\calH$, and
+$\Psi(\bar\xi)=J\Psi(\xi)$ by continuity of $\Psi$ and $J$. With $\xi=\int g\dd Z=\Psi^{-1}(g)$ (Theorem~\ref{thm:specrep}) this
+reads $\overline{\int g\dd Z}=\Psi^{-1}(Jg)=\int Jg\dd Z$. For $g=\indc_A$, $Jg=\indc_{-A}$; and $-\{0\}=\{0\}$, $-\{\pi\}=\{\pi\}$.
+
+(b) $-B\subseteq(-\pi,0)$ is disjoint from $A$, and $Z(B)=\overline{Z(-B)}$ by (a) applied to $-B$, as $-(-B)=B$; so $\expc Z(A)Z(B)=\expc Z(A)\overline{Z(-B)}=F(A\cap(-B))=0$ (Remark~\ref{rem:znotation}, $G=F$). Write
+$Z(A)=U+iV$, $Z(B)=U'+iV'$ with $U,V,U',V'$ real. The real and imaginary parts of
+$0=\expc Z(A)Z(B)=\expc(UU'-VV')+i\expc(UV'+VU')$ give $\expc UU'=\expc VV'$ and $\expc UV'=-\expc VU'$. Lemma~\ref{lem:reim}, with $G=F$
+(Theorem~\ref{thm:specrep}), gives $\expc(UU'+VV')=F(A\cap B)$ and $\expc VU'=\expc UV'$. Hence $\expc UU'=\expc VV'=\frac12F(A\cap B)$,
+and $\expc UV'=-\expc UV'$, so $\expc UV'=0$.
+
+(c) Split $(-\pi,\pi]$ into $(-\pi,0)$, $\{0\}$, $(0,\pi)$, $\{\pi\}$: $X_t=\int e_t\dd Z$ is the sum of the four integrals
+over these sets, and $e_t\indc_{\{0\}}=\indc_{\{0\}}$, $e_t\indc_{\{\pi\}}=(-1)^t\indc_{\{\pi\}}$. By (a) with $g=e_t\indc_{(0,\pi)}$, for which
+$Jg=e_t\indc_{(-\pi,0)}$, the integral over $(-\pi,0)$ is the conjugate of that over $(0,\pi)$.
+\end{proof}
+
+% \periodmark{End of period 2 of 3.}
+
+%==============================================================================
+\section{Frequencies, overtones and aliasing}\label{sec:7.4}
+%==============================================================================
+
+\begin{reading}
+Beran (2017) §4.4. Background: Priestley (1981), \emph{Spectral Analysis and Time Series}, Ch.~4.
+\end{reading}
+
+\begin{remark}[Frequency and period]
+For $\lambda\in(0,\pi]$, $u\mapsto e^{iu\lambda}$ on $\Real$ has period $2\pi/\lambda$ time steps, and $\nu=\lambda/(2\pi)\in(0,\frac12]$ counts cycles per
+step. The largest frequency, $\pi$, has period $2$: $e^{it\pi}=(-1)^t$. A series observed once per step
+shows no faster oscillation, since $e^{it(\lambda+2\pi j)}=e^{it\lambda}$ for $t,j\in\Z$.
+\end{remark}
+
+\begin{definition}[Partials and overtones]\label{def:overtone}
+Let $T>0$ and let $g:\Real\to\Real$ be continuous with period $T$. Its \emph{Fourier coefficients} are
+$a_0=\frac1T\int_0^Tg(t)\dd t$ and, for $j\ge1$,
+\[
+a_j=\frac2T\int_0^Tg(t)\cos(\lambda_jt)\dd t,\qquad b_j=\frac2T\int_0^Tg(t)\sin(\lambda_jt)\dd t,\qquad \lambda_j=\frac{2\pi j}T .
+\]
+For $j\ge1$ with $(a_j,b_j)\ne(0,0)$, $a_j\cos(\lambda_jt)+b_j\sin(\lambda_jt)$ is the $j$th \emph{partial} (harmonic) of $g$. If
+$(a_1,b_1)\ne(0,0)$, $\lambda_1$ is the \emph{fundamental frequency} and $\lambda_{j+1}$ the $j$th \emph{overtone} $(j\ge1)$.
+\end{definition}
+
+\noindent By the orthogonality relations $\int_0^T\cos(\lambda_jt)\cos(\lambda_lt)\dd t=\int_0^T\sin(\lambda_jt)\sin(\lambda_lt)\dd t=\frac T2\indc\{j=l\}$
+and $\int_0^T\cos(\lambda_jt)\sin(\lambda_lt)\dd t=\int_0^T\cos(\lambda_jt)\dd t=\int_0^T\sin(\lambda_jt)\dd t=0$ $(j,l\ge1)$ (by $2\cos x\cos y=\cos(x-y)+\cos(x+y)$, $2\sin x\sin y=\cos(x-y)-\cos(x+y)$, $2\cos x\sin y=\sin(x+y)-\sin(x-y)$, $\lambda_j\pm\lambda_l=\lambda_{j\pm l}$ and $\lambda_kT=2\pi k$), a finite sum
+$g(t)=a_0+\sum_{j=1}^J\bigl(a_j\cos(\lambda_jt)+b_j\sin(\lambda_jt)\bigr)$ has these $a_j,b_j$ as Fourier coefficients, and
+$a_j=b_j=0$ for $j>J$ (Beran, Definition 4.8).
+
+\needspace{0.4\textheight}
+\begin{remark}[Overtones depend on the basis]
+Partials are coefficients with respect to the orthogonal functions $\cos(\lambda_jt)$, $\sin(\lambda_jt)$ on $[0,T]$; in
+another orthogonal system a function may have far fewer components (Beran, Remark 4.4). The
+square wave $s=\indc_{[0,T/2)}-\indc_{[T/2,T)}$ on $[0,T)$, extended with period $T$, is not continuous, but its
+coefficients are defined by the same integrals: as $\lambda_jT/2=\pi j$, $\int_0^{T/2}\cos(\lambda_jt)\dd t=\int_{T/2}^T\cos(\lambda_jt)\dd t=0$ and $\int_0^{T/2}\sin(\lambda_jt)\dd t=-\int_{T/2}^T\sin(\lambda_jt)\dd t=\frac{T(1-(-1)^j)}{2\pi j}$, so $a_j=0$ and
+$b_j=\frac2T\bigl(\int_0^{T/2}-\int_{T/2}^T\bigr)\sin(\lambda_jt)\dd t=\frac{2(1-(-1)^j)}{\pi j}$. Every odd multiple of $2\pi/T$ carries a
+partial, whereas in an orthogonal system that contains $s$, the function $s$ has one component.
+\end{remark}
+
+\needspace{0.3\textheight}
+\begin{example}[Periodic functions as paths]\label{ex:periodicpath}
+Let $g(t)=a_0+\sum_{j=1}^J\bigl(a_j\cos(\lambda_jt)+b_j\sin(\lambda_jt)\bigr)$, $\lambda_j=2\pi j/T$, with $\lambda_J<\pi$: a periodic
+function with finitely many overtones (Beran, Remark 4.5). Put $c_j=\frac12(a_j-ib_j)$, so that
+$a_j\cos(\lambda_jt)+b_j\sin(\lambda_jt)=2\Ree(c_je^{i\lambda_jt})$. Let $\eta,U_1,\ldots,U_J$ be independent, $\eta$ uniform on $\{-1,1\}$
+and each $U_j$ uniform on $\{1,i,-1,-i\}$, and
+\[
+X_t=a_0\eta+\sum_{j=1}^J\bigl(c_jU_je^{i\lambda_jt}+\overline{c_jU_j}e^{-i\lambda_jt}\bigr)\qquad(t\in\Z).
+\]
+The amplitudes $a_0\eta$, $c_jU_j$ (at $\lambda_j$) and $\overline{c_jU_j}$ (at $-\lambda_j$) have mean $0$, as $\expc\eta=\expc U_j=0$. They
+are orthogonal: for $j\ne l$, $\expc U_j\overline{U_l}=\expc U_j\,\expc\overline{U_l}=0$ and $\expc U_jU_l=0$, and likewise
+$\expc\eta U_j=\expc\eta\overline{U_j}=0$, by independence (Prerequisites, Lemma \emph{Disjoint functions of independent
+variables}); for the pair $\pm\lambda_j$, $\expc(c_jU_j)^2=c_j^2\expc U_j^2=c_j^2\cdot\frac14(1-1+1-1)=0$. So $(X_t)$ is a harmonic process. On the event
+$\{\eta=1,U_1=\cdots=U_J=1\}$, of probability $2^{-1}4^{-J}>0$, $X_t=g(t)$ for all $t\in\Z$.
+\end{example}
+
+\needspace{0.3\textheight}
+\begin{example}[A seasonal pattern and its overtones]\label{ex:overtone}
+Let $X_t=\varepsilon_t+\psi\varepsilon_{t-12}$ with $\psi>0$ and $(\varepsilon_t)\sim\mathrm{WN}(0,\sigma^2)$. By Unit 6, Theorem
+\emph{Filtering multiplies the spectrum}, applied to white noise (Unit 6, Example \emph{White noise,
+MA(1), AR(1)}(a)),
+\[
+f(\lambda)=\frac{\sigma^2}{2\pi}\abs{1+\psi e^{-12i\lambda}}^2=\frac{\sigma^2}{2\pi}\bigl(1+\psi^2+2\psi\cos(12\lambda)\bigr),
+\]
+whose maxima on $[0,\pi]$ lie at $\lambda=2\pi j/12$, $j=0,\ldots,6$: the frequency $0$, the fundamental frequency $2\pi/12$ of
+the period $12$ and its overtones (Beran, Example 4.1). Yet $(X_t)$ has no periodic component: $F$ has
+a density, hence no atoms.
+\end{example}
+
+\needspace{0.4\textheight}
+\begin{theorem}[Spectral representation in continuous time]\label{thm:ctrep}
+Let $(X_s)_{s\in\Real}$ be complex-valued and weakly stationary with mean $0$, that is, $\expc\abs{X_s}^2<\infty$,
+$\expc X_s=0$ and $\gamma_X(u)=\expc X_{s+u}\overline{X_s}$ does not depend on $s$ $(s,u\in\Real)$, and let the acvf $\gamma_X$
+be continuous.
+\begin{enumerate}[label=\textup{(\alph*)}]
+\item \emph{(Bochner.)} There is exactly one finite measure $F_X$ on $\calB(\Real)$ with
+$\gamma_X(u)=\int_\Real e^{iu\lambda}\dd F_X(\lambda)$ for all $u\in\Real$.
+\item With $L^2(F_X)$, $e_s$ $(s\in\Real)$ and step functions defined as in Definition~\ref{def:l2f}, $(-\pi,\pi]$ replaced
+by $\Real$ and partitions $a_0<\cdots<a_m$ of bounded intervals, step functions are dense in $L^2(F_X)$, and
+there is exactly one isomorphism $\Psi_X$ of $\calH_X=\cspan\{X_s:s\in\Real\}$ onto $L^2(F_X)$ with $\Psi_X(X_s)=e_s$.
+\item $Z_X(\lambda)=\Psi_X^{-1}(\indc_{(-\infty,\lambda]})$ $(\lambda\in\Real)$ has mean $0$,
+$\expc(Z_X(b)-Z_X(a))\overline{(Z_X(d)-Z_X(c))}=F_X((a,b]\cap(c,d])$ for $a<b$, $c<d$, and
+$\nrm{Z_X(\lambda)}^2=F_X((-\infty,\lambda])$. The map $\int g\dd Z_X=\Psi_X^{-1}(g)$ is the only continuous map on
+$L^2(F_X)$ with $\int\sum_kc_k\indc_{(a_{k-1},a_k]}\dd Z_X=\sum_kc_k(Z_X(a_k)-Z_X(a_{k-1}))$ on step functions, and
+\[
+X_s=\int_\Real e^{is\lambda}\dd Z_X(\lambda)\qquad(s\in\Real).
+\]
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+(a) $\gamma_X$ is continuous, $\gamma_X(-u)=\overline{\gamma_X(u)}$, and
+$\sum_{j,k}\gamma_X(s_j-s_k)a_j\bar a_k=\expc\abs{\sum_ja_jX_{s_j}}^2\ge0$; Bochner's theorem is quoted from Lax (2002),
+\emph{Functional Analysis}, Chapter 14, Theorem 8, which gives exactly the measure in (a).
+
+(b) \emph{Density.} For $g\in L^2(F_X)$, $\abs{g-g\indc_{(-n,n]}}^2\le\abs g^2$ and $g\indc_{(-n,n]}\to g$ pointwise, so
+$g\indc_{(-n,n]}\to g$ in $L^2(F_X)$ by dominated convergence. For fixed $n$, Prerequisites, Proposition
+\emph{Dense classes}(ii), applied on $(-n,n]$, gives step functions approximating $g\indc_{(-n,n]}$; combine with
+Minkowski's inequality. \emph{The isomorphism.} As in Theorem~\ref{thm:kolmiso}, $\Psi_X$ is well defined
+and isometric on combinations of the $X_s$ (by (a)), extends to $\calH_X$ by Prerequisites, Lemma
+\emph{Extension of isometries}, and its range is the closure $R$ of the span of the $e_s$. To see
+$R=L^2(F_X)$, let $g\perp e_s$ for all $s\in\Real$: $\int e^{-is\lambda}g\dd F_X=\ip g{e_s}=0$. Replacing $s$ by $-s$, and
+conjugating, $\int e^{is\lambda}g\dd F_X=\int e^{is\lambda}\bar g\dd F_X=0$, so $\int e^{is\lambda}u\dd F_X=0$ for $u=\Ree g$ and $u=\Imm g$. Such $u$ is
+$F_X$-integrable (Cauchy--Schwarz, $F_X$ finite), and the finite measures
+$\nu_\pm(B)=\int_Bu^\pm\dd F_X$ satisfy $\int e^{is\lambda}\dd\nu_+=\int e^{is\lambda}\dd\nu_-$ for all $s$ (Prerequisites, Lemma
+\emph{Measures with a density}). At $s=0$ their masses agree; if they are positive, the normalised
+measures are probabilities with equal characteristic functions, hence equal (Prerequisites,
+Corollary \emph{Uniqueness}). So $\nu_+=\nu_-$, and $\int u^+\indc_{\{u>0\}}\dd F_X=\nu_-(\{u>0\})=0$ gives $u^+=0$ a.e.
+(Prerequisites, Proposition \emph{Null sets and the integral}(iv)); likewise $u^-=0$. So $g=0$, and
+$R=L^2(F_X)$ by Unit 3, Theorems \emph{Projection theorem} and \emph{Characterisation of the
+projection} ($x-P_Rx\perp R$). Uniqueness is proved as in Theorem~\ref{thm:kolmiso}.
+
+(c) As in Theorem~\ref{thm:specrep}: $\Psi_X^{-1}$ preserves inner products and $\Psi_X^{-1}(\indc_{(a,b]})=Z_X(b)-Z_X(a)$,
+which gives the covariances; elements of $\calH_X$ have mean $0$. On step functions $\Psi_X^{-1}$ agrees with
+the formula by linearity; it is continuous, and a continuous map is determined by its values on
+the dense set of step functions. Finally $\Psi_X^{-1}(e_s)=X_s$.
+\end{proof}
+
+\begin{remark}[Continuity of the acvf]
+Beran's Theorem 4.5 omits the continuity of $\gamma_X$, which cannot be dropped:
+$u\mapsto\int e^{iu\lambda}\dd F(\lambda)$ is continuous for every finite $F$ (dominated convergence, the integrand
+being bounded by $1$), while independent $X_s\sim N(0,1)$ $(s\in\Real)$ have $\gamma_X(u)=\indc\{u=0\}$. Such a
+family exists by Kolmogorov's extension theorem for the index set $\Real$ (Rosenthal 2006,
+\emph{A First Look at Rigorous Probability Theory}, 2nd ed., Theorem 15.1.3, which allows any
+nonempty index set).
+\end{remark}
+
+\begin{definition}[Sampling; Nyquist frequency]\label{def:nyquist}
+Let $(X_s)_{s\in\Real}$ be as in Theorem~\ref{thm:ctrep} and $\Delta>0$. The process $Y_m=X_{m\Delta}$ $(m\in\Z)$ is
+$X$ \emph{sampled at interval} $\Delta$; $2\pi/\Delta$ is the \emph{sampling rate} and $\lambda_N=\pi/\Delta$ the
+\emph{Nyquist frequency}, in radians per time unit of $X$ (in cycles: $1/\Delta$ and $1/(2\Delta)$) (Beran,
+Definition 4.9).
+\end{definition}
+
+\needspace{0.35\textheight}
+\begin{proposition}[Aliasing]\label{prop:alias}
+In Definition~\ref{def:nyquist}, for $\lambda\in\Real$ let $p(\lambda)=\Delta\lambda-2\pi j$ with $j\in\Z$ such that $p(\lambda)\in(-\pi,\pi]$, and
+for Borel $B\subseteq(-\pi,\pi]$ let $B_j=\{(\omega+2\pi j)/\Delta:\omega\in B\}$, so that $p^{-1}(B)$ is the disjoint union of
+the $B_j$, $j\in\Z$ (Beran, Problem 4.5, Theorem 4.6 and Corollary 4.2).
+\begin{enumerate}[label=\textup{(\alph*)}]
+\item $(Y_m)$ is weakly stationary with mean $0$ and spectral measure $F_Y(B)=\sum_{j\in\Z}F_X(B_j)$.
+\item Its spectral process is $Z_Y(B)=\sum_{j\in\Z}Z_X(B_j)$, a series of orthogonal terms converging in $L^2$,
+where $Z_X(A)=\int\indc_A\dd Z_X$.
+\item If $F_X$ has a density $f_X$, then $F_Y$ has the density $f_Y(\omega)=\Delta^{-1}\sum_{j\in\Z}f_X\bigl((\omega+2\pi j)/\Delta\bigr)$;
+in the frequency unit of $X$, $\Delta f_Y(\Delta\lambda)=\sum_jf_X(\lambda+2\pi j/\Delta)$ for $-\lambda_N<\lambda\le\lambda_N$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+(a) $B_j=\{\lambda:\Delta\lambda-2\pi j\in B\}$ is Borel ($\lambda\mapsto\Delta\lambda-2\pi j$ is continuous), and $\lambda\in B_j$ exactly when $p(\lambda)\in B$
+with this $j$; so $p$ is Borel and $F_X(p^{-1}(B))=\sum_jF_X(B_j)$ by countable additivity. $\expc Y_m=0$ and
+$\expc Y_{m+k}\overline{Y_m}=\gamma_X(k\Delta)$. By Prerequisites, Theorem \emph{Change of variables}, with $T=p$ and
+$e^{ikp(\lambda)}=e^{ik\Delta\lambda}$,
+\[
+\int_{(-\pi,\pi]}e^{ik\omega}\dd(F_Xp^{-1})(\omega)=\int_\Real e^{ikp(\lambda)}\dd F_X(\lambda)=\int_\Real e^{ik\Delta\lambda}\dd F_X(\lambda)=\gamma_X(k\Delta).
+\]
+So $F_Y=F_Xp^{-1}$ by Unit 6, Corollary \emph{Uniqueness}(a).
+
+(b) For $g\in L^2(F_Y)$, $\nrm{g\circ p}_{F_X}=\nrm g_{F_Y}$ by the change of variables with $\abs g^2$, so
+$V(g)=\int(g\circ p)\dd Z_X$ is linear and norm-preserving from $L^2(F_Y)$ into $\Ltwo$, with values in $\calH_X$; hence it
+preserves inner products (Prerequisites, Lemma \emph{Extension of isometries}(i)), so it is an isometry. Let
+$W(\lambda)=V(\indc_{(-\pi,\lambda]})$ $(-\pi\le\lambda\le\pi)$. It has mean $0$ and
+$\ip{W(b)-W(a)}{W(d)-W(c)}=F_Y((a,b]\cap(c,d])$, so it is an orthogonal increment process with measure $F_Y$
+(right-continuity by Prerequisites, Proposition \emph{Properties of measures}(v)). By linearity
+$\int g\dd W=V(g)$ for step functions $g$; both sides are continuous in $g$, so they agree on $L^2(F_Y)$
+(Lemma~\ref{lem:trigdense}(a)). For $g=e_m$, $e_m(p(\lambda))=e^{im\Delta\lambda}$, so $\int e_m\dd W=\int e^{im\Delta\lambda}\dd Z_X=Y_m$, and
+$W=Z_Y$ by Theorem~\ref{thm:specrep}. Thus $Z_Y(B)=V(\indc_B)=\int\indc_{p^{-1}(B)}\dd Z_X$. The partial sums of
+$\sum_j\indc_{B_j}$ converge to $\indc_{p^{-1}(B)}$ in $L^2(F_X)$ by dominated convergence; continuity of the integral
+gives the series, and its terms are orthogonal since $\expc Z_X(B_j)\overline{Z_X(B_l)}=F_X(B_j\cap B_l)=0$ for $j\ne l$.
+
+(c) First let $\gamma_X(0)>0$, and let $Q$ have the density $f_X/\gamma_X(0)$ (the identity map on $\Real$ under the
+probability $F_X/\gamma_X(0)$). By the rule for affine maps of a variable with a density
+(Prerequisites, Remark \emph{Assumed facts}(e)), $\Delta Q-2\pi j$ has the density
+$\Delta^{-1}f_X\bigl((\omega+2\pi j)/\Delta\bigr)/\gamma_X(0)$, so $F_X(B_j)=\gamma_X(0)\prb\{\Delta Q-2\pi j\in B\}=\int_B\Delta^{-1}f_X\bigl((\omega+2\pi j)/\Delta\bigr)\dd\omega$.
+If $\gamma_X(0)=0$, then $\int f_X(x)\dd x=F_X(\Real)=0$, so $f_X=0$ a.e.\ (Prerequisites, Proposition \emph{Null sets
+and the integral}(iv)) and $F_X(B_j)=0$; with $\phi$ the standard normal density (Prerequisites, Remark
+\emph{Assumed facts}(d)), $\phi$ and $\phi+f_X$ are probability densities, and (e) applied to variables $Q_1,Q_2$ with these
+densities gives $\int_B\Delta^{-1}(\phi+f_X)\bigl((\omega+2\pi j)/\Delta\bigr)\dd\omega=\prb\{\Delta Q_2-2\pi j\in B\}=\int_{B_j}(\phi+f_X)\dd x=\int_{B_j}\phi\dd x
+=\prb\{\Delta Q_1-2\pi j\in B\}=\int_B\Delta^{-1}\phi\bigl((\omega+2\pi j)/\Delta\bigr)\dd\omega$, the middle equality by Prerequisites, Proposition \emph{Null
+sets and the integral}(iii). Subtracting (all values are finite), $\int_B\Delta^{-1}f_X\bigl((\omega+2\pi j)/\Delta\bigr)\dd\omega=0=F_X(B_j)$.
+In both cases, summing over $j$ and using Prerequisites, Corollary \emph{Integral of a series}(i) gives
+$F_Y(B)=\int_Bf_Y(\omega)\dd\omega$. The last formula is the substitution $\omega=\Delta\lambda$.
+\end{proof}
+
+\needspace{0.25\textheight}
+\begin{example}[Random sampling times]\label{ex:randsample}
+Let $X_s=\xi\cos(\lambda s)+\zeta\sin(\lambda s)$ $(s\in\Real)$ with $\lambda\ge0$ and uncorrelated $\xi,\zeta$ of mean $0$ and variance $\sigma^2$;
+then $\gamma_X(u)=\sigma^2\cos(\lambda u)$. Sampled at $s=m\Delta$, $\gamma_Y(k)=\sigma^2\cos(k\lambda\Delta)$, the same for $\lambda$ and
+$\lambda+2\pi/\Delta$. Now let $E_l$ $(l\in\Z)$ be independent exponential variables with mean $1/\rho$, independent of
+$(\xi,\zeta)$; let $\tau_0=0$, $\tau_m=E_1+\cdots+E_m$ and $\tau_{-m}=-(E_0+E_{-1}+\cdots+E_{-m+1})$ for $m\ge1$, and
+$Y_m=X_{\tau_m}$. Then $\expc Y_m=\expc\xi\,\expc\cos(\lambda\tau_m)+\expc\zeta\,\expc\sin(\lambda\tau_m)=0$, and for $k\ge1$, by
+$\cos x\cos y+\sin x\sin y=\cos(x-y)$ and independence (Prerequisites, Lemma \emph{Disjoint functions of
+independent variables}),
+\[
+\expc Y_{m+k}Y_m=\sigma^2\expc\cos\bigl(\lambda(\tau_{m+k}-\tau_m)\bigr)=\sigma^2\Ree\prod_{l=m+1}^{m+k}\expc e^{i\lambda E_l}
+=\sigma^2\Ree\Bigl(\frac\rho{\rho-i\lambda}\Bigr)^k,
+\]
+since $\tau_l-\tau_{l-1}=E_l$ for $l\ge1$ and, by the definition of $\tau_{-m}$, for $l\le0$, so that $\tau_{m+k}-\tau_m=E_{m+1}+\cdots+E_{m+k}$, and
+$\expc e^{i\lambda E_l}=\lim_n\int_0^ne^{(i\lambda-\rho)x}\rho\dd x=\lim_n\frac{\rho(e^{(i\lambda-\rho)n}-1)}{i\lambda-\rho}=\frac\rho{\rho-i\lambda}$ (dominated
+convergence; Prerequisites, Remark \emph{Elementary facts assumed}). So $(Y_m)$ is weakly
+stationary with $\gamma_Y(1)=\sigma^2\Ree\frac{\rho(\rho+i\lambda)}{\rho^2+\lambda^2}=\frac{\sigma^2\rho^2}{\rho^2+\lambda^2}$, which is strictly decreasing in
+$\lambda\ge0$: different frequencies give different autocovariances, and no two are aliases. For $\lambda>0$,
+$\abs{\gamma_Y(k)}\le\sigma^2(\rho^2/(\rho^2+\lambda^2))^{\abs k/2}$ is summable, so $F_Y$ has a continuous density (Unit 6, Theorem
+\emph{Absolutely summable acvf}): the power of the sinusoid is spread over all frequencies.
+\end{example}
+
+\begin{remark}[Folding and its remedies]
+By (c), the sampled series shows only frequencies in $(-\lambda_N,\lambda_N]$, and the spectral density of $X$ at
+$\lambda+2\pi j/\Delta$, $j\ne0$, is added to that at $\lambda$: an oscillation faster than $\lambda_N$ is mistaken for a slower
+one. For instance $\cos(2\pi\cdot0.8s)=\cos(2\pi\cdot0.2s)$ at all integers $s$, since $0.8=1-0.2$. To resolve
+periods down to $T_{\min}$ (Beran, Conclusion 8): sample with $\Delta<T_{\min}/2$, so that $\lambda_N>2\pi/T_{\min}$; or
+remove the frequencies above $\lambda_N$ by a filter before sampling, after which $F_X(B_j)=0$ for $j\ne0$ (as
+$B_j$ lies outside $(-\lambda_N,\lambda_N]$) and $F_Y(B)=F_X(B/\Delta)$; or sample at random times
+(Example~\ref{ex:randsample}). Audio CDs sample at $44{,}100$ Hz, more than twice the upper limit of
+human hearing, about $20$ kHz (Beran, Example 4.2).
+\end{remark}
+
+\needspace{0.55\textheight}
+%==============================================================================
+\section{Linear filters in the spectral domain}\label{sec:7.5}
+%==============================================================================
+
+\begin{reading}
+Beran (2017) §4.5. Background: Brockwell and Davis (1991), §4.10.
+\end{reading}
+
+\begin{theorem}[Filters multiply $\dd Z$]\label{thm:filterz}
+Let $a_j\in\C$ $(j\in\Z)$ and $A_n(\lambda)=\sum_{\abs j\le n}a_je^{-ij\lambda}$, and let $A_n\to A$ in $L^2(F)$. Then for every $t$,
+$Y_{t,n}=\sum_{\abs j\le n}a_jX_{t-j}$ converges in $L^2$ to
+\[
+Y_t=\int e^{it\lambda}A(\lambda)\dd Z(\lambda).
+\]
+$(Y_t)$ is weakly stationary with mean $0$ and spectral measure $F_Y(B)=\int_B\abs A^2\dd F$; its spectral
+process is $Z_Y(\lambda)=\int_{(-\pi,\lambda]}A\dd Z$, and $\int g\dd Z_Y=\int gA\dd Z$ for every $g\in L^2(F_Y)$ (Beran,
+Theorem 4.7). The function $\abs A$ is the \emph{gain} of the filter and $\abs A^2$ its \emph{squared gain}.
+\end{theorem}
+
+\begin{proof}
+\emph{Convergence.} By linearity, $Y_{t,n}=\int e_tA_n\dd Z$, as $e_{t-j}=e_te^{-ij\lambda}$. By the isometry and
+$\abs{e_t}=1$, $\nrm{Y_{t,n}-Y_t}=\nrm{e_t(A_n-A)}_F=\nrm{A_n-A}_F\to0$.
+
+\emph{Spectral measure.} $F_Y$ is a finite measure (Prerequisites, Corollary \emph{Integral of a
+series}(ii)), $\expc Y_t=0$, and by the isometry and Prerequisites, Lemma \emph{Measures with a density},
+$\ip{Y_{t+k}}{Y_t}=\int e^{ik\lambda}\abs A^2\dd F=\int e^{ik\lambda}\dd F_Y$. So $(Y_t)$ is weakly stationary with spectral measure
+$F_Y$ (Unit 6, Corollary \emph{Uniqueness}(a)).
+
+\emph{Spectral process.} For $g\in L^2(F_Y)$, $\int\abs{gA}^2\dd F=\int\abs g^2\dd F_Y$ by the same lemma, so $g\mapsto\int gA\dd Z$
+is linear and norm-preserving from $L^2(F_Y)$ into $\Ltwo$, hence an isometry (Prerequisites, Lemma \emph{Extension of
+isometries}(i)). Let $W(\lambda)=\int\indc_{(-\pi,\lambda]}A\dd Z$. It has mean $0$ and
+$\ip{W(b)-W(a)}{W(d)-W(c)}=F_Y((a,b]\cap(c,d])$, so it is an orthogonal increment process with measure
+$F_Y$ (right-continuity by Prerequisites, Proposition \emph{Properties of measures}(v)). By linearity
+$\int g\dd W=\int gA\dd Z$ for step functions $g$; both sides are continuous in $g\in L^2(F_Y)$, so they agree on
+$L^2(F_Y)$ (Lemma~\ref{lem:trigdense}(a)). With $g=e_t$, $Y_t=\int e_t\dd W$, and $W=Z_Y$ by
+Theorem~\ref{thm:specrep}.
+\end{proof}
+
+\begin{lemma}[When $A_n\to A$ in $L^2(F)$]\label{lem:anconv}
+Let $a_j\in\C$ and $A_n(\lambda)=\sum_{\abs j\le n}a_je^{-ij\lambda}$ (Beran, Lemmas 4.12--4.13).
+\begin{enumerate}[label=\textup{(\alph*)}]
+\item If $\sum_j\abs{a_j}<\infty$, then $A_n\to A=\sum_ja_je^{-ij\cdot}$ uniformly on $(-\pi,\pi]$, hence in $L^2(F)$ for every $F$.
+\item If $\sum_j\abs{a_j}^2<\infty$, then $A_n$ converges in $L^2(\dd\lambda)$ (Lebesgue measure on $(-\pi,\pi]$) to some $A$ with
+$\int\abs{A_n-A}^2\dd\lambda=2\pi\sum_{\abs j>n}\abs{a_j}^2$. If moreover $F$ has a density $f\le M$, then
+$\nrm{A_n-A}_F^2\le2\pi M\sum_{\abs j>n}\abs{a_j}^2\to0$.
+\item If $A\in L^2(\dd\lambda)$ and $a_j=\frac1{2\pi}\int_{-\pi}^\pi A(\lambda)e^{ij\lambda}\dd\lambda$, then $\sum_j\abs{a_j}^2=\frac1{2\pi}\int\abs A^2\dd\lambda<\infty$ and
+$A_n\to A$ in $L^2(\dd\lambda)$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(a) $\abs{a_je^{-ij\lambda}}\le\abs{a_j}$, so the Weierstrass M-test (Prerequisites, Theorem \emph{Uniform
+convergence}(i)), applied to $j\ge0$ and to $j<0$, gives uniform convergence. Then
+$\nrm{A_n-A}_F^2\le\sup_\lambda\abs{A_n(\lambda)-A(\lambda)}^2\,F((-\pi,\pi])\to0$.
+
+(b) The functions $e_{-j}$ are orthogonal in $L^2(\dd\lambda)$ with $\nrm{e_{-j}}^2=2\pi$. By Unit 3, Lemma
+\emph{Orthogonal series}(ii), applied to the enumeration $0,1,-1,2,-2,\ldots$ of $\Z$, whose partial sums
+include the $A_n$, the series converges to some $A$, and $A-A_n=\sum_{\abs j>n}a_je_{-j}$ has squared norm
+$2\pi\sum_{\abs j>n}\abs{a_j}^2$. With a density, $\nrm{A_n-A}_F^2=\int\abs{A_n-A}^2f\dd\lambda\le M\int\abs{A_n-A}^2\dd\lambda$ (Prerequisites,
+Lemma \emph{Measures with a density}).
+
+(c) $\ip A{e_{-j}}=2\pi a_j$, so $A-A_n\perp e_{-j}$ for $\abs j\le n$, and Pythagoras gives
+$\nrm A^2=\nrm{A-A_n}^2+2\pi\sum_{\abs j\le n}\abs{a_j}^2$. Hence $\sum_j\abs{a_j}^2<\infty$, and by (b) $A_n\to B$ for some
+$B\in L^2(\dd\lambda)$. By continuity of the inner product, $\ip B{e_{-j}}=\lim_n\ip{A_n}{e_{-j}}=2\pi a_j=\ip A{e_{-j}}$ for
+all $j$. So $B-A$, which is integrable (Cauchy--Schwarz on a finite measure space), has all Fourier
+coefficients $0$, and $B=A$ a.e.\ by Unit 6, Corollary \emph{Uniqueness}(b). Letting $n\to\infty$ in the
+Pythagoras identity gives $\sum_j\abs{a_j}^2=\frac1{2\pi}\nrm A^2$.
+\end{proof}
+
+\begin{corollary}[Linear processes]\label{cor:linz}
+Let $X_t=\sum_ja_j\varepsilon_{t-j}$ with $(\varepsilon_t)\sim\mathrm{WN}(0,\sigma^2)$, $a_j\in\C$ and $\sum_j\abs{a_j}^2<\infty$, and let $A$ be the
+$L^2(\dd\lambda)$-limit of $A_n$ (Lemma~\ref{lem:anconv}(b)). Then $Z_X(\lambda)=\int_{(-\pi,\lambda]}A\dd Z_\varepsilon$, written
+$\dd Z_X=A\dd Z_\varepsilon$, and $f_X=\frac{\sigma^2}{2\pi}\abs A^2$. For an MA$(q)$,
+$f_X(\lambda)=\frac{\sigma^2}{2\pi}\bigl|\sum_{j=0}^qa_je^{-ij\lambda}\bigr|^2$ (Beran, Corollary 4.3 and Example 4.3).
+\end{corollary}
+
+\begin{proof}
+White noise has the bounded spectral density $\sigma^2/(2\pi)$ (Unit 6, Example \emph{White noise, MA(1),
+AR(1)}(a)), so $A_n\to A$ in $L^2(F_\varepsilon)$ by Lemma~\ref{lem:anconv}(b). The symmetric partial sums
+$\sum_{\abs j\le n}a_j\varepsilon_{t-j}$ converge to $X_t$ (Unit 4, Lemma \emph{Convergence and autocovariances}), so
+Theorem~\ref{thm:filterz}, applied to $(\varepsilon_t)$, gives the claims, with
+$F_X(B)=\int_B\abs A^2\frac{\sigma^2}{2\pi}\dd\lambda$ (Prerequisites, Lemma \emph{Measures with a density}).
+\end{proof}
+
+\begin{theorem}[Inverting a filter]\label{thm:invfilter}
+In Theorem~\ref{thm:filterz}, let $N=\{\lambda:A(\lambda)=0\}$ have $F(N)=0$, and put $1/A=0$ on $N$. Then
+$X_t=\int e^{it\lambda}A(\lambda)^{-1}\dd Z_Y(\lambda)$ for all $t$; in particular $X_t\in\cspan\{Y_s:s\in\Z\}$. Moreover
+$F(B)=\int_B\abs A^{-2}\dd F_Y$ for Borel $B$ (Beran, Theorem 4.8: $\dd F_X=\abs A^{-2}\dd F_Y$).
+\end{theorem}
+
+\begin{proof}
+$g_t=e_t/A$ has $\int\abs{g_t}^2\dd F_Y=\int\abs{g_t}^2\abs A^2\dd F=F(N^c)<\infty$, so $g_t\in L^2(F_Y)$, and by
+Theorem~\ref{thm:filterz}, $\int g_t\dd Z_Y=\int g_tA\dd Z=\int e_t\indc_{N^c}\dd Z=\int e_t\dd Z=X_t$, since $e_t\indc_{N^c}=e_t$ $F$-a.e. The
+integral lies in $\cspan\{Y_s\}$, because $\int g\dd Z_Y=\Psi_Y^{-1}(g)$ (Theorem~\ref{thm:specrep} for $(Y_t)$). Finally
+$\int_B\abs A^{-2}\dd F_Y=\int_B\abs A^{-2}\abs A^2\dd F=F(B\cap N^c)=F(B)$.
+\end{proof}
+
+\begin{example}[Non-invertible moving average]\label{ex:noninv}
+Let $X_t=\varepsilon_t-\varepsilon_{t-1}$, $(\varepsilon_t)\sim\mathrm{WN}(0,1)$. Then $A(\lambda)=1-e^{-i\lambda}$ vanishes only at $\lambda=0$, an
+$F_\varepsilon$-null set. By Theorem~\ref{thm:invfilter},
+$\varepsilon_t=\int e^{it\lambda}(1-e^{-i\lambda})^{-1}\dd Z_X(\lambda)\in\cspan\{X_s\}$. Yet $\abs{1-e^{-i\lambda}}\le\abs\lambda$ (Prerequisites, Lemma \emph{Taylor bound for the complex exponential}, $m=0$), so
+$\int_{-\pi}^\pi\abs{1/A}^2\dd\lambda\ge\int_{-\pi}^\pi\lambda^{-2}\dd\lambda=\infty$: $1/A\notin L^2(\dd\lambda)$, so by Lemma~\ref{lem:anconv}(b) it is not the
+$L^2(\dd\lambda)$-limit of the $A_n$ of any square-summable $(a_j)$. Unit 4, Example \emph{A predictor
+that is not a series}, shows even $\varepsilon_t\in\cspan\{X_s:s\le t\}$, although no series $\sum_{j\ge0}\beta_jX_{t-j}$
+converges to $\varepsilon_t$.
+\end{example}
+
+\begin{example}[Removing frequency bands]\label{ex:bands}
+(a) The \emph{ideal low-pass filter} $A=\indc_{[-\lambda_0,\lambda_0]}$, $0<\lambda_0<\pi$ (Beran, Example 4.5), has
+$a_j=\frac1{2\pi}\int_{-\lambda_0}^{\lambda_0}e^{ij\lambda}\dd\lambda=\frac{e^{ij\lambda_0}-e^{-ij\lambda_0}}{2\pi ij}=\frac{\sin(j\lambda_0)}{\pi j}$ $(j\ne0)$ and $a_0=\lambda_0/\pi$. By Lemma~\ref{lem:anconv}(c),
+$A_n\to A$ in $L^2(\dd\lambda)$; if $F$ has a density $f\le M$, then $\nrm{A_n-A}_F^2\le M\int\abs{A_n-A}^2\dd\lambda\to0$, and
+Theorem~\ref{thm:filterz} gives $\dd Z_Y=\indc_{[-\lambda_0,\lambda_0]}\dd Z$: all frequencies $\abs\lambda>\lambda_0$ are removed. In general,
+the frequencies in a Borel set $\Lambda$ are removed by $A=\indc_{\Lambda^c}$ in the same way (Beran, Problem 4.6). No
+finite filter does this: $\sum_{\abs j\le n}b_je^{-ij\lambda}=e^{-in\lambda}P(e^{i\lambda})$ with the polynomial
+$P(z)=\sum_{\abs j\le n}b_jz^{n-j}$; if it vanishes on $(\lambda_0,\pi)$, $P$ has infinitely many zeros, so $P=0$
+(Prerequisites, Corollary \emph{Liouville; fundamental theorem of algebra}(ii)), contradicting
+$A=1$ on $[-\lambda_0,\lambda_0]$.
+
+(b) \emph{Seasonal differencing} $Y_t=X_t-X_{t-12}$ has $\abs{1-e^{-12i\lambda}}^2=(1-e^{-12i\lambda})(1-e^{12i\lambda})=2-2\cos(12\lambda)=4\sin^2(6\lambda)$ (as $1-\cos2x=2\sin^2x$), which
+vanishes exactly at $\lambda=2\pi j/12$; so $Z_Y(\{2\pi j/12\})=A(2\pi j/12)Z(\{2\pi j/12\})=0$, and every component of
+period $12$ is removed, while all other frequencies are reweighted by $4\sin^2(6\lambda)\in[0,4]$ (Beran,
+Example 4.4).
+\end{example}
+
+\begin{remark}
+In (a), $\sum_j\abs{a_j}=\infty$. Indeed $\abs{\sin x}\ge\sin^2x=\frac12(1-\cos2x)$, so
+$\sum_{j=1}^n\abs{a_j}\ge\frac1{2\pi}\sum_{j=1}^n\frac1j-\frac1{2\pi}\sum_{j=1}^n\frac{\cos(2j\lambda_0)}j$. With $C_k=\sum_{j=1}^k\cos(2j\lambda_0)$,
+$\abs{C_k}\le\abs{\sum_{j=1}^ke^{2ij\lambda_0}}\le2/\abs{e^{2i\lambda_0}-1}=1/\sin\lambda_0$ (geometric sum; $\abs{e^{2i\lambda_0}-1}=\abs{e^{i\lambda_0}-e^{-i\lambda_0}}=2\sin\lambda_0$), and summation by parts (Prerequisites,
+Lemma \emph{Ces\`aro means; summation by parts}(ii)) gives
+$\sum_{j=1}^n\frac{\cos(2j\lambda_0)}j=\frac{C_n}n+\sum_{k=1}^{n-1}\frac{C_k}{k(k+1)}$, of modulus at most $\frac1{\sin\lambda_0}\bigl(\frac1n+\sum_{k=1}^{n-1}(\frac1k-\frac1{k+1})\bigr)=\frac1{\sin\lambda_0}$. As $\sum_j1/j=\infty$, so is
+$\sum_j\abs{a_j}$: the ideal filter is not a filter in the sense of Unit 4, Definition \emph{Filter; backshift},
+and in practice it is truncated at $\abs j\le m$.
+\end{remark}
+
+%==============================================================================
+\section{Computation in R}\label{sec:7.6}
+%==============================================================================
+
+\begin{keepends}
+<<lowpass>>=
+lowpass <- function(m, lam0) {         # ideal filter, |j| <= m
+  j <- 1:m; a <- sin(j * lam0) / (pi * j)
+  c(rev(a), lam0 / pi, a)              # a_{-m}, ..., a_m
+}
+gain2 <- function(a, lam) {            # |A_m(lambda)|^2
+  j <- seq_along(a) - (length(a) + 1) / 2
+  sapply(lam, function(l) Mod(sum(a * exp(-1i * j * l)))^2)
+}
+f_ar <- function(lam, phi) 1 / (2 * pi * (1 - 2 * phi * cos(lam) + phi^2))
+@
+\end{keepends}
+
+\begin{figure}[H]\centering
+<<fig-filter, echo=FALSE, fig.width=6.4, fig.height=1.6, out.width="0.72\\linewidth">>=
+lam <- seq(0, pi, length.out = 600)
+op <- par(mfrow = c(1, 2), mar = c(3, 3, 1.6, 0.6), mgp = c(1.8, 0.5, 0), cex = 0.75)
+plot(lam, gain2(lowpass(5, pi / 4), lam), type = "l", col = "#B45309", lwd = 1.3,
+     ylim = c(0, 1.25), xlab = expression(lambda), ylab = "squared gain",
+     main = "truncated low-pass filters")
+lines(lam, gain2(lowpass(30, pi / 4), lam), col = "#1E3A8A", lwd = 1.3)
+lines(c(0, pi / 4, pi / 4, pi), c(1, 1, 0, 0), lty = 2)
+legend("topright", c("m = 5", "m = 30", "ideal"), col = c("#B45309", "#1E3A8A", "black"),
+       lty = c(1, 1, 2), bty = "n", cex = 0.8)
+s <- seq(0, 10, length.out = 800)
+plot(s, cos(2 * pi * 0.8 * s), type = "l", col = "grey60", xlab = "time",
+     ylab = "value", main = "aliasing: 0.8 looks like 0.2")
+lines(s, cos(2 * pi * 0.2 * s), lty = 2, col = "#1E3A8A")
+points(0:10, cos(2 * pi * 0.8 * (0:10)), pch = 19, col = "#B91C1C", cex = 0.7)
+par(op)
+@
+\caption{Left: squared gain of the ideal low-pass filter ($\lambda_0=\pi/4$) truncated at $m=5$ and $m=30$
+(Example~\ref{ex:bands}). Right: $\cos(2\pi\cdot0.8s)$ at integers $s$ (dots) equals $\cos(2\pi\cdot0.2s)$ (Proposition~\ref{prop:alias}).}\label{fig:filter}
+\end{figure}
+
+\begin{keepends}
+<<filter-check>>=
+set.seed(7); x <- arima.sim(list(ar = 0.7), n = 20000)
+a <- lowpass(30, pi / 4); y <- stats::filter(x, a, sides = 2)
+g <- function(l) gain2(a, l) * f_ar(l, 0.7)
+c(sample = var(y, na.rm = TRUE), trunc = 2 * integrate(g, 0, pi)$value,
+  ideal = 2 * integrate(f_ar, 0, pi / 4, phi = 0.7)$value)
+@
+\end{keepends}
+
+\noindent The sample variance matches $\int\abs{A_m}^2f$ (Theorem~\ref{thm:filterz}); both are close to $\int\indc\{\abs\lambda\le\pi/4\}f(\lambda)\dd\lambda$.
+
+% \periodmark{End of period 3 of 3.}
+
+%==============================================================================
+\section{Applications: year-on-year growth as a filter}\label{sec:7.app}
+%==============================================================================
+
+\begin{reading}
+Hanck et al.\ (2024), \emph{Introduction to Econometrics with R}, online edition, §14.2.
+\end{reading}
+
+\emph{Question.} GDP growth is reported quarter on quarter at an annual rate, $g_t=400(\log Y_t-\log Y_{t-1})$
+(Hanck et al.\ 2024, §14.2), or year on year, $a_t=100(\log Y_t-\log Y_{t-4})$. How does $a_t$ reshape $g_t$?
+
+\emph{Data.} Real GDP $Y_t$ from \texttt{USMacroSWQ} (AER; quarterly, seasonally adjusted), 1962:Q1--2004:Q4.
+
+\emph{Method.} Telescoping gives $a_t=\frac14(g_t+g_{t-1}+g_{t-2}+g_{t-3})$, a finite filter with
+$A(\lambda)=\frac14\sum_{j=0}^3e^{-ij\lambda}$. For $0<\abs\lambda\le\pi$ the geometric sum gives
+\[
+A(\lambda)=\frac{1-e^{-4i\lambda}}{4(1-e^{-i\lambda})}=\frac{e^{-2i\lambda}(e^{2i\lambda}-e^{-2i\lambda})}{4e^{-i\lambda/2}(e^{i\lambda/2}-e^{-i\lambda/2})}=e^{-3i\lambda/2}G(\lambda),\qquad G(\lambda)=\frac{\sin2\lambda}{4\sin(\lambda/2)}\in\Real,
+\]
+using $e^{ix}-e^{-ix}=2i\sin x$, and $A(0)=1=:G(0)$. Let $(g_t)$ be weakly stationary with mean $\mu$, and $Z$ the spectral process of $(g_t-\mu)$
+(Theorem~\ref{thm:specrep}). Theorem~\ref{thm:filterz}, applied to $g_t-\mu$ (as $a_t-\mu=\frac14\sum_{j=0}^3(g_{t-j}-\mu)$), gives $a_t-\mu=\int e^{i(t-3/2)\lambda}G(\lambda)\dd Z(\lambda)$ and
+$F_a(\dd\lambda)=G(\lambda)^2F_g(\dd\lambda)$: each frequency is delayed by $1.5$ quarters and scaled by $G(\lambda)$, and the
+squared gain $G^2$ vanishes at $\pi/2$ and $\pi$, periods of $4$ and $2$ quarters. By Unit 5, Lemma \emph{Variance
+of sums}, $\var a_t/\var g_t=(4+6\rho_g(1)+4\rho_g(2)+2\rho_g(3))/16$.
+
+\begin{keepends}
+<<gdp-yoy, results="hold">>=
+data("USMacroSWQ", package = "AER"); lg <- log(USMacroSWQ[, "gdp"])
+g <- window(400 * diff(lg), start = 1962)           # quarter on quarter
+a <- window(100 * diff(lg, lag = 4), start = 1962)  # year on year
+rho <- acf(g, 3, plot = FALSE)$acf[-1]; n <- length(g)  # rho(1), rho(2), rho(3)
+round(c(sd.g = sd(g), sd.a = sd(a), ratio = var(a) / var(g),
+        theory = (4 + 2 * sum((3:1) * rho)) / 16), 3)
+round(sapply(0:4, function(k) cor(a[(1 + k):n], g[1:(n - k)])), 3)  # k = 0:4
+@
+\end{keepends}
+
+\begin{figure}[H]\centering
+<<fig-yoy, echo=FALSE, fig.width=6.4, fig.height=1.4, out.width="0.72\\linewidth">>=
+op <- par(mfrow = c(1, 2), mar = c(3, 3, 1.6, 0.6), mgp = c(1.8, 0.5, 0), cex = 0.75)
+lam <- seq(0.001, pi, length.out = 400)
+plot(lam, sin(2 * lam)^2 / (16 * sin(lam / 2)^2), type = "l", col = "#B45309", lwd = 1.5,
+     xaxt = "n", xlab = expression(lambda), ylab = "squared gain", main = "year on year as a filter")
+axis(1, at = (0:4) * pi / 4, labels = expression(0, pi / 4, pi / 2, 3 * pi / 4, pi))
+abline(v = c(pi / 2, pi), lty = 3)
+plot(window(g, start = 1990), col = "grey50", ylim = c(-7, 8), xlab = "",
+     ylab = "percent per year", main = "GDP growth, 1990-2004")
+lines(window(a, start = 1990), col = "#1E3A8A", lwd = 1.5)
+legend("bottom", c("quarter on quarter", "year on year"), col = c("grey50", "#1E3A8A"),
+       lty = 1, bty = "n", cex = 0.8, horiz = TRUE)
+par(op)
+@
+\caption{Left: the squared gain $G(\lambda)^2$. Right: quarter-on-quarter and year-on-year GDP growth.}\label{fig:yoy}
+\end{figure}
+
+\emph{Interpretation.} Year-on-year growth is smoother, with standard deviation $2.22$ against $3.37$
+percentage points; the variance ratio $0.433$ is close to the $0.419$ implied by $\hat\rho_g(1),\hat\rho_g(2),\hat\rho_g(3)$.
+White noise would give $\frac14$; positive autocorrelation puts more variance at low frequencies, which the
+filter keeps. The correlations of $a_t$ with $g_{t-k}$ are $0.61$, $0.69$, $0.69$, $0.61$ for $k=0,\ldots,3$ and $0.26$ for
+$k=4$, symmetric about $k=1.5$, the delay of the filter: a turning point of $g_t$ appears in $a_t$ about one
+and a half quarters later (Figure~\ref{fig:yoy}, right).
+
+\emph{Caveats.} The gain and the delay belong to the filter; the variance ratio and the correlations depend
+also on the autocorrelations of $(g_t)$, and the spectral statements assume $(g_t)$ weakly stationary.
+
+%==============================================================================
+\section{Exercises}\label{sec:7.7}
+%==============================================================================
+
+\begin{exercise}\label{ex:7-harmz}
+Let $X_t=Ae^{it\lambda_1}$ with $\lambda_1\in(-\pi,\pi]$, $\expc A=0$ and $\expc\abs A^2=\sigma^2>0$. Compute the left sides of
+Corollary~\ref{cor:computez}(a) and (b) directly, find their limits, and compare with the spectral
+process.
+\end{exercise}
+
+\Needspace*{0.35\textheight}
+\begin{solution}
+By Remark \emph{The shift; harmonic processes}(ii), $Z(\lambda)=A\indc\{\lambda\ge\lambda_1\}$, so
+$Z(b)-Z(a)=A\indc_{(a,b]}(\lambda_1)$, and $Z(\{\lambda_0\})=\lim_n\bigl(Z(\lambda_0)-Z(\lambda_0-1/n)\bigr)=A\indc\{\lambda_0=\lambda_1\}$, the
+indicators of $(\lambda_0-1/n,\lambda_0]$ tending to $\indc_{\{\lambda_0\}}$ in $L^2(F)$ by dominated convergence. (a) $\frac1n\sum_{t<n}e^{-it\lambda_0}X_t=A\,\frac1n\sum_{t<n}e^{it(\lambda_1-\lambda_0)}$, which is $A$ if $\lambda_0=\lambda_1$
+and otherwise has modulus at most $2\abs A/(n\abs{e^{i(\lambda_1-\lambda_0)}-1})\to0$. (b) $F=\sigma^2\delta_{\lambda_1}$, so the assumption
+says $\lambda_1\notin\{a,b\}$. With $h=\indc_{(a,b]}$, $\sum_{\abs t<n}(1-\frac{\abs t}n)\hat h(t)e^{it\lambda_1}A=\sigma_nh(\lambda_1)A$, which tends to
+$h(\lambda_1)A$ because $h$ is continuous at $\lambda_1$ (Unit 6, Theorem \emph{Fejér}(i)); the convergence holds for every
+$\omega$, and in $L^2$ since $\nrm{(\sigma_nh(\lambda_1)-h(\lambda_1))A}=\abs{\sigma_nh(\lambda_1)-h(\lambda_1)}\sigma$.
+\end{solution}
+
+\begin{exercise}\label{ex:7-alias}
+Let $X_s=Ae^{is\lambda}$ $(s\in\Real)$ with $\lambda\in\Real$, $\expc A=0$, $\expc\abs A^2=\sigma^2$, and $\Delta>0$. Show directly that
+$Y_m=X_{m\Delta}$ is a harmonic process with frequency $p(\lambda)$ (Proposition~\ref{prop:alias}), and check
+Proposition~\ref{prop:alias}(a). Which frequency do samples of $\cos(2\pi\cdot0.8s)$ at $\Delta=1$ show?
+\end{exercise}
+
+\begin{solution}
+$p(\lambda)=\Delta\lambda-2\pi j$ for an integer $j$, so $e^{im\Delta\lambda}=e^{imp(\lambda)}e^{2\pi ijm}=e^{imp(\lambda)}$ and $Y_m=Ae^{imp(\lambda)}$, a
+harmonic process with the single frequency $p(\lambda)\in(-\pi,\pi]$; by Lemma~\ref{lem:harm}, $F_Y=\sigma^2\delta_{p(\lambda)}$. On the
+other hand $\gamma_X(u)=\sigma^2e^{iu\lambda}=\int e^{iu\nu}\dd(\sigma^2\delta_\lambda)(\nu)$, so $F_X=\sigma^2\delta_\lambda$ by Theorem~\ref{thm:ctrep}(a), and
+$\sum_jF_X(B_j)=\sigma^2\sum_j\indc_{B_j}(\lambda)=\sigma^2\indc_B(p(\lambda))=F_Y(B)$, because $\lambda$ lies in exactly one $B_j$, and in some
+$B_j$ if and only if $p(\lambda)\in B$. For $\cos(2\pi\cdot0.8s)=\frac12(e^{is\lambda}+e^{-is\lambda})$, $\lambda=1.6\pi$: $p(\pm1.6\pi)=\mp0.4\pi$, the
+frequencies of $\cos(2\pi\cdot0.2s)$.
+\end{solution}
+
+\begin{exercise}\label{ex:7-ou}
+Let $(X_s)_{s\in\Real}$ be weakly stationary with mean $0$ and $\gamma_X(u)=e^{-\abs u}$. Show that
+$F_X(\dd\lambda)=\frac{\dd\lambda}{\pi(1+\lambda^2)}$, that $Y_m=X_{m\Delta}$ has the acvf of an AR(1) with $\varphi=e^{-\Delta}$, and deduce
+from Proposition~\ref{prop:alias} that
+$\sum_{j\in\Z}\frac{2\Delta}{\Delta^2+(\omega+2\pi j)^2}=\frac{\sinh\Delta}{\cosh\Delta-\cos\omega}$ for all $\omega\in\Real$.
+\end{exercise}
+
+\begin{solution}
+\emph{$F_X$.} The density $q(x)=\frac12e^{-\abs x}$ has the characteristic function
+$\int e^{i\lambda x}q(x)\dd x=\frac12\bigl(\frac1{1-i\lambda}+\frac1{1+i\lambda}\bigr)=\frac1{1+\lambda^2}$ (integrate $e^{(i\lambda-1)x}$ over $(0,n)$ and let $n\to\infty$,
+as in Example~\ref{ex:randsample}), which is integrable. By Prerequisites, Corollary \emph{Inversion
+for an integrable characteristic function},
+$\frac12e^{-\abs x}=\frac1{2\pi}\int e^{-i\lambda x}\frac{\dd\lambda}{1+\lambda^2}$ for every $x$. Indeed, the corollary gives a continuous density
+$f$ (the right side) of the law with density $q$; on $B=\{q>f\}$, $\int_B(q-f)\dd x=0$, so $B$ is null (Prerequisites,
+Proposition \emph{Null sets and the integral}(iv)), and so is $\{f>q\}$ by the same argument with $q,f$ exchanged; the set
+$\{q\ne f\}$ is open, $q$ and $f$ being continuous, and null, hence empty, since a nonempty open set contains an interval of
+positive length. With $x=-u$ this says $\gamma_X(u)=\int e^{iu\lambda}\frac{\dd\lambda}{\pi(1+\lambda^2)}$, and
+Theorem~\ref{thm:ctrep}(a) identifies $F_X$.
+
+\emph{Existence.} Such a process exists. For real $s_1,\ldots,s_m$ and $a_1,\ldots,a_m\in\C$ the formula gives
+$\sum_{j,l}a_j\bar a_l\gamma_X(s_j-s_l)=\int\bigl|\sum_ja_je^{is_j\lambda}\bigr|^2\frac{\dd\lambda}{\pi(1+\lambda^2)}\ge0$, and $\gamma_X(s-t)$ is real and
+symmetric in $s,t$. So Steps 1-3 of the proof of Unit 1, Corollary \emph{Gaussian processes exist}, with $\mu=0$,
+$K(s,t)=\gamma_X(s-t)$ and $s,t\in\Real$, give consistent normal fdds, and Rosenthal's theorem quoted in Remark
+\emph{Continuity of the acvf} (any nonempty index set) gives a real Gaussian process with $\expc X_s=0$ and
+$\expc X_{s+u}X_s=\gamma_X(u)$.
+
+\emph{The AR(1).} $\gamma_Y(k)=\gamma_X(k\Delta)=\varphi^{\abs k}$ with $\varphi=e^{-\Delta}\in(0,1)$; this is the acvf of an AR(1) with
+innovation variance $1-\varphi^2$, so by Unit 6, Example \emph{White noise, MA(1), AR(1)}(c),
+\[
+f_Y(\omega)=\frac{1-\varphi^2}{2\pi(1-2\varphi\cos\omega+\varphi^2)}=\frac{\sinh\Delta}{2\pi(\cosh\Delta-\cos\omega)},
+\]
+after multiplying numerator and denominator by $e^\Delta/2$.
+
+\emph{The identity.} Proposition~\ref{prop:alias}(c) gives the density
+$\frac1\Delta\sum_j\frac1{\pi(1+(\omega+2\pi j)^2/\Delta^2)}=\frac1{2\pi}\sum_j\frac{2\Delta}{\Delta^2+(\omega+2\pi j)^2}$ of $F_Y$. Two densities of $F_Y$ agree a.e.\
+(their difference is integrable with zero Fourier coefficients; Unit 6, Corollary \emph{Uniqueness}(b)).
+Both are continuous in $\omega$, the series converging uniformly on $[-\pi,\pi]$ by the M-test (its terms
+are at most $2\Delta/(2\pi\abs j-\pi)^2$ for $j\ne0$); continuous functions that agree a.e.\ on $(-\pi,\pi]$ agree on $(-\pi,\pi)$ (the set there where they differ is open and null, hence empty, as in
+the first part), and at $\pi$ by continuity.
+Both sides of the identity have period $2\pi$, so it holds for all real $\omega$.
+\end{solution}
+
+\begin{exercise}\label{ex:7-band}
+Find the coefficients of the ideal band-pass filter $A=\indc\{\lambda_1\le\abs\lambda\le\lambda_2\}$, $0<\lambda_1<\lambda_2<\pi$, and
+compute $\sum_ja_j^2$.
+\end{exercise}
+
+\begin{solution}
+For $j\ne0$, $a_j=\frac1{2\pi}\int A(\lambda)e^{ij\lambda}\dd\lambda=\frac1\pi\int_{\lambda_1}^{\lambda_2}\cos(j\lambda)\dd\lambda=\frac{\sin(j\lambda_2)-\sin(j\lambda_1)}{\pi j}$, since $A$ is even
+and the sine parts cancel; and $a_0=(\lambda_2-\lambda_1)/\pi$. By Lemma~\ref{lem:anconv}(c),
+$\sum_ja_j^2=\frac1{2\pi}\int A^2\dd\lambda=\frac{2(\lambda_2-\lambda_1)}{2\pi}=\frac{\lambda_2-\lambda_1}\pi$.
+\end{solution}
+
+\begin{exercise}\label{ex:7-season}
+Let $X_t=s_t+\varepsilon_t$ with $s_{t+12}=s_t$ deterministic and $(\varepsilon_t)\sim\mathrm{WN}(0,\sigma^2)$. Show that
+$Y_t=X_t-X_{t-12}$ is weakly stationary and find $f_Y$. Where does $f_Y$ vanish?
+\end{exercise}
+
+\begin{solution}
+$s_t-s_{t-12}=0$, so $Y_t=\varepsilon_t-\varepsilon_{t-12}$, a finite filter of white noise. By Corollary~\ref{cor:linz} with
+$a_0=1$, $a_{12}=-1$, $Y$ is weakly stationary with
+$f_Y(\lambda)=\frac{\sigma^2}{2\pi}\abs{1-e^{-12i\lambda}}^2=\frac{2\sigma^2}\pi\sin^2(6\lambda)$ (Example~\ref{ex:bands}(b)), which vanishes at $\lambda=2\pi j/12$, $j=-5,\ldots,6$: differencing
+removes the seasonal pattern and also the noise at these frequencies.
+\end{solution}
+
+\begin{exercise}[Averages over time]\label{ex:7-avg}
+Many series are period averages: \texttt{tbill} in \texttt{USMacroSWQ}, for instance, averages the 3-month
+Treasury bill rate over each quarter. Let $P_t$ be a daily log price, $X_t=P_t-P_{t-1}$, and $A_s=\frac1m\sum_{i=0}^{m-1}P_{ms-i}$ its average over
+period $s$ of $m\ge2$ days.
+\begin{enumerate}[label=\textup{(\alph*)}]
+\item Show that $A_s-A_{s-1}=V_{ms}$, where $V_t=\sum_{j=0}^{2m-2}w_jX_{t-j}$ and $w_j=(m-\abs{j-m+1})/m$: averaging over
+periods is filtering followed by sampling.
+\item Let $(X_t)\sim\mathrm{WN}(0,\sigma^2)$, $\sigma^2>0$. Show that $\rho(1)=(m^2-1)/(2(2m^2+1))$ and $\rho(k)=0$
+$(k\ge2)$ for the changes $A_s-A_{s-1}$, while those of $P_{ms}$ are uncorrelated.
+\item \texttt{DJIA8012} (AER) has a close for every weekday (holidays repeat the previous close). For
+1990--2012 and weeks of $m=5$ days from a Monday, compute $\hat\rho(1)$ for the weekly changes of averages and of
+Friday closes, and the $\rho(1)$ implied by the sample autocorrelations of the daily returns.
+\end{enumerate}
+\end{exercise}
+
+\begin{solution}
+(a) $P_{ms-i}-P_{ms-i-m}=\sum_{l=0}^{m-1}X_{ms-i-l}$, so $A_s-A_{s-1}=\frac1m\sum_{i=0}^{m-1}\sum_{l=0}^{m-1}X_{ms-i-l}=\sum_{j=0}^{2m-2}w_jX_{ms-j}$,
+since $j=i+l$ arises from the pairs $(i,j-i)$ with $\max(0,j-m+1)\le i\le\min(j,m-1)$, which number $j+1$ for $j\le m-1$ and $2m-1-j$ for $j\ge m-1$, that is, $m-\abs{j-m+1}$.
+
+(b) By Unit 4, Proposition \emph{Filtering a stationary process}, $(V_t)$ is weakly stationary with
+$\gamma_V(h)=\sigma^2\sum_jw_jw_{j+\abs h}$ ($w_j=0$ outside $0\le j\le2m-2$), which is $0$ for $\abs h\ge2m-1$; the sampled
+changes have $\gamma(k)=\gamma_V(mk)$, so $\gamma(k)=0$ for $k\ge2$. With $w_{m-1\pm i}=(m-i)/m$, $\sum_{i=1}^{m-1}i^2=(m-1)m(2m-1)/6$ (Prerequisites, Remark \emph{Elementary facts assumed})
+and $\sum_{i=1}^{m-1}i(m-i)=m\cdot\frac{m(m-1)}2-\frac{(m-1)m(2m-1)}6=\frac{m(m^2-1)}6$, and as $\gamma(1)=\gamma_V(m)=\sigma^2\sum_{i=1}^{m-1}w_{i-1}w_{m-1+i}$ with $w_{i-1}=i/m$, $w_{m-1+i}=(m-i)/m$,
+\[
+\gamma(0)=\frac{\sigma^2}{m^2}\Bigl(m^2+2\sum_{i=1}^{m-1}i^2\Bigr)=\sigma^2\frac{2m^2+1}{3m},\qquad
+\gamma(1)=\frac{\sigma^2}{m^2}\sum_{i=1}^{m-1}i(m-i)=\sigma^2\frac{m^2-1}{6m},
+\]
+whose ratio is $\rho(1)$: $0.235$ for $m=5$, tending to $\frac14$ (Working 1960, \emph{Econometrica} 28, 916--918). The
+changes $P_{ms}-P_{m(s-1)}=\sum_{j=0}^{m-1}X_{ms-j}$ are sums over disjoint blocks of days, hence uncorrelated.
+
+(c) By the same proposition, $\gamma_V(h)=\sum_{j,l}w_jw_l\gamma_X(h-j+l)$; the code puts in the sample autocorrelations.
+
+\begin{minipage}{\linewidth}
+<<ex-avg-data>>=
+library(zoo); data("DJIA8012", package = "AER"); m <- 5
+d <- window(DJIA8012, start = as.Date("1990-01-01"))
+d <- d[which(as.POSIXlt(index(d))$wday == 1)[1]:length(d)]  # from a Monday
+p <- 100 * log(coredata(d)); P <- matrix(p[1:(m * (length(p) %/% m))], m)
+avg <- diff(colMeans(P)); fri <- diff(P[m, ])  # weeks are columns of P
+@
+\end{minipage}
+
+\begin{minipage}{\linewidth}
+<<ex-avg>>=
+w <- c(1:m, (m - 1):1) / m; D <- outer(0:(2 * m - 2), 0:(2 * m - 2), "-")
+r <- acf(diff(p), 3 * m, plot = FALSE)$acf[, 1, 1]  # daily, lags 0-15
+gV <- function(h) sum(outer(w, w) * r[abs(h - D) + 1])
+r1 <- function(x) acf(x, 1, plot = FALSE)$acf[2]
+round(c(avg = r1(avg), fri = r1(fri), white = (m^2 - 1) / (2 * (2 * m^2 + 1)),
+        daily = gV(m) / gV(0)), 3)
+@
+\end{minipage}
+
+Weekly changes of averages have $\hat\rho(1)=0.157$, of Friday closes $-0.077$. White-noise returns would
+give $0.235$; the sample autocorrelations of the daily returns give $0.170$, so they explain most of the gap.
+Averaging creates the correlation, as adjacent changes share $m-1$ days: changes of averages, like those of
+\texttt{tbill}, are autocorrelated by construction when the daily changes are uncorrelated.
+\end{solution}
+
+\end{document}

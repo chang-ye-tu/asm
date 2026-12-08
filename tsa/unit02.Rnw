@@ -1,0 +1,1060 @@
+% Compile:  python build.py 02
+\documentclass[17pt]{extarticle}
+
+\input{tsa_preamble.tex}
+
+\fancyhead[L]{\small\color{hdrBG}\textbf{Unit\ 2\ \ Ergodicity and Laws of Large Numbers}}
+
+\setcounter{theorem}{0}\setcounter{example}{0}
+\renewcommand\thedefinition{2.\arabic{theorem}}
+\renewcommand\thetheorem  {2.\arabic{theorem}}
+\renewcommand\thelemma    {2.\arabic{theorem}}
+\renewcommand\theproposition{2.\arabic{theorem}}
+\renewcommand\thecorollary{2.\arabic{theorem}}
+\renewcommand\theexample  {2.\arabic{example}}
+\renewcommand\theexercise {2.\arabic{exercise}}
+\renewcommand\thefigure   {2.\arabic{figure}}
+
+\title{\color{hdrBG}\bfseries\Huge Ergodicity and Laws of Large Numbers}
+\author{}\date{}
+
+\makeatletter
+\newcommand{\keeplines}{\clubpenalty\@M \@clubpenalty\@M \widowpenalty\@M}
+\makeatother
+\AtBeginEnvironment{example}{\keeplines}
+\AtBeginEnvironment{solution}{\keeplines}
+\AtBeginEnvironment{theorem}{\keeplines}\AtBeginEnvironment{lemma}{\keeplines}
+\AtBeginEnvironment{proposition}{\keeplines}\AtBeginEnvironment{corollary}{\keeplines}
+\AtBeginEnvironment{definition}{\keeplines}\AtBeginEnvironment{remark}{\keeplines}
+\AtBeginEnvironment{proof}{\keeplines}\AtBeginEnvironment{exercise}{\keeplines}
+
+\begin{document}
+
+<<setup, include=FALSE>>=
+source("tsa_knitr_setup.R")
+knitr::opts_chunk$set(fig.path = "figs/unit02-")
+@
+
+\begin{titlepage}
+\thispagestyle{empty}
+\vspace*{\fill}
+\begin{center}
+{\color{hdrBG}\bfseries\fontsize{26}{32}\selectfont
+ Unit 2.\ Ergodicity and Laws of Large Numbers}
+\end{center}
+\vspace*{\fill}
+\end{titlepage}
+
+\setcounter{page}{1}
+
+%==============================================================================
+\section{Invariant events and ergodicity}\label{sec:2.1}
+%==============================================================================
+
+\begin{reading}
+Beran (2017) §2.1.5--2.1.6. Background: Walters (1982), \emph{An Introduction to Ergodic
+Theory}, Ch.~1.
+\end{reading}
+
+\begin{remark}[Setting]
+A process $\bX=(X_t)_{t\in\Z}$ is regarded as a random element of the path space $\Real^\Z$ with
+its product $\sigma$-field. The \emph{shift} $\theta:\Real^\Z\to\Real^\Z$, $(\theta\omega)_t=\omega_{t+1}$,
+is a bijection; its powers $(\theta^k\omega)_t=\omega_{t+k}$ $(k\in\Z)$ are measurable, as their
+coordinates are (Prerequisites, Lemma \emph{Criteria for measurability}(i), the sets
+$\{\omega:\omega_s\in B\}$ generating the product $\sigma$-field). Thus $\theta^k\bX=(X_{t+k})_{t\in\Z}$, and if $(X_t)$ is strictly
+stationary, then $\theta^k\bX\eqd\bX$ for every $k\in\Z$ (Unit 1, Definition \emph{Strict
+stationarity}): $\prb(\theta^k\bX\in C)=\prb(\bX\in C)$ for every measurable $C\subseteq\Real^\Z$.
+\end{remark}
+
+\begin{definition}[Invariant sets and functions]\label{def:inv}
+A measurable set $C\subseteq\Real^\Z$ is \emph{shift-invariant} if $\theta^{-1}C=C$, that is,
+$\omega\in C\iff\theta\omega\in C$. A measurable function $h:\Real^\Z\to[-\infty,\infty]$ is
+\emph{shift-invariant} if $h\circ\theta=h$. Events $\{\bX\in C\}$ with $C$ shift-invariant are
+\emph{invariant events} of the process.
+\end{definition}
+
+\begin{example}[Invariant events]\label{ex:inv}
+$h(\omega)=\limsup_n a_n(\omega)$, $a_n(\omega)=n^{-1}\sum_{t=1}^n\omega_t$, is measurable
+(Prerequisites, Proposition \emph{Operations preserving measurability}(ii)) and shift-invariant:
+\[
+a_n(\theta\omega)=\frac1n\sum_{t=1}^n\omega_{t+1}=\frac{n+1}{n}\,a_{n+1}(\omega)-\frac{\omega_1}{n},
+\]
+and $a_{n+1}(\omega)=\frac{n}{n+1}a_n(\theta\omega)+\frac{\omega_1}{n+1}$. Both have the form
+$b_n=c_nb_n'+d_n$ with $c_n>0$, $c_n\to1$ and $d_n\to0$. If $M\in\Real$ and
+$M>\limsup_nb_n'=\inf_m\sup_{k\ge m}b_k'$ (Prerequisites, Definition \emph{Upper and lower
+limits}), then $b_k'\le M$ for $k\ge$ some $m$; given $\delta>0$, also $c_kM+d_k\le M+\delta$ for
+$k\ge$ some $m'\ge m$, so $\sup_{k\ge m'}b_k\le M+\delta$ and $\limsup_nb_n\le M+\delta$. As
+$\delta$ and $M$ are arbitrary, $\limsup_nb_n\le\limsup_nb_n'$ (trivially if the right side is
+$\infty$). The two cases give $\limsup_na_n(\theta\omega)=\limsup_na_{n+1}(\omega)$, and
+$\limsup_na_{n+1}(\omega)=\limsup_na_n(\omega)$ because
+$\sup_{n\ge m}a_{n+1}(\omega)=\sup_{n\ge m+1}a_n(\omega)$ and dropping the first term of a
+decreasing sequence does not change its infimum. Applied to $-\omega$, $\liminf_na_n$ is
+shift-invariant too, so, with $\bar x_n=n^{-1}\sum_{t=1}^nX_t=a_n(\bX)$,
+$\{\bar x_n\text{ converges}\}=\{\limsup_n\bar x_n=\liminf_n\bar x_n\in\Real\}$ and
+$\{\lim_n\bar x_n=c\}$ are invariant events. For the coin $X_t=U$ (Unit 1, Example \emph{An
+absorbing coin}), $C=\{\omega:\omega_t=1\text{ for all }t\}$ is shift-invariant and
+$\prb(\bX\in C)=\prb(U=1)=p\in(0,1)$.
+\end{example}
+
+\begin{definition}[Ergodicity]\label{def:ergodic}
+A strictly stationary process is \emph{ergodic} if every invariant event has probability $0$ or
+$1$: $\prb(\bX\in C)\in\{0,1\}$ for every shift-invariant $C$.
+\end{definition}
+
+\begin{lemma}[Invariant functions are constant]\label{lem:invfun}
+A strictly stationary process is ergodic if and only if $h(\bX)$ is a.s.\ constant for every
+shift-invariant $h:\Real^\Z\to[-\infty,\infty]$.
+\end{lemma}
+
+\begin{proof}
+If $C$ is shift-invariant, $h=\indc_C$ is a shift-invariant function, so the condition gives
+ergodicity. Conversely, let the process be ergodic and $h$ shift-invariant. For real $c$,
+$\theta^{-1}\{h\le c\}=\{h\circ\theta\le c\}=\{h\le c\}$, so $G(c)=\prb(h(\bX)\le c)\in\{0,1\}$;
+$G$ is nondecreasing. Let $c^*=\inf\{c\in\Real:G(c)=1\}\in[-\infty,\infty]$. By continuity from
+above and below (Prerequisites, Proposition \emph{Properties of measures}(iv),(v)): if
+$c^*\in\Real$, then $\prb(h(\bX)\le c^*)=\lim_jG(c^*+1/j)=1$ and
+$\prb(h(\bX)<c^*)=\lim_jG(c^*-1/j)=0$; if $c^*=-\infty$, then
+$\prb(h(\bX)=-\infty)=\lim_jG(-j)=1$; if $c^*=\infty$, then $\prb(h(\bX)<\infty)=\lim_jG(j)=0$.
+In each case $h(\bX)=c^*$ a.s.
+\end{proof}
+
+\begin{remark}[Ergodicity excludes absorbing sets]
+Let $(X_t)$ be strictly stationary with an absorbing set $A$ at time $t$ (Unit 1, Remark
+\emph{Three obstacles}). The set $E=\bigcup_nE_n$, $E_n=\{\omega:\omega_s\in A\text{ for all }s\ge n\}$,
+is shift-invariant, as $\theta\omega\in E_n$ if and only if $\omega\in E_{n+1}$. By stationarity $\prb(\bX\in E_n)\le\prb(X_n\in A)=\prb(X_t\in A)$, and
+$\prb(\bX\in E_{t+1})\ge\prb(\bX\in E_{t+1},X_t\in A)=\prb(X_t\in A)$ since $A$ is absorbing; as $E_n$ increases with $n$, $\prb(\bX\in E_n)=\prb(X_t\in A)$ for $n>t$, and
+continuity from below gives $\prb(\bX\in E)=\prb(X_t\in A)\in(0,1)$. So an ergodic process has no
+absorbing set, and the coin of Example~\ref{ex:inv} is not ergodic.
+\end{remark}
+
+\begin{lemma}[Approximation by cylinder events]\label{lem:approx}
+Let $Q$ be a probability measure on $\Real^\Z$ and $C$ measurable. For every $\delta>0$ there
+are $m\in\N$ and a Borel set $A\subseteq\Real^{2m+1}$ such that
+$D=\{\omega:(\omega_{-m},\ldots,\omega_m)\in A\}$ satisfies $Q(C\,\triangle\,D)<\delta$.
+\end{lemma}
+
+\begin{proof}
+Let $\calA$ be the class of sets $D$ of this form (\emph{cylinder sets}). A cylinder set over
+$\{-m,\ldots,m\}$ is also one over $\{-m',\ldots,m'\}$ for $m'\ge m$ (with base
+$\Real^{m'-m}\times A\times\Real^{m'-m}$, Borel by Prerequisites, Lemma \emph{Borel sets of a
+product}), so $\calA$ is closed under complements and finite unions. It contains the sets
+$\{\omega_t\in B\}$, which generate the product $\sigma$-field, and lies in it. Let $\calG$ be the
+class of measurable $C$ with the stated property. Then $\calA\subseteq\calG$, and $\calG$ is
+closed under complements, since $C^c\triangle D^c=C\triangle D$. Let $C=\bigcup_iC_i$ with
+$C_i\in\calG$. By continuity from below choose $N$ with $Q(C\setminus\bigcup_{i\le N}C_i)<\delta/2$,
+and $D_i\in\calA$ with $Q(C_i\triangle D_i)<\delta2^{-i-1}$. Then $D=\bigcup_{i\le N}D_i\in\calA$ and
+$C\triangle D\subseteq\bigl(C\setminus\bigcup_{i\le N}C_i\bigr)\cup\bigcup_{i\le N}(C_i\triangle D_i)$,
+so $Q(C\triangle D)<\delta$. Hence $\calG$ is a $\sigma$-field containing $\calA$, and it contains
+every measurable set.
+\end{proof}
+
+\needspace{0.3\textheight}
+\begin{definition}[Mixing]\label{def:mixing}
+A strictly stationary process is \emph{mixing} if for all $m\in\N$ and Borel
+$A,B\subseteq\Real^{2m+1}$ the events $E_0=\{(X_{-m},\ldots,X_m)\in A\}$ and
+$F_k=\{(X_{k-m},\ldots,X_{k+m})\in B\}$ satisfy
+\[
+\prb(E_0\cap F_k)\to\prb(E_0)\,\prb(F_0)\qquad(k\to\infty).
+\]
+\end{definition}
+
+\begin{theorem}[Mixing implies ergodic]\label{thm:mixerg}
+Every mixing process is ergodic. In particular every strictly stationary $q$-dependent process
+(Prerequisites, Definition \emph{$m$-dependence}, with $m=q$) is ergodic, for instance an iid
+process or a moving average $\sum_{j=0}^q\psi_j\varepsilon_{t-j}$ of iid noise.
+\end{theorem}
+
+\begin{proof}
+\textbf{Mixing implies ergodic.} Let $C$ be shift-invariant, $p=\prb(\bX\in C)$ and $\delta>0$.
+Lemma~\ref{lem:approx}, with $Q$ the law of $\bX$, gives $D=\{\omega:(\omega_{-m},\ldots,\omega_m)\in A\}$
+with $\prb(\bX\in C\triangle D)<\delta$. For $k\in\N$, $\theta^{-k}C=C$ and
+$\{\bX\in\theta^{-k}D\}=\{(X_{k-m},\ldots,X_{k+m})\in A\}$. By stationarity
+$\prb(\bX\in\theta^{-k}C\triangle\theta^{-k}D)=\prb(\theta^k\bX\in C\triangle D)<\delta$, and as $\abs{\prb(E)-\prb(F)}\le\prb(E\triangle F)$ for events $E,F$ and
+$(C\cap C')\triangle(D\cap D')\subseteq(C\triangle D)\cup(C'\triangle D')$,
+\[
+\bigl|p-\prb(\bX\in D\cap\theta^{-k}D)\bigr|=\bigl|\prb(\bX\in C\cap\theta^{-k}C)-\prb(\bX\in D\cap\theta^{-k}D)\bigr|<2\delta .
+\]
+Mixing, with $B=A$, gives $\prb(\bX\in D\cap\theta^{-k}D)\to\prb(\bX\in D)^2$, and
+$\abs{\prb(\bX\in D)^2-p^2}\le2\abs{\prb(\bX\in D)-p}<2\delta$, as $a^2-b^2=(a+b)(a-b)$ with $0\le a+b\le2$. By the triangle inequality $\abs{p-p^2}<4\delta+\abs{\prb(\bX\in D\cap\theta^{-k}D)-\prb(\bX\in D)^2}$ for every $k$; letting $k\to\infty$, $\abs{p-p^2}\le4\delta$ for
+every $\delta>0$, so $p=p^2$ and $p\in\{0,1\}$.
+
+\textbf{$q$-dependent processes.} For $k>2m+q$ the index sets $\{-m,\ldots,m\}$ and
+$\{k-m,\ldots,k+m\}$ are separated by more than $q$, so $E_0$ and $F_k$ are independent and, by
+stationarity, $\prb(E_0\cap F_k)=\prb(E_0)\prb(F_k)=\prb(E_0)\prb(F_0)$: the process is
+mixing. An iid sequence and
+$\sum_{j=0}^q\psi_j\varepsilon_{t-j}$ are strictly stationary and $0$-dependent, respectively
+$q$-dependent, by (Prerequisites, Lemma \emph{Shift functions of an independent sequence}).
+\end{proof}
+
+\begin{theorem}[Functions of an ergodic process]\label{thm:factor}
+Let $(\varepsilon_t)$ be strictly stationary and ergodic, $g:\Real^\Z\to\Real$ measurable and
+$X_t=g\bigl((\varepsilon_{t+s})_{s\in\Z}\bigr)$. Then $(X_t)$ is strictly stationary and ergodic,
+and so is every process $(Y_t)$ with $Y_t=X_t$ a.s.\ for every $t$. In particular this holds for
+$X_t=g(\varepsilon_t,\varepsilon_{t-1},\ldots)$ with iid $\varepsilon_t$.
+\end{theorem}
+
+\begin{proof}
+Strict stationarity is (Unit 1, Proposition \emph{Functions of a stationary sequence}). Let
+$G:\Real^\Z\to\Real^\Z$, $G(\omega)=\bigl(g(\theta^t\omega)\bigr)_{t\in\Z}$, measurable since its
+coordinates are, so that $\bX=G(\boldsymbol\varepsilon)$, and
+$(G(\theta\omega))_t=g(\theta^{t+1}\omega)=(\theta G(\omega))_t$, that is $G\circ\theta=\theta\circ G$.
+If $C$ is shift-invariant, so is $G^{-1}(C)$: $\theta\omega\in G^{-1}(C)\iff\theta G(\omega)\in C\iff
+G(\omega)\in C$. Hence $\prb(\bX\in C)=\prb(\boldsymbol\varepsilon\in G^{-1}(C))\in\{0,1\}$. If
+$Y_t=X_t$ a.s.\ for every $t$, then $(Y_t)$ and $(X_t)$ have the same fdds (finitely many null
+sets), hence the same law by the uniqueness in (Unit 1, Theorem \emph{Kolmogorov's extension
+theorem}); strict stationarity and ergodicity depend only on the law. iid sequences are ergodic
+by Theorem~\ref{thm:mixerg}.
+\end{proof}
+
+\begin{lemma}[Time reversal]\label{lem:reversal}
+If $(X_t)_{t\in\Z}$ is strictly stationary and ergodic, so is $(X_{-t})_{t\in\Z}$.
+\end{lemma}
+
+\begin{proof}
+Let $(R\omega)_t=\omega_{-t}$, a measurable bijection of $\Real^\Z$. Then
+$(R\theta\omega)_t=\omega_{1-t}=(\theta^{-1}R\omega)_t$, so $R\theta=\theta^{-1}R$. For distinct
+$t_1,\ldots,t_m$ and $k\in\Z$, $(X_{-t_j-k})_j\eqd(X_{-t_j})_j$ by strict stationarity of
+$(X_t)$ with the shift $-k$, so $R\bX$ is strictly stationary. If $\theta^{-1}C=C$, then
+$\theta C=C$, as $\theta$ is a bijection, and
+$\theta^{-1}(R^{-1}C)=(R\theta)^{-1}C=(\theta^{-1}R)^{-1}C=R^{-1}(\theta C)=R^{-1}C$. So $R^{-1}C$ is
+shift-invariant, and $\prb(R\bX\in C)=\prb(\bX\in R^{-1}C)\in\{0,1\}$.
+\end{proof}
+
+\begin{lemma}[Nonsingular covariance matrices]\label{lem:nonsing}
+Let $(X_t)$ be real and weakly stationary with $\gamma(0)>0$ and $\gamma(k)\to0$ as
+$k\to\infty$. Then $\bSig_n=[\gamma(j-l)]_{j,l=1}^n$ is positive definite for every $n$.
+\end{lemma}
+
+\begin{proof}
+\textbf{Step 1: a linear relation.} $\bSig_n$ is the covariance matrix of $(X_1,\ldots,X_n)$, so
+$\ba'\bSig_n\ba=\var\bigl(\sum_ja_jX_j\bigr)\ge0$. Suppose some $\bSig_n$ is not positive
+definite, and let $r+1$ be the smallest such $n$; $r\ge1$ as $\bSig_1=\gamma(0)>0$. So $\bSig_r$
+is positive definite, and there is $\ba\in\Real^{r+1}\setminus\{\bzero\}$ with
+$\ba'\bSig_{r+1}\ba\le0$, hence $=0$; then $a_{r+1}\neq0$, as
+otherwise $(a_1,\ldots,a_r)$ would contradict positive definiteness of $\bSig_r$. With
+$Y_t=X_t-\mu$ and $b_j=-a_j/a_{r+1}$, the variable $Y_{r+1}-\sum_{j=1}^rb_jY_j$ has mean $0$ and
+variance $\ba'\bSig_{r+1}\ba/a_{r+1}^2=0$, so it vanishes a.s.\ (Prerequisites, Proposition
+\emph{Null sets and the integral}(iv)). By weak stationarity $(Y_{1+h},\ldots,Y_{r+1+h})$ also has
+covariance matrix $\bSig_{r+1}$, so $Y_{r+1+h}=\sum_{j=1}^rb_jY_{j+h}$ a.s.\ for every $h\ge0$.
+
+\textbf{Step 2: all later values.} By induction on $n$, there are $\mathbf{b}^{(n)}\in\Real^r$ with
+$Y_n=\sum_{j=1}^rb^{(n)}_jY_j$ a.s.: for $n\le r$ take a unit vector, and for $n>r$ substitute the
+relations for $Y_{n-r},\ldots,Y_{n-1}$ into $Y_n=\sum_jb_jY_{n-r-1+j}$.
+
+\textbf{Step 3: a contradiction.} Let $\kappa>0$ be the smallest eigenvalue of $\bSig_r$. By
+(Prerequisites, Corollary \emph{Rayleigh}),
+$\gamma(0)=\var Y_n=\mathbf{b}^{(n)\prime}\bSig_r\mathbf{b}^{(n)}\ge\kappa\abs{\mathbf{b}^{(n)}}^2$ (applied to $\mathbf{b}^{(n)}/\abs{\mathbf{b}^{(n)}}$ if $\mathbf{b}^{(n)}\neq\bzero$), so
+$\abs{\mathbf{b}^{(n)}}\le(\gamma(0)/\kappa)^{1/2}$ for all $n$. By bilinearity and the Cauchy--Schwarz
+inequality in $\Real^r$ (Prerequisites, Theorem \emph{Cauchy--Schwarz}) for the vectors
+$\mathbf{b}^{(n)}$ and $(\gamma(n-j))_{j\le r}$,
+\[
+\gamma(0)=\cov\Bigl(Y_n,\sum_{j=1}^rb^{(n)}_jY_j\Bigr)=\sum_{j=1}^rb^{(n)}_j\gamma(n-j)
+\le\Bigl(\frac{\gamma(0)}{\kappa}\Bigr)^{1/2}\Bigl(\sum_{j=1}^r\gamma(n-j)^2\Bigr)^{1/2}\to0
+\]
+as $n\to\infty$, contradicting $\gamma(0)>0$.
+\end{proof}
+
+\begin{proposition}[Gaussian processes]\label{prop:gaussmix}
+A strictly stationary Gaussian process with $\gamma(k)\to0$ as $k\to\infty$ is mixing, hence
+ergodic.
+\end{proposition}
+
+\begin{proof}
+The process is weakly stationary (Unit 1, Proposition \emph{Strict and weak stationarity
+differ}), with mean $\mu$ and acvf $\gamma$. If $\gamma(0)=0$, then $\expc(X_t-\mu)^2=0$ and
+$X_t=\mu$ a.s.\ for every $t$ (Prerequisites, Proposition \emph{Null sets and the
+integral}(iv)); the events of Definition~\ref{def:mixing}
+have probabilities $\indc_A(\mu,\ldots,\mu)$ and $\indc_B(\mu,\ldots,\mu)$, and
+$\prb(E_0\cap F_k)=\prb(E_0)\prb(F_0)$. Let $\gamma(0)>0$, fix $m$ and Borel $A,B\subseteq\Real^d$,
+$d=2m+1$, and let $k>2m$.
+
+\textbf{Step 1: covariances.} $\bV_k=(X_{-m},\ldots,X_m,X_{k-m},\ldots,X_{k+m})$ has distinct
+indices, so it is $N(\mu\bone,\bSig^{(k)})$ with
+$\bSig^{(k)}=\left(\begin{smallmatrix}\bSig_d&\bC_k\\ \bC_k'&\bSig_d\end{smallmatrix}\right)$, where
+$\bSig_d=[\gamma(j-l)]_{j,l=1}^d$ and $(\bC_k)_{jl}=\gamma(k+l-j)\to0$. $\bSig_d$ is positive
+definite (Lemma~\ref{lem:nonsing}), hence so is $\bQ=\diag(\bSig_d,\bSig_d)$. Let $\kappa>0$ be the
+smallest eigenvalue of $\bQ$. By (Prerequisites, Lemma \emph{Inverses of convergent positive
+definite matrices}) there is $k_0$ such that every eigenvalue of $\bSig^{(k)}$ is at least
+$\kappa/2$ for $k\ge k_0$.
+
+\textbf{Step 2: densities.} By (Prerequisites, Proposition \emph{The Gaussian characteristic
+function}) and (Prerequisites, Corollary \emph{Rayleigh}), $\bV_k$ has the characteristic function
+$\varphi_k(\btheta)=\exp(i\mu\btheta'\bone-\tfrac12\btheta'\bSig^{(k)}\btheta)$ with
+$\abs{\varphi_k(\btheta)}=e^{-\btheta'\bSig^{(k)}\btheta/2}\le e^{-\kappa\abs\btheta^2/4}$ for $k\ge k_0$ ($\abs{e^{ix}}=1$ for real $x$; Rayleigh applied to $\btheta/\abs\btheta$), an integrable bound, $(4\pi/\kappa)^{d}$ times the $N(\bzero,(2/\kappa)\bI_{2d})$ density (Prerequisites, Proposition \emph{Density of a nonsingular normal vector}). Let
+$\bV_\infty\sim N(\mu\bone,\bQ)$, with characteristic function $\varphi_\infty$, which has the same
+bound. By (Prerequisites, Corollary \emph{Inversion for an integrable characteristic function}),
+$\bV_k$ and $\bV_\infty$ have the densities
+$f_k(\bv)=(2\pi)^{-2d}\int e^{-i\btheta'\bv}\varphi_k(\btheta)\,\dd\btheta$ and $f_\infty$ likewise.
+As $\varphi_k\to\varphi_\infty$ pointwise, dominated convergence (Prerequisites, Theorem
+\emph{Dominated convergence theorem}) gives $f_k(\bv)\to f_\infty(\bv)$ for every $\bv$.
+
+\textbf{Step 3: conclusion.} By (Prerequisites, Lemma \emph{Scheff\'e}),
+$\prb(E_0\cap F_k)=\prb(\bV_k\in A\times B)\to\prb(\bV_\infty\in A\times B)$. The two blocks of
+$\bV_\infty$ are jointly normal and uncorrelated, hence independent (Prerequisites, Theorem
+\emph{Uncorrelated blocks are independent}), and each is $N(\mu\bone,\bSig_d)$, the law of
+$(X_{-m},\ldots,X_m)$ and of $(X_{k-m},\ldots,X_{k+m})$. So
+$\prb(\bV_\infty\in A\times B)=\prb(E_0)\prb(F_0)$.
+\end{proof}
+
+\begin{remark}[How to prove ergodicity]
+The results above give three routes. The AR(1) process
+$X_t=g\bigl((\varepsilon_{t+s})_s\bigr)$ of (Unit 1, Proposition \emph{The AR(1) equation}) is a
+function of iid noise, hence ergodic by Theorem~\ref{thm:factor}, and so are $X_t^2$ and
+$X_tX_{t+1}$, which are functions of the same noise. Moving averages of iid noise are
+$q$-dependent (Theorem~\ref{thm:mixerg}). A stationary Gaussian process with $\gamma(k)\to0$ is
+mixing (Proposition~\ref{prop:gaussmix}).
+\end{remark}
+
+\begin{theorem}[Kolmogorov's $0$--$1$ law]\label{thm:01}
+Let $X_1,X_2,\ldots$ be independent and $\calT=\bigcap_{n\ge1}\sigma(X_s:s\ge n)$ their
+\emph{tail $\sigma$-field}. Then $\prb(A)\in\{0,1\}$ for every $A\in\calT$.
+\end{theorem}
+
+\begin{proof}
+\textbf{Step 1: past and future are independent.} Fix $n$ and $E\in\sigma(X_1,\ldots,X_n)$; then
+$E=\{(X_1,\ldots,X_n)\in B\}$ for a Borel $B$, as such sets form a $\sigma$-field containing the
+generators. The sets $F=\{X_{n+1}\in B_1,\ldots,X_{n+j}\in B_j\}$ form a $\pi$-system generating
+$\sigma(X_s:s>n)$, and $\prb(E\cap F)=\prb(E)\prb(F)$ by (Prerequisites, Lemma \emph{Disjoint
+functions of independent variables}) applied to the indicators of $E$ and $F$. The class of
+$F\in\sigma(X_s:s>n)$ with $\prb(E\cap F)=\prb(E)\prb(F)$ is a $\lambda$-system: it contains
+$\Omega$, $\prb(E\cap(F'\setminus F))=\prb(E\cap F')-\prb(E\cap F)$ for $F\subseteq F'$, and
+increasing unions are handled by continuity from below. By (Prerequisites, Theorem
+\emph{Dynkin's $\pi$--$\lambda$ theorem}) it is all of $\sigma(X_s:s>n)$, which contains $\calT$.
+
+\textbf{Step 2: a tail event is independent of itself.} Let $A\in\calT$. By Step 1 the class of
+$E\in\sigma(X_s:s\ge1)$ with $\prb(E\cap A)=\prb(E)\prb(A)$ contains
+$\bigcup_n\sigma(X_1,\ldots,X_n)$, a $\pi$-system generating $\sigma(X_s:s\ge1)$, and it is a
+$\lambda$-system by the same computation. By Dynkin's theorem it contains $A$, so
+$\prb(A)=\prb(A\cap A)=\prb(A)^2$ and $\prb(A)\in\{0,1\}$.
+\end{proof}
+
+\begin{example}[Tail events of iid sequences]\label{ex:tail}
+Let $X_1,X_2,\ldots$ be iid and $B=\{\bar x_n\to0\}$. For every $m$, $\bar x_n\to0$ if and only if
+$n^{-1}\sum_{t=m}^nX_t\to0$, as $n^{-1}\sum_{t<m}X_t\to0$ on every path; so
+$B=\bigcap_{j}\bigcup_N\bigcap_{n\ge N}\{\abs{n^{-1}\sum_{t=m}^nX_t}\le1/j\}\in\sigma(X_s:s\ge m)$ for
+every $m$, $B\in\calT$ and $\prb(B)\in\{0,1\}$. If $X_t\sim N(0,1)$, then $\expc X_t^4=3$
+(Prerequisites, Lemma \emph{Fourth moment of the normal}) and $\prb(B)=1$ (Prerequisites,
+Theorem \emph{Strong law of large numbers under a fourth moment}). If $X_t$ is standard Cauchy,
+then $\prb(B)=0$: otherwise $\bar x_n\convas0$, hence $\bar x_n\convp0$ (Prerequisites,
+Proposition \emph{The hierarchy}); but $\bar x_n$ is standard Cauchy (Unit 1, Example
+\emph{Dispersion}), so $\prb(\abs{\bar x_n}>1)=2\int_1^\infty\pi^{-1}(1+x^2)^{-1}\,\dd x=\tfrac2\pi\bigl(\tfrac\pi2-\arctan1\bigr)=\tfrac12$ for
+every $n$.
+\end{example}
+
+\begin{proposition}[Invariant events are tail events]\label{prop:invtail}
+Let $(X_t)$ be strictly stationary, $\calT=\bigcap_n\sigma(X_s:s\ge n)$ and $C$ shift-invariant.
+There is $F\in\calT$ with $\prb(\{\bX\in C\}\triangle F)=0$. Hence a strictly stationary process
+whose tail $\sigma$-field is trivial (all its events have probability $0$ or $1$) is ergodic.
+\end{proposition}
+
+\needspace{0.3\textheight}
+\begin{proof}
+Let $H=\{\bX\in C\}$. For each $j\in\N$, Lemma~\ref{lem:approx} gives $m_j$ and
+$D_j=\{\omega:(\omega_{-m_j},\ldots,\omega_{m_j})\in A_j\}$ with $\prb(\bX\in C\triangle D_j)<2^{-j}$. Put
+$k_j=j+m_j$ and
+$E_j=\{\theta^{k_j}\bX\in D_j\}=\{(X_j,\ldots,X_{j+2m_j})\in A_j\}\in\sigma(X_s:s\ge j)$. Since
+$\theta^{-k_j}C=C$, $H=\{\theta^{k_j}\bX\in C\}$, so $H\triangle E_j=\{\theta^{k_j}\bX\in C\triangle D_j\}$
+has probability $<2^{-j}$ by stationarity. By (Prerequisites, Lemma \emph{Borel--Cantelli}), a.s.\
+only finitely many of the events $H\triangle E_j$ occur, so $\indc_{E_j}\to\indc_H$ a.s. The event
+$F=\bigcap_{N\ge1}\bigcup_{j\ge N}E_j$ equals $\bigcap_{N\ge n}\bigcup_{j\ge N}E_j$ for every $n$,
+as the unions decrease in $N$, so it lies in $\sigma(X_s:s\ge n)$ for every $n$, hence in
+$\calT$; and $\indc_F=\limsup_j\indc_{E_j}=\indc_H$ a.s. If $\calT$ is trivial,
+$\prb(\bX\in C)=\prb(F)\in\{0,1\}$.
+\end{proof}
+
+\needspace{0.3\textheight}
+\begin{proposition}[An ergodic deterministic process]\label{prop:rotation}
+Let $\Phi$ be uniform on $[0,2\pi)$, $\lambda\in(0,\pi)$ with $\lambda/\pi$ irrational, and
+$X_t=\cos(\Phi+\lambda t)$ $(t\in\Z)$. Then $(X_t)$ is strictly stationary and ergodic, but its
+tail $\sigma$-field $\calT=\bigcap_n\sigma(X_s:s\ge n)$ is not trivial: it contains $\{\Phi<\pi\}$,
+which has probability $\frac12$.
+\end{proposition}
+
+\begin{proof}
+Write $\phi\oplus c\in[0,2\pi)$ for $\phi+c$ reduced modulo $2\pi$, and $\ell$ for Lebesgue measure
+on $[0,2\pi)$.
+
+\textbf{Step 1: rotations preserve $\ell$.} Fix real $c$ and $c'\in[0,2\pi)$ with
+$c-c'\in2\pi\Z$; then $\phi\oplus c=\phi+c'$ for $\phi<2\pi-c'$ and $\phi\oplus c=\phi+c'-2\pi$
+otherwise, a Borel function of $\phi$. For real $a<b$, $I=(a,b]\cap[0,2\pi)$ is an interval, and
+$\{\phi\in[0,2\pi):\phi\oplus c\in I\}$ is the union of the disjoint intervals
+$(I\cap[c',2\pi))-c'$ and $(I\cap[0,c'))-c'+2\pi$, of total length $\ell(I)$. So the measures
+$B\mapsto\ell\{\phi:\phi\oplus c\in B\}$ and $B\mapsto\ell(B\cap[0,2\pi))$ on the Borel sets of
+$\Real$, both of total mass $2\pi$, agree on the intervals $(a,b]$ and on $\emptyset$, a
+$\pi$-system generating the Borel sets (Prerequisites, Lemma \emph{Generators of the Borel
+$\sigma$-field}(ii)); they are equal (Prerequisites, Corollary \emph{Uniqueness of measures}).
+Hence $\Phi\oplus c$ is uniform, and $\int_0^{2\pi}f(\phi\oplus c)\,\dd\phi=\int_0^{2\pi}f\,\dd\phi$
+for Borel $f\ge0$ (Prerequisites, Theorem \emph{Change of variables}).
+
+\textbf{Step 2: stationarity.} $\Gamma(\phi)=(\cos(\phi+\lambda t))_{t\in\Z}$ is measurable, as its
+coordinates are continuous, and $\bX=\Gamma(\Phi)$. As $\cos$ is $2\pi$-periodic,
+$\theta^k\Gamma(\phi)=\Gamma(\phi\oplus k\lambda)$, so $\theta^k\bX=\Gamma(\Phi\oplus k\lambda)\eqd\bX$
+for every $k\in\Z$ by Step 1.
+
+\textbf{Step 3: an invariant function on the circle.} Let $C$ be shift-invariant, $B=\Gamma^{-1}(C)$
+and $p=\prb(\bX\in C)=\ell(B)/(2\pi)$. As $\theta$ is a bijection, $\theta^{-1}C=C$ gives
+$\theta C=C$, so $\theta^{-k}C=C$ for every $k\in\Z$; with Step 2, $\phi\oplus k\lambda\in B$ if
+and only if $\phi\in B$. Let $g:\Real\to\{0,1\}$ be $2\pi$-periodic with $g=\indc_B$ on $[0,2\pi)$;
+then $g(\phi+k\lambda)=g(\phi)$ for real $\phi$ and $k\in\Z$. Put
+$\Delta(s)=\int_0^{2\pi}\abs{g(\phi+s)-g(\phi)}\,\dd\phi$; it is $2\pi$-periodic, and
+$\Delta(k\lambda)=0$ for $k\in\Z$.
+
+\textbf{Step 4: $\Delta$ is continuous.} By $\bigl|\abs x-\abs y\bigr|\le\abs{x-y}$, and Step 1 with $c=s$ for the $2\pi$-periodic $\phi\mapsto\abs{g(\phi+u)-g(\phi)}$,
+$\abs{\Delta(s+u)-\Delta(s)}\le\int_0^{2\pi}\abs{g(\phi+s+u)-g(\phi+s)}\,\dd\phi=\Delta(u)$, so it
+suffices that $\Delta(u)\to0$ as $u\to0$. Given $\eta>0$, (Prerequisites, Proposition
+\emph{Dense classes}(ii)) gives a step function $h=\sum_{i=1}^rc_i\indc_{(a_{i-1},a_i]}$,
+$0=a_0<\cdots<a_r=2\pi$, with $\int_0^{2\pi}\abs{g-h}\,\dd\phi<\eta$; extend $h$
+$2\pi$-periodically. By Step 1 and the triangle inequality,
+$\Delta(u)\le2\eta+\int_0^{2\pi}\abs{h(\phi+u)-h(\phi)}\,\dd\phi$. Let $0<\abs u<2\pi$. If
+$h(\phi+u)\neq h(\phi)$ for some $\phi\in[0,2\pi)$, then $\phi$ and $\phi+u$ lie in different
+intervals $(a_{i-1}+2\pi j,a_i+2\pi j]$, so one of the $3r$ points $a_i+2\pi j$ ($0\le i<r$,
+$\abs j\le1$) lies between them; for each point this happens for $\phi$ in an interval of length
+$\abs u$. Hence $\int_0^{2\pi}\abs{h(\phi+u)-h(\phi)}\,\dd\phi\le3r\abs u\cdot2\max_i\abs{c_i}\to0$,
+and $\limsup_{u\to0}\Delta(u)\le2\eta$ for every $\eta>0$, so $\Delta(u)\to0$.
+
+\textbf{Step 5: $\Delta=0$.} Let $N\in\N$. Two of the $N+1$ numbers $0\oplus k\lambda$
+$(0\le k\le N)$ lie in one of the intervals $[2\pi i/N,2\pi(i+1)/N)$, say for $k<k'$, so
+$u=(k'-k)\lambda-2\pi j$ satisfies $\abs u<2\pi/N$ for some $j\in\Z$, and $u\neq0$ as $\lambda/\pi$ is
+irrational. Every real $s$ is within $\abs u$ of some $lu$ $(l\in\Z)$, and
+$\Delta(lu)=\Delta(l(k'-k)\lambda)=0$ by periodicity. So every real $s$ is within $2\pi/N$ of a zero of $\Delta$ for every $N$, hence a limit of zeros, and $\Delta(s)=0$ as $\Delta$ is
+continuous.
+
+\textbf{Step 6: $p\in\{0,1\}$.} As $g$ takes the values $0,1$,
+$\abs{g(\phi+s)-g(\phi)}=g(\phi+s)(1-g(\phi))+g(\phi)(1-g(\phi+s))$, and
+$\int_0^{2\pi}g(\phi+s)\,\dd s=2\pi p$ for every $\phi$ by Step 1. The integrand is a Borel function
+of $(\phi,s)$, so (Prerequisites, Theorem \emph{Fubini--Tonelli theorem}) gives
+\[
+0=\int_0^{2\pi}\Delta(s)\,\dd s=\int_0^{2\pi}\Bigl[(1-g(\phi))\,2\pi p+g(\phi)\,2\pi(1-p)\Bigr]\dd\phi=8\pi^2p(1-p).
+\]
+\textbf{Step 7: the tail $\sigma$-field.} Fix $t$ and let $a=\Phi\oplus\lambda t$. Then $X_t=\cos a$
+and $X_{t+1}=\cos(a+\lambda)=X_t\cos\lambda-\sin a\sin\lambda$, so
+$\sin a=(X_t\cos\lambda-X_{t+1})/\sin\lambda$, with $\sin\lambda>0$. As $\arccos$ maps $[-1,1]$
+continuously onto $[0,\pi]$, $a=\arccos X_t$ if $X_t\cos\lambda-X_{t+1}\ge0$, as then $\sin a\ge0$, $a\in[0,\pi]$ and $\cos$ is one-to-one on $[0,\pi]$, and
+$a=2\pi-\arccos X_t$ otherwise, as then $2\pi-a\in(0,\pi)$ and $\cos(2\pi-a)=X_t$; so $a$, and with it $\Phi=a\oplus(-\lambda t)$, is a Borel
+function of $(X_t,X_{t+1})$. Thus $\{\Phi<\pi\}\in\sigma(X_s:s\ge t)$ for every $t$, and
+$\prb(\Phi<\pi)=\frac12$.
+\end{proof}
+
+\begin{remark}
+Beran (2017) calls a process ergodic when its tail $\sigma$-field is trivial. This implies
+ergodicity (Proposition~\ref{prop:invtail}) but is strictly stronger
+(Proposition~\ref{prop:rotation}): for the rotation, two consecutive values, however far in the
+future, determine $\Phi$ and with it the whole path.
+\end{remark}
+
+% \periodmark{End of period 1 of 3.}
+
+%==============================================================================
+\section{Birkhoff's ergodic theorem}\label{sec:2.2}
+%==============================================================================
+
+\begin{reading}
+Beran (2017) §2.1.6. The proof follows Garsia's proof of the maximal ergodic lemma (Billingsley 1995,
+\emph{Probability and Measure}, 3rd ed., Theorem 24.2 and its proof).
+\end{reading}
+
+\begin{lemma}[Maximal ergodic lemma]\label{lem:maximal}
+Let $(Y_t)_{t\in\Z}$ be strictly stationary with $\expc\abs{Y_0}<\infty$, $S_0=0$,
+$S_k=Y_1+\cdots+Y_k$ and $M_n=\max_{0\le k\le n}S_k$. Then
+$\expc\bigl[Y_1\indc\{M_n>0\}\bigr]\ge0$ for every $n$.
+\end{lemma}
+
+\begin{proof}
+Let $M_n'=\max_{0\le k\le n}(Y_2+\cdots+Y_{k+1})$ (the term $k=0$ being $0$), so $M_n'\ge0$. $M_n$
+and $M_n'$ are the same Borel function of $(Y_1,\ldots,Y_n)$ and of $(Y_2,\ldots,Y_{n+1})$, which
+have the same law, so $M_n'\eqd M_n$; both are integrable, as $\abs{M_n}\le\sum_{t=1}^n\abs{Y_t}$,
+and $\expc M_n'=\expc M_n$. For $1\le k\le n$, $S_k=Y_1+(Y_2+\cdots+Y_k)\le Y_1+M_n'$. On
+$\{M_n>0\}$ the maximum is attained at some $k\ge1$, so $M_n\le Y_1+M_n'$ there. On
+$\{M_n=0\}$, $M_n-M_n'=-M_n'\le0$. Therefore
+\[
+\expc\bigl[Y_1\indc\{M_n>0\}\bigr]\ge\expc\bigl[(M_n-M_n')\indc\{M_n>0\}\bigr]
+\ge\expc\bigl[M_n-M_n'\bigr]=0. \qedhere
+\]
+\end{proof}
+
+\begin{theorem}[Birkhoff's ergodic theorem]\label{thm:birkhoff}
+Let $(X_t)$ be strictly stationary and ergodic with $\expc\abs{X_0}<\infty$, and
+$\mu=\expc X_0$. Then $\bar x_n\convas\mu$, and $n^{-1}\sum_{i=0}^{n-1}X_{t-i}\convas\mu$ for every
+$t\in\Z$.
+\end{theorem}
+
+\begin{proof}
+\textbf{Step 1: reduction.} $X_t-\mu$ and $-X_t$ are functions of the shifted path, hence strictly
+stationary and ergodic (Theorem~\ref{thm:factor}). So we may take $\mu=0$, and it suffices to show
+$\limsup_n\bar x_n\le0$ a.s.: applied to $-X_t$ this gives $\liminf_n\bar x_n\ge0$ a.s.
+
+\textbf{Step 2: the limsup is constant.} $L=\limsup_n\bar x_n=h(\bX)$ for the shift-invariant $h$
+of Example~\ref{ex:inv}, so $L=c$ a.s.\ for a constant $c\in[-\infty,\infty]$
+(Lemma~\ref{lem:invfun}).
+
+\textbf{Step 3: $c\le0$.} Suppose $c>0$ and choose $\varepsilon\in(0,c)$ ($\varepsilon=1$ if
+$c=\infty$). Lemma~\ref{lem:maximal} applies to $Y_t=X_t-\varepsilon$, strictly stationary and
+integrable. As $L=c>\varepsilon$ a.s., a.s.\ $\bar x_k>\varepsilon$ for some $k\ge1$, that is
+$S_k=k(\bar x_k-\varepsilon)>0$;
+so the events $\{M_n>0\}$, increasing in $n$, have a union of probability one, and
+$Y_1\indc\{M_n>0\}\to Y_1$ a.s. By dominated convergence (Prerequisites, Theorem \emph{Dominated
+convergence theorem}, with the bound $\abs{Y_1}$),
+\[
+0\le\expc\bigl[Y_1\indc\{M_n>0\}\bigr]\to\expc Y_1=-\varepsilon<0,
+\]
+a contradiction.
+
+\textbf{Step 4: backward averages.} Fix $t$. The reversed process $(X_{-s})_{s\in\Z}$ is
+strictly stationary and ergodic (Lemma~\ref{lem:reversal}), and $Z_s=X_{t+1-s}$ is a shift of it,
+so $(Z_s)$ has the same law and is strictly stationary and ergodic too, both properties depending
+only on the law; $\expc Z_0=\mu$. Steps 1--3 applied to $(Z_s)$ give
+$n^{-1}\sum_{s=1}^nZ_s=n^{-1}\sum_{i=0}^{n-1}X_{t-i}\convas\mu$.
+\end{proof}
+
+\begin{remark}
+Without ergodicity $\bar x_n$ still converges a.s., to the conditional expectation
+(Prerequisites, Lemma \emph{Conditional expectation in $L^1$}) of $X_0$ given the $\sigma$-field
+of invariant events (Kallenberg 2021, \emph{Foundations of Modern Probability}, 3rd ed.,
+Theorem 25.6; quoted). For $X_t=U$ the limit is $U$ itself.
+\end{remark}
+
+\begin{corollary}[Strong law of large numbers]\label{cor:slln}
+Let $X_1,X_2,\ldots$ be iid with $\expc\abs{X_1}<\infty$. Then $\bar x_n\convas\expc X_1$.
+\end{corollary}
+
+\begin{proof}
+Let $(Y_t)_{t\in\Z}$ be iid with the law of $X_1$ (Unit 1, Corollary \emph{Independent sequences
+exist}); it is strictly stationary and ergodic (Theorem~\ref{thm:mixerg}), so
+$\bar y_n\convas\expc X_1$ by Theorem~\ref{thm:birkhoff}. The set
+$B=\bigcap_j\bigcup_N\bigcap_{n\ge N}\{\omega:\abs{n^{-1}\sum_{t=1}^n\omega_t-\expc X_1}\le1/j\}$ of
+paths in $\Real^\N$ is measurable, and $(X_t)_{t\ge1}$ and $(Y_t)_{t\ge1}$ have the same law on
+$\Real^\N$: their fdds are products of copies of the law of $X_1$ (Prerequisites, Definition
+\emph{Independence}), and fdds determine the law, by the uniqueness argument of (Unit 1, Theorem
+\emph{Kolmogorov's extension theorem}) with the index set $\N$. Hence
+$\prb(\bar x_n\to\expc X_1)=\prb((X_t)_{t\ge1}\in B)=\prb((Y_t)_{t\ge1}\in B)=1$.
+\end{proof}
+
+\begin{corollary}[Ergodic averages of functions]\label{cor:blocks}
+Let $(X_t)$ be strictly stationary and ergodic, $m\in\N$ and $h:\Real^m\to\Real$ Borel with
+$\expc\abs{h(X_1,\ldots,X_m)}<\infty$. Then
+\[
+\frac1n\sum_{t=1}^nh(X_t,\ldots,X_{t+m-1})\convas\expc h(X_1,\ldots,X_m).
+\]
+\end{corollary}
+
+\begin{proof}
+$Y_t=h(X_t,\ldots,X_{t+m-1})=g(\theta^t\bX)$ with $g(\omega)=h(\omega_0,\ldots,\omega_{m-1})$, so
+$(Y_t)$ is strictly stationary and ergodic (Theorem~\ref{thm:factor}) with
+$\expc\abs{Y_0}=\expc\abs{Y_1}<\infty$ and $\expc Y_0=\expc Y_1$, by stationarity; apply
+Theorem~\ref{thm:birkhoff} to $(Y_t)$.
+\end{proof}
+
+\begin{example}[Moments and autocovariances]\label{ex:moments}
+Let $(X_t)$ be strictly stationary and ergodic with $\expc X_t^2<\infty$, mean $\mu$ and acvf
+$\gamma$, and let $k\ge0$. Then the sample autocovariance
+$\hat\gamma(k)=n^{-1}\sum_{t=1}^{n-k}(X_{t+k}-\bar x_n)(X_t-\bar x_n)$ satisfies
+$\hat\gamma(k)\convas\gamma(k)$. Indeed, $\bar x_n\convas\mu$ (Theorem~\ref{thm:birkhoff}), and
+Corollary~\ref{cor:blocks} with $h(x_1,\ldots,x_{k+1})=x_1x_{k+1}$, integrable by
+(Prerequisites, Lemma \emph{Cauchy--Schwarz and Minkowski for integrals}) with $u=X_1$,
+$v=X_{k+1}$, gives $n^{-1}\sum_{t=1}^{n-k}X_tX_{t+k}\convas\expc X_0X_k$, the factor
+$(n-k)/n$ tending to $1$. Also $n^{-1}\sum_{t=1}^{n-k}X_t=\frac{n-k}{n}\bar x_{n-k}\convas\mu$ and
+$n^{-1}\sum_{t=1}^{n-k}X_{t+k}=\bar x_n-n^{-1}\sum_{t=1}^kX_t\convas\mu$. Expanding the product,
+\[
+\hat\gamma(k)=\frac1n\sum_{t=1}^{n-k}X_tX_{t+k}-\bar x_n\frac1n\sum_{t=1}^{n-k}X_{t+k}
+-\bar x_n\frac1n\sum_{t=1}^{n-k}X_t+\frac{n-k}{n}\,\bar x_n^2
+\convas\expc X_0X_k-\mu^2=\gamma(k).
+\]
+\end{example}
+
+\begin{theorem}[The law can be estimated from one path]\label{thm:lawest}
+Let $(X_t)$ be strictly stationary and ergodic. For every $m$ and $\bx\in\Real^m$,
+\[
+\hat F_{n,m}(\bx)=\frac1n\sum_{t=1}^n\indc\{X_t\le x_1,\ldots,X_{t+m-1}\le x_m\}\convas
+\prb(X_1\le x_1,\ldots,X_m\le x_m),
+\]
+and $\sup_x\abs{\hat F_{n,1}(x)-\prb(X_0\le x)}\convas0$. For almost every path the limits of
+$\hat F_{n,m}(\bx)$, $m\in\N$, $\bx\in\Q^m$, exist and determine the law of $(X_t)$.
+\end{theorem}
+
+\begin{proof}
+\textbf{Step 1: fixed $\bx$.} Corollary~\ref{cor:blocks} with $h=\indc_{(-\infty,\bx]}$.
+
+\textbf{Step 2: uniformity in $x$.} The proof of (Unit 1, Theorem \emph{Glivenko--Cantelli})
+uses independence only in Step~3, to obtain $F_n(x_j)\convas F(x_j)$ and
+$F_n(x_j-)\convas F(x_j-)$ at the finitely many grid points; here Corollary~\ref{cor:blocks}
+with $m=1$ and $h=\indc_{(-\infty,x_j]}$, respectively $h=\indc_{(-\infty,x_j)}$, gives the same
+limits. Steps~1, 2 and~4 use only monotonicity and right-continuity and apply unchanged.
+
+\textbf{Step 3: the law.} The pairs $(m,\bx)$ with $\bx\in\Q^m$ are countable, so outside one null
+set (Prerequisites, Proposition \emph{Null sets and the integral}(vi)) all limits in Step~1 exist.
+A distribution function on $\Real^m$ is determined by its values on $\Q^m$, being
+right-continuous by continuity from above, and it determines its law (Unit 1, Remark
+\emph{Consistency}). So almost every path determines the
+law of $(X_1,\ldots,X_m)$ for every $m$; by stationarity that of $(X_{t+1},\ldots,X_{t+m})$ for every
+$t$; hence every fdd, as the image of such a law under a coordinate projection and a
+permutation; hence the law of $(X_t)$, by the uniqueness in (Unit 1, Theorem \emph{Kolmogorov's
+extension theorem}).
+\end{proof}
+
+% \periodmark{End of period 2 of 3.}
+
+%==============================================================================
+\section{The mean ergodic theorem in \texorpdfstring{$L^2$}{L2}}\label{sec:2.3}
+%==============================================================================
+
+\begin{reading}
+Beran (2017) §2.1.7.
+\end{reading}
+
+\begin{definition}[Cesàro convergence]\label{def:cesaro}
+Complex numbers $a_1,a_2,\ldots$ converge to $a$ \emph{in the Cesàro sense} (are \emph{Cesàro
+summable} with limit $a$) if $n^{-1}\sum_{k=1}^na_k\to a$. Convergence $a_k\to a$ implies it
+(Prerequisites, Lemma \emph{Ces\`aro means; summation by parts}(i)); the converse fails, for
+instance for $a_k=(-1)^k$, whose Cesàro means are $0$ or $-1/n$.
+\end{definition}
+
+\begin{theorem}[Mean ergodic theorem]\label{thm:meanerg}
+Let $(X_t)$ be weakly stationary, real or complex, with mean $\mu$ and acvf $\gamma$. Then
+\[
+\expc\abs{\bar x_n-\mu}^2\to0\iff\frac1n\sum_{k=0}^{n-1}\gamma(k)\to0 .
+\]
+In particular $\gamma(k)\to0$ implies $\bar x_n\convL\mu$.
+\end{theorem}
+
+\begin{proof}
+Let $c_n=n^{-1}\sum_{k=0}^{n-1}\gamma(k)$. As $\cov(X_t,X_1)=\gamma(t-1)$, bilinearity gives
+$\cov(\bar x_n,X_1)=c_n$; and $\expc\bar x_n=\mu$, so $\expc\abs{\bar x_n-\mu}^2=\var\bar x_n$.
+
+($\Rightarrow$) With $U=\bar x_n-\mu$ and $V=X_1-\mu$,
+$\abs{c_n}=\abs{\expc U\overline V}\le(\expc\abs U^2\,\expc\abs V^2)^{1/2}$, as in the proof of
+(Unit 1, Proposition \emph{Properties of an acvf}(ii)); so
+$\abs{c_n}^2\le\gamma(0)\expc\abs{\bar x_n-\mu}^2\to0$.
+
+($\Leftarrow$) The pairs $(s,t)\in\{1,\ldots,n\}^2$ with $t-s=k$ number $n-\abs k$, and
+$\gamma(-k)=\overline{\gamma(k)}$, so
+\begin{align*}
+n^2\var\bar x_n&=\sum_{s,t=1}^n\gamma(t-s)=\sum_{\abs k<n}(n-\abs k)\gamma(k)
+=2\Ree\sum_{k=0}^{n-1}(n-k)\gamma(k)-n\gamma(0)\\
+&\le2\sum_{t=1}^n t\abs{c_t}\le2n\sum_{t=1}^n\abs{c_t},
+\end{align*}
+because $\sum_{k=0}^{n-1}(n-k)\gamma(k)=\sum_{t=1}^n\sum_{k=0}^{t-1}\gamma(k)=\sum_{t=1}^ntc_t$ (the term $\gamma(k)$ occurs for $t=k+1,\ldots,n$), $\Ree z\le\abs z$, the triangle inequality and
+$\gamma(0)\ge0$; the third equality pairs $\pm k$ $(0<k<n)$ into $(n-k)(\gamma(k)+\overline{\gamma(k)})=2(n-k)\Ree\gamma(k)$. If $c_t\to0$, then $\var\bar x_n\le2n^{-1}\sum_{t=1}^n\abs{c_t}\to0$ (Prerequisites,
+Lemma \emph{Ces\`aro means; summation by parts}(i)). Finally, $\gamma(k)\to0$ implies $c_n\to0$
+by the same lemma.
+\end{proof}
+
+\begin{remark}
+If $(X_t)$ is real and $\sum_k\abs{\gamma(k)}<\infty$, then
+$n\var\bar x_n=\sum_{\abs k<n}(1-\abs k/n)\gamma(k)\to\sum_{k\in\Z}\gamma(k)$, by (Prerequisites,
+Lemma \emph{Variance of a stationary average}) and dominated convergence on $\Z$ with counting
+measure and the bound $\abs{\gamma(k)}$: if $\sum_{k\in\Z}\gamma(k)\neq0$, the variance of
+$\bar x_n$ decays like $1/n$.
+\end{remark}
+
+\begin{theorem}[Mean ergodic theorem without stationarity]\label{thm:meanergns}
+Let $X_1,X_2,\ldots$ be real with $\expc X_t^2<\infty$, $\mu_t=\expc X_t$,
+$\bar x_t=t^{-1}\sum_{s=1}^tX_s$, and assume \textup{(A1)} $\mu_t\to\mu$ for a constant $\mu$, and
+\textup{(A2)} $\cov(\bar x_t,X_t)\to0$ as $t\to\infty$. Then $\expc(\bar x_n-\mu)^2\to0$.
+\end{theorem}
+
+\begin{proof}
+$\expc(\bar x_n-\mu)^2=B_n^2+\var\bar x_n$ with $B_n=n^{-1}\sum_{t=1}^n(\mu_t-\mu)\to0$ by (A1) and
+(Prerequisites, Lemma \emph{Ces\`aro means; summation by parts}(i)). The covariance is symmetric;
+splitting the double sum into the pairs with $s\le t$ and those with $s\ge t$, which overlap in
+$s=t$,
+\[
+\var\bar x_n=\frac{2}{n^2}\sum_{t=1}^n\sum_{s=1}^t\cov(X_t,X_s)-\frac1{n^2}\sum_{t=1}^n\var X_t
+\le\frac2{n^2}\sum_{t=1}^nt\,\cov(\bar x_t,X_t)\le\frac2n\sum_{t=1}^n\abs{\cov(\bar x_t,X_t)},
+\]
+using $\sum_{s\le t}\cov(X_t,X_s)=t\cov(\bar x_t,X_t)$ and $t\le n$. The right side tends to $0$
+by (A2) and the same lemma.
+\end{proof}
+
+\begin{remark}
+For a real weakly stationary process (A1) holds, and
+$\cov(\bar x_t,X_t)=t^{-1}\sum_{s=1}^t\gamma(t-s)=t^{-1}\sum_{k=0}^{t-1}\gamma(k)$, so (A2) is the
+condition of Theorem~\ref{thm:meanerg}.
+\end{remark}
+
+\begin{example}[Which conditions fail]\label{ex:fail}
+Let $\varepsilon_t\sim\mathrm{IID}(0,\sigma^2)$.
+(a) $X_t=\beta t+\varepsilon_t$, $\beta\neq0$: $\mu_t=\beta t$, so (A1) fails.
+(b) The random walk $X_t=\sum_{s=1}^t\varepsilon_s$: $\cov(X_s,X_n)=\sum_{u=1}^s\sum_{v=1}^n\cov(\varepsilon_u,\varepsilon_v)=\sigma^2s$ for $s\le n$, so
+$\cov(\bar x_n,X_n)=n^{-1}\sum_{s=1}^n\sigma^2s=n^{-1}\sigma^2\,n(n+1)/2$ (Prerequisites, Remark \emph{Elementary facts assumed}), which is $\sigma^2(n+1)/2\to\infty$ if $\sigma^2>0$, and (A2)
+fails.
+(c) $X_t=\beta/t+\varepsilon_t$: $\mu_t\to0$ and $\cov(\bar x_t,X_t)=t^{-1}\var X_t=\sigma^2/t\to0$;
+both conditions hold.
+(d) $X_t=U+\varepsilon_t$ with $U$ independent of $(\varepsilon_t)$, $\expc U^2<\infty$ and
+$\var U>0$: $\cov(X_{t+k},X_t)=\var U+\sigma^2\indc\{k=0\}$, the cross terms vanishing by
+independence, so the process is weakly stationary and the Cesàro means of $\gamma$ tend to
+$\var U\neq0$. By Theorem~\ref{thm:meanerg} $\bar x_n$ does not converge to $\expc U$ in $L^2$, nor
+to any other constant $c$, as $\expc(\bar x_n-c)^2=(\expc\bar x_n-c)^2+\var\bar x_n\ge\var\bar x_n=\var U+\sigma^2/n\ge\var U$. In fact
+$\bar x_n=U+\bar\varepsilon_n\convas U$ (Corollary~\ref{cor:slln}). With $\varepsilon_t=0$ and $U$ the
+coin this is $X_t=U$, with $\gamma(k)=p(1-p)$.
+(e) The AR(1) process $X_t=\varphi X_{t-1}+\varepsilon_t$, $\abs\varphi<1$, of (Unit 1, Proposition
+\emph{The AR(1) equation}): $\gamma(k)=\sigma^2\varphi^{\abs k}/(1-\varphi^2)\to0$, so
+$\bar x_n\convL0$ (Theorem~\ref{thm:meanerg}); and $\bar x_n\convas0$ by
+Theorem~\ref{thm:birkhoff}, the process being ergodic (Theorem~\ref{thm:factor}).
+\end{example}
+
+\begin{example}[Convergence without decaying covariances]\label{ex:harmrand}
+Let $A$ and $\Phi$ be independent, $\Phi$ uniform on $[0,2\pi)$, $\expc A^2<\infty$,
+$\lambda\in(0,\pi)$, and $X_t=A\cos(\lambda t+\Phi)$. As $\int_0^{2\pi}\cos(c+j\phi)\,\dd\phi=0$ for
+real $c$ and $j\in\{1,2\}$, the product rule for independent integrable variables (Prerequisites,
+Lemma \emph{Disjoint functions of independent variables}) gives $\expc X_t=0$ and, by
+$2\cos x\cos y=\cos(x-y)+\cos(x+y)$, $\gamma(k)=\tfrac12\expc A^2\cos(\lambda k)$, which does not
+tend to $0$ if $\expc A^2>0$: otherwise $\cos(2\lambda k)=2\cos^2(\lambda k)-1\to-1$, although
+$(\cos(2\lambda k))_k$ is a subsequence of $(\cos(\lambda k))_k$. For every path, as the cosine sum is the real part of the exponential sum and $\abs{\Ree z}\le\abs z$, by the geometric sum,
+$\abs{e^{i\Phi}}=\abs{e^{i\lambda}}=1$ and $\abs{e^{in\lambda}-1}\le2$ (triangle inequality),
+\[
+\Bigl|\sum_{t=1}^n\cos(\lambda t+\Phi)\Bigr|\le\Bigl|\sum_{t=1}^ne^{i(\lambda t+\Phi)}\Bigr|
+=\Bigl|\frac{e^{i\lambda}(e^{in\lambda}-1)}{e^{i\lambda}-1}\Bigr|\le\frac{2}{\abs{e^{i\lambda}-1}},
+\]
+so $\abs{\bar x_n}\le2\abs{A}/(n\abs{e^{i\lambda}-1})\to0$, pathwise and in $L^2$; with $\Phi=0$ the
+same bound shows that the Cesàro means of $\cos(\lambda k)$ tend to $0$, as
+Theorem~\ref{thm:meanerg} requires. Yet the process is not ergodic when $A^2$ is not a.s.\
+constant. It is strictly stationary: $\theta^k\bX$ is the same path with the phase
+$\Phi\oplus k\lambda$, and $(A,\Phi\oplus k\lambda)\eqd(A,\Phi)$ by Step~1 of the proof of
+Proposition~\ref{prop:rotation} and independence. Since $X_t^2=\tfrac12A^2(1+\cos(2\lambda t+2\Phi))$
+and $2\lambda\in(0,2\pi)$, the same bound with $2\lambda$ gives $n^{-1}\sum_{t=1}^nX_t^2\to A^2/2$
+on every path; $h(\omega)=\limsup_nn^{-1}\sum_{t=1}^n\omega_t^2$ is shift-invariant
+(Example~\ref{ex:inv} applied to $(\omega_t^2)$), and $h(\bX)=A^2/2$ is not a.s.\ constant, so
+Lemma~\ref{lem:invfun} applies. Hence $\gamma(k)\to0$ is not necessary for $\bar x_n\convL\mu$, and
+the $L^2$ convergence of $\bar x_n$ does not imply ergodicity.
+\end{example}
+
+%==============================================================================
+\section{Computation in R}\label{sec:2.4}
+%==============================================================================
+
+\begin{keepends}
+<<acvf-ergodic>>=
+set.seed(5); phi <- 0.8; x <- arima.sim(list(ar = phi), 20000)
+g1 <- function(m) { y <- x[1:m] - mean(x[1:m]); sum(y[-1] * y[-m]) / m }
+c(n100 = g1(100), n1000 = g1(1000), n20000 = g1(20000), theory = phi / (1 - phi^2))
+@
+\end{keepends}
+
+\begin{remark}
+\texttt{g1(m)} is the lag-one sample autocovariance of $x_1,\ldots,x_m$; it approaches
+$\gamma(1)=\varphi/(1-\varphi^2)$ for $\sigma^2=1$, as Example~\ref{ex:moments} asserts for one path.
+\end{remark}
+
+<<nonergodic>>=
+set.seed(4); N <- 4000
+runmean <- function(x) cumsum(x) / seq_along(x)
+paths <- sapply(1:4, function(i) runmean(rnorm(1) + rnorm(N)))   # X_t = U + eps_t
+ar1 <- sapply(1:4, function(i) runmean(arima.sim(list(ar = 0.8), N)))
+@
+
+\begin{figure}[H]\centering
+<<fig-nonergodic, echo=FALSE, fig.width=6.4, fig.height=2.1, out.width="0.62\\linewidth">>=
+op <- par(mfrow = c(1, 2), mar = c(3, 3, 1.6, 0.6), mgp = c(1.8, 0.5, 0), cex = 0.75)
+matplot(ar1, type = "l", lty = 1, log = "x", xlab = "n", ylab = "running mean",
+        main = "AR(1): ergodic", col = c("#1E3A8A", "#B45309", "#15803D", "#B91C1C"))
+abline(h = 0, lty = 2)
+matplot(paths, type = "l", lty = 1, log = "x", xlab = "n", ylab = "running mean",
+        main = "U + eps: not ergodic", col = c("#1E3A8A", "#B45309", "#15803D", "#B91C1C"))
+par(op)
+@
+\caption{Running means of four independent paths. For the AR(1) process all paths settle at
+$\mu=0$ (Theorem~\ref{thm:birkhoff}); for $X_t=U+\varepsilon_t$ each path settles at its own
+value of $U$ (Example~\ref{ex:fail}(d)).}\label{fig:nonergodic}
+\end{figure}
+
+\begin{keepends}
+<<harmonic-random>>=
+set.seed(6); lam <- 2 * pi / 12; t <- 1:20000
+sapply(1:3, function(i) { A <- rnorm(1); x <- A * cos(lam * t + runif(1, 0, 2 * pi))
+  c(A2_half = A^2 / 2, mean = mean(x), mean_sq = mean(x^2)) })
+@
+\end{keepends}
+
+\begin{remark}
+In the harmonic process the mean is $0$ on every path, but the mean square converges to
+$A^2/2$, which changes from path to path: the mean converges in $L^2$ while the process is not
+ergodic (Example~\ref{ex:harmrand}).
+\end{remark}
+
+% \periodmark{End of period 3 of 3.}
+
+%==============================================================================
+\section{Applications: running means of GDP growth}\label{sec:2.app}
+%==============================================================================
+
+\begin{reading}
+Hanck, Arnold, Gerber and Schmelzer (2024), \emph{Introduction to Econometrics with R}, online
+edition, §2.2 and §14.2.
+\end{reading}
+
+\emph{Question.} Hanck et al.\ (2024, §2.2) illustrate the law of large numbers by the running
+share of heads in simulated coin tosses. For one observed time series, Birkhoff's theorem
+(Theorem~\ref{thm:birkhoff}) plays this role. Do the running means of US GDP growth and of log
+GDP settle down, and do they fluctuate as much as those of an ergodic model with the same mean,
+variance and lag-one autocorrelation?
+
+\emph{Data.} The annualised growth rate $g_t$ of US real GDP, in percent per year, and
+$100\log Y_t$, quarterly, 1947:Q2--2004:Q4, $n=231$ (Unit 1, Section \emph{Applications: US real
+GDP}).
+
+\emph{Model and method.} For a path $x_1,\ldots,x_n$ and $m\le n$ we compute the forward running
+mean $\bar x_m=m^{-1}\sum_{t=1}^mx_t$, the backward running mean $m^{-1}\sum_{i=0}^{m-1}x_{n-i}$
+(from 2004:Q4 back), and the running variance
+$\hat\gamma_m(0)=m^{-1}\sum_{t=1}^m(x_t-\bar x_m)^2=m^{-1}\sum_{t=1}^mx_t^2-\bar x_m^2$. If the
+path comes from a strictly stationary ergodic model with $\expc X_0^2<\infty$, both running means
+converge a.s.\ to $\mu$ as $m\to\infty$ (Theorem~\ref{thm:birkhoff}, forward and backward), and
+$\hat\gamma_m(0)\convas\gamma(0)$ (Example~\ref{ex:moments} with $k=0$). The theorem gives no rate,
+so we compare with simulated paths of a benchmark: the Gaussian process with mean $\mu$ and acvf
+$\gamma(k)=\gamma(0)\varphi^{\abs k}$, where $\mu$, $\gamma(0)$ and $\varphi=\rho(1)$ are set equal to
+the sample values of $g_t$. This $\gamma$, with $\varphi=0.33$ (Unit 1, Section \emph{Applications:
+US real GDP}), so $\abs\varphi<1$, is the acvf of an AR(1) process with noise variance
+$\gamma(0)(1-\varphi^2)$ (Unit 1, Proposition \emph{The AR(1) equation}), hence positive
+semidefinite (Unit 1, Proposition \emph{Properties of an
+acvf}(iii)), so the process exists (Unit 1, Corollary \emph{Gaussian processes exist}); it is
+strictly stationary (Unit 1, Proposition \emph{Strict and weak stationarity differ}) and, as
+$\gamma(k)\to0$, ergodic (Proposition~\ref{prop:gaussmix}). By Lemma~\ref{lem:nonsing}
+$\bSig_n=[\gamma(j-l)]_{j,l=1}^n$ is positive definite, and \texttt{chol} returns a triangular
+$\bL'$ with $\bL\bL'=\bSig_n$; for $\bz\sim N(\bzero,\bI_n)$ the vector $\mu\bone+\bL\bz$ has the
+law $N(\mu\bone,\bSig_n)$ of $(X_1,\ldots,X_n)$ (Prerequisites, Theorem \emph{Closure under affine
+maps}). From $1000$ such paths we take, for each $m$, the $2.5\%$ and $97.5\%$ quantiles of the
+running mean and of the running variance. As $\gamma(l-j)=\gamma(j-l)$, the reversed vector
+$(X_n,\ldots,X_1)$ is also $N(\mu\bone,\bSig_n)$ (Prerequisites, Theorem \emph{Closure under affine
+maps}), so the same ranges serve the backward running means.
+
+\needspace{0.4\textheight}
+\begin{keepends}
+<<birkhoff-gdp>>=
+data("USMacroSWQ", package = "AER")
+ly <- as.numeric(100 * log(USMacroSWQ[, "gdp"]))
+x <- 4 * diff(ly); ly <- ly[-1]                  # g_t; 100 log Y_t from 1947 Q2
+runvar <- function(x) runmean(x^2) - runmean(x)^2  # running variance
+n <- length(x); mu <- mean(x); v <- runvar(x)[n]
+phi <- acf(x, lag.max = 1, plot = FALSE)$acf[2]
+L <- t(chol(v * phi^abs(outer(1:n, 1:n, "-"))))   # Sigma_n = L L'
+set.seed(21)
+X <- mu + L %*% matrix(rnorm(n * 1000), n, 1000)  # 1000 benchmark paths
+qm <- apply(apply(X, 2, runmean), 1, quantile, c(0.025, 0.975))
+qv <- apply(apply(X, 2, runvar), 1, quantile, c(0.025, 0.975))
+@
+\end{keepends}
+
+\needspace{0.5\textheight}
+\begin{keepends}
+<<birkhoff-table>>=
+m <- c(20, 40, 80, 120, 160, 231)
+tab <- rbind(lgdp = runmean(ly)[m], fwd = runmean(x)[m], bwd = runmean(rev(x))[m],
+             lo = qm[1, m], hi = qm[2, m], var = runvar(x)[m], var_lo = qv[1, m],
+             var_hi = qv[2, m])
+colnames(tab) <- m; round(tab, 2)                 # columns: m quarters
+@
+\end{keepends}
+
+\begin{figure}[H]\centering
+<<fig-birkhoff, echo=FALSE, fig.width=6.4, fig.height=1.9, out.width="0.76\\linewidth">>=
+op <- par(mfrow = c(1, 3), mar = c(3, 3, 1.6, 0.6), mgp = c(1.8, 0.5, 0), cex = 0.75)
+k <- 12:n
+plot(k, runmean(ly)[k], type = "l", col = "#1E3A8A", xlab = "m (quarters)", ylab = "",
+     main = "100 log GDP: mean")
+plot(k, runmean(x)[k], type = "n", ylim = c(0, 7), xlab = "m (quarters)", ylab = "",
+     main = "growth: means")
+polygon(c(k, rev(k)), c(qm[1, k], rev(qm[2, k])), col = "grey85", border = NA)
+lines(k, runmean(x)[k], col = "#1E3A8A", lwd = 1.5)
+lines(k, runmean(rev(x))[k], col = "#B45309", lwd = 1.5); abline(h = mu, lty = 2)
+plot(k, runvar(x)[k], type = "n", ylim = c(0, 45), xlab = "m (quarters)", ylab = "",
+     main = "growth: variance")
+polygon(c(k, rev(k)), c(qv[1, k], rev(qv[2, k])), col = "grey85", border = NA)
+lines(k, runvar(x)[k], col = "#1E3A8A", lwd = 1.5)
+par(op)
+@
+\caption{Running mean of $100\log Y_t$ (left); forward (blue) and backward (orange) running
+means of $g_t$ (middle) and its running variance (right), with the pointwise $95\%$ ranges of
+the benchmark paths (grey); $m\ge12$ quarters.}\label{fig:birkhoff}
+\end{figure}
+
+\needspace{0.3\textheight}
+\begin{keepends}
+<<birkhoff-count>>=
+k <- 12:n                                          # the values of m counted
+nout <- function(y, q) c(below = sum(y[k] < q[1, k]), above = sum(y[k] > q[2, k]))
+rbind(fwd = nout(runmean(x), qm), bwd = nout(runmean(rev(x)), qm),
+      var = nout(runvar(x), qv))
+max(k[runvar(x)[k] > qv[2, k]])                    # last m with the variance above
+@
+\end{keepends}
+
+\emph{Interpretation.} The running mean of $100\log Y_t$ rises steadily (Figure~\ref{fig:birkhoff},
+left), from $745.2$ at
+$m=20$ to $838.1$ at $m=231$, as the running means of a trend do (Unit 1, Example
+\emph{Instability}): it estimates no constant. The running means of growth stay inside the
+benchmark ranges at all $220$ values $m=12,\ldots,231$: forward, $4.48$ percent per year after
+$20$ quarters, $3.61$ after $120$ and $3.37$ after $231$; backward from 2004:Q4, $2.56$, $3.14$ and
+$3.37$. The first $120$ quarters grew faster on average than the last $120$, but both running
+means stay within the range of the benchmark's running means at the same $m$. The running
+variance lies above its range at $160$ values of $m$, the last being $m=176$, and never below it,
+for instance $24.1$ against an upper limit of $21.3$ at $m=80$; it falls towards $15.9$, the
+full-sample value, which the benchmark matches by construction. The running mean of growth is
+compatible with this benchmark; the running variance is not: the early quarters were more volatile
+than this Gaussian model allows. The verdict concerns this one model.
+
+\emph{Caveats.} Birkhoff's theorem concerns $m\to\infty$ for a model; $231$ quarters can show
+only that the path is compatible with, or unlike, particular models. The benchmark ranges are
+those of one Gaussian model whose parameters are set equal to estimates, as if known; they are a
+yardstick, not a test. A path of the nonergodic model $U+\varepsilon_t$ of Example~\ref{ex:fail}(d)
+also has a running mean that settles (Figure~\ref{fig:nonergodic}), at the value $U$ of that
+path rather than at $\expc U$, and one path cannot tell the two situations apart.
+
+%==============================================================================
+\section{Exercises}\label{sec:2.5}
+%==============================================================================
+
+\begin{exercise}\label{ex:2-inv}
+Let $a\in\Real$. Show that the set of paths $\omega$ for which $\lim_nn^{-1}\sum_{t=1}^n\omega_t$
+exists in $\Real$ and the set of paths with $\omega_t>a$ for infinitely many $t>0$ are
+shift-invariant, but $\{\omega:\omega_0>a\}$ is not.
+\end{exercise}
+
+\begin{solution}
+The first set is $\{\limsup_na_n=\liminf_na_n\in\Real\}$, with $a_n$ and both functions
+shift-invariant as in Example~\ref{ex:inv}. For the second, $\theta\omega$ belongs to it if and
+only if $\omega_{t+1}>a$ for infinitely many $t>0$, that is $\omega_s>a$ for infinitely many
+$s>1$, equivalently for infinitely many $s>0$; it is measurable, being
+$\bigcap_{N\ge1}\bigcup_{t\ge N}\{\omega:\omega_t>a\}$. For the third,
+$\theta^{-1}\{\omega_0>a\}=\{\omega_1>a\}$, and $\omega$ with $\omega_0=a+1$ and $\omega_t=a$ for
+$t\neq0$ lies in $\{\omega_0>a\}$ but not in $\{\omega_1>a\}$.
+\end{solution}
+
+\begin{exercise}\label{ex:2-mix}
+Let $\varepsilon_t$ be iid with $\expc\varepsilon_t^2<\infty$ and $X_t=(\varepsilon_t+\varepsilon_{t-1})^2$.
+Show that $(X_t)$ is ergodic and find the a.s.\ limit of $\bar x_n$.
+\end{exercise}
+
+\begin{solution}
+$X_t=g((\varepsilon_{t+s})_s)$ with $g(\omega)=(\omega_0+\omega_{-1})^2$, so
+Theorem~\ref{thm:factor} applies (the process is also $1$-dependent, Theorem~\ref{thm:mixerg}).
+With $\mu_\varepsilon=\expc\varepsilon_t$ and $\sigma^2=\var\varepsilon_t$,
+$\expc[\varepsilon_t\varepsilon_{t-1}]=\mu_\varepsilon^2$ (Prerequisites, Lemma \emph{Disjoint
+functions of independent variables}), so the a.s.\ limit of $\bar x_n$ is
+$\expc X_t=\expc\varepsilon_t^2+2\mu_\varepsilon^2+\expc\varepsilon_{t-1}^2=2\sigma^2+4\mu_\varepsilon^2$
+(Theorem~\ref{thm:birkhoff}).
+\end{solution}
+
+\begin{exercise}\label{ex:2-harm}
+Let $X_t=A\cos(\lambda t)+B\sin(\lambda t)$ with $\lambda\in(0,\pi)$ and real random variables
+$A,B$. Show that $n^{-1}\sum_{t=1}^nX_t^2\to(A^2+B^2)/2$ on every path. If
+$(A,B)\sim N(\bzero,\bI_2)$, show that $(X_t)$ is strictly stationary but not ergodic.
+\end{exercise}
+
+\begin{solution}
+By the double-angle formulas,
+$X_t^2=\tfrac12(A^2+B^2)+\tfrac12(A^2-B^2)\cos(2\lambda t)+AB\sin(2\lambda t)$. As $2\lambda\in(0,2\pi)$,
+$\abs{\sum_{t=1}^ne^{2i\lambda t}}\le2/\abs{e^{2i\lambda}-1}$ (Example~\ref{ex:harmrand}); taking
+real and imaginary parts, the averages over $t\le n$ of $\cos(2\lambda t)$ and $\sin(2\lambda t)$
+are at most $2/(n\abs{e^{2i\lambda}-1})$ in absolute value, which gives the limit. If
+$(A,B)\sim N(\bzero,\bI_2)$, every $(X_{t_1},\ldots,X_{t_m})$ is
+a linear image of $(A,B)$, hence normal (Prerequisites, Theorem \emph{Closure under affine maps}),
+and the process is weakly stationary (Unit 1, Example \emph{Harmonic process}), hence strictly
+stationary (Unit 1, Proposition \emph{Strict and weak stationarity differ}). The function
+$h(\omega)=\limsup_nn^{-1}\sum_{t\le n}\omega_t^2$ is shift-invariant (Example~\ref{ex:inv} applied
+to $(\omega_t^2)$), and $h(\bX)=(A^2+B^2)/2$ is not a.s.\ constant: $A$ and $B$ are
+independent (Prerequisites, Theorem \emph{Uncorrelated blocks are independent}), so
+$\prb(A^2+B^2\le1)\ge\prb(\abs A\le\frac12)\prb(\abs B\le\frac12)>0$, and
+$\prb(A^2+B^2>1)\ge\prb(\abs A>1)>0$. By Lemma~\ref{lem:invfun} the process is not ergodic.
+\end{solution}
+
+\needspace{0.3\textheight}
+\begin{exercise}\label{ex:2-rw}
+For the random walk, verify $\cov(\bar x_n,X_n)=\sigma^2(n+1)/2$ and compare with
+$\var\bar x_n$ from (Unit 1, Example \emph{Instability}).
+\end{exercise}
+
+\begin{solution}
+$\cov(X_s,X_n)=\sum_{u=1}^s\sum_{v=1}^n\cov(\varepsilon_u,\varepsilon_v)=\sigma^2\min(s,n)=\sigma^2s$ for $s\le n$, so
+$\cov(\bar x_n,X_n)=n^{-1}\sigma^2\sum_{s=1}^ns=n^{-1}\sigma^2\,n(n+1)/2=\sigma^2(n+1)/2$ (Prerequisites, Remark \emph{Elementary facts assumed}). Both it and
+$\var\bar x_n=\sigma^2(n+1)(2n+1)/(6n)$ grow linearly in $n$; condition (A2) of
+Theorem~\ref{thm:meanergns} fails.
+\end{solution}
+
+\begin{exercise}\label{ex:2-cesaro}
+Give a weakly stationary process with $\gamma(k)\not\to0$ but $\bar x_n\convL\mu$, and one
+with $\bar x_n$ converging a.s.\ but not to a constant.
+\end{exercise}
+
+\begin{solution}
+The first: Example~\ref{ex:harmrand} with $\expc A^2>0$, where
+$\gamma(k)=\frac12\expc A^2\cos\lambda k$ and $\bar x_n\convL0$. The second: $X_t=U+\varepsilon_t$ of
+Example~\ref{ex:fail}(d), with $\bar x_n\convas U$.
+\end{solution}
+
+\begin{exercise}\label{ex:2-01}
+Let $\varepsilon_t$ be iid. Use Theorem~\ref{thm:01} to show that
+$\prb\bigl(\sum_t\varepsilon_t/t\text{ converges}\bigr)\in\{0,1\}$, and that
+$\limsup_n\bar\varepsilon_n$ is a.s.\ constant.
+\end{exercise}
+
+\begin{solution}
+For every $m$, $\sum_{t\ge1}\varepsilon_t/t$ converges if and only if $\sum_{t\ge m}\varepsilon_t/t$
+does, an event in $\sigma(\varepsilon_s:s\ge m)$, namely $\bigcap_j\bigcup_{N\ge m}\bigcap_{n'>n\ge N}\{\abs{\sum_{t=n+1}^{n'}\varepsilon_t/t}\le1/j\}$ (Prerequisites, Proposition \emph{Cauchy criterion}); so the event lies in $\calT$. Likewise
+$\limsup_n\bar\varepsilon_n=\limsup_nn^{-1}\sum_{t=m}^n\varepsilon_t$ for every $m$, as
+$n^{-1}\sum_{t<m}\varepsilon_t\to0$ (Example~\ref{ex:inv}, with $c_n=1$, both ways), and the right side is $\sigma(\varepsilon_s:s\ge m)$-measurable (Prerequisites, Proposition \emph{Operations preserving measurability}(ii)), so $\{\limsup_n\bar\varepsilon_n\le c\}\in\calT$ has
+probability $0$ or $1$ for each real $c$, and the argument of Lemma~\ref{lem:invfun} (with
+$G(c)$ this probability) shows that the $\limsup$ is a.s.\ constant.
+\end{solution}
+
+\needspace{0.5\textheight}
+\begin{exercise}\label{ex:2-l2}
+Let $(X_t)$ be strictly stationary and ergodic with $\expc X_0^2<\infty$ and $\mu=\expc X_0$. Show
+that $\bar x_n\convL\mu$.
+\end{exercise}
+
+\begin{solution}
+By Theorem~\ref{thm:birkhoff}, $\bar x_n\convas\mu$ and, applied to the ergodic process $(X_t^2)$
+(Theorem~\ref{thm:factor}), $n^{-1}\sum_{t=1}^nX_t^2\convas\expc X_0^2$. By (Prerequisites, Theorem
+\emph{Cauchy--Schwarz}) applied in $\Real^n$ to $(X_t)_{t\le n}$ and $(1,\ldots,1)$,
+$(\sum_{t\le n}X_t)^2\le n\sum_{t\le n}X_t^2$, that is $\bar x_n^2\le n^{-1}\sum_{t\le n}X_t^2$.
+Since $(\bar x_n-\mu)^2\le2\bar x_n^2+2\mu^2$ (as $2ab\le a^2+b^2$),
+$W_n=2n^{-1}\sum_{t\le n}X_t^2+2\mu^2-(\bar x_n-\mu)^2\ge0$, $W_n\convas2\expc X_0^2+2\mu^2$ and
+$\expc W_n=2\expc X_0^2+2\mu^2-\expc(\bar x_n-\mu)^2$. (Prerequisites, Theorem \emph{Fatou's
+lemma}) gives $2\expc X_0^2+2\mu^2\le\liminf_n\expc W_n=2\expc X_0^2+2\mu^2-\limsup_n\expc(\bar x_n-\mu)^2$,
+so $\expc(\bar x_n-\mu)^2\to0$.
+\end{solution}
+
+\needspace{0.5\textheight}
+\begin{exercise}\label{ex:2-stocks}
+Let $r_t$ be the monthly excess return on US stocks, 1931:1--2002:12, $n=864$
+(\texttt{USStocksSW}, package \texttt{AER}, variable \texttt{returns}: the return on the CRSP
+value-weighted index of NYSE and AMEX stocks, dividends included, minus the Treasury bill rate, in
+percent per month; Hanck et al.\ 2024, §14.4, use the same series from 1960 on). (a) Compute the forward and
+backward running means at $m=60,120,240,432,600,864$ months, the means and standard deviations
+of the halves 1931--66 and 1967--2002, and the sample autocorrelations at lags $1,\ldots,6$.
+(b) If the $r_t$ are uncorrelated with variance $\sigma^2$, find $\var\bar r_m$, and the number of
+months for which the standard deviation of $\bar r_m$ is $0.1$ percentage points, with $\sigma$
+replaced by the sample standard deviation. (c) What do (a) and (b) say about learning the mean
+excess return from one path?
+\end{exercise}
+
+\begin{solution}
+(a)
+<<ex-stocks>>=
+data("USStocksSW", package = "AER")
+r <- as.numeric(USStocksSW[, "returns"]); nr <- length(r)
+mm <- c(60, 120, 240, 432, 600, 864)
+tab <- rbind(fwd = runmean(r)[mm], bwd = runmean(rev(r))[mm])
+colnames(tab) <- mm; round(tab, 3)                  # columns: m months
+round(c(mean1 = mean(r[1:432]), mean2 = mean(r[433:nr]), sd1 = sd(r[1:432]),
+        sd2 = sd(r[433:nr]), sd = sd(r)), 3)
+round(acf(r, lag.max = 6, plot = FALSE)$acf[-1], 3)
+@
+(b) By bilinearity, the covariances vanishing, $\var\bar r_m=m^{-2}\sum_{t=1}^m\var r_t=\sigma^2/m$;
+so the standard deviation $\sigma/\sqrt m$ equals $0.1$ when $m=100\sigma^2$.
+<<ex-stocks-m>>=
+s <- sd(r); c(sd_mean = s / sqrt(nr), months = 100 * s^2, years = 100 * s^2 / 12)
+@
+(c) The running means wander: forward, $0.164$ percent per month after $10$ years, $0.681$ after
+$36$ and $0.502$ after $72$; backward from 2002, $-0.304$ after $5$ years and $0.323$ after $36$.
+The two halves have means $0.681$ and $0.323$. The sample autocorrelations are at most $0.101$ in
+absolute value; we take the uncorrelated model of (b) as a working assumption, as nothing here
+measures the sampling error of $\hat\rho(k)$. Under it the full-sample mean has standard
+deviation $0.18$, a third of the mean itself, and a standard
+deviation of $0.1$ would need about $2890$ months, $241$ years. Birkhoff's theorem says that the
+running mean converges for a stationary ergodic model; how fast depends on $\sigma/\sqrt m$, and
+with a standard deviation of $5.4$ against a mean of $0.5$ percent per month, seven decades fix
+the mean excess return only roughly. The variance is not constant either: the first half has
+standard deviation $6.14$, the second $4.48$.
+\end{solution}
+
+\end{document}

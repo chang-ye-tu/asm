@@ -1,0 +1,1248 @@
+% Compile:  python build.py 11
+\documentclass[17pt]{extarticle}
+
+\input{tsa_preamble.tex}
+
+\fancyhead[L]{\small\color{hdrBG}\textbf{Unit\ 11\ \ Generalised Autoregressions}}
+
+\setcounter{theorem}{0}\setcounter{example}{0}
+\renewcommand\thedefinition{11.\arabic{theorem}}
+\renewcommand\thetheorem  {11.\arabic{theorem}}
+\renewcommand\thelemma    {11.\arabic{theorem}}
+\renewcommand\theproposition{11.\arabic{theorem}}
+\renewcommand\thecorollary{11.\arabic{theorem}}
+\renewcommand\theexample  {11.\arabic{example}}
+\renewcommand\theexercise {11.\arabic{exercise}}
+\renewcommand\thefigure   {11.\arabic{figure}}
+\renewcommand\theequation {11.\arabic{equation}}
+
+\title{\color{hdrBG}\bfseries\Huge Generalised Autoregressions}
+\author{}\date{}
+
+\makeatletter
+\newcommand{\keeplines}{\clubpenalty\@M \@clubpenalty\@M \widowpenalty\@M}
+\makeatother
+\AtBeginEnvironment{example}{\keeplines}
+\AtBeginEnvironment{solution}{\keeplines}
+\AtBeginEnvironment{theorem}{\keeplines}\AtBeginEnvironment{lemma}{\keeplines}
+\AtBeginEnvironment{proposition}{\keeplines}\AtBeginEnvironment{corollary}{\keeplines}
+\AtBeginEnvironment{definition}{\keeplines}\AtBeginEnvironment{remark}{\keeplines}
+\AtBeginEnvironment{proof}{\keeplines}\AtBeginEnvironment{exercise}{\keeplines}
+
+\begin{document}
+
+<<setup, include=FALSE>>=
+source("tsa_knitr_setup.R")
+knitr::opts_chunk$set(fig.path = "figs/unit11-")
+@
+
+\begin{titlepage}
+\thispagestyle{empty}
+\vspace*{\fill}
+\begin{center}
+{\color{hdrBG}\bfseries\fontsize{26}{32}\selectfont
+ Unit 11.\ Generalised Autoregressions:\\[2mm] Random Coefficients, VARMA, GARCH and ARCH($\infty$)}
+\end{center}
+\vspace*{\fill}
+\end{titlepage}
+
+\setcounter{page}{1}
+
+%==============================================================================
+\section{Autoregressions with random coefficients}\label{sec:11.1}
+%==============================================================================
+
+\begin{reading}
+Beran (2017) §7.1--7.2. Background: Brandt (1986); Bougerol and Picard (1992a), \emph{Ann.\ Probab.}\ 20, 1714--1730; Francq
+and Zakoïan (2019), \emph{GARCH Models}, 2nd ed., Chapter 2.
+\end{reading}
+
+\begin{definition}[Generalised autoregression]\label{def:gar}
+For a sequence $(\bV_t)_{t\in\Z}$ of random vectors in $\Real^d$, strict stationarity, shift-invariant sets, invariant events
+and ergodicity are defined as in (Unit 2, Definition \emph{Invariant sets and functions}) and (Unit 2, Definition
+\emph{Ergodicity}), with the path space $(\Real^d)^\Z$ and the shift $(\theta\omega)_s=\omega_{s+1}$ in place of $\Real^\Z$.
+(Unit 2, Theorem \emph{Functions of an ergodic process}) with $g:(\Real^d)^\Z\to\Real^k$, (Unit 2, Theorem \emph{Mixing
+implies ergodic}) (iid sequences are ergodic) and (Unit 2, Corollary \emph{Ergodic averages of functions}) with
+$h:(\Real^d)^k\to\Real$ hold for such sequences, with the proofs of Unit 2 and of the results of Unit 1 and the Prerequisites that these proofs cite, $\Real$ replaced by $\Real^d$.
+
+Let $(\bA_t,\bB_t)_{t\in\Z}$, with $\bA_t\in\Real^{m\times m}$ and $\bB_t\in\Real^m$, be strictly stationary and ergodic. A process
+$(\bX_t)_{t\in\Z}$ in $\Real^m$ with
+\begin{equation}\label{eq:gar}
+\bX_t=\bA_t\bX_{t-1}+\bB_t\quad\text{a.s.}\qquad(t\in\Z)
+\end{equation}
+is a \emph{solution}, or \emph{generalised autoregression}; the coefficients are \emph{iid} if the pairs $(\bA_t,\bB_t)$ are iid. A
+solution is \emph{nonanticipative} if for every $t$ the $\sigma$-fields $\sigma(\bX_t)$ and $\sigma(\bA_s,\bB_s:s>t)$ are independent
+(Prerequisites, Lemma \emph{Independence of generated $\sigma$-fields}) (Beran, Definitions 7.1--7.2).
+\end{definition}
+
+\begin{remark}[Iterating the equation]
+Write $\bA_t^{(j)}=\bA_t\bA_{t-1}\cdots\bA_{t-j+1}$ for $j\ge1$ and $\bA_t^{(0)}=\bI$. Every solution satisfies, for all $n\ge0$ and $t$,
+almost surely
+\begin{equation}\label{eq:gariter}
+\bX_t=\bA_t^{(n+1)}\bX_{t-n-1}+\sum_{j=0}^n\bA_t^{(j)}\bB_{t-j}
+\end{equation}
+(Beran, Remark 7.1): for $n=0$ this is \eqref{eq:gar}, and inserting $\bX_{t-n-1}=\bA_{t-n-1}\bX_{t-n-2}+\bB_{t-n-1}$ into \eqref{eq:gariter} for $n$
+gives it for $n+1$, as $\bA_t^{(n+1)}\bA_{t-n-1}=\bA_t^{(n+2)}$. If $\bA_t^{(n+1)}\bX_{t-n-1}\to\bzero$, then $\bX_t=\sum_{j\ge0}\bA_t^{(j)}\bB_{t-j}$; for $\bA_t=\varphi$ with
+$\abs\varphi<1$ and iid $\bB_t=\varepsilon_t$ with mean $0$ and variance $\sigma^2$ this is the solution of (Unit 1, Proposition \emph{The AR(1) equation}).
+\end{remark}
+
+\begin{lemma}[Averages over the past]\label{lem:past}
+Let $(\bV_t)_{t\in\Z}$ be a strictly stationary ergodic sequence in $\Real^d$.
+\begin{enumerate}[label=\textup{(\alph*)}]
+\item $\bW_t=\bV_{-t}$ $(t\in\Z)$ defines a strictly stationary ergodic sequence.
+\item Let $k\ge1$ and $h:(\Real^d)^k\to\Real$ be measurable with $\expc\abs{h(\bV_0,\bV_{-1},\ldots,\bV_{-k+1})}<\infty$. For every $t\in\Z$,
+almost surely
+\[
+\frac1n\sum_{i=0}^{n-1}h(\bV_{t-i},\bV_{t-i-1},\ldots,\bV_{t-i-k+1})\to\expc h(\bV_0,\bV_{-1},\ldots,\bV_{-k+1})\qquad(n\to\infty).
+\]
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(a) \emph{Stationarity.} For $s_1,\ldots,s_r,l\in\Z$, $(\bW_{s_1+l},\ldots,\bW_{s_r+l})=(\bV_{-s_1-l},\ldots,\bV_{-s_r-l})$ has the law of
+$(\bV_{-s_1},\ldots,\bV_{-s_r})=(\bW_{s_1},\ldots,\bW_{s_r})$, by the strict stationarity of $(\bV_t)$. \emph{Ergodicity.} Let $(R\omega)_s=\omega_{-s}$ on
+$(\Real^d)^\Z$; $R$ is measurable, each coordinate of $R\omega$ being a coordinate of $\omega$, and $\bW=R(\bV)$. As
+$(R\theta\omega)_s=\omega_{1-s}=(\theta^{-1}R\omega)_s$, $R\theta=\theta^{-1}R$. Let $C$ be shift-invariant: $\theta^{-1}C=C$, hence $\theta C=C$, $\theta$ being a bijection.
+Then $\theta\omega\in R^{-1}C\iff\theta^{-1}R\omega\in C\iff R\omega\in\theta C=C\iff\omega\in R^{-1}C$: $R^{-1}C$ is shift-invariant, and
+$\prb(\bW\in C)=\prb(\bV\in R^{-1}C)\in\{0,1\}$.
+
+(b) Fix $t$ and put $\bU_s=\bW_{s-t-1}=\bV_{t+1-s}$. By (a), $(\bU_s)_{s\in\Z}$, a time shift of $(\bW_s)$, has the law of $(\bW_s)$, so it is
+strictly stationary and ergodic (ergodicity is a property of the law). (Unit 2, Corollary \emph{Ergodic averages of
+functions}) for $(\bU_s)$ and $h$ gives, almost surely,
+\[
+\frac1n\sum_{s=1}^nh(\bU_s,\ldots,\bU_{s+k-1})\to\expc h(\bU_1,\ldots,\bU_k)=\expc h(\bV_t,\ldots,\bV_{t-k+1})=\expc h(\bV_0,\ldots,\bV_{-k+1}),
+\]
+the last step by stationarity. As $\bU_{s+r}=\bV_{t-(s-1)-r}$, the $s$th term is the term $i=s-1$ of the claim.
+\end{proof}
+
+\begin{lemma}[Subexponential growth]\label{lem:subexp}
+Let $\bY_0,\bY_1,\ldots$ be random vectors in $\Real^d$ with a common law and $\expc\log^+\abs{\bY_0}<\infty$, where $\log^+x=\max(\log x,0)$ and
+$\abs\cdot$ is the Euclidean norm. For every $\delta>0$, almost surely $\abs{\bY_j}\le e^{\delta j}$ for all large $j$.
+\end{lemma}
+
+\begin{proof}
+For a random variable $Z\ge0$, at most $Z$ integers $j\ge1$ satisfy $j<Z$, so $\sum_{j\ge1}\indc\{Z>j\}\le Z$, and (Prerequisites, Corollary
+\emph{Integral of a series}(i)) gives $\sum_{j\ge1}\prb(Z>j)\le\expc Z$. For $j\ge1$, $\{\abs{\bY_j}>e^{\delta j}\}=\{\log^+\abs{\bY_j}>\delta j\}$ has the probability of
+$\{Z>j\}$, $Z=\log^+\abs{\bY_0}/\delta$. Hence $\sum_{j\ge1}\prb(\abs{\bY_j}>e^{\delta j})\le\expc\log^+\abs{\bY_0}/\delta<\infty$, and by (Prerequisites, Lemma
+\emph{Borel--Cantelli}) almost surely only finitely many of these events occur.
+\end{proof}
+
+\begin{definition}[Top Lyapunov exponent]\label{def:lyap}
+On $\Real^m$ we use the Euclidean norm $\abs\cdot$, and on $\Real^{m\times k}$ the operator norm $\nrm\bC=\sup_{\abs\bx=1}\abs{\bC\bx}$ (Prerequisites,
+Definition \emph{Operator norm, condition number}). Then $\abs{\bC\bx}\le\nrm\bC\abs\bx$ (apply the definition to $\bx/\abs\bx$), hence
+$\nrm{\bC\bD}\le\nrm\bC\nrm\bD$, as $\abs{\bC\bD\bx}\le\nrm\bC\abs{\bD\bx}\le\nrm\bC\nrm\bD$ for $\abs\bx=1$. Let $(\bA_t)_{t\in\Z}$ be strictly stationary and ergodic in
+$\Real^{m\times m}$ with $\expc\log^+\nrm{\bA_0}<\infty$, and let $\log0=-\infty$. As $\log\nrm{\bA_0\cdots\bA_{-n+1}}\le\sum_{i<n}\log^+\nrm{\bA_{-i}}$, of mean
+$n\expc\log^+\nrm{\bA_0}<\infty$, the expectation
+\[
+a_n=\expc\log\nrm{\bA_0\bA_{-1}\cdots\bA_{-n+1}}\in[-\infty,\infty)
+\]
+exists (Prerequisites, Definition \emph{Integrable function}). The \emph{top Lyapunov exponent} of $(\bA_t)$ is $\gamma_{\bA}=\inf_{n\ge1}a_n/n\in[-\infty,\infty)$
+(Beran, Definitions 7.3--7.4; Beran allows any norm on $\Real^m$ and calls the induced matrix norm the spectral norm, a
+name that fits the Euclidean case only).
+\end{definition}
+
+\begin{lemma}[Special cases of the exponent]\label{lem:lyap}
+In Definition~\ref{def:lyap}:
+\begin{enumerate}[label=\textup{(\roman*)}]
+\item $\gamma_{\bA}\le\expc\log\nrm{\bA_0}$ (Beran, Lemma 7.2);
+\item if $m=1$, then $\gamma_{\bA}=\expc\log\abs{A_0}$;
+\item if $\bA_t=\bA$ for all $t$, a constant matrix, then $\frac1n\log\nrm{\bA^n}\to\log\varrho(\bA)=\gamma_{\bA}$, where
+$\varrho(\bA)=\max\{\abs\xi:\xi\in\C\text{ is an eigenvalue of }\bA\}$ is the \emph{spectral radius} (Beran, Definition 7.5, Lemma 7.1
+and Corollary 7.1).
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(i) This is $n=1$ in the infimum.
+
+(ii) A $1\times1$ matrix has norm $\abs{A_0}$, and $\log\abs{A_0\cdots A_{-n+1}}=\sum_{i<n}\log\abs{A_{-i}}$. If $\expc\log\abs{A_0}=-\infty$, then $\gamma_{\bA}=-\infty$
+by (i). Otherwise $\log\abs{A_0}$ is integrable, so are the $\log\abs{A_{-i}}$, which have its law, and $a_n=n\expc\log\abs{A_0}$ (Prerequisites,
+Theorem \emph{Properties of the integral}(i)); so $a_n/n=\expc\log\abs{A_0}$ for every $n$.
+
+(iii) Here $a_n=\log\nrm{\bA^n}$. \emph{Lower bound.} Let $\bA\bv=\xi\bv$ with $\abs\xi=\varrho(\bA)$ and $\bv=\bx+i\by\ne\bzero$, $\bx,\by\in\Real^m$. As $\bA$ is
+real, $\bA^n\bx+i\bA^n\by=\bA^n\bv=\xi^n\bv$, so
+\[
+\varrho(\bA)^{2n}(\abs\bx^2+\abs\by^2)=\abs{\bA^n\bx}^2+\abs{\bA^n\by}^2\le\nrm{\bA^n}^2(\abs\bx^2+\abs\by^2),
+\]
+and $\log\varrho(\bA)\le\frac1n\log\nrm{\bA^n}$ for all $n$ (for $n=1$ this is Beran's Lemma 7.1). \emph{Upper bound.} Let $r>\varrho(\bA)$, $r>0$. By
+(Prerequisites, Lemma \emph{Powers of a matrix}) there is $K$ with $\abs{(\bA^n)_{ab}}\le Kr^n$ for all $n\ge0$ and $a,b$. For $\abs\bx=1$, (Prerequisites,
+Theorem \emph{Cauchy--Schwarz}) gives $\abs{\bA^n\bx}^2=\sum_a\bigl(\sum_b(\bA^n)_{ab}x_b\bigr)^2\le\sum_a\sum_b(\bA^n)_{ab}^2\le m^2K^2r^{2n}$, so
+$\frac1n\log\nrm{\bA^n}\le\frac1n\log(mK)+\log r$ and $\limsup_n\frac1n\log\nrm{\bA^n}\le\log r$. With the lower bound, $\frac1n\log\nrm{\bA^n}\to\log\varrho(\bA)$
+($-\infty$ if $\varrho(\bA)=0$). Finally $\gamma_{\bA}\ge\log\varrho(\bA)$ by the lower bound, and $\gamma_{\bA}\le\frac1n\log\nrm{\bA^n}$ for every $n$ gives
+$\gamma_{\bA}\le\log\varrho(\bA)$.
+\end{proof}
+
+\begin{lemma}[Growth of products]\label{lem:growth}
+In Definition~\ref{def:lyap}, with $\bA_t^{(n)}=\bA_t\bA_{t-1}\cdots\bA_{t-n+1}$, for every $t\in\Z$ almost surely
+\[
+\limsup_{n\to\infty}\frac1n\log\nrm{\bA_t^{(n)}}\le\gamma_{\bA}.
+\]
+\end{lemma}
+
+\begin{proof}
+Fix $t$ and $k\ge1$, and put $L_i=\log^+\nrm{\bA_{t-i}}$ and $Y_i=\log\nrm{\bA_{t-i}^{(k)}}\in[-\infty,\infty)$.
+
+\emph{Step 1: blocks.} Let $n\ge k$, $0\le s<k$, and $q_s$ the integer part of $(n-s)/k$. Split the product $\bA_t^{(n)}$ into its first $s$
+factors, the $q_s$ blocks $\bA^{(k)}_{t-s-jk}$ $(0\le j<q_s)$ of $k$ factors, and the remaining factors $\bA_{t-i}$, $s+q_sk\le i<n$. By
+$\nrm{\bC\bD}\le\nrm\bC\nrm\bD$ and $\log\nrm{\bA_{t-i}}\le L_i$,
+\[
+\log\nrm{\bA_t^{(n)}}\le\sum_{i<s}L_i+\sum_{j<q_s}Y_{s+jk}+\sum_{i=s+q_sk}^{n-1}L_i .
+\]
+Sum over $s=0,\ldots,k-1$. Each $i\in\{0,\ldots,n-k\}$ is $s+jk$ with $j<q_s$ for exactly one $s$, the remainder of $i$ modulo $k$ (as
+$s+(j+1)k\le n$ iff $i+k\le n$). The first sums contain only $L_i$ with $i\le k-2$, the last sums only $L_i$ with $i>n-k$ (as
+$s+(q_s+1)k>n$), and each such $L_i\ge0$ occurs at most $k$ times. Hence
+\begin{equation}\label{eq:blocks}
+k\log\nrm{\bA_t^{(n)}}\le\sum_{i=0}^{n-k}Y_i+k\sum_{i=0}^{k-2}L_i+k\sum_{i=n-k+1}^{n-1}L_i .
+\end{equation}
+
+\emph{Step 2: averages.} For $M>0$ let $h_M(\bC_1,\ldots,\bC_k)=\max(\log\nrm{\bC_1\cdots\bC_k},-M)$, measurable, with
+$\abs{h_M(\bA_t,\ldots,\bA_{t-k+1})}\le M+\sum_{i<k}L_i$, which is integrable. Lemma~\ref{lem:past}(b) with $\bV_t=\bA_t$ gives, almost surely,
+$\frac1{n-k+1}\sum_{i=0}^{n-k}\max(Y_i,-M)\to c_{k,M}:=\expc h_M(\bA_0,\ldots,\bA_{-k+1})$, and $\frac1nS_n\to\expc\log^+\nrm{\bA_0}$ for $S_n=\sum_{i<n}L_i$. The last
+sum in \eqref{eq:blocks} is $S_n-S_{n-k+1}$, and $\frac1n(S_n-S_{n-k+1})\to0$, as $\frac1nS_n$ and $\frac1nS_{n-k+1}$ have the same limit; the middle sum
+does not depend on $n$. Dividing \eqref{eq:blocks} by $kn$ and using $Y_i\le\max(Y_i,-M)$, almost surely
+\[
+\limsup_n\frac1n\log\nrm{\bA_t^{(n)}}\le\frac{c_{k,M}}k .
+\]
+
+\emph{Step 3: limits.} Let $Y=\log\nrm{\bA_0\cdots\bA_{-k+1}}$; then $a_k=\expc Y$, and $\max(Y,-M)=Y^+-\min(Y^-,M)$ with $\expc Y^+\le k\expc\log^+\nrm{\bA_0}<\infty$.
+As $M\uparrow\infty$, $\min(Y^-,M)\uparrow Y^-$, and (Prerequisites, Theorem \emph{Monotone convergence theorem}) gives
+$c_{k,M}=\expc Y^+-\expc\min(Y^-,M)\to\expc Y^+-\expc Y^-=a_k$ (possibly $-\infty$). The bound of Step 2 holds for all $k,M\in\N$ outside one null
+set (Prerequisites, Proposition \emph{Null sets and the integral}(vi)); letting $M\to\infty$ and taking the infimum over $k$ gives the claim.
+\end{proof}
+
+\begin{theorem}[Furstenberg--Kesten; quoted]\label{thm:fk}
+In Definition~\ref{def:lyap}, $\frac1n\log\nrm{\bA_0\bA_{-1}\cdots\bA_{-n+1}}\to\gamma_{\bA}$ almost surely (Furstenberg and Kesten 1960; Kingman 1973;
+Francq and Zakoïan 2019, Theorem 2.3 and Exercise 2.5(1); Beran, Lemma 7.3). For invertible $\bA_t$, the subadditive ergodic theorem (Kallenberg 2021, Theorem 25.20(i),(ii)) for
+$\xi_{jk}=\log\nrm{\bA_{-j}\bA_{-j-1}\cdots\bA_{-k+1}}$, $0\le j<k$, gives an a.s.\ limit; it is shift-invariant, hence a.s.\ constant by ergodicity. This unit uses only the upper bound, Lemma~\ref{lem:growth}.
+\end{theorem}
+
+\begin{theorem}[Brandt]\label{thm:brandt}
+Let $(\bA_t,\bB_t)$ be as in Definition~\ref{def:gar}, with $\expc\log^+\nrm{\bA_0}<\infty$, $\expc\log^+\abs{\bB_0}<\infty$ and $\gamma_{\bA}<0$.
+\begin{enumerate}[label=\textup{(\alph*)}]
+\item For every $t$, $\bX_t=\sum_{j\ge0}\bA_t^{(j)}\bB_{t-j}$ converges absolutely a.s.
+\item With $\bX_t=\bzero$ where the series does not converge absolutely, $(\bX_t)$ is a strictly stationary ergodic solution of
+\eqref{eq:gar}, and $\bX_t$ is a function of $(\bA_s,\bB_s)_{s\le t}$; with iid coefficients it is nonanticipative.
+\item If $(\bY_t)$ is a solution with $\lim_{M\to\infty}\sup_s\prb(\abs{\bY_s}>M)=0$, for instance a strictly stationary one, then $\bY_t=\bX_t$ a.s.\
+for every $t$.
+\end{enumerate}
+(Brandt 1986, for $m=1$; Bougerol and Picard 1992a, Theorem 1.1; Beran, Theorem 7.1, where ``$<\infty$'' is missing in the condition on $\bB_0$.)
+\end{theorem}
+
+\begin{proof}
+\emph{Step 1: convergence.} Fix $t$ and $c$ with $\gamma_{\bA}<c<0$. By Lemma~\ref{lem:growth}, a.s.\ $\nrm{\bA_t^{(j)}}\le e^{cj}$ for all large $j$. The
+$\bB_{t-j}$, $j\ge0$, have the law of $\bB_0$, and Lemma~\ref{lem:subexp} with $\delta=-c/2$ gives, a.s., $\abs{\bB_{t-j}}\le e^{-cj/2}$ for all large $j$. So a.s.\
+$\abs{\bA_t^{(j)}\bB_{t-j}}\le\nrm{\bA_t^{(j)}}\abs{\bB_{t-j}}\le e^{cj/2}$ for all large $j$, and $\sum_je^{cj/2}<\infty$.
+
+\emph{Step 2: the equation.} Outside one null set the series converge absolutely for all $t$ (Prerequisites, Proposition
+\emph{Null sets and the integral}(vi)). There, as $\bA_t^{(j)}=\bA_t\bA_{t-1}^{(j-1)}$ for $j\ge1$,
+$\sum_{j=0}^{n}\bA_t^{(j)}\bB_{t-j}=\bB_t+\bA_t\sum_{l=0}^{n-1}\bA_{t-1}^{(l)}\bB_{t-1-l}$, and $n\to\infty$ gives $\bX_t=\bB_t+\bA_t\bX_{t-1}$.
+
+\emph{Step 3: stationarity, nonanticipation.} For $\omega=(\bC_s,\bd_s)_{s\in\Z}$ in $(\Real^{m\times m}\times\Real^m)^\Z$ let
+$g(\omega)=\sum_{j\ge0}\bC_0\bC_{-1}\cdots\bC_{-j+1}\bd_{-j}$ where the series converges absolutely, $g(\omega)=\bzero$ elsewhere. The partial sums are
+continuous functions of finitely many coordinates, and the set of absolute convergence, where the partial sums of the norms
+are bounded, is measurable; so $g$, the pointwise limit of the partial sums times the indicator of this set, is measurable (Prerequisites, Proposition \emph{Operations preserving measurability}(i),(ii),(iv), coordinatewise), and $\bX_t=g\bigl((\bA_{t+s},\bB_{t+s})_{s\in\Z}\bigr)$. By (Unit 2, Theorem \emph{Functions of an
+ergodic process}), in $\Real^d$ as in Definition~\ref{def:gar}, $(\bX_t)$ is strictly stationary and ergodic, and $\bX_t$ depends only on
+$(\bA_s,\bB_s)_{s\le t}$. With iid coefficients, $\sigma(\bX_t)\subseteq\sigma(\bA_s,\bB_s:s\le t)$, which is independent of $\sigma(\bA_s,\bB_s:s>t)$ (Prerequisites,
+Lemma \emph{Independence of generated $\sigma$-fields}(ii)).
+
+\emph{Step 4: uniqueness.} Subtracting \eqref{eq:gariter} for $\bY$ from \eqref{eq:gariter} for $\bX$, $\bX_t-\bY_t=\bA_t^{(n+1)}(\bX_{t-n-1}-\bY_{t-n-1})$ a.s. Fix
+$\eta>0$, $c$ as in Step 1, and $M_n=\frac\eta2e^{-c(n+1)}$, which increases to $\infty$. Where $\nrm{\bA_t^{(n+1)}}\le e^{c(n+1)}$, $\abs{\bX_{t-n-1}}\le M_n$ and
+$\abs{\bY_{t-n-1}}\le M_n$, $\abs{\bX_t-\bY_t}\le e^{c(n+1)}2M_n=\eta$. As $\bX_{t-n-1}$ has the law of $\bX_0$,
+\[
+\prb(\abs{\bX_t-\bY_t}>\eta)\le\prb(G_{n+1})+\prb(\abs{\bX_0}>M_n)+\sup_s\prb(\abs{\bY_s}>M_n),\qquad G_j=\{\nrm{\bA_t^{(j)}}>e^{cj}\}.
+\]
+By Lemma~\ref{lem:growth} a.s.\ only finitely many $G_j$ occur, so $\prb(G_{n+1})\le\prb(\bigcup_{j>n}G_j)\to0$ by continuity from above
+(Prerequisites, Proposition \emph{Properties of measures}(v)); the events $\{\abs{\bX_0}>M_n\}$ decrease to $\emptyset$, so their probabilities tend
+to $0$ by the same property; the last term tends to $0$ by assumption. So $\prb(\abs{\bX_t-\bY_t}>\eta)=0$ for every $\eta>0$, and $\bX_t=\bY_t$
+a.s. If $\bY$ is strictly stationary, $\sup_s\prb(\abs{\bY_s}>M)=\prb(\abs{\bY_0}>M)\to0$ in the same way.
+\end{proof}
+
+\needspace{0.3\textheight}
+\begin{remark}[The converse]\label{rem:converse}
+(a) For $\bA_t=a$ with $\abs a>1$ (so $\gamma_{\bA}=\log\abs a>0$) and iid $\bB_t=\varepsilon_t$ with mean $0$ and variance $\sigma^2>0$, the equation has the
+stationary solution $X_t=-\sum_{j\ge1}a^{-j}\varepsilon_{t+j}$ (Unit 4, Proposition \emph{Stationary solutions of the AR(1) equation}), which depends on
+the future; it is strictly stationary, a function of the iid, hence ergodic, sequence $(\varepsilon_{t+s})_{s\in\Z}$ (Unit 2, Theorem \emph{Mixing implies ergodic};
+Unit 2, Theorem \emph{Functions of an ergodic process}). (b) If $\bB_t=\bzero$ for all $t$, $\bX\equiv\bzero$ is a solution whatever $\gamma_{\bA}$. (c) Call \eqref{eq:gar} \emph{irreducible} if the only
+affine subspace $H\subseteq\Real^m$ with $\bA_0H+\bB_0\subseteq H$ a.s.\ is $H=\Real^m$. With iid irreducible coefficients, $\expc\log^+\nrm{\bA_0}<\infty$ and
+$\expc\log^+\abs{\bB_0}<\infty$, a nonanticipative strictly stationary solution exists if and only if $\gamma_{\bA}<0$; it is then the series of
+Theorem~\ref{thm:brandt} and the only strictly stationary solution (Bougerol and Picard 1992a, Theorems 2.4 and 2.5; Beran, Theorems 7.2--7.3; quoted).
+Beran's Definition 7.6 lets $H$ range over hyperplanes and states the converse implication; $H$ must range over all
+affine subspaces, and the condition reads ``$\bA_0H+\bB_0\subseteq H$ a.s.\ implies $H=\Real^m$''.
+\end{remark}
+
+\begin{lemma}[Logarithmic moment of the normal law]\label{lem:lognormal}
+If $Z\sim N(0,1)$, then $\expc\abs{\log Z^2}<\infty$ and $\expc\log Z^2=-\gamma_{\mathrm E}-\log2=-1.2704$, where $\gamma_{\mathrm E}=\lim_n(\sum_{k\le n}1/k-\log n)=0.5772\ldots$
+is Euler's constant (Prerequisites, Proposition \emph{The digamma function}(i)).
+\end{lemma}
+
+\begin{proof}
+Let $\phi$ be the standard normal density, an even function. For the nonnegative continuous functions $(\log x^2)^\pm\phi(x)$ on
+$(0,\infty)$, the substitution $x=(2u)^{1/2}$, $\dd x=(2u)^{-1/2}\dd u$, a continuously differentiable increasing bijection of $(0,\infty)$,
+gives, with (Prerequisites, Lemma \emph{Integration against a density}) for the density $\phi$ of $Z$ and the evenness of $\phi$, and (Prerequisites, Remark \emph{Integrals over intervals}),
+\[
+\expc(\log Z^2)^\pm=2\int_0^\infty(\log x^2)^\pm\phi(x)\,\dd x=\frac1{\sqrt\pi}\int_0^\infty(\log2u)^\pm u^{-1/2}e^{-u}\,\dd u .
+\]
+By (Prerequisites, Proposition \emph{Properties of $\Gamma$}(i),(ii)), $\int_0^\infty u^{-1/2}e^{-u}\dd u=\Gamma(\frac12)=\sqrt\pi$, and
+$\int_0^\infty u^{-1/2}(\log u)e^{-u}\dd u=\Gamma'(\frac12)$ is finite, so $u\mapsto u^{-1/2}(\log u)e^{-u}$ is integrable on $(0,\infty)$ (Prerequisites,
+Definition \emph{Integrable function}). As $\abs{\log2u}\le\log2+\abs{\log u}$, both integrals above are finite, and by linearity (Prerequisites,
+Theorem \emph{Properties of the integral}(i)) and (Prerequisites, Proposition \emph{The digamma function}(iii)),
+\[
+\expc\log Z^2=\frac1{\sqrt\pi}\int_0^\infty(\log2+\log u)u^{-1/2}e^{-u}\,\dd u=\log2+\frac{\Gamma'(\frac12)}{\Gamma(\frac12)}=\log2-\gamma_{\mathrm E}-2\log2 .
+\]
+\end{proof}
+
+\needspace{0.4\textheight}
+\begin{example}[Random coefficient AR(1)]\label{ex:rcar}
+Let $X_t=A_tX_{t-1}+B_t$, where $s>0$, the $A_t$ are iid $N(0,s^2)$, the $B_t$ iid $N(0,1)$, and $(A_t)$, $(B_t)$ are independent. The pairs
+$(A_t,B_t)$ are iid, $\expc\log^+\abs{A_0}\le\expc\abs{A_0}<\infty$ and $\expc\log^+\abs{B_0}<\infty$. By Lemma~\ref{lem:lyap}(ii) and Lemma~\ref{lem:lognormal}, with
+$A_0=sZ$,
+\[
+\gamma_{\bA}=\expc\log\abs{A_0}=\log s+\tfrac12\expc\log Z^2=\log s-\tfrac12(\gamma_{\mathrm E}+\log2).
+\]
+By Theorem~\ref{thm:brandt}, a nonanticipative strictly stationary solution exists if $s<s_*=e^{(\gamma_{\mathrm E}+\log2)/2}\approx1.887$. The equation is
+irreducible: an affine subspace $H\ne\Real$ is a point $\{h\}$, and $A_0h+B_0=h$ a.s.\ would make $B_0=h(1-A_0)$ a function of $A_0$, hence
+independent of itself: $\prb(B_0\le x)=\prb(B_0\le x)^2\in\{0,1\}$ for every $x$, so $B_0$ would be a.s.\ constant, which $B_0\sim N(0,1)$ is not. So for $s\ge s_*$ there is no such solution (Remark \emph{The converse}(c); quoted). Let
+$s<s_*$, and let the solution have $\expc X_t^2<\infty$. As $X_{t-1}$ is independent of $(A_t,B_t)$, (Prerequisites, Lemma \emph{Disjoint functions of independent
+variables}) gives $\expc X_t^2=\expc A_t^2\expc X_{t-1}^2+2\expc(A_tB_t)\expc X_{t-1}+\expc B_t^2=s^2\expc X_{t-1}^2+1$, as $\expc(A_tB_t)=\expc A_t\expc B_t=0$, and stationarity gives $(1-s^2)\expc X_0^2=1$,
+so $s<1$. For $1\le s<s_*$ the stationary solution has infinite variance.
+\end{example}
+
+% \periodmark{End of period 1 of 3.}
+
+\needspace{0.55\textheight}
+%==============================================================================
+\section{VARMA processes}\label{sec:11.2}
+%==============================================================================
+
+\begin{reading}
+Beran (2017) §7.3--7.4. Background: Brockwell and Davis (1991), §11.3; Lütkepohl (2005), \emph{New Introduction to Multiple Time Series Analysis}, Chapters 2 and 11.
+\end{reading}
+
+\begin{definition}[VARMA process]\label{def:varma}
+Let $m,l\ge1$, $p,q\ge0$, $\bPhi_1,\ldots,\bPhi_p\in\Real^{m\times m}$, $\bPsi_0,\ldots,\bPsi_q\in\Real^{m\times l}$, $\bPhi(z)=\bI-\sum_{j=1}^p\bPhi_jz^j$ and
+$\bPsi(z)=\sum_{j=0}^q\bPsi_jz^j$ $(z\in\C)$. Let $(\varepsilon_t)_{t\in\Z}$ in $\Real^l$ be iid, or white noise $\mathrm{WN}(\bzero,\bSig)$: uncorrelated over $t$,
+with mean $\bzero$ and variance $\bSig$. A process $(\bX_t)$ in $\Real^m$ with
+\[
+\bX_t=\sum_{j=1}^p\bPhi_j\bX_{t-j}+\sum_{j=0}^q\bPsi_j\varepsilon_{t-j}\quad\text{a.s.}\qquad(t\in\Z),
+\]
+briefly $\bPhi(\Bop)\bX_t=\bPsi(\Bop)\varepsilon_t$, is a \emph{VARMA$(p,q)$ process}, a \emph{VAR$(p)$ process} if $q=0$ (Beran, Definition 7.7, where $z^j$ is
+missing in $\bPhi(z)$; $l\ne m$ is Beran's Remark 7.3; usually $l=m$ and $\bPsi_0=\bI$). It is \emph{nonanticipative} if $\sigma(\bX_s:s\le t)$ and
+$\sigma(\varepsilon_s:s>t)$ are independent for every $t$ (Bougerol and Picard 1992a, §4; Beran's Definition 7.10 has $\sigma(\bX_t)$ in place of $\sigma(\bX_s:s\le t)$).
+\end{definition}
+
+\needspace{0.6\textheight}
+\begin{lemma}[State-space form]\label{lem:varmass}
+Let $p\ge1$, $q\ge0$ and $d=mp+lq$. Let $\bA_{11}\in\Real^{mp\times mp}$ have first block row $(\bPhi_1,\ldots,\bPhi_p)$, blocks $\bI_m$ at the
+positions $(k,k-1)$, $2\le k\le p$, and zero blocks elsewhere; $\bA_{12}\in\Real^{mp\times lq}$ first block row $(\bPsi_1,\ldots,\bPsi_q)$ and zeros
+elsewhere; $\bN\in\Real^{lq\times lq}$ blocks $\bI_l$ at the positions $(k,k-1)$, $2\le k\le q$, and zeros elsewhere. Let
+\[
+\bA=\begin{pmatrix}\bA_{11}&\bA_{12}\\ \bzero&\bN\end{pmatrix}\in\Real^{d\times d},\qquad
+\bC=(\bPsi_0',\bzero,\ldots,\bzero,\bI_l,\bzero,\ldots,\bzero)'\in\Real^{d\times l},
+\]
+with $\bI_l$ in block row $p+1$ of $\bC$; for $q=0$, $\bA=\bA_{11}$ and $\bC=(\bPsi_0',\bzero,\ldots,\bzero)'$.
+\begin{enumerate}[label=\textup{(\alph*)}]
+\item If $(\bX_t)$ solves the VARMA equation, then $\bY_t=(\bX_t',\ldots,\bX_{t-p+1}',\varepsilon_t',\ldots,\varepsilon_{t-q+1}')'$ satisfies $\bY_t=\bA\bY_{t-1}+\bC\varepsilon_t$
+$(t\in\Z)$. Conversely, if $\bY_t=\bA\bY_{t-1}+\bC\varepsilon_t$ a.s.\ for all $t$ and $\bX_t$ is the first block of $\bY_t$, then $\bY_t$ has this form and
+$(\bX_t)$ solves the VARMA equation (Beran, Lemma 7.4, where the matrix multiplying $\varepsilon_t$ is called square).
+\item $\xi\in\C\setminus\{0\}$ is an eigenvalue of $\bA$ iff $\det\bPhi(1/\xi)=0$. Hence $\varrho(\bA)<1$ iff $\det\bPhi(z)\ne0$ for all $\abs z\le1$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(a) The first block row of $\bY_t=\bA\bY_{t-1}+\bC\varepsilon_t$ is the VARMA equation; the other rows say $\bX_{t-k}=\bX_{t-k}$ and $\varepsilon_{t-k}=\varepsilon_{t-k}$.
+Conversely, write $\bY_t=(\bU_t^{(1)\prime},\ldots,\bU_t^{(p)\prime},\bW_t^{(1)\prime},\ldots,\bW_t^{(q)\prime})'$. Block row $p+1$ gives $\bW_t^{(1)}=\varepsilon_t$, and rows $p+k$, $k\ge2$, give
+$\bW_t^{(k)}=\bW_{t-1}^{(k-1)}$, so $\bW_t^{(k)}=\varepsilon_{t-k+1}$ by induction on $k$; rows $2,\ldots,p$ give $\bU_t^{(k)}=\bU_{t-1}^{(k-1)}=\cdots=\bU_{t-k+1}^{(1)}=\bX_{t-k+1}$; and
+then the first row is the VARMA equation.
+
+(b) By Prerequisites, Definition \emph{Eigenvalues of a square matrix}, $\xi$ is an eigenvalue of a square matrix iff the matrix has an eigenvector
+for $\xi$. $\bN$ moves each block one place down and puts $\bzero$ on top, so $\bN^q=\bzero$. If $\bA\bv=\xi\bv$ with $\xi\ne0$ and $\bv=(\bv_1',\bv_2')'\ne\bzero$, then
+$\bN\bv_2=\xi\bv_2$ (second block row), so $\xi^q\bv_2=\bN^q\bv_2=\bzero$ (applying $\bN$ $q$ times), $\bv_2=\bzero$, and $\bA_{11}\bv_1=\xi\bv_1$ with $\bv_1\ne\bzero$; conversely $\bA_{11}\bv_1=\xi\bv_1$ gives
+$\bA(\bv_1',\bzero')'=\xi(\bv_1',\bzero')'$. So the nonzero eigenvalues of $\bA$ are those of $\bA_{11}$. If $\bA_{11}\bv=\xi\bv$ with $\xi\ne0$ and
+$\bv=(\bv_1',\ldots,\bv_p')'\in\C^{mp}$, rows $2,\ldots,p$ say $\bv_{k-1}=\xi\bv_k$, so $\bv_k=\xi^{1-k}\bv_1$, and $\bv\ne\bzero$ iff $\bv_1\ne\bzero$; the first row says
+$\sum_k\bPhi_k\xi^{1-k}\bv_1=\xi\bv_1$, i.e.\ $\xi\bPhi(1/\xi)\bv_1=\bzero$. Conversely, $\bPhi(1/\xi)\bv_1=\bzero$ with $\bv_1\ne\bzero$ and $\bv_k=\xi^{1-k}\bv_1$ give an
+eigenvector. So $\xi\ne0$ is an eigenvalue iff $\bPhi(1/\xi)$ is singular, that is, iff $\det\bPhi(1/\xi)=0$ (Prerequisites, Remark \emph{Assumed facts}). As $\det\bPhi(0)=1$, each zero $z$ of $\det\bPhi$ is nonzero and $1/z$ is an
+eigenvalue: all eigenvalues have modulus $<1$ iff all zeros of $\det\bPhi$ have modulus $>1$.
+\end{proof}
+
+\needspace{0.45\textheight}
+\begin{theorem}[Causal VARMA processes]\label{thm:varma}
+Let $p\ge1$, $\det\bPhi(z)\ne0$ for all $\abs z\le1$, $\bA,\bC$ as in Lemma~\ref{lem:varmass}, $\bE=(\bI_m,\bzero,\ldots,\bzero)'\in\Real^{d\times m}$ and
+$\tilde\bPsi_j=\bE'\bA^j\bC\in\Real^{m\times l}$ $(j\ge0)$. There are $K<\infty$ and $r<1$ with $\nrm{\tilde\bPsi_j}\le Kr^j$, and $\sum_{j\ge0}\tilde\bPsi_jz^j=\bPhi(z)^{-1}\bPsi(z)$
+for $\abs z\le1$.
+\begin{enumerate}[label=\textup{(\alph*)}]
+\item If $(\varepsilon_t)$ is iid with $\expc\log^+\abs{\varepsilon_0}<\infty$, then $\bX_t=\sum_{j\ge0}\tilde\bPsi_j\varepsilon_{t-j}$ converges absolutely a.s.\ for every $t$; it is
+a strictly stationary, ergodic and nonanticipative solution, and the only strictly stationary solution.
+\item If $(\varepsilon_t)\sim\mathrm{WN}(\bzero,\bSig)$, the series converges in $L^2$, and $\bX$ is the only weakly stationary solution, with
+$\bGam(k)=\sum_{j\ge0}\tilde\bPsi_{j+k}\bSig\tilde\bPsi_j'$ $(k\ge0)$ and spectral density matrix
+\[
+\bff(\lambda)=\frac1{2\pi}\,\bPhi(e^{-i\lambda})^{-1}\bPsi(e^{-i\lambda})\,\bSig\,\bPsi(e^{-i\lambda})^*\bigl(\bPhi(e^{-i\lambda})^*\bigr)^{-1}.
+\]
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+\emph{Step 1: bounds.} By Lemma~\ref{lem:varmass}(b), $\varrho(\bA)<1$; fix $r\in(\varrho(\bA),1)$, $r>0$. (Prerequisites, Lemma \emph{Powers of a matrix}) gives $K_1$
+with $\abs{(\bA^j)_{ab}}\le K_1r^j$, and, as in the proof of Lemma~\ref{lem:lyap}(iii), $\nrm{\bA^j}\le dK_1r^j$. As $\abs{\bE'\bx}\le\abs\bx$,
+$\nrm{\tilde\bPsi_j}\le\nrm{\bA^j}\nrm\bC\le Kr^j$ with $K=dK_1\nrm\bC$.
+
+\emph{Step 2: the generating function.} For $\abs z\le1$ the entries of $z^j\bA^j$ are at most $K_1r^j$, so $\bS(z)=\sum_jz^j\bA^j$ converges
+absolutely, and $(\bI-z\bA)\sum_{j\le n}z^j\bA^j=\bI-z^{n+1}\bA^{n+1}\to\bI$. So $\bS(z)$ is a right inverse, hence the inverse, of $\bI-z\bA$ (Prerequisites,
+Remark \emph{Elementary facts assumed}), and $\sum_j\tilde\bPsi_jz^j=\bE'(\bI-z\bA)^{-1}\bC$. For $\bu\in\C^l$ let $\by=(\bI-z\bA)^{-1}\bC\bu=(\by_1',\ldots,\by_p',\bw_1',\ldots,\bw_q')'$.
+The block rows of $(\bI-z\bA)\by=\bC\bu$ give: row $p+1$, $\bw_1=\bu$; rows $p+k$, $k\ge2$, $\bw_k=z\bw_{k-1}$, so $\bw_k=z^{k-1}\bu$; rows $2,\ldots,p$,
+$\by_k=z\by_{k-1}$, so $\by_k=z^{k-1}\by_1$; row $1$, $\by_1-z\bigl(\sum_k\bPhi_k\by_k+\sum_k\bPsi_k\bw_k\bigr)=\bPsi_0\bu$, i.e.\ $\bPhi(z)\by_1=\bPsi(z)\bu$. As $\det\bPhi(z)\ne0$,
+$\bE'\by=\by_1=\bPhi(z)^{-1}\bPsi(z)\bu$ for every $\bu$, which is the identity.
+
+\emph{Step 3: part (a).} The pairs $(\bA,\bC\varepsilon_t)$ are iid, hence strictly stationary and ergodic (Unit 2, Theorem \emph{Mixing implies
+ergodic}, in $\Real^d$ as in Definition~\ref{def:gar}); $\expc\log^+\abs{\bC\varepsilon_0}\le\log^+\nrm\bC+\expc\log^+\abs{\varepsilon_0}<\infty$, as $\log^+(xy)\le\log^+x+\log^+y$ for
+$x,y\ge0$; and $\gamma_{\bA}=\log\varrho(\bA)<0$ by Lemma~\ref{lem:lyap}(iii). Theorem~\ref{thm:brandt} gives the a.s.\ absolutely convergent
+$\bY_t=\sum_j\bA^j\bC\varepsilon_{t-j}$, a strictly stationary solution of the state equation and a function of $(\varepsilon_s)_{s\le t}$. By Lemma~\ref{lem:varmass}(a)
+its first block $\bX_t=\bE'\bY_t=\sum_j\tilde\bPsi_j\varepsilon_{t-j}$ solves the VARMA equation; $(\bX_t)$ is strictly stationary and ergodic (Unit 2, Theorem
+\emph{Functions of an ergodic process}), and nonanticipative, as $\sigma(\bX_s:s\le t)\subseteq\sigma(\varepsilon_s:s\le t)$, independent of $\sigma(\varepsilon_s:s>t)$ (Prerequisites, Lemma
+\emph{Independence of generated $\sigma$-fields}(ii)). If $\bX'$ is a strictly stationary solution, $\bY'_t$, built from $\bX'$ and $\varepsilon$ as in
+Lemma~\ref{lem:varmass}(a), solves the state equation; if its $p+q$ blocks have norms at most $M/(p+q)^{1/2}$, then $\abs{\bY'_s}\le M$, so
+$\prb(\abs{\bY'_s}>M)\le p\,\prb(\abs{\bX'_0}>M/(p+q)^{1/2})+q\,\prb(\abs{\varepsilon_0}>M/(p+q)^{1/2})\to0$, uniformly in $s$. Theorem~\ref{thm:brandt}(c) gives
+$\bY'_t=\bY_t$ a.s., so $\bX'_t=\bX_t$ a.s.
+
+\emph{Step 4: part (b).} The $dl$ entries of $\bA^j\bC$ are at most $\nrm{\bA^j\bC}\le dK_1\nrm\bC r^j$, so $\sum_j\nrm{\bA^j\bC}_F^2<\infty$, and
+$\bY_t=\sum_j\bA^j\bC\varepsilon_{t-j}$ and $\bX_t=\bE'\bY_t$ are multivariate linear processes (Unit 4, Definition \emph{Multivariate linear process}). The partial sums satisfy
+$\sum_{j\le n}\bA^j\bC\varepsilon_{t-j}-\bA\sum_{j\le n-1}\bA^j\bC\varepsilon_{t-1-j}=\bC\varepsilon_t$; letting $n\to\infty$ in $L^2$, $\bY_t=\bA\bY_{t-1}+\bC\varepsilon_t$, and $\bX$ solves the
+VARMA equation by Lemma~\ref{lem:varmass}(a). (Unit 4, Proposition \emph{Autocovariance matrices}) gives $\bGam(k)$. As $\sum_j\nrm{\tilde\bPsi_j}<\infty$,
+(Unit 8, Corollary \emph{Multivariate linear processes}) gives $\bff(\lambda)=\frac1{2\pi}\tilde\bPsi(\lambda)\bSig\tilde\bPsi(\lambda)^*$ with
+$\tilde\bPsi(\lambda)=\sum_j\tilde\bPsi_je^{-ij\lambda}=\bPhi(e^{-i\lambda})^{-1}\bPsi(e^{-i\lambda})$ (Step 2), and $(\bPhi^{-1}\bPsi)^*=\bPsi^*(\bPhi^*)^{-1}$. If $\bX'$ is a weakly
+stationary solution and $\bY'$ is built as in Step 3, \eqref{eq:gariter} for $\bY$ and $\bY'$ gives $\bY_t-\bY'_t=\bA^n(\bY_{t-n}-\bY'_{t-n})$; as $\expc\abs{\bY_s}^2$
+and $\expc\abs{\bY'_s}^2$ do not depend on $s$, $\expc\abs{\bY_t-\bY'_t}^2\le\nrm{\bA^n}^2\,2(\expc\abs{\bY_0}^2+\expc\abs{\bY'_0}^2)\to0$ (as $\abs{\bu-\bv}^2\le2\abs\bu^2+2\abs\bv^2$ and $\nrm{\bA^n}\le dK_1r^n$ by Step 1), and $\bX'_t=\bX_t$ a.s.
+\end{proof}
+
+\needspace{0.3\textheight}
+\begin{example}[VAR(1)]\label{ex:var1}
+Let $\bX_t=\bPhi\bX_{t-1}+\varepsilon_t$, $\varepsilon\sim\mathrm{WN}(\bzero,\bSig)$ in $\Real^m$, with $\varrho(\bPhi)<1$. Here $p=1$, $q=0$, $\bA=\bPhi$, $\bC=\bI$, and by
+Lemma~\ref{lem:varmass}(b) $\det(\bI-\bPhi z)\ne0$ for $\abs z\le1$; Theorem~\ref{thm:varma}(b) with $\tilde\bPsi_j=\bPhi^j$ gives $\bX_t=\sum_j\bPhi^j\varepsilon_{t-j}$,
+$\bGam(k)=\sum_j\bPhi^{j+k}\bSig\bPhi'^j=\bPhi^k\bGam(0)$ $(k\ge0)$ and $\bGam(0)=\bSig+\bPhi\bigl(\sum_{j\ge0}\bPhi^j\bSig\bPhi'^j\bigr)\bPhi'=\bSig+\bPhi\bGam(0)\bPhi'$. This
+equation has no other solution: if $\bG_1,\bG_2\in\Real^{m\times m}$ solve it, $\bD=\bG_1-\bG_2$ satisfies $\bD=\bPhi\bD\bPhi'=\cdots=\bPhi^n\bD\bPhi'^n$, whose entries are at
+most $m^2K^2r^{2n}\max_{ab}\abs{D_{ab}}\to0$ by (Prerequisites, Lemma \emph{Powers of a matrix}) with $\varrho(\bPhi)<r<1$; so $\bD=\bzero$. For
+$\bPhi=\bigl(\begin{smallmatrix}0.5&0.1\\0.4&0.5\end{smallmatrix}\bigr)$, $\det(\xi\bI-\bPhi)=(\xi-0.5)^2-0.04$, the eigenvalues are $0.5\pm0.2$, and $\varrho(\bPhi)=0.7$.
+\end{example}
+
+\begin{example}[A VAR(1) process that is a VMA(1) process]\label{ex:nilp}
+Let $m=l=2$, $a\ne0$, $\bPhi_1=\bigl(\begin{smallmatrix}0&a\\0&0\end{smallmatrix}\bigr)$ and $\varepsilon\sim\mathrm{WN}(\bzero,\bSig)$. As $\bPhi_1^2=\bzero$, $\bPhi_1\bv=\xi\bv$ implies $\xi^2\bv=\bzero$, so
+$\varrho(\bPhi_1)=0$, and Example~\ref{ex:var1} gives the VAR(1) process $\bX_t=\varepsilon_t+\bPhi_1\varepsilon_{t-1}$, which is also the VMA(1) process with $\bPsi_1=\bPhi_1$.
+\end{example}
+
+\needspace{0.25\textheight}
+\begin{remark}[Singular noise variance]\label{rem:singular}
+Beran's Remark 7.4 adds $\expc\abs{\varepsilon_0}^2<\infty$ and $\bSig$ nonsingular; nonsingularity costs no generality. By (Prerequisites, Theorem
+\emph{Spectral theorem}), $\bSig=\bQ\bLam\bQ'$ with $\bQ$ orthogonal and $\bLam=\operatorname{diag}(\lambda_1,\ldots,\lambda_l)$; let $\lambda_1,\ldots,\lambda_r>0=\lambda_{r+1}=\cdots=\lambda_l$, and
+$\bQ=(\bQ_1,\bQ_2)$ with $\bQ_1\in\Real^{l\times r}$. Then, as $\bQ'\bQ_2$ consists of the last $l-r$ columns of $\bI$, $\expc\abs{\bQ_2'\varepsilon_t}^2=\operatorname{tr}(\bQ_2'\bSig\bQ_2)=\lambda_{r+1}+\cdots+\lambda_l=0$, so $\bQ_2'\varepsilon_t=\bzero$ a.s.\ (Prerequisites,
+Proposition \emph{Null sets and the integral}(iv)), and $\varepsilon_t=\bQ\bQ'\varepsilon_t=\bQ_1\eta_t$ a.s.\ with $\eta_t=\bQ_1'\varepsilon_t\in\Real^r$ of nonsingular variance
+$\operatorname{diag}(\lambda_1,\ldots,\lambda_r)$; the VARMA equation holds with $\eta_t$ and $\bPsi_j\bQ_1$ in place of $\varepsilon_t$ and $\bPsi_j$. Also,
+$\bv'\bSig\bv=\sum_i\lambda_i(\bQ'\bv)_i^2$ vanishes for some $\bv\ne\bzero$ iff $r<l$, and $\bv'\bSig\bv=\var(\bv'\varepsilon_0)=0$ iff $\bv'\varepsilon_0$ is a.s.\ constant (the same
+proposition). As $\bSig$ is singular iff $r<l$, and $\prb(\varepsilon_0\in H)=1$ for $H=\{\bx:\bv'\bx=c\}$, $\bv\ne\bzero$, iff $\bv'\varepsilon_0=c$ a.s.: $\bSig$ is nonsingular iff $\prb(\varepsilon_0\in H)<1$ for every affine hyperplane $H$.
+\end{remark}
+
+\needspace{0.2\textheight}
+\begin{remark}[Irreducibility]
+A \emph{common left divisor} of $\bPhi$ and $\bPsi$ is a matrix polynomial $\bD(z)$ with $\bPhi=\bD\bV$ and $\bPsi=\bD\bW$ for matrix polynomials
+$\bV,\bW$; $\bPhi^{-1}\bPsi$ is \emph{irreducible} if every common left divisor has $\det\bD(z)$ constant in $z$ (Beran, Definitions 7.8--7.9). Both
+representations in Example~\ref{ex:nilp} are irreducible: in each, one of $\bPhi,\bPsi$ is $\bI$, so a common left divisor $\bD$ satisfies $\bD\bV=\bI$ for a matrix
+polynomial $\bV$, and the polynomials $\det\bD$, $\det\bV$ have product $1$ (Prerequisites, Remark \emph{Assumed facts}), so their degrees add up to $0$ and both are constant. So irreducibility does not
+single out one representation; canonical echelon forms do (Hannan and Deistler 1988, Chapter 2; Lütkepohl 2005, Section 12.1.2; quoted). For $m=1$ no such example has a nonzero coefficient: if
+$\sum_j\varphi^j\varepsilon_{t-j}=\varepsilon_t+\theta\varepsilon_{t-1}$ with $\abs\varphi<1$ and $\sigma^2>0$, then (Unit 9, Lemma \emph{Coefficients are determined by the function}(c))
+gives $\varphi=\theta$ and $\varphi^2=0$, so $\varphi=\theta=0$.
+\end{remark}
+
+\needspace{0.2\textheight}
+\begin{remark}[Necessity]
+If $\bPhi^{-1}\bPsi$ is irreducible, $\varepsilon$ is iid with $\expc\log^+\abs{\varepsilon_0}<\infty$ and $\prb(\varepsilon_0\in H)<1$ for every affine hyperplane $H$ (for
+$\expc\abs{\varepsilon_0}^2<\infty$: $\bSig$ nonsingular, Remark \emph{Singular noise variance}), then a nonanticipative strictly stationary solution exists only if
+$\det\bPhi(z)\ne0$ for $\abs z\le1$ (Bougerol and Picard 1992a, Theorem 4.1; Beran, Theorem 7.4; quoted). Beran's proof sketch takes $\bA$ (with $l=m$) of full rank $m(p+q)$ and
+diagonalisable; but for $q\ge1$ block row $p+1$ of $\bA$ vanishes and $\bN$ is nilpotent, and his formula for $\det(\bA-\lambda\bI)$ lacks the $\det$ before $\bPhi$;
+Lemma~\ref{lem:varmass}(b) needs neither property. Theorem~\ref{thm:varma}(a) allows heavy-tailed noise with $\expc\abs{\varepsilon_0}^2=\infty$ (Beran, Remark 7.5).
+\end{remark}
+
+\needspace{0.75\textheight}
+%==============================================================================
+\section{GARCH processes}\label{sec:11.3}
+%==============================================================================
+
+\begin{reading}
+Beran (2017) §7.5--7.6. Background: Francq and Zakoïan (2019), Chapters 1--2; Nelson (1990), \emph{Econometric Theory} 6, 318--334.
+\end{reading}
+
+\begin{definition}[GARCH process]\label{def:garch}
+Let $(\varepsilon_t)$ be iid with $\expc\varepsilon_0=0$ and $\expc\varepsilon_0^2=1$; $p\ge1$, $q\ge0$, $\alpha_0>0$, $\alpha_1,\ldots,\alpha_p\ge0$, $\beta_1,\ldots,\beta_q\ge0$. A \emph{solution}
+of the GARCH$(p,q)$ equations is a pair of processes $X_t\in\Real$ and $\sigma_t\in[0,\infty)$ with
+\[
+X_t=\sigma_t\varepsilon_t,\qquad\sigma_t^2=\alpha_0+\sum_{j=1}^p\alpha_jX_{t-j}^2+\sum_{j=1}^q\beta_j\sigma_{t-j}^2\quad\text{a.s.}\qquad(t\in\Z).
+\]
+With $\calF_t=\sigma(X_s,\sigma_s:s\le t)$, it is \emph{nonanticipative} if $\varepsilon_t$ is independent of $\calF_{t-1}$ for every $t$. A \emph{GARCH$(p,q)$ process} is a
+nonanticipative solution with $(X_t,\sigma_t)$ strictly stationary; for $q=0$, an \emph{ARCH$(p)$ process} (Beran, Definition 7.11).
+\end{definition}
+
+\begin{remark}[Conditional variance]\label{rem:condvar}
+Let $(X_t,\sigma_t)$ be a nonanticipative solution; by the volatility equation, $\sigma_t=v_t$ a.s., where $v_t\ge0$, the square root of its right side,
+is $\calF_{t-1}$-measurable. For independent random
+variables $U,V\ge0$,
+\begin{equation}\label{eq:prodrule}
+\expc(UV)=\expc U\,\expc V\quad\text{in }[0,\infty]:
+\end{equation}
+their joint law is the product of the marginal laws (Prerequisites, Definition \emph{Independence}), and (Prerequisites, Theorem
+\emph{Change of variables}) and (Prerequisites, Theorem \emph{Fubini--Tonelli theorem}) apply to $(u,v)\mapsto uv$. A random vector $\bY$ a.s.\ equal to an
+$\calF_{t-1}$-measurable $\bY'$ is independent of $\varepsilon_t$: so is $\bY'$ (Prerequisites, Lemma \emph{Independence of generated $\sigma$-fields}(iii)), and
+$(\bY,\varepsilon_t)$ has the joint law of $(\bY',\varepsilon_t)$, a product law (Prerequisites, Definition \emph{Independence}). Let $W$ be bounded and
+$\calF_{t-1}$-measurable; then $\varepsilon_t$ is independent of $\sigma_t$ and of $\sigma_tW$ ($\bY'=(v_t,v_tW)$). If $\expc\abs{X_t}<\infty$, \eqref{eq:prodrule} gives $\expc\sigma_t\,\expc\abs{\varepsilon_t}=\expc\abs{X_t}<\infty$
+with $\expc\abs{\varepsilon_t}>0$, so $\sigma_t$ is integrable, and (Prerequisites, Lemma \emph{Disjoint functions of independent variables}) gives
+$\expc(X_tW)=\expc(\sigma_tW)\expc\varepsilon_t=0$; by the uniqueness in (Prerequisites, Lemma \emph{Conditional expectation in $L^1$}), $\expc(X_t\mid\calF_{t-1})=0$. If
+$\expc X_t^2<\infty$, the same steps with $X_t^2=\sigma_t^2\varepsilon_t^2$ and $\expc\varepsilon_t^2=1$ give $\expc\sigma_t^2=\expc X_t^2$, $\expc(X_t^2W)=\expc(\sigma_t^2W)$ and
+$\expc(X_t^2\mid\calF_{t-1})=v_t^2=\sigma_t^2$ a.s. So a GARCH process with $\expc X_t^2<\infty$ is a martingale difference sequence for $(\calF_t)$ (Unit 5, Definition
+\emph{Martingale; martingale difference sequence}) and white noise (Unit 5, Lemma \emph{MDS are uncorrelated}), with conditional
+variance $\sigma_t^2$, which is large after large $\abs{X_{t-j}}$.
+\end{remark}
+
+\begin{theorem}[Strictly stationary GARCH(1,1)]\label{thm:garch11}
+Let $p=q=1$, $A_t=\alpha_1\varepsilon_{t-1}^2+\beta_1$ and $\kappa=\expc\log A_0\in[-\infty,\infty)$, which exists as $\log^+A_0\le A_0$ and $\expc A_0=\alpha_1+\beta_1$.
+\begin{enumerate}[label=\textup{(\alph*)}]
+\item If $\kappa<0$, then for every $t$, $\sigma_t^2=\alpha_0\bigl(1+\sum_{l\ge1}A_tA_{t-1}\cdots A_{t-l+1}\bigr)$ converges a.s., and with $X_t=\sigma_t\varepsilon_t$, $(X_t,\sigma_t)$ is a
+GARCH(1,1) process, the only one; it is ergodic, and $\sigma_t$ is a function of $(\varepsilon_s)_{s<t}$.
+\item If $\kappa\ge0$, the GARCH(1,1) equations have no solution.
+\end{enumerate}
+(Nelson 1990; Francq and Zakoïan 2019, Theorem 2.1; Beran, Theorems 7.5--7.6, which assume $\expc\abs{\log A_0}<\infty$.)
+\end{theorem}
+
+\begin{proof}
+Since $X_{t-1}^2=\sigma_{t-1}^2\varepsilon_{t-1}^2$, every solution has $\sigma_t^2=\alpha_0+A_t\sigma_{t-1}^2$ a.s.: the generalised autoregression \eqref{eq:gar} with $m=1$ and
+coefficients $(A_t,\alpha_0)$, iid as functions of the $\varepsilon_{t-1}$. Here $\expc\log^+A_0<\infty$ and $\gamma_{\bA}=\kappa$ (Lemma~\ref{lem:lyap}(ii)).
+
+(a) Theorem~\ref{thm:brandt} gives the a.s.\ convergent series as a strictly stationary solution $\sigma_t^2\ge\alpha_0$, a function of $(A_s)_{s\le t}$, i.e.\ of
+$(\varepsilon_s)_{s<t}$. With $\sigma_t=(\sigma_t^2)^{1/2}$ and $X_t=\sigma_t\varepsilon_t$, $\alpha_0+\alpha_1X_{t-1}^2+\beta_1\sigma_{t-1}^2=\alpha_0+A_t\sigma_{t-1}^2=\sigma_t^2$: a solution. $(X_t,\sigma_t)$ is a function
+of the iid sequence $(\varepsilon_{t+s})_{s\in\Z}$, so strictly stationary and ergodic (Unit 2, Theorem \emph{Functions of an ergodic process}). As
+$\calF_{t-1}\subseteq\sigma(\varepsilon_s:s<t)$, which is independent of $\sigma(\varepsilon_t)$ (Prerequisites, Lemma \emph{Independence of generated $\sigma$-fields}(ii)), the
+solution is nonanticipative. If $(X',\sigma')$ is a GARCH(1,1) process, $\sigma_t'^2$ is a strictly stationary solution of $\sigma_t^2=\alpha_0+A_t\sigma_{t-1}^2$, so
+$\sigma_t'^2=\sigma_t^2$ a.s.\ (Theorem~\ref{thm:brandt}(c)) and $X'_t=\sigma'_t\varepsilon_t=X_t$ a.s.
+
+(b) Let $(X_t,\sigma_t)$ be a solution. By \eqref{eq:gariter}, $\sigma_t^2=A_t\cdots A_{t-n}\sigma_{t-n-1}^2+\alpha_0\sum_{l=0}^n\prod_{i<l}A_{t-i}\ge\alpha_0\sum_{l=0}^n\prod_{i<l}A_{t-i}$ a.s.\ for every
+$n$, so $\sum_l\prod_{i<l}A_{t-i}<\infty$ a.s.; its terms $e^{S_l}$, $S_l=\sum_{i<l}\log A_{t-i}$, tend to $0$, so $S_l\to-\infty$ a.s. As $\kappa\ge0$, $\log A_0$ is integrable. If $\kappa>0$,
+Lemma~\ref{lem:past}(b) gives $S_l/l\to\kappa$ a.s., so $S_l\to\infty$. If $\kappa=0$, $S_l$ is a random walk with iid steps $\log A_{t-i}$ of mean $0$: either
+$\log A_0=0$ a.s.\ and $S_l=0$ for all $l$, or $\limsup_lS_l=\infty$ a.s.\ (Kallenberg 2021, Proposition 12.15(i): a random walk in $\Real$ whose
+integrable steps have mean $0$ and are not a.s.\ $0$ has $\limsup_lS_l=\infty$ a.s.; quoted). In each case $S_l\not\to-\infty$.
+\end{proof}
+
+\noindent The proof of (a) uses only that $(\varepsilon_t)$ is strictly stationary and ergodic, except for nonanticipation (Beran,
+Theorem 7.5).
+
+\begin{example}[ARCH(1) with Gaussian noise]\label{ex:arch1}
+Let $p=1$, $q=0$ and $\varepsilon_t\sim N(0,1)$; the ARCH(1) equations are the GARCH(1,1) equations with $\beta_1=0$. Then $A_0=\alpha_1\varepsilon_{-1}^2$, and by Lemma~\ref{lem:lognormal} $\kappa=\log\alpha_1+\expc\log\varepsilon_0^2=\log\alpha_1-\gamma_{\mathrm E}-\log2$ (and
+$\kappa=-\infty$ for $\alpha_1=0$). By Theorem~\ref{thm:garch11}, an ARCH(1) process exists iff $\alpha_1<2e^{\gamma_{\mathrm E}}\approx3.562$.
+\end{example}
+
+% \periodmark{End of period 2 of 3.}
+
+\begin{corollary}[Moments of GARCH(1,1)]\label{cor:garchmom}
+In Theorem~\ref{thm:garch11}, let $a=\alpha_1+\beta_1$ and $\mu_k=\expc\varepsilon_0^k$.
+\begin{enumerate}[label=\textup{(\alph*)}]
+\item A GARCH(1,1) process with $\expc X_t^2<\infty$ exists iff $a<1$. Then $\expc X_t^2=\expc\sigma_t^2=\alpha_0/(1-a)$, and $X$ is a martingale difference
+sequence and white noise (Beran, Theorem 7.9, for $p=q=1$).
+\item Let $a<1$, $r\ge1$ an integer and $\mu_{2r}<\infty$. Then $\expc X_t^{2r}<\infty$ iff $\expc A_0^r<1$; for $r=2$, $\expc A_0^2=a^2+\alpha_1^2(\mu_4-1)$.
+\item If $\mu_4<\infty$ and $\expc A_0^2<1$, then $\expc\sigma_t^4=\dfrac{\alpha_0^2(1+a)}{(1-a)(1-\expc A_0^2)}$ and
+\[
+\frac{\expc X_t^4}{(\expc X_t^2)^2}=\frac{\mu_4(1-a^2)}{1-a^2-\alpha_1^2(\mu_4-1)},
+\]
+which exceeds $\mu_4$ if $\alpha_1>0$ and $\mu_4>1$.
+\end{enumerate}
+\end{corollary}
+
+\begin{proof}
+\emph{Products.} $\prod_{i<l}A_{t-i}$ is a product of the independent variables $A_t,\ldots,A_{t-l+1}$, functions of $\varepsilon_{t-1},\ldots,\varepsilon_{t-l}$. Splitting off one
+factor at a time, (Prerequisites, Lemma \emph{Disjoint functions of independent variables}) and \eqref{eq:prodrule} give
+$\expc\prod_{i<l}A_{t-i}^r=(\expc A_0^r)^l$ for $r\ge1$.
+
+(a) Let $a<1$. If $a=0$, $\kappa=-\infty$. If $a>0$, $\log u\le u-1$ for $u>0$ (by (Prerequisites, Corollary \emph{Mean value theorem}),
+$\log u=(u-1)/\zeta$ with $\zeta$ between $1$ and $u$, and $(u-1)/\zeta\le u-1$), applied to $u=A_0/a$ where $A_0>0$ (and trivially where $A_0=0$), gives
+$\log A_0\le\log a+(A_0-a)/a$, whose right side has mean $\log a$; so $\kappa\le\log a<0$. Theorem~\ref{thm:garch11} gives the process, and (Prerequisites, Corollary \emph{Integral of a
+series}(i)) gives $\expc\sigma_t^2=\alpha_0\sum_la^l=\alpha_0/(1-a)$. By \eqref{eq:prodrule}, $\expc X_t^2=\expc\sigma_t^2\expc\varepsilon_t^2=\expc\sigma_t^2<\infty$, and Remark \emph{Conditional variance} shows that $X$ is a
+martingale difference sequence and white noise. Conversely, if a GARCH(1,1) process with $\expc X_t^2<\infty$ exists, then $\kappa<0$
+(Theorem~\ref{thm:garch11}(b)), it is the series of Theorem~\ref{thm:garch11}(a), and $\expc\sigma_t^2=\expc X_t^2<\infty$; but $\expc\sigma_t^2=\alpha_0\sum_la^l$ by the same
+corollary, so $a<1$.
+
+(b) $\expc X_t^{2r}=\mu_{2r}\expc\sigma_t^{2r}$ by \eqref{eq:prodrule}, and $\mu_{2r}\ge\mu_2^r=1$ (Prerequisites, Theorem \emph{H\"older's inequality}(iii)). With
+$P_l=\alpha_0\prod_{i<l}A_{t-i}$, $\nrm{P_l}_{L^r}=\alpha_0(\expc A_0^r)^{l/r}$. If $\expc A_0^r<1$, (Prerequisites, Theorem \emph{Minkowski's inequality}(ii)) with $p=r$
+gives $\nrm{\sigma_t^2}_{L^r}\le\alpha_0\sum_l(\expc A_0^r)^{l/r}<\infty$. Conversely, $(x+y)^r\ge x^r+y^r$ for $x,y\ge0$ (as $(x+y)^{r-1}\ge x^{r-1},y^{r-1}$), so by
+induction and a monotone limit $\sigma_t^{2r}=(\sum_lP_l)^r\ge\sum_lP_l^r$, and $\expc\sigma_t^{2r}\ge\alpha_0^r\sum_l(\expc A_0^r)^l$, finite only if $\expc A_0^r<1$. Finally
+$\expc A_0^2=\alpha_1^2\mu_4+2\alpha_1\beta_1+\beta_1^2=a^2+\alpha_1^2(\mu_4-1)$.
+
+(c) As $\mu_4\ge\mu_2^2=1$, $\expc A_0^2=a^2+\alpha_1^2(\mu_4-1)\ge a^2$, so $a<1$ and (a), (b) apply. Square $\sigma_t^2=\alpha_0+A_t\sigma_{t-1}^2$: $\sigma_t^4=\alpha_0^2+2\alpha_0A_t\sigma_{t-1}^2+A_t^2\sigma_{t-1}^4$. $A_t$ is a function of $\varepsilon_{t-1}$ and $\sigma_{t-1}$ of $(\varepsilon_s)_{s<t-1}$,
+so they are independent; all terms are integrable by (b). With $m_k=\expc\sigma_0^k$, stationarity and \eqref{eq:prodrule} give
+$m_4=\alpha_0^2+2\alpha_0am_2+\expc A_0^2m_4$, and $m_2=\alpha_0/(1-a)$; so $m_4(1-\expc A_0^2)=\alpha_0^2(1+\frac{2a}{1-a})=\alpha_0^2\frac{1+a}{1-a}$. Then
+$\expc X_t^4/(\expc X_t^2)^2=\mu_4m_4/m_2^2=\mu_4\frac{(1+a)(1-a)^2}{(1-a)(1-\expc A_0^2)}=\mu_4(1-a^2)/(1-\expc A_0^2)$, and $1-\expc A_0^2=1-a^2-\alpha_1^2(\mu_4-1)<1-a^2$ if $\alpha_1>0$, $\mu_4>1$.
+\end{proof}
+
+\begin{example}[IGARCH(1,1)]\label{ex:igarch}
+Let $\alpha_1,\beta_1>0$, $\alpha_1+\beta_1=1$, and $\varepsilon_0^2$ not a.s.\ constant. Then $A_0\ge\beta_1>0$, $\expc A_0=1$, and $D=A_0-1-\log A_0\ge0$ by the
+inequality $\log u\le u-1$ of the last proof, with equality only at $u=1$ (there $(u-1)/\zeta<u-1$ for $u\ne1$). As $A_0\ne1$ with
+positive probability, $\expc D>0$ (Prerequisites, Proposition \emph{Null sets and the integral}(iv)), and $\log\beta_1\le\log A_0\le A_0-1$, so
+$\kappa=\expc(A_0-1)-\expc D<0$. A GARCH(1,1) process exists (Theorem~\ref{thm:garch11}(a)), and $\expc X_t^2=\infty$ (Corollary~\ref{cor:garchmom}(a)).
+\end{example}
+
+\needspace{0.4\textheight}
+\begin{proposition}[Squares of a GARCH(1,1) process]\label{prop:garchsq}
+Let $(X_t,\sigma_t)$ be a GARCH(1,1) process with $\alpha_1>0$ and $\expc X_t^4<\infty$, and let $\varepsilon_0^2$ be not a.s.\ constant. Then $\nu_t=X_t^2-\sigma_t^2$ is white noise with variance
+$(\mu_4-1)\expc\sigma_0^4>0$, where $\mu_4=\expc\varepsilon_0^4$, and
+\[
+X_t^2-(\alpha_1+\beta_1)X_{t-1}^2=\alpha_0+\nu_t-\beta_1\nu_{t-1}\quad\text{a.s.}:
+\]
+$X_t^2$ is a causal invertible ARMA(1,1) process with mean $\alpha_0/(1-\alpha_1-\beta_1)$, and for $k\ge1$, with $a=\alpha_1+\beta_1$,
+\[
+\rho_{X^2}(k)=a^{k-1}\rho_{X^2}(1),\qquad\rho_{X^2}(1)=\frac{\alpha_1(1-a\beta_1)}{1-2a\beta_1+\beta_1^2}>0 .
+\]
+\end{proposition}
+
+\begin{proof}
+As $\expc X_t^4<\infty$, $\expc X_t^2<\infty$ (Prerequisites, Theorem \emph{H\"older's inequality}(iii)), so $a<1$ by Corollary~\ref{cor:garchmom}(a); by \eqref{eq:prodrule}, $\expc X_t^4=\mu_4\expc\sigma_t^4$ with $\mu_4\ge\mu_2^2=1$, so $\expc\sigma_t^4\le\expc X_t^4<\infty$, and $\mu_4<\infty$ as $\expc\sigma_t^4\ge\alpha_0^2>0$; as $\alpha_1>0$, $\beta_1<a<1$. Let $W$ be bounded and $\calF_{t-1}$-measurable. As in
+Remark \emph{Conditional variance}, $\nu_t=\sigma_t^2(\varepsilon_t^2-1)$ gives $\expc(\nu_tW)=\expc(\sigma_t^2W)\expc(\varepsilon_t^2-1)=0$, so $\expc(\nu_t\mid\calF_{t-1})=0$, and
+$\expc\nu_t^2=\expc\sigma_t^4\,\expc(\varepsilon_t^2-1)^2=(\mu_4-1)\expc\sigma_0^4$, positive as $\mu_4-1=\var\varepsilon_0^2>0$ and $\sigma_0^4\ge\alpha_0^2$. A martingale difference sequence with
+constant variance is white noise (Unit 5, Lemma \emph{MDS are uncorrelated}). Substituting $\sigma_s^2=X_s^2-\nu_s$ into
+$\sigma_t^2=\alpha_0+\alpha_1X_{t-1}^2+\beta_1\sigma_{t-1}^2$ gives the displayed equation. With $\mu=\alpha_0/(1-a)=\expc X_t^2$, $Y_t=X_t^2-\mu$ is weakly stationary and
+$Y_t-aY_{t-1}=\nu_t-\beta_1\nu_{t-1}$: an ARMA(1,1) equation with $\varphi=a$, $\psi=-\beta_1$, $\varphi+\psi=\alpha_1\ne0$, causal and invertible as $\abs a<1$, $\abs{\beta_1}<1$
+(Unit 9, Example \emph{ARMA(1,1)}). By (Unit 9, Theorem \emph{Existence and uniqueness}), $Y$ is its unique weakly stationary solution,
+and (Unit 9, Exercise 9.1) gives $\gamma_Y(k)=a^{k-1}\gamma_Y(1)$ and $\rho_{X^2}(1)=\frac{(1+\varphi\psi)(\varphi+\psi)}{1+2\varphi\psi+\psi^2}=\frac{\alpha_1(1-a\beta_1)}{1-2a\beta_1+\beta_1^2}$. Here
+$1-a\beta_1>0$ and $1-2a\beta_1+\beta_1^2=(1-\beta_1)^2+2\beta_1(1-a)>0$.
+\end{proof}
+
+\noindent So $X$ is uncorrelated while $X^2$ is positively correlated, with geometric decay at rate $\alpha_1+\beta_1$, and the kurtosis of
+$X$ exceeds that of the noise (Corollary~\ref{cor:garchmom}(c)): the stylised facts of daily asset returns, which are nearly
+uncorrelated, with correlated squares and heavy tails, that GARCH models were built for (Engle 1982; Bollerslev 1986).
+
+\needspace{0.35\textheight}
+\begin{remark}[GARCH$(p,q)$]
+Let $p,q\ge2$ (zero coefficients may be added), $k=p+q-1$, $\bY_t=(\sigma_t^2,\ldots,\sigma_{t-q+1}^2,X_{t-1}^2,\ldots,X_{t-p+1}^2)'\in\Real^k$ and
+$\bB=(\alpha_0,0,\ldots,0)'$. Let $\bA_t\in\Real^{k\times k}$ have first row $(\alpha_1\varepsilon_{t-1}^2+\beta_1,\beta_2,\ldots,\beta_q,\alpha_2,\ldots,\alpha_p)$, row $q+1$ equal to
+$(\varepsilon_{t-1}^2,0,\ldots,0)$, ones at the positions $(i,i-1)$ for $2\le i\le q$ and $q+2\le i\le k$, and zeros elsewhere (Beran, Remark 7.6). As
+$X_{t-1}^2=\sigma_{t-1}^2\varepsilon_{t-1}^2$, the GARCH equations say $\bY_t=\bA_t\bY_{t-1}+\bB$ a.s. The $\bA_t$ are iid, and $\nrm{\bA_0}\le c(1+\varepsilon_{-1}^2)$ for a constant $c$ ($\nrm{\bA_0}$ is at most the root of the sum of its squared entries, as in the proof of Lemma~\ref{lem:lyap}(iii), hence at most the sum of their absolute values), so, as $\log^+(xy)\le\log^+x+\log^+y$ and $\log(1+x)\le x$,
+$\expc\log^+\nrm{\bA_0}<\infty$. If $\gamma_{\bA}<0$, Theorem~\ref{thm:brandt} gives $\bY_t=\sum_j\bA_t^{(j)}\bB$, with nonnegative entries and first entry
+$\ge\alpha_0$, a function of $(\varepsilon_s)_{s<t}$. With $\sigma_t^2$ its first entry and $X_t=\sigma_t\varepsilon_t$, rows $2,\ldots,k$ of the equation show
+that $\bY_t$ has the form above, and its first row is the volatility equation: a GARCH$(p,q)$ process. Conversely, a GARCH$(p,q)$
+process exists only if $\gamma_{\bA}<0$, and it is then unique (Bougerol and Picard 1992b, \emph{J.\ Econometrics} 52, 115--127, Theorem 1.3; Beran, Theorems 7.7--7.8; quoted). Then
+$\sum_j\beta_j<1$ (Bougerol and Picard 1992b, Corollary 2.3; Beran, Theorem 7.10; quoted). Beran's Theorems 7.7--7.10 assume $\expc\log\nrm{\bA_0}<\infty$,
+where $\expc\log^+\nrm{\bA_0}<\infty$ is meant, and Theorem 7.8 cites (7.7) twice for (7.7)--(7.8).
+\end{remark}
+
+%==============================================================================
+\section{\texorpdfstring{ARCH($\infty$)}{ARCH(infinity)} processes and second-order GARCH}\label{sec:11.4}
+%==============================================================================
+
+\begin{reading}
+Beran (2017) §7.7--7.8. Background: Giraitis, Kokoszka and Leipus (2000); Kazakevičius and Leipus (2002).
+\end{reading}
+
+\begin{definition}[ARCH($\infty$) process]\label{def:archinf}
+Let $(\xi_t)$ be iid, $\xi_t\ge0$, $\expc\xi_0<\infty$; $b_0>0$ and $b_j\ge0$ $(j\ge1)$. A strictly stationary process $\eta_t\ge0$ with
+\[
+\eta_t=\sigma_t^2\xi_t,\qquad\sigma_t^2=b_0+\sum_{j\ge1}b_j\eta_{t-j}<\infty\quad\text{a.s.}\qquad(t\in\Z)
+\]
+is an \emph{ARCH($\infty$) process} if it is nonanticipative: $\xi_t$ is independent of $\sigma(\eta_s,\xi_s:s<t)$ for every $t$ (Beran, Definition 7.12,
+with $\xi_t>0$).
+\end{definition}
+
+\begin{theorem}[Volterra series]\label{thm:volterra}
+Let $\lambda=\expc\xi_0\sum_{j\ge1}b_j<1$, and for $t\in\Z$ let
+\[
+\eta_t=b_0\,\xi_t\sum_{l\ge0}\ \sum_{i_1,\ldots,i_l\ge1}b_{i_1}\cdots b_{i_l}\,\xi_{t-i_1}\xi_{t-i_1-i_2}\cdots\xi_{t-i_1-\cdots-i_l},
+\]
+the term $l=0$ being $1$. The series converges a.s.\ and in $L^1$, and:
+\begin{enumerate}[label=\textup{(\alph*)}]
+\item $\eta$ is an ergodic ARCH($\infty$) process with $\expc\eta_t=b_0\expc\xi_0/(1-\lambda)$;
+\item it is the only ARCH($\infty$) process with $\expc\eta_0<\infty$;
+\item if $\expc\xi_0^2<\infty$ and $(\expc\xi_0^2)^{1/2}\sum_{j\ge1}b_j<1$, then $\expc\eta_t^2<\infty$
+\end{enumerate}
+(Giraitis, Kokoszka and Leipus 2000, \emph{Econometric Theory} 16, 3--22; Beran, Theorem 7.12).
+\end{theorem}
+
+\begin{proof}
+(a) \emph{Means.} The terms are nonnegative. A term with indices $l;i_1,\ldots,i_l$ is $b_0b_{i_1}\cdots b_{i_l}$ times the product of the $\xi$'s at the
+distinct times $t>t-i_1>\cdots>t-i_1-\cdots-i_l$, which are independent; splitting off one factor at a time, (Prerequisites, Lemma
+\emph{Disjoint functions of independent variables}) and \eqref{eq:prodrule} give its mean $b_0b_{i_1}\cdots b_{i_l}(\expc\xi_0)^{l+1}$. By (Prerequisites,
+Corollary \emph{Integral of a series}(i)) for counting measure, $\sum_{i_1,\ldots,i_l\ge1}b_{i_1}\cdots b_{i_l}=(\sum_jb_j)^l$, and by the same corollary
+$\expc\eta_t=b_0\expc\xi_0\sum_l\lambda^l=b_0\expc\xi_0/(1-\lambda)$. So $\eta_t<\infty$ a.s.\ (Prerequisites, Proposition \emph{Null sets and the integral}(v)), and
+the tails of the series tend to $0$ in $L^1$.
+\emph{Equations.} Write $\eta_t=b_0\xi_tT_t$, $T_t$ the double sum. The terms of $T_t$ with $l\ge1$ and $i_1=j$ are $b_j\xi_{t-j}$ times the terms of $T_{t-j}$,
+with $(i_2,\ldots,i_l)$ in place of $(i_1,\ldots,i_{l-1})$. Grouping nonnegative terms (the same corollary), $T_t=1+\sum_jb_j\xi_{t-j}T_{t-j}$; as in the means step, $\expc T_t=\sum_l\lambda^l<\infty$, so $T_t<\infty$ a.s., and
+$\sigma_t^2:=b_0T_t=b_0+\sum_jb_j\eta_{t-j}$ and $\eta_t=\sigma_t^2\xi_t$.
+\emph{Stationarity.} $\eta_t$ is a measurable function of $(\xi_{t+s})_{s\in\Z}$, so $\eta$ is strictly stationary and ergodic (Unit 2, Theorem
+\emph{Functions of an ergodic process}), and $\sigma(\eta_s,\xi_s:s<t)\subseteq\sigma(\xi_s:s<t)$, which is independent of $\sigma(\xi_t)$ (Prerequisites, Lemma
+\emph{Independence of generated $\sigma$-fields}(ii)).
+
+(b) Let $\eta'$ be an ARCH($\infty$) process with $\expc\eta'_0<\infty$, $\sigma_t'^2=b_0+\sum_jb_j\eta'_{t-j}$, and $D_t=\abs{\eta_t-\eta'_t}$. Then
+$D_t=\xi_t\abs{\sigma_t^2-\sigma_t'^2}\le\xi_t\sum_jb_jD_{t-j}$. For $s<t$, $\eta_s$ is a function of $(\xi_r)_{r<t}$, so $\sum_jb_jD_{t-j}$ is measurable for
+$\sigma(\eta'_s,\xi_s:s<t)$, of which $\xi_t$ is independent. By \eqref{eq:prodrule} and the same corollary, $\expc D_t\le\expc\xi_0\sum_jb_j\expc D_{t-j}\le\lambda\delta$ with
+$\delta=\sup_s\expc D_s\le\expc\eta_0+\expc\eta'_0<\infty$. Hence $\delta\le\lambda\delta$, $\delta=0$, and $\eta'_t=\eta_t$ a.s.
+
+(c) As in (a), a term has $L^2$ norm $b_0b_{i_1}\cdots b_{i_l}(\expc\xi_0^2)^{(l+1)/2}$; these norms sum to
+\[
+b_0(\expc\xi_0^2)^{1/2}\sum_l\Bigl((\expc\xi_0^2)^{1/2}\sum_jb_j\Bigr)^l<\infty,
+\]
+and (Prerequisites, Theorem \emph{Minkowski's inequality}(ii)) with $p=2$ gives $\expc\eta_t^2<\infty$.
+\end{proof}
+
+\begin{lemma}[Inverting $\beta(z)$]\label{lem:betaz}
+Let $\beta_1,\ldots,\beta_q\ge0$ and $\beta(z)=1-\sum_{j=1}^q\beta_jz^j$. Then $\sum_j\beta_j<1$ iff $\beta(z)\ne0$ for all $\abs z\le1$ (Beran, Lemma 7.5). In that case
+there are $c_j\ge0$ with $\sum_jc_j=1/\beta(1)$ and $1/\beta(z)=\sum_{j\ge0}c_jz^j$ for $\abs z\le1$, the series converging absolutely.
+\end{lemma}
+
+\begin{proof}
+Let $s=\sum_j\beta_j$. If $s<1$ and $\abs z\le1$, $\abs{\sum_j\beta_jz^j}\le s<1$, so $\beta(z)\ne0$. If $s\ge1$, the real polynomial $\beta$ has $\beta(0)=1>0\ge\beta(1)$, so
+it vanishes in $(0,1]$ (Prerequisites, Theorem \emph{Intermediate value theorem}). Let $s<1$ and $\abs z\le1$. With $u=\sum_j\beta_jz^j$, $\abs u\le s$,
+$1/\beta(z)=\sum_{k\ge0}u^k$, and expanding the powers, the family $\beta_{j_1}\cdots\beta_{j_k}z^{j_1+\cdots+j_k}$ ($k\ge0$, $1\le j_1,\ldots,j_k\le q$) has absolute sum at most
+$\sum_ks^k<\infty$. Grouping it by $n=j_1+\cdots+j_k$ (Prerequisites, Lemma \emph{Absolutely summable families}(ii)) gives $1/\beta(z)=\sum_nc_nz^n$ with
+$c_n=\sum_k\sum_{j_1+\cdots+j_k=n}\beta_{j_1}\cdots\beta_{j_k}\ge0$, and at $z=1$, $\sum_nc_n=\sum_ks^k=1/\beta(1)$.
+\end{proof}
+
+\begin{theorem}[GARCH as ARCH($\infty$)]\label{thm:garcharch}
+Let $\sum_{j=1}^q\beta_j<1$, $\alpha(z)=\sum_{j=1}^p\alpha_jz^j$, $c_j$ as in Lemma~\ref{lem:betaz}, $b_0=\alpha_0/\beta(1)$ and $b_k=\sum_{i=1}^{\min(p,k)}\alpha_ic_{k-i}$ $(k\ge1)$, so
+that $\sum_{k\ge1}b_kz^k=\alpha(z)/\beta(z)$ for $\abs z\le1$. Then $b_k\ge0$ and $\sum_{k\ge1}b_k=\alpha(1)/\beta(1)$. If $(X_t,\sigma_t)$ solves the GARCH$(p,q)$
+equations and $(\sigma_t^2)$ is strictly stationary, then $\sigma_t^2=b_0+\sum_{k\ge1}b_kX_{t-k}^2$ a.s.\ for every $t$ (Beran, Theorem 7.11, where $\alpha(z)$ is
+summed to $q$ and the inversion step is asserted).
+\end{theorem}
+
+\begin{proof}
+The Cauchy product (Prerequisites, Lemma \emph{Absolutely summable families}(iii)) gives $\sum_kb_kz^k=\alpha(z)\sum_jc_jz^j$, and $z=1$ gives the sum.
+Let $W_t=\alpha_0+\sum_i\alpha_iX_{t-i}^2\ge0$, so $\sigma_t^2-\sum_{i=1}^q\beta_i\sigma_{t-i}^2=W_t$ a.s., and put $\tilde\beta_0=1$, $\tilde\beta_i=-\beta_i$. Then
+\[
+\sum_{j=0}^nc_jW_{t-j}=\sum_{j=0}^n\sum_{i=0}^qc_j\tilde\beta_i\sigma_{t-j-i}^2=\sum_{k=0}^{n+q}d_k\sigma_{t-k}^2,\qquad d_k=\sum_{i\le q,\ k-n\le i\le k}\tilde\beta_ic_{k-i}.
+\]
+For $k\le n$, $d_k$ is the coefficient of $z^k$ in the Cauchy product $\beta(z)\sum_jc_jz^j$, which equals $1$ for $\abs z<1$; by the uniqueness of coefficients (Prerequisites, Theorem \emph{Operations on power series}(i),(iii)), $d_0=1$, $d_k=0$ $(1\le k\le n)$. For $n<k\le n+q$, $d_k=-r_{n,k}$ with
+$0\le r_{n,k}=\sum_{i=k-n}^q\beta_ic_{k-i}\le\max_{n-q<j\le n}c_j$ (as $\sum_i\beta_i<1$), which tends to $0$ as $\sum_jc_j<\infty$. Hence, a.s.,
+\begin{equation}\label{eq:betainv}
+\sum_{j=0}^nc_jW_{t-j}=\sigma_t^2-R_n,\qquad R_n=\sum_{k=n+1}^{n+q}r_{n,k}\sigma_{t-k}^2\ge0 .
+\end{equation}
+The left side of \eqref{eq:betainv} increases to $L=\sum_jc_jW_{t-j}\le\sigma_t^2$, so $R_n$ decreases a.s.\ to $\sigma_t^2-L$. Also $R_n\to0$ in probability: for $\epsilon>0$,
+$\prb(R_n>\epsilon)\le\sum_k\prb(\sigma_0^2>\epsilon/(qr_{n,k}))\to0$, as $\sigma_{t-k}^2$ has the law of $\sigma_0^2$. A subsequence of $R_n$ tends to $0$ a.s.\ (Prerequisites,
+Lemma \emph{Almost sure subsequence}), so $\sigma_t^2=L$ a.s. Rearranging nonnegative terms (Prerequisites, Lemma \emph{Absolutely summable
+families}(ii)), $L=\alpha_0\sum_jc_j+\sum_k\bigl(\sum_{i\le\min(p,k)}\alpha_ic_{k-i}\bigr)X_{t-k}^2=b_0+\sum_kb_kX_{t-k}^2$.
+\end{proof}
+
+\begin{corollary}[GARCH with finite variance]\label{cor:bollerslev}
+A GARCH$(p,q)$ process with $\expc X_t^2<\infty$ exists iff $\sum_j\alpha_j+\sum_j\beta_j<1$. It is then the only one, ergodic, a martingale difference
+sequence and white noise with $\expc X_t^2=\alpha_0/(1-\sum_j\alpha_j-\sum_j\beta_j)$ (Bollerslev 1986, Theorem 1; Beran, Theorem 7.9).
+\end{corollary}
+
+\begin{proof}
+($\Rightarrow$) By Remark \emph{Conditional variance}, $\expc X_t^2=\expc\sigma_t^2=:s$, with $s\ge\alpha_0>0$. Taking means in the volatility equation,
+$s=\alpha_0+s(\sum_j\alpha_j+\sum_j\beta_j)$, so $\sum_j\alpha_j+\sum_j\beta_j=1-\alpha_0/s<1$.
+
+($\Leftarrow$) Then $\sum_j\beta_j<1$. With the $b_j$ of Theorem~\ref{thm:garcharch} and $\xi_t=\varepsilon_t^2$, $\lambda=\alpha(1)/\beta(1)<1$, as $\alpha(1)<1-\sum_j\beta_j=\beta(1)$. Take
+$\eta$ from Theorem~\ref{thm:volterra}, $\sigma_t^2=b_0+\sum_jb_j\eta_{t-j}$ and $X_t=\sigma_t\varepsilon_t$, so $X_t^2=\eta_t$. The series $\sum_jb_j\eta_{t-j}$ and
+$\sum_i\beta_i\sum_jb_j\eta_{t-i-j}$ have nonnegative terms and finite means, so in their difference the coefficient of $\eta_{t-k}$ may be collected: it
+is the coefficient of $z^k$ in the Cauchy product $\beta(z)\sum_jb_jz^j$, which equals $\alpha(z)$ for $\abs z<1$, so it is $\alpha_k$ ($0$ for $k>p$) by (Prerequisites, Theorem \emph{Operations on power series}(i),(iii)). With $\beta(1)b_0=\alpha_0$, $\sigma_t^2-\sum_i\beta_i\sigma_{t-i}^2=\alpha_0+\sum_j\alpha_jX_{t-j}^2$: a solution. It is a
+function of $(\varepsilon_s)$, with $\sigma_t$ a function of $(\varepsilon_s)_{s<t}$: a GARCH process, ergodic, and nonanticipative, as
+$\calF_{t-1}\subseteq\sigma(\varepsilon_s:s<t)$, which is independent of $\sigma(\varepsilon_t)$ (Prerequisites, Lemma \emph{Independence of generated $\sigma$-fields}(ii)), with
+$\expc X_t^2=\expc\eta_t=b_0/(1-\lambda)=\alpha_0/(\beta(1)-\alpha(1))$; Remark \emph{Conditional variance} gives the martingale property and white noise.
+
+\emph{Uniqueness.} Let $(X',\sigma')$ be a GARCH$(p,q)$ process with $\expc X_t'^2<\infty$. By ($\Rightarrow$) and Theorem~\ref{thm:garcharch},
+$\sigma_t'^2=b_0+\sum_kb_kX_{t-k}'^2$. As $\sigma_s'^2\ge\alpha_0$ a.s., $\varepsilon_s^2=X_s'^2/\sigma_s'^2$ a.s.; by Remark \emph{Conditional variance} (for finitely many $s<t$ at a time) and
+(Prerequisites, Lemma \emph{Independence of generated $\sigma$-fields}(i)), $\varepsilon_t^2$ is independent of $\sigma(X_s'^2,\varepsilon_s^2:s<t)$: $X'^2$ is an ARCH($\infty$) process with $\expc X_0'^2<\infty$. Theorem~\ref{thm:volterra}(b) gives $X_t'^2=\eta_t$, hence $\sigma_t'^2=\sigma_t^2$ and
+$X'_t=\sigma'_t\varepsilon_t=X_t$ a.s.
+\end{proof}
+
+\begin{remark}[Strict and second-order stationarity]
+For $p=q=1$, Corollary~\ref{cor:bollerslev} requires $\alpha_1+\beta_1<1$, while a GARCH(1,1) process exists iff $\kappa<0$ (Theorem~\ref{thm:garch11}). The
+difference consists of strictly stationary processes with $\expc X_t^2=\infty$ (Corollary~\ref{cor:garchmom}(a)), for instance the IGARCH processes of
+Example~\ref{ex:igarch} and the Gaussian ARCH(1) processes with $1\le\alpha_1<2e^{\gamma_{\mathrm E}}$ (Example~\ref{ex:arch1}).
+\end{remark}
+
+\needspace{0.6\textheight}
+%==============================================================================
+\section{Computation in R}\label{sec:11.5}
+%==============================================================================
+
+\noindent For Gaussian noise: $\kappa$ of Theorem~\ref{thm:garch11} for $\alpha_1=0.1$, $\beta_1=0.85$; $\expc\log Z^2$ of Lemma~\ref{lem:lognormal}; the ARCH(1) bound
+$2e^{\gamma_{\mathrm E}}$ of Example~\ref{ex:arch1}; $\expc A_0^4$ of Corollary~\ref{cor:garchmom}(b) for the same $\alpha_1,\beta_1$:
+
+\begin{keepends}
+<<kappa, results="hold">>=
+kap <- function(a1, b1)                 # E log(a1 eps^2 + b1)
+  integrate(function(z) log(a1 * z^2 + b1) * dnorm(z),
+            -Inf, Inf)$value
+c(kappa = kap(0.1, 0.85), ElogZ2 = kap(1, 0),
+  theory = -0.5772157 - log(2))
+uniroot(function(a) kap(a, 0), c(1, 10))$root  # ARCH(1)
+integrate(function(z) (0.1 * z^2 + 0.85)^4 * dnorm(z),  # E A_0^4
+          -Inf, Inf)$value
+@
+\end{keepends}
+
+\noindent For $\alpha_0=0.1$, $\alpha_1=0.1$, $\beta_1=0.85$: $\alpha_1+\beta_1=0.95<1$ and $\expc A_0^2=0.95^2+2\cdot0.1^2=0.9225<1$, so Corollary~\ref{cor:garchmom} gives
+$\expc X_t^2=2$ and the kurtosis $3\cdot0.0975/0.0775=3.774$.
+
+\needspace{0.9\textheight}
+\noindent A long simulation checks these and $\rho_{X^2}(k)$ of Proposition~\ref{prop:garchsq}:
+\begin{keepends}
+<<garchsim, results="hold">>=
+garch11 <- function(n, a0, a1, b1, burn = 1000) {
+  z <- rnorm(n + burn); x <- s2 <- numeric(n + burn); s2[1] <- a0
+  for (t in 2:(n + burn)) {
+    s2[t] <- a0 + a1 * x[t - 1]^2 + b1 * s2[t - 1]
+    x[t] <- sqrt(s2[t]) * z[t]
+  }
+  x[-(1:burn)]
+}
+set.seed(2); x <- garch11(2e5, 0.1, 0.1, 0.85); a <- 0.95
+r1 <- 0.1 * (1 - a * 0.85) / (1 - 2 * a * 0.85 + 0.85^2)
+rbind(sample = c(var(x), mean(x^4) / var(x)^2,
+                 acf(x^2, 3, plot = FALSE)$acf[2:4]),
+      theory = c(2, 3.774, r1 * a^(0:2)))
+@
+\end{keepends}
+
+
+\begin{figure}[H]\centering
+<<fig-garch, echo=FALSE, fig.width=6.4, fig.height=1.65, out.width="0.66\\linewidth">>=
+op <- par(mfrow = c(1, 2), mar = c(3, 3, 1.6, 0.6), mgp = c(1.8, 0.5, 0), cex = 0.75)
+al <- seq(0.02, 3.55, length.out = 60)
+bs <- sapply(al, function(a) uniroot(function(b) kap(a, b), c(0, 1))$root)
+plot(al, bs, type = "l", lwd = 2, col = "#1E3A8A", xlim = c(0, 3.6), ylim = c(0, 1),
+     xlab = expression(alpha[1]), ylab = expression(beta[1]), main = "GARCH(1,1) regions")
+lines(c(0, 1), c(1, 0), lwd = 2, col = "#B45309")
+a4 <- seq(0, 1 / sqrt(3), length.out = 50)
+lines(a4, sqrt(1 - 2 * a4^2) - a4, lwd = 2, col = "#047857")
+plot(x[1:1000], type = "l", lwd = 0.6, col = "#1E3A8A", xlab = "t", ylab = expression(X[t]),
+     main = "simulated GARCH(1,1)")
+par(op)
+@
+\caption{Left (Gaussian noise): $\kappa<0$ below the blue curve, $\alpha_1+\beta_1<1$ below the orange line, $\expc X_t^4<\infty$ below the
+green curve. Right: $1000$ simulated values; volatility clustering.}\label{fig:garch}
+\end{figure}
+
+\noindent The columns of the simulation output are variance, kurtosis, $\rho_{X^2}(1),\rho_{X^2}(2),\rho_{X^2}(3)$. The sample kurtosis
+converges slowly: its fluctuations involve $\expc X_t^8$, finite by Corollary~\ref{cor:garchmom}(b) with $r=4$, as $\expc A_0^4=0.9592<1$ (last output line of the first chunk of this section), but
+large. In Figure~\ref{fig:garch} (left), the green curve is $\expc A_0^2=(\alpha_1+\beta_1)^2+2\alpha_1^2=1$ (Corollary~\ref{cor:garchmom}(b)).
+
+\needspace{0.45\textheight}
+\noindent VAR(1) of Example~\ref{ex:var1}: with $\operatorname{vec}\bG$ stacking the columns of $\bG$, $(\bPhi\bG\bPhi')_{ab}=\sum_{c,e}\Phi_{ac}\Phi_{be}G_{ce}$ is entry
+$a+(b-1)m$ of $(\bPhi\otimes\bPhi)\operatorname{vec}\bG$, where the Kronecker product (\texttt{kronecker}) has entry $\Phi_{be}\Phi_{ac}$ in row $a+(b-1)m$ and column
+$c+(e-1)m$. So $\operatorname{vec}\bGam(0)=(\bI-\bPhi\otimes\bPhi)^{-1}\operatorname{vec}\bSig$; the inverse exists, as $(\bI-\bPhi\otimes\bPhi)\operatorname{vec}\bD=\bzero$ means $\bD=\bPhi\bD\bPhi'$, which forces $\bD=\bzero$ (Example~\ref{ex:var1}). And
+$\frac1n\log\nrm{\bPhi^n}\to\log\varrho(\bPhi)$ (Lemma~\ref{lem:lyap}(iii)):
+
+\begin{keepends}
+<<var1, results="hold">>=
+Phi <- matrix(c(0.5, 0.4, 0.1, 0.5), 2)        # by columns
+Sig <- matrix(c(1, 0.3, 0.3, 1), 2)
+G0 <- matrix(solve(diag(4) - kronecker(Phi, Phi), c(Sig)), 2)
+G0 - Phi %*% G0 %*% t(Phi)                       # = Sig
+lyap <- function(n)                     # (1/n) log ||Phi^n||
+  log(norm(Reduce(`%*%`, rep(list(Phi), n)), "2")) / n
+rho <- max(Mod(eigen(Phi)$values))              # 0.7
+c(sapply(c(10, 50, 200), lyap), log(rho))
+@
+\end{keepends}
+
+% \periodmark{End of period 3 of 3.}
+
+\needspace{0.6\textheight}
+%==============================================================================
+\section{Applications: return volatility; a macro VAR}\label{sec:11.app}
+%==============================================================================
+\providecommand{\bJ}{\mathbf{J}}\providecommand{\bc}{\mathbf{c}}\providecommand{\bnu}{\boldsymbol{\nu}}
+
+\begin{reading}
+Hanck, Arnold, Gerber and Schmelzer (2024), \emph{Introduction to Econometrics with R}, online edition, §16.4 (GARCH) and §16.1 (VAR).
+Francq and Zakoïan (2019), \emph{GARCH Models}, 2nd ed., Chapters 7--8. Lütkepohl (2005), Chapters 2--4.
+\end{reading}
+
+\subsection*{A GARCH(1,1) model for daily stock returns}
+
+\emph{Question.} Where does a GARCH(1,1) model of daily stock returns lie among the regions of Theorem~\ref{thm:garch11} and
+Corollary~\ref{cor:garchmom}, how precise is the estimate, and does the model reproduce the heavy tails of the returns?
+
+\emph{Data.} \texttt{DJIA8012} (R package AER; source: Franses, van Dijk and Opschoor 2014, \emph{Time Series Models for Business and Economic
+Forecasting}, 2nd ed.): daily closes $P_t$ of the Dow Jones Industrial Average, 1980--2012. We use the returns $X_t=100(\log P_t-\log P_{t-1})$, in
+percent, from 2 January 1990 to 31 December 2012. The file repeats the last close on weekdays without trading, mostly holidays; these zero
+returns are dropped.
+
+\emph{Model and method.} A GARCH(1,1) process without a mean, estimated by Gaussian quasi-maximum likelihood: the likelihood that Gaussian
+noise would give, maximised whatever the noise.
+
+\needspace{0.3\textheight}
+\begin{theorem}[Gaussian QMLE of GARCH(1,1); quoted]\label{thm:qmle}
+Let $X_1,\ldots,X_n$ be observations of a GARCH(1,1) process with $\theta_0=(\alpha_0,\alpha_1,\beta_1)'$, $\alpha_1>0$ and $\varepsilon_0^2$ not a.s.\ constant. Let
+$\Theta\subset(0,\infty)\times[0,\infty)^2$ be compact with $\theta_0\in\Theta$ and $\beta<1$ for all $\theta=(\omega,\alpha,\beta)'\in\Theta$. Let
+$\tilde\sigma_t^2(\theta)=\omega+\alpha X_{t-1}^2+\beta\tilde\sigma_{t-1}^2(\theta)$ $(1\le t\le n)$, started at $X_0^2=\tilde\sigma_0^2(\theta)=\omega$ or at $X_0^2=\tilde\sigma_0^2(\theta)=X_1^2$,
+and let the \emph{QMLE} $\hat\theta_n$ be a measurable minimiser over $\Theta$ of
+\[
+\tilde\ell_n(\theta)=\frac1n\sum_{t=1}^n\tilde\ell_t(\theta),\qquad\tilde\ell_t(\theta)=\log\tilde\sigma_t^2(\theta)+X_t^2/\tilde\sigma_t^2(\theta);
+\]
+for $\varepsilon_t\sim N(0,1)$, $-\frac n2(\tilde\ell_n(\theta)+\log2\pi)$ is the log-likelihood given the start values.
+\begin{enumerate}[label=\textup{(\alph*)}]
+\item $\hat\theta_n\to\theta_0$ a.s.
+\item If $\theta_0$ is an interior point of $\Theta$ and $\mu_4=\expc\varepsilon_0^4<\infty$, then $\sqrt n(\hat\theta_n-\theta_0)\convd N(\bzero,(\mu_4-1)\bJ^{-1})$, where
+$\bJ=\expc\bD_t\bD_t'$ is positive definite, $\bD_t=\sigma_t^{-2}(\theta_0)\,\partial\sigma_t^2(\theta_0)/\partial\theta$, and $\sigma_t^2(\theta)=\omega/(1-\beta)+\alpha\sum_{k\ge0}\beta^kX_{t-1-k}^2$, an a.s.\
+convergent series with $\sigma_t^2(\theta_0)=\sigma_t^2$.
+\end{enumerate}
+(Francq and Zakoïan 2019, (7.4)--(7.10), (7.13), Theorems 7.1--7.2 with $p=q=1$, $\eta_t=\varepsilon_t$, $\kappa_\eta=\mu_4$; their assumptions A1--A6 reduce
+to these hypotheses, as $\kappa<0$ by Theorem~\ref{thm:garch11}(b).)
+\end{theorem}
+
+\noindent\emph{Which standard errors.} Let $\ell_t(\theta)=\log\sigma_t^2(\theta)+X_t^2/\sigma_t^2(\theta)$, the stationary version of $\tilde\ell_t$, and
+$\bG_t=\sigma_t^{-2}(\theta_0)\,\partial^2\sigma_t^2(\theta_0)/\partial\theta\partial\theta'$. At $\theta_0$, $\nabla\ell_t=(1-\varepsilon_t^2)\bD_t$ and $\nabla^2\ell_t=(1-\varepsilon_t^2)\bG_t+(2\varepsilon_t^2-1)\bD_t\bD_t'$, where $\bD_t$
+and $\bG_t$ are $\calF_{t-1}$-measurable, with finite moments, and $\varepsilon_t$ is independent of $\calF_{t-1}$; so $\expc\nabla\ell_t\nabla\ell_t'=(\mu_4-1)\bJ$ and
+$\expc\nabla^2\ell_t=\bJ$ (Francq and Zakoïan 2019, (7.38)--(7.40), (7.49) and part (f) of the proof of Theorem 7.2). Up to a constant, the log-likelihood is
+$-\frac12\sum_t\tilde\ell_t$: its score terms have variance $\frac14(\mu_4-1)\bJ$ and its Hessian per observation has mean $-\frac12\bJ$; the identity variance $=-$mean
+Hessian of a correct likelihood (Prerequisites, Lemma \emph{Score identities}) holds iff $\mu_4=3$. Inverse-Hessian standard errors, the default of
+\texttt{fGarch::garchFit} used by Hanck et al.\ (2024, §16.4), take $(\frac12\bJ)^{-1}=2\bJ^{-1}$ for the asymptotic covariance in place of
+$(\mu_4-1)\bJ^{-1}$: for $\mu_4>3$ they are too small by the factor $\sqrt{(\mu_4-1)/2}$. We use $\hat\bV=(\hat\mu_4-1)\hat\bJ^{-1}/n$ with
+$\hat\mu_4=n^{-1}\sum_t\hat\eta_t^4$, $\hat\eta_t=X_t/\tilde\sigma_t(\hat\theta_n)$, $\hat\bJ=n^{-1}\sum_t\hat\bD_t\hat\bD_t'$ and
+$\hat\bD_t=\tilde\sigma_t^{-2}(\hat\theta_n)\,\partial\tilde\sigma_t^2(\hat\theta_n)/\partial\theta$, consistent estimators of $\mu_4$ and $\bJ$ (Francq and Zakoïan 2019, §8.4,
+p.~235) (\texttt{se.qml}); \texttt{fGarch} with \texttt{cond.dist = "QMLE"} reports a sandwich built from outer products of the score terms
+(\texttt{se.opg}).
+
+\emph{A test for a finite variance.} By Corollary~\ref{cor:garchmom}(a), $\expc X_t^2<\infty$ iff $a=\alpha_1+\beta_1<1$. With $\hat a=\hat\alpha_1+\hat\beta_1$ and
+$\widehat\se(\hat a)^2=\bc'\hat\bV\bc$, $\bc=(0,1,1)'$, for $0<\gamma<1$ the test that rejects $H_0:a\ge1$ when $T_n=(\hat a-1)/\widehat\se(\hat a)<\Phi^{-1}(\gamma)$ has asymptotic
+level $\gamma$ under the hypotheses of Theorem~\ref{thm:qmle}(b) (Francq and Zakoïan 2019, Proposition 8.2).
+
+\begin{keepends}
+<<djia, results="hold">>=
+library(AER); library(fGarch)
+data("DJIA8012", package = "AER")                   # zoo series of daily closes
+P <- window(DJIA8012, start = as.Date("1989-12-29"))
+R <- 100 * diff(log(P))                             # returns in percent
+z0 <- sum(R == 0); R <- R[R != 0]; r <- coredata(R); n <- length(r)
+kurt <- function(x) mean((x - mean(x))^4) / mean((x - mean(x))^2)^2
+c(zeros = z0, n = n, mean = mean(r), sd = sd(r), kurtosis = kurt(r))
+round(rbind(r = acf(r, 5, plot = FALSE)$acf[-1],
+            r2 = acf(r^2, 5, plot = FALSE)$acf[-1]), 3)
+fit <- garchFit(~ garch(1, 1), data = r, include.mean = FALSE, trace = FALSE)
+fitQ <- garchFit(~ garch(1, 1), data = r, include.mean = FALSE, trace = FALSE,
+                 cond.dist = "QMLE")                # same estimate, OPG sandwich
+th <- coef(fit); a1 <- th[["alpha1"]]; b1 <- th[["beta1"]]
+s2 <- fit@sigma.t^2; eta <- r / sqrt(s2); m4 <- mean(eta^4)
+m2 <- mean(r^2)                                     # fGarch: X_0^2 = sigma_0^2 = m2
+D <- stats::filter(cbind(1, c(m2, r[-n]^2), c(m2, s2[-n])), b1, "recursive") / s2
+V <- (m4 - 1) * solve(crossprod(D) / n) / n         # (mu4 - 1) J^{-1} / n
+round(cbind(est = th, se.hess = fit@fit$se.coef, se.qml = sqrt(diag(V)),
+            se.opg = fitQ@fit$se.coef), 4)
+@
+\end{keepends}
+
+\noindent Next: $\hat a$, $\widehat\se(\hat a)$, $T_n$, $\hat\alpha_0/(1-\hat a)$, the sample $\kappa$, $n^{-1}\sum_t\log(\hat\alpha_1\hat\eta_t^2+\hat\beta_1)$, $\hat\mu_4$, $\expc A_0^2$ of Corollary~\ref{cor:garchmom}(b) for $\mu_4=3$
+(\texttt{.N}) and $\mu_4=\hat\mu_4$, the kurtosis of Corollary~\ref{cor:garchmom}(c) for $\mu_4=3$, and the share of $\abs{\hat\eta_t}>2$; then the range of $\hat\sigma_t$ and the day of its maximum.
+
+\begin{keepends}
+<<garchmom, results="hold">>=
+ah <- a1 + b1; se.a <- sqrt(sum(V[2:3, 2:3]))
+round(c(a = ah, se.a = se.a, T = (ah - 1) / se.a, var = th[[1]] / (1 - ah),
+  kappa = mean(log(a1 * eta^2 + b1)), mu4 = m4, EA2.N = ah^2 + 2 * a1^2,
+  EA2.mu4 = ah^2 + a1^2 * (m4 - 1),
+  kurt.N = 3 * (1 - ah^2) / (1 - ah^2 - 2 * a1^2), out = mean(abs(eta) > 2)), 4)
+round(range(sqrt(s2)), 2); index(R)[which.max(s2)]  # sigma_t range; widest band
+@
+\end{keepends}
+
+\begin{figure}[H]\centering
+<<fig-djia, echo=FALSE, fig.width=6.4, fig.height=1.8, out.width="0.7\\linewidth">>=
+op <- par(mfrow = c(1, 2), mar = c(3, 3, 1.6, 0.6), mgp = c(1.8, 0.5, 0), cex = 0.75)
+al <- seq(0.03, 0.13, length.out = 30)
+bk <- sapply(al, function(a) uniroot(function(b) kap(a, b), c(0, 1))$root)
+plot(al, bk, type = "l", lwd = 2, col = "#1E3A8A", xlim = c(0.03, 0.13),
+     ylim = c(0.84, 0.98), xlab = expression(alpha[1]), ylab = expression(beta[1]),
+     main = "estimate and regions")
+lines(c(0, 1), c(1, 0), lwd = 2, col = "#B45309")
+lines(al, sqrt(1 - 2 * al^2) - al, lwd = 2, col = "#047857")
+lines(al, sqrt(1 - (m4 - 1) * al^2) - al, lwd = 2, lty = 2, col = "#047857")
+tt <- seq(0, 2 * pi, length.out = 100)
+E <- t(chol(V[2:3, 2:3])) %*% rbind(cos(tt), sin(tt)) * sqrt(qchisq(0.95, 2))
+lines(a1 + E[1, ], b1 + E[2, ], col = "#B91C1C")
+points(a1, b1, pch = 19, cex = 0.5, col = "#B91C1C")
+plot(index(R), r, type = "l", lwd = 0.3, col = "grey55", xlab = "", ylab = "return (%)",
+     main = expression(paste("returns and ", "" %+-% 2 * hat(sigma)[t])))
+lines(index(R), 2 * sqrt(s2), col = "#1E3A8A", lwd = 0.6)
+lines(index(R), -2 * sqrt(s2), col = "#1E3A8A", lwd = 0.6)
+par(op)
+@
+\caption{Left: below the blue curve $\kappa<0$ for Gaussian noise, below the orange line $\alpha_1+\beta_1<1$, below the green curves $\expc X_t^4<\infty$
+for $\mu_4=3$ (solid) and $\mu_4=\hat\mu_4$ (dashed); the estimate and its $95\%$ confidence ellipse (red). Right: the returns with $\pm2\hat\sigma_t$.}\label{fig:djia}
+\end{figure}
+
+\emph{Interpretation.} The returns are almost uncorrelated ($\abs{\hat\rho(k)}\le0.048$ for $k\le5$), their squares are not ($0.19$--$0.35$), and the
+kurtosis is $10.9$, as a GARCH model with $\expc X_t^4<\infty$ predicts (Remark \emph{Conditional variance}, Proposition~\ref{prop:garchsq}, Corollary~\ref{cor:garchmom}(c)).
+With $\hat\alpha_1=0.077$ and $\hat\beta_1=0.913$, $\hat a=0.989$ (standard error $0.0042$) and $T_n=-2.56<\Phi^{-1}(0.01)=-2.33$: an infinite variance is
+rejected at level $1\%$, and $\hat\alpha_0/(1-\hat a)=1.1750$ is close to the sample variance $1.11645^2=1.25$; the sample $\kappa$ is $-0.0185$. The fourth moment is not
+settled: $\expc A_0^2=0.990$ for Gaussian noise but $1.001$ for $\mu_4=\hat\mu_4=4.88$. Gaussian noise hardly produces such tails (implied kurtosis $6.6$
+against $10.9$); with $\mu_4=\hat\mu_4$, $\expc X_t^4=\infty$ (Corollary~\ref{cor:garchmom}(b)), and the sample kurtosis estimates no finite quantity. The
+robust standard errors exceed the Hessian ones by factors between $1.35$ and $1.42$, close to $\sqrt{(\hat\mu_4-1)/2}=1.39$ (\texttt{se.opg} is slightly larger).
+The ellipse of Figure~\ref{fig:djia}, the set of $(\alpha_1,\beta_1)$ that the Wald test of level $0.05$ based on the $2\times2$ block of $\hat\bV$ does not reject (Prerequisites,
+Theorem \emph{Quadratic forms of asymptotically normal vectors}), is long and thin along the lines $\alpha_1+\beta_1=$ const: the data pin down $a$ much
+better than its split into $\alpha_1$ and $\beta_1$.
+The bands are narrow in 1993--1995 and 2005--2006 and widest on 29 October 2008 ($\hat\sigma_t$ from $0.5$ to $4.8$); $5.05\%$ of the returns lie outside
+them, against $4.55\%$ for Gaussian noise.
+
+\emph{Caveats.} (i) No mean: the sample mean, $0.027$, is $1.84$ standard errors $1.11645/\sqrt{5786}$ from $0$, a ratio approximately $N(0,1)$ under a
+zero mean if the returns are a strictly stationary ergodic martingale difference sequence with finite positive variance (Unit 5, Theorem
+\emph{Martingale central limit theorem}; Unit 2, Theorem \emph{Birkhoff's ergodic theorem}; Prerequisites, Theorem \emph{Slutsky}). A constant mean,
+as in Hanck et al.\ (2024, §16.4), is covered by Francq and Zakoïan (2019, Theorem 7.5) only under further hypotheses, among them $\expc X_t^4<\infty$.
+(ii) \texttt{fGarch} starts at $X_0^2=\tilde\sigma_0^2=n^{-1}\sum_tX_t^2$, not as in Theorem~\ref{thm:qmle}; the effect of the start decays like $\beta_1^t$, but the
+estimate depends on the start. Below, $\tilde\ell_n$ is minimised over $[10^{-6},\infty)\times[10^{-6},1]\times[10^{-6},0.999]$ for the \texttt{fGarch} start
+(\texttt{mean}) and the two of Theorem~\ref{thm:qmle}; \texttt{shift} is $(\hat a-0.9892)/\widehat\se(\hat a)$ and \texttt{wald} is $\bu'\hat\bV_{22}^{-1}\bu$, $\bu$ the shift
+of $(\hat\alpha_1,\hat\beta_1)$, $\hat\bV_{22}$ the $2\times2$ block of $\hat\bV$; the ellipse of Figure~\ref{fig:djia} is where \texttt{wald} is at most the $0.95$-quantile of $\chi^2_2$ (last line).
+\needspace{0.6\textheight}
+\begin{keepends}
+<<starts, results="hold">>=
+qml <- function(x0) {                 # minimiser; X_0^2 = sigma~_0^2 = x0(p)
+  f <- function(p) {                  # criterion of the QMLE theorem
+    s <- stats::filter(p[1] + p[2] * c(x0(p), r[-n]^2), p[3], "recursive",
+                       init = x0(p)); mean(log(s) + r^2 / s) }
+  p <- unname(nlminb(th, f, lower = 1e-6, upper = c(Inf, 1, 0.999))$par)
+  u <- p[2:3] - th[2:3]; a <- p[2] + p[3]    # shift of (alpha1, beta1); a
+  c(omega = p[1], alpha1 = p[2], beta1 = p[3], a = a,
+    shift = round((a - ah) / se.a, 2),
+    wald = round(drop(u %*% solve(V[2:3, 2:3], u)), 2)) }
+round(rbind(mean = qml(function(p) m2), X1sq = qml(function(p) r[1]^2),
+            omega = qml(function(p) p[1])), 4); qchisq(0.95, 2)
+@
+\end{keepends}
+\noindent With the start $X_1^2$ the estimate stays inside the ellipse (\texttt{wald} $0.07$) and $\hat a=0.9885$. With the start $\omega$ it leaves the ellipse
+($19.29>5.991$): $\hat\alpha_0$ rises from $0.0127$ to $0.0282$ and $\hat a=0.9743$, $3.51$ standard errors lower. With every start $\hat a<1$, and $\hat a$ is lower than
+with the \texttt{fGarch} start, so the conclusion $a<1$ does not rest on the choice of start. (iii) Constant parameters over 23
+years and a volatility that ignores the sign of $X_{t-1}$ are assumptions, not findings.
+
+\subsection*{A VAR(2) for GDP growth and the term spread}
+
+\emph{Question.} Does the term spread, the 10-year minus the 3-month Treasury rate, help to predict GDP growth beyond the past of growth, and
+conversely (Hanck et al.\ 2024, §16.1)? Is the fitted VAR stable?
+
+\emph{Data.} \texttt{USMacroSWQ} (AER; source: Stock and Watson 2007, \emph{Introduction to Econometrics}, 2nd ed.): quarterly US real GDP
+(billions of chained 2000 dollars, seasonally adjusted annual rate) and 3-month Treasury bill rate (quarterly average, percent per year),
+1947--2004; \texttt{tcm} (R package tseries; Federal Reserve, H.15): monthly 10-year Treasury yields, percent per year, April 1953 to September 1999.
+$Y_{1t}=400(\log\mathrm{GDP}_t-\log\mathrm{GDP}_{t-1})$ is annualised growth in percent and $Y_{2t}$ the quarterly mean 10-year yield minus the bill rate, in
+percentage points; the sample is 1962:1--1999:3 ($T=151$), after 8 presample quarters.
+
+\emph{Model.} $\bY_t=\bnu+\sum_{j=1}^p\bPhi_j\bY_{t-j}+\varepsilon_t$, $\varepsilon\sim\mathrm{WN}(\bzero,\bSig)$. If $\det\bPhi(z)\ne0$ for $\abs z\le1$, then $\bPhi(1)$ is nonsingular,
+and with $\bmu=\bPhi(1)^{-1}\bnu$ the equation reads $\bY_t-\bmu=\sum_j\bPhi_j(\bY_{t-j}-\bmu)+\varepsilon_t$; so its weakly stationary solution is $\bY_t=\bmu+\bX_t$, with
+$\bX$ of Theorem~\ref{thm:varma}(b) ($q=0$, $l=m$, $\bPsi_0=\bI$). By Lemma~\ref{lem:varmass}(b) the condition holds iff $\varrho(\bA_{11})<1$.
+
+\begin{definition}[Granger non-causality]\label{def:granger}
+Let $\bX_t=(X_{1t},X_{2t})'$ be weakly stationary with mean $\bzero$, $\calH_t=\cspan\{X_{1s},X_{2s}:s\le t\}$ and $\calH^{(1)}_t=\cspan\{X_{1s}:s\le t\}$.
+$(X_{2t})$ \emph{does not Granger-cause} $(X_{1t})$ if $P_{\calH_t}X_{1,t+1}=P_{\calH^{(1)}_t}X_{1,t+1}$ for all $t$: the past of $X_2$ does not improve the best
+linear one-step predictor of $X_1$ (Unit 3, Definition \emph{Closed linear span}, Theorems \emph{Projection theorem} and \emph{Characterisation of the projection}; Granger 1969,
+\emph{Econometrica} 37, 424--438; Lütkepohl 2005, §2.3.1, there for all horizons). For a process with mean $\bmu$ the
+definition is applied to $\bX_t-\bmu$.
+\end{definition}
+
+\needspace{0.45\textheight}
+\begin{lemma}[Granger non-causality in a VAR; quoted]\label{lem:granger}
+Let $m=2$, $\det\bPhi(z)\ne0$ for $\abs z\le1$, $\varepsilon\sim\mathrm{WN}(\bzero,\bSig)$ with $\bSig$ nonsingular, and let $\bX$ be the weakly stationary solution of
+$\bX_t=\sum_{j=1}^p\bPhi_j\bX_{t-j}+\varepsilon_t$ (Theorem~\ref{thm:varma}(b)); let $\phi_{j,ab}$ be the entries of $\bPhi_j$. Then $(X_{2t})$ does not Granger-cause $(X_{1t})$
+iff $\phi_{1,12}=\cdots=\phi_{p,12}=0$ (Lütkepohl 2005, §2.3.1, Proposition 2.2 and Corollary 2.2.1; Lütkepohl defines non-causality through all
+horizons $h\ge1$; by his Proposition 2.2 and the remark after it, the one-step version used here is equivalent).
+\end{lemma}
+
+\needspace{0.25\textheight}
+\begin{theorem}[Least squares for a VAR; quoted]\label{thm:lsvar}
+Let $\det\bPhi(z)\ne0$ for $\abs z\le1$; let $(\varepsilon_t)$ in $\Real^m$ be \emph{standard white noise}: independent continuous random vectors with mean
+$\bzero$, nonsingular variance $\bSig$ and $\expc\abs{\varepsilon_{at}\varepsilon_{bt}\varepsilon_{ct}\varepsilon_{dt}}$ bounded in $t$; and let $\bY_t=\bmu+\bX_t$ be the stationary solution of
+$\bY_t=\bnu+\sum_{j=1}^p\bPhi_j\bY_{t-j}+\varepsilon_t$. Given $\bY_{1-p},\ldots,\bY_T$, let $\bZ_t=(1,\bY_t',\ldots,\bY_{t-p+1}')'$, $\bB=(\bnu,\bPhi_1,\ldots,\bPhi_p)$,
+$\mathbf b=\operatorname{vec}\bB$, $\bS_T=\sum_{t=1}^T\bZ_{t-1}\bZ_{t-1}'$, $\hat\bB=\sum_{t=1}^T\bY_t\bZ_{t-1}'\bS_T^{-1}$ (least squares, equation by equation),
+$\hat{\mathbf b}=\operatorname{vec}\hat\bB$ and $\hat\bSig=\sum_{t=1}^T\hat\varepsilon_t\hat\varepsilon_t'/(T-mp-1)$, $\hat\varepsilon_t=\bY_t-\hat\bB\bZ_{t-1}$.
+\begin{enumerate}[label=\textup{(\alph*)}]
+\item $\bS_T/T\convp\bQ$, a nonsingular matrix, $\hat\bSig\convp\bSig$, and $\sqrt T(\hat{\mathbf b}-\mathbf b)\convd N(\bzero,\bQ^{-1}\otimes\bSig)$.
+\item If $\bR$ is an $N\times m(mp+1)$ matrix of rank $N$ and $\bR\mathbf b=\br$, then
+$\lambda_W=(\bR\hat{\mathbf b}-\br)'[\bR(\bS_T^{-1}\otimes\hat\bSig)\bR']^{-1}(\bR\hat{\mathbf b}-\br)\convd\chi^2_N$.
+\end{enumerate}
+(Lütkepohl 2005, Definition 3.1, Lemma 3.1, Propositions 3.1, 3.2 and 3.5, (3.2.13), (3.2.19).)
+\end{theorem}
+
+\noindent\emph{Tests and order selection.} By Lemma~\ref{lem:granger}, non-causality from $Y_2$ to $Y_1$ is $H_0:\phi_{1,12}=\cdots=\phi_{p,12}=0$, of the form
+in (b) with $N=p$. \texttt{vars::causality} reports $\lambda_W/N$ with $F(N,mT-m^2p-m)$ p-values (Lütkepohl 2005, (3.6.7)--(3.6.8)); we add the
+$\chi^2_N$ p-values of (b). \texttt{VARselect} minimises $\log\det\tilde\bSig(k)+kc_T/T$ over $k\le M$, where $\tilde\bSig(k)$ is the residual covariance (divisor $T$)
+of the VAR$(k)$ on a common sample and $c_T=2m^2$ (AIC), $2m^2\log\log T$ (HQ) or $m^2\log T$ (SC). Under the hypotheses of Theorem~\ref{thm:lsvar},
+$\bPhi_p\ne\bzero$ and $M>p$, the HQ and SC choices converge to $p$ in probability and the AIC choice does not (Lütkepohl 2005, Proposition 4.2, Corollaries
+4.2.1--4.2.2).
+
+\begin{keepends}
+<<var2, results="hold">>=
+library(vars)
+data("USMacroSWQ", package = "AER"); data("tcm", package = "tseries")
+gdpgr <- 400 * diff(log(USMacroSWQ[, "gdp"]))       # annualised, percent
+r10 <- aggregate(tcm[, "tcm10y"], nfrequency = 4, FUN = mean)
+spread <- r10 - USMacroSWQ[, "tbill"]               # percentage points
+y <- window(ts.union(gdpgr, spread), start = c(1960, 1), end = c(1999, 3))
+VARselect(y, lag.max = 8)$selection                 # T = 151 for every order
+v2 <- VAR(window(y, start = c(1961, 3)), p = 2)     # 1962:1-1999:3, T = 151
+B <- Bcoef(v2); round(B, 3)
+A <- rbind(B[, 1:4], cbind(diag(2), matrix(0, 2, 2)))   # companion matrix
+ev <- eigen(A)$values; round(rbind(Mod = Mod(ev), Arg = Arg(ev)), 3)
+round(c(cor.resid = cor(resid(v2))[1, 2]), 3)
+@
+\end{keepends}
+
+\begin{keepends}
+<<granger, results="hold">>=
+gc <- function(v) sapply(c("spread", "gdpgr"), function(cs) {   # cs: the cause
+  g <- causality(v, cause = cs)$Granger; N <- g$parameter[[1]]
+  f <- unname(g$statistic)
+  c(F = f, p.F = g$p.value, p.chi2 = pchisq(N * f, N, lower.tail = FALSE)) })
+round(gc(v2), 4)
+pv <- sapply(1:6, function(p) gc(VAR(window(y, start = 1962 - p / 4), p = p))["p.F", ])
+colnames(pv) <- paste0("p=", 1:6); signif(pv, 2)    # 1962:1-1999:3 for every p
+signif(gc(VAR(window(y, start = c(1980, 3)), p = 2))["p.F", ], 2)   # 1981:1-1999:3
+@
+\end{keepends}
+
+\emph{Interpretation.} AIC chooses $p=5$, HQ and SC $p=1$; we use $p=2$, the order of Hanck et al.\ (2024, §16.1), and repeat the tests for
+$p=1,\ldots,6$. The fitted VAR is stable: $\varrho(\hat\bA_{11})=0.723<1$, so the effects of a shock die out roughly like $0.723^j$. In the growth equation the
+spread has the coefficients $-0.155$ (lag 1) and $0.944$ (lag 2): a spread higher by one percentage point in both preceding quarters predicts
+growth higher by $0.79$ percentage points (annualised). Non-causality from the spread to growth is rejected ($\lambda_W/2=6.56$, p-values $0.0016$ and
+$0.0014$), for every $p\le6$ (p-values at most $0.0083$) and on 1981:1--1999:3. Non-causality from growth to the spread is not rejected at $5\%$ for $p=2$
+(p-value $0.076$), but it is for $p=1,3,5,6$ and on 1981:1--1999:3 (p-value $0.0068$): that direction depends on the specification.
+
+\emph{Caveats.} (i) Theorem~\ref{thm:lsvar} assumes independent noise with constant variance; whether the innovation variance is constant over
+1962--1999 is not checked here. (ii) Granger causality concerns linear prediction from these two series only: the spread may predict growth
+because it reflects expected policy rates and expected growth, not because it causes growth, and a third series can create or remove
+predictability. (iii) The order matters for one direction, and AIC and SC disagree; the tests for several $p$ show how much.
+
+%==============================================================================
+\section{Exercises}\label{sec:11.6}
+%==============================================================================
+
+\begin{exercise}\label{ex:11-rcar}
+In Example~\ref{ex:rcar} let $s<1$ and $\calF_{t-1}=\sigma(A_u,B_u:u<t)$. Show that the stationary solution has $\expc X_t^2=1/(1-s^2)$ and is white
+noise, and that $\expc(h(X_t)\mid\calF_{t-1})=\int h\,\dd N(0,1+s^2X_{t-1}^2)$ for bounded measurable $h$: the conditional law of an ARCH(1) process with
+$\alpha_0=1$, $\alpha_1=s^2$ and Gaussian noise.
+\end{exercise}
+
+\begin{solution}
+The variables $A_u,B_u$ $(u\in\Z)$ are independent, so the term $\bigl(\prod_{i<j}A_{t-i}\bigr)B_{t-j}$ has $L^2$ norm $s^j$ (by \eqref{eq:prodrule} applied factor
+by factor), and (Prerequisites, Theorem \emph{Minkowski's inequality}(ii)) with $p=2$ gives $\expc X_t^2\le(1-s)^{-2}<\infty$. Example~\ref{ex:rcar}
+gives $\expc X_t^2=1/(1-s^2)$. $X_{t-1}$ and $X_{t-k}$ $(k\ge1)$ are functions of $(A_u,B_u)_{u<t}$, independent of $(A_t,B_t)$ (Prerequisites, Lemma
+\emph{Independence of generated $\sigma$-fields}(ii)), so (Prerequisites, Lemma \emph{Disjoint functions of independent variables}) gives
+$\expc X_t=\expc A_t\expc X_{t-1}+\expc B_t=0$ and $\expc(X_tX_{t-k})=\expc A_t\,\expc(X_{t-1}X_{t-k})+\expc B_t\,\expc X_{t-k}=0$: white noise. For the conditional law apply (Prerequisites,
+Lemma \emph{Freezing}) with $Y=X_{t-1}$, $Z=(A_t,B_t)$ and $(y,(u,v))\mapsto h(uy+v)$: $\expc(h(X_t)\mid\calF_{t-1})=H(X_{t-1})$ with $H(y)=\expc h(A_ty+B_t)$, and for
+fixed $y$, $A_ty+B_t\sim N(0,s^2y^2+1)$ (Prerequisites, Theorem \emph{Closure under affine maps}). For a Gaussian ARCH(1) process with $\alpha_0=1$,
+$\alpha_1=s^2$, the same lemma with $Y=v_t$, the $\calF_{t-1}$-measurable variable a.s.\ equal to $\sigma_t$ (Remark \emph{Conditional variance}), and $Z=\varepsilon_t$ gives the conditional law $N(0,v_t^2)=N(0,1+s^2X_{t-1}^2)$.
+\end{solution}
+
+\begin{exercise}\label{ex:11-arch1}
+Let $X$ be an ARCH(1) process with Gaussian noise (Example~\ref{ex:arch1}). Show: $\expc X_t^2<\infty$ iff $\alpha_1<1$; $\expc X_t^4<\infty$ iff $\alpha_1<1/\sqrt3$, and
+then $\expc X_t^4/(\expc X_t^2)^2=3(1-\alpha_1^2)/(1-3\alpha_1^2)$ and $\rho_{X^2}(k)=\alpha_1^k$ $(k\ge1)$.
+\end{exercise}
+
+\begin{solution}
+Here $\beta_1=0$, $a=\alpha_1$, and $\mu_4=3$ (Prerequisites, Lemma \emph{Fourth moment of the normal}), so $\expc A_0^2=\alpha_1^2+2\alpha_1^2=3\alpha_1^2$.
+Corollary~\ref{cor:garchmom}(a) gives the first claim, and (b) with $r=2$ the second, once $\alpha_1<1$ is known: if $3\alpha_1^2<1$, then $\alpha_1<1$; if $\expc X_t^4<\infty$, then $\expc X_t^2<\infty$ (Prerequisites, Theorem \emph{H\"older's inequality}(iii)), so $\alpha_1<1$ by (a). By (c), the kurtosis is
+$3(1-\alpha_1^2)/(1-\alpha_1^2-2\alpha_1^2)$. For $0<\alpha_1<1/\sqrt3$, Proposition~\ref{prop:garchsq} with $\beta_1=0$ gives $\rho_{X^2}(1)=\alpha_1$ and $\rho_{X^2}(k)=\alpha_1^{k-1}\alpha_1$. For
+$\alpha_1=0$, $X_t=\alpha_0^{1/2}\varepsilon_t$ is iid and $\rho_{X^2}(k)=0$.
+\end{solution}
+
+\begin{exercise}\label{ex:11-garcharch}
+Let $p=q=1$ and $\beta_1<1$. Find $c_j$, $b_0$ and $b_j$ of Theorem~\ref{thm:garcharch}, show that $\lambda=\expc\varepsilon_0^2\sum_jb_j=\alpha_1/(1-\beta_1)$ is $<1$ iff
+$\alpha_1+\beta_1<1$, and that $\lambda=1$ for IGARCH(1,1). Recover $\expc X_t^2$ of Corollary~\ref{cor:garchmom}(a) from Theorem~\ref{thm:volterra}.
+\end{exercise}
+
+\begin{solution}
+$\beta(z)=1-\beta_1z$, so $c_j=\beta_1^j$ (geometric series), $b_0=\alpha_0/(1-\beta_1)$ and $b_k=\alpha_1c_{k-1}=\alpha_1\beta_1^{k-1}$ $(k\ge1)$. Then
+$\lambda=\sum_kb_k=\alpha_1/(1-\beta_1)$, which is $<1$ iff $\alpha_1<1-\beta_1$, and $=1$ iff $\alpha_1+\beta_1=1$. For $\lambda<1$, the GARCH(1,1) process with $\expc X_t^2<\infty$ is unique, and it is the one constructed in the proof of Corollary~\ref{cor:bollerslev}, with $X_t^2=\eta_t$ for the $\eta$ of Theorem~\ref{thm:volterra}; so Theorem~\ref{thm:volterra}(a) gives
+$\expc X_t^2=\expc\eta_t=b_0/(1-\lambda)=\frac{\alpha_0}{1-\beta_1}\cdot\frac{1-\beta_1}{1-\beta_1-\alpha_1}=\frac{\alpha_0}{1-\alpha_1-\beta_1}$.
+\end{solution}
+
+\begin{exercise}\label{ex:11-garchfc}
+Let $(X_t,\sigma_t)$ be a GARCH(1,1) process with $a=\alpha_1+\beta_1<1$ and $\mu=\alpha_0/(1-a)$. Show that for $k\ge1$
+\[
+\expc(X_{t+k}^2\mid\calF_t)=\expc(\sigma_{t+k}^2\mid\calF_t)=\mu+a^{k-1}(\sigma_{t+1}^2-\mu).
+\]
+\end{exercise}
+
+\begin{solution}
+All $\sigma_s^2$ are integrable (Corollary~\ref{cor:garchmom}(a)). Let $W$ be bounded and $\calF_t$-measurable and $m_k=\expc(\sigma_{t+k}^2\mid\calF_t)$;
+$m_1=v_{t+1}^2=\sigma_{t+1}^2$ a.s., where $v_{t+1}$, $\calF_t$-measurable, is that of Remark \emph{Conditional variance}. For $k\ge2$, $\sigma_{t+k}^2=\alpha_0+A_{t+k}\sigma_{t+k-1}^2$ with $A_{t+k}=\alpha_1\varepsilon_{t+k-1}^2+\beta_1$; $\varepsilon_{t+k-1}$ is independent of
+$\calF_{t+k-2}$, and $\sigma_{t+k-1}^2W$ is integrable and a.s.\ equal to the $\calF_{t+k-2}$-measurable $v_{t+k-1}^2W$. By (Prerequisites, Lemma \emph{Disjoint functions of independent variables}) and
+the defining identity of $m_{k-1}$ (Prerequisites, Lemma \emph{Conditional expectation in $L^1$}),
+$\expc(\sigma_{t+k}^2W)=\alpha_0\expc W+a\expc(\sigma_{t+k-1}^2W)=\expc\bigl((\alpha_0+am_{k-1})W\bigr)$, so $m_k=\alpha_0+am_{k-1}$ by uniqueness. As $\mu=\alpha_0+a\mu$,
+$m_k-\mu=a(m_{k-1}-\mu)=\cdots=a^{k-1}(m_1-\mu)$. Finally $\expc(X_{t+k}^2W)=\expc(\sigma_{t+k}^2W)\expc\varepsilon_{t+k}^2=\expc(\sigma_{t+k}^2W)$, as $\varepsilon_{t+k}$ is independent of
+$\sigma_{t+k}^2W$ (Remark \emph{Conditional variance}, with $W$ $\calF_{t+k-1}$-measurable, as $\calF_t\subseteq\calF_{t+k-1}$); so $\expc(X_{t+k}^2\mid\calF_t)=m_k$.
+\end{solution}
+
+\begin{exercise}\label{ex:11-var1}
+For the VAR(1) process of Example~\ref{ex:var1}, show that $\bGam(-k)=\bGam(0)\bPhi'^k$ $(k\ge0)$ and
+$\bff(\lambda)=\frac1{2\pi}(\bI-\bPhi e^{-i\lambda})^{-1}\bSig(\bI-\bPhi'e^{i\lambda})^{-1}$.
+\end{exercise}
+
+\begin{solution}
+$\bGam(-k)=\cov(\bX_{t-k},\bX_t)=\cov(\bX_t,\bX_{t-k})'=\bGam(k)'=(\bPhi^k\bGam(0))'=\bGam(0)\bPhi'^k$, as $\bGam(0)$ is symmetric. Theorem~\ref{thm:varma}(b) with
+$\bPhi(z)=\bI-\bPhi z$ and $\bPsi(z)=\bI$ gives $\bff(\lambda)=\frac1{2\pi}\bPhi(e^{-i\lambda})^{-1}\bSig(\bPhi(e^{-i\lambda})^*)^{-1}$, and $\bPhi(e^{-i\lambda})^*=\bI-\bPhi'e^{i\lambda}$, $\bPhi$ being real.
+\end{solution}
+
+\needspace{0.45\textheight}
+\begin{exercise}\label{ex:11-vma1}
+Let $\bX_t=\varepsilon_t+\bTheta\varepsilon_{t-1}$ with $\varepsilon\sim\mathrm{WN}(\bzero,\bSig)$ in $\Real^m$ and $\varrho(\bTheta)<1$. Show that $\varepsilon_t=\sum_{j\ge0}(-\bTheta)^j\bX_{t-j}$, the series
+converging in $L^2$. Check it for Example~\ref{ex:nilp}.
+\end{exercise}
+
+\begin{solution}
+The partial sums are
+\[
+\sum_{j=0}^n(-\bTheta)^j(\varepsilon_{t-j}+\bTheta\varepsilon_{t-j-1})=\sum_{j=0}^n(-\bTheta)^j\varepsilon_{t-j}-\sum_{j=1}^{n+1}(-\bTheta)^j\varepsilon_{t-j}=\varepsilon_t-(-\bTheta)^{n+1}\varepsilon_{t-n-1},
+\]
+and
+$\expc\abs{(-\bTheta)^{n+1}\varepsilon_{t-n-1}}^2\le\nrm{\bTheta^{n+1}}^2\operatorname{tr}\bSig\to0$, as $\nrm{\bTheta^n}\le mKr^n$ for $\varrho(\bTheta)<r<1$ (proof of Lemma~\ref{lem:lyap}(iii)). In
+Example~\ref{ex:nilp}, $\bTheta=\bPhi_1$, $\varrho(\bPhi_1)=0$ and $\bPhi_1^2=\bzero$, so the series is $\bX_t-\bPhi_1\bX_{t-1}=\varepsilon_t$, the VAR(1) equation.
+\end{solution}
+
+\needspace{0.4\textheight}
+\begin{exercise}\label{ex:11-garchvol}
+Treat the GARCH(1,1) estimates of Section~\ref{sec:11.app} (\texttt{fit}) as the true values, and let $n$ be the last day, 31 December 2012.
+(a) Compute $\sigma_{n+1}^2=\alpha_0+\alpha_1X_n^2+\beta_1\sigma_n^2$ and, by Exercise~\ref{ex:11-garchfc}, $m_k=\expc(X_{n+k}^2\mid\calF_n)$ for $k\le250$; compare
+$\sqrt{m_k}$ with \texttt{predict(fit, n.ahead = 250)}. (b) After how many days has the distance of $m_k$ from $\mu=\alpha_0/(1-a)$ halved? (c) Show that
+$S_k=X_{n+1}+\cdots+X_{n+k}$ has $\expc(S_k\mid\calF_n)=0$ and $\expc(S_k^2\mid\calF_n)=m_1+\cdots+m_k$, and compute the conditional standard deviation of the
+return over the next 250 trading days.
+\end{exercise}
+
+\begin{solution}
+(a) Exercise~\ref{ex:11-garchfc} gives $m_k=\mu+a^{k-1}(\sigma_{n+1}^2-\mu)$, as $a<1$; $\sigma_n^2$ is the last fitted variance.
+\begin{keepends}
+<<ex-garchvol, results="hold">>=
+mu <- th[["omega"]] / (1 - ah)
+s2n1 <- th[["omega"]] + a1 * r[n]^2 + b1 * s2[n]        # sigma_{n+1}^2
+m <- mu + ah^(0:249) * (s2n1 - mu); k <- c(1, 5, 20, 60, 250)
+pr <- predict(fit, n.ahead = 250)$standardDeviation
+out <- rbind(formula = sqrt(m)[k], fGarch = pr[k]); colnames(out) <- paste0("k=", k)
+round(out, 4)
+c(half.life = log(0.5) / log(ah), sd.250 = sqrt(sum(m)), sd.mu = sqrt(250 * mu))
+@
+\end{keepends}
+The two rows agree. On 31 December 2012 the next day's volatility forecast, $0.80\%$, was below its long-run level $\sqrt\mu=1.08\%$, and the forecasts rise
+towards it. (b) $m_k-\mu=a^{k-1}(\sigma_{n+1}^2-\mu)$ is halved after $h$ days when $a^h=\frac12$: $h=\log\frac12/\log a=64$ trading days, about three months.
+(c) As $a<1$, $\expc X_t^2<\infty$ and $(X_t)$ is a martingale difference sequence for $(\calF_t)$ (Corollary~\ref{cor:garchmom}(a), Remark \emph{Conditional
+variance}). For $i<j$, $X_{n+i}X_{n+j}$ is integrable (Prerequisites, Theorem \emph{H\"older's inequality}(i)) and $X_{n+i}$ is $\calF_{n+j-1}$-measurable, so
+iterated conditioning and known factors (Prerequisites, Proposition \emph{Properties of conditional expectation}(iv), (vi)) give
+$\expc(X_{n+i}X_{n+j}\mid\calF_n)=\expc(X_{n+i}\expc(X_{n+j}\mid\calF_{n+j-1})\mid\calF_n)=0$; in the same way $\expc(X_{n+j}\mid\calF_n)=0$. Linearity gives both claims. Over
+250 days the standard deviation is $15.7\%$, against $\sqrt{250\mu}=17.1\%$ at the long-run level.
+\end{solution}
+
+\needspace{0.3\textheight}
+\begin{exercise}\label{ex:11-varirf}
+Treat the VAR(2) estimates of Section~\ref{sec:11.app} as the true values. (a) Compute $\bmu=\bPhi(1)^{-1}\bnu$ and compare it with the sample means.
+(b) Compute $\tilde\bPsi_j=\bE'\bA^j\bC$ of Theorem~\ref{thm:varma} and compare with \texttt{vars::Phi}. (c) Show that $\sum_{j\ge0}\tilde\bPsi_j=\bPhi(1)^{-1}$, check it,
+and interpret its entry $(1,2)$.
+\end{exercise}
+
+\begin{solution}
+(a) $\bmu=\expc\bY_t$ by the paragraph \emph{Model} of Section~\ref{sec:11.app}. (b) Here $p=2$, $q=0$, $l=m=2$ and $\bPsi_0=\bI$, so $\bA=\bA_{11}$,
+$\bC=\bE=(\bI,\bzero)'$, and $\tilde\bPsi_j$ is the upper left block of $\bA^j$. (c) Theorem~\ref{thm:varma} with $\bPsi(z)=\bI$ gives $\sum_j\tilde\bPsi_jz^j=\bPhi(z)^{-1}$ for
+$\abs z\le1$; take $z=1$.
+\begin{keepends}
+<<ex-varirf, results="hold">>=
+Phi1 <- unname(diag(2) - B[, 1:2] - B[, 3:4])              # Phi(1)
+round(rbind(mu = solve(Phi1, B[, "const"]),
+            mean = colMeans(window(y, start = c(1962, 1)))), 3)
+Psi <- array(0, c(2, 2, 401)); Aj <- diag(4)
+for (j in 1:401) { Psi[, , j] <- Aj[1:2, 1:2]; Aj <- Aj %*% A }   # Psi_0..Psi_400
+all.equal(Psi[, , 1:13], Phi(v2, nstep = 12), check.attributes = FALSE)
+j <- c(1:6, 8, 12); irf <- rbind(g.s = Psi[1, 2, j + 1], s.g = Psi[2, 1, j + 1])
+colnames(irf) <- paste0("j=", j); round(irf, 3)
+all.equal(apply(Psi, 1:2, sum), solve(Phi1)); round(solve(Phi1), 3)
+@
+\end{keepends}
+Model and sample means are close. Row \texttt{g.s} (growth $j$ quarters after a unit innovation in the spread equation alone)
+is negative at first, peaks at $0.962$ for $j=4$ and dies out; row \texttt{s.g}, the reverse response, is small. Entry $(1,2)$ of $\bPhi(1)^{-1}$, $6.21$,
+cumulates the growth responses: log GDP ends $6.21/400=0.0155$ higher. As the innovations are correlated, these are thought experiments,
+not identified shocks.
+\end{solution}
+
+\end{document}

@@ -1,0 +1,1102 @@
+% Compile:  python build.py 08
+\documentclass[17pt]{extarticle}
+
+\input{tsa_preamble.tex}
+
+\fancyhead[L]{\small\color{hdrBG}\textbf{Unit\ 8\ \ Multivariate Spectra}}
+
+\setcounter{theorem}{0}\setcounter{example}{0}
+\renewcommand\thedefinition{8.\arabic{theorem}}
+\renewcommand\thetheorem  {8.\arabic{theorem}}
+\renewcommand\thelemma    {8.\arabic{theorem}}
+\renewcommand\theproposition{8.\arabic{theorem}}
+\renewcommand\thecorollary{8.\arabic{theorem}}
+\renewcommand\theexample  {8.\arabic{example}}
+\renewcommand\theexercise {8.\arabic{exercise}}
+\renewcommand\thefigure   {8.\arabic{figure}}
+
+\title{\color{hdrBG}\bfseries\Huge Multivariate Spectra}
+\author{}\date{}
+
+\makeatletter
+\newcommand{\keeplines}{\clubpenalty\@M \@clubpenalty\@M \widowpenalty\@M}
+\makeatother
+\AtBeginEnvironment{example}{\keeplines}
+\AtBeginEnvironment{solution}{\keeplines}
+\AtBeginEnvironment{theorem}{\keeplines}\AtBeginEnvironment{lemma}{\keeplines}
+\AtBeginEnvironment{proposition}{\keeplines}\AtBeginEnvironment{corollary}{\keeplines}
+\AtBeginEnvironment{definition}{\keeplines}\AtBeginEnvironment{remark}{\keeplines}
+\AtBeginEnvironment{proof}{\keeplines}\AtBeginEnvironment{exercise}{\keeplines}
+
+\begin{document}
+
+<<setup, include=FALSE>>=
+source("tsa_knitr_setup.R")
+knitr::opts_chunk$set(fig.path = "figs/unit08-")
+@
+
+\begin{titlepage}
+\thispagestyle{empty}
+\vspace*{\fill}
+\begin{center}
+{\color{hdrBG}\bfseries\fontsize{26}{32}\selectfont
+ Unit 8.\ Multivariate Spectra:\\[2mm] Cross-Spectrum, Coherence and Phase}
+\end{center}
+\vspace*{\fill}
+\end{titlepage}
+
+\setcounter{page}{1}
+
+%==============================================================================
+\section{Weakly stationary vector processes}\label{sec:8.1}
+%==============================================================================
+
+\begin{reading}
+Beran (2017) §5.1. Background: Brockwell and Davis (1991), \emph{Time Series: Theory and Methods}, 2nd ed., §11.1 and §11.8.
+\end{reading}
+
+\begin{definition}[Vector process; cross-covariances]\label{def:vecstat}
+Random vectors $\bX_t=(X_{t,1},\ldots,X_{t,m})'\in\C^m$ $(t\in\Z)$ form a \emph{weakly stationary}
+process if $\expc\abs{X_{t,j}}^2<\infty$ for all $t,j$, $\expc\bX_t=\bmu$ does not depend on $t$, and
+\[
+\bGam(k)=\expc(\bX_{t+k}-\bmu)(\bX_t-\bmu)^*\qquad(k\in\Z)
+\]
+does not depend on $t$; $^*$ is the conjugate transpose and $\bGam$ is the \emph{acvf}. Its entries
+$\gamma_{jl}(k)=\cov(X_{t+k,j},X_{t,l})=\expc(X_{t+k,j}-\mu_j)\overline{(X_{t,l}-\mu_l)}$, $j\ne l$, are the
+\emph{cross-covariances}, and $\rho_{jl}(k)=\gamma_{jl}(k)/\sqrt{\gamma_{jj}(0)\gamma_{ll}(0)}$ (if $\gamma_{jj}(0)\gamma_{ll}(0)>0$) the
+\emph{cross-correlations}. The order of the arguments matters: $\cov(X_{t,j},X_{t+k,l})=\gamma_{jl}(-k)$ (Beran,
+Definition 5.1, for real $\bX_t$, and Remark 5.2).
+\end{definition}
+
+\needspace{0.4\textheight}
+\begin{lemma}[Elementary properties]\label{lem:vecprop}
+Let $(\bX_t)$ be weakly stationary with acvf $\bGam$.
+\begin{enumerate}[label=\textup{(\alph*)}]
+\item $\bGam(-k)=\bGam(k)^*$, that is $\gamma_{jl}(-k)=\overline{\gamma_{lj}(k)}$; for real $\bX_t$, $\gamma_{jl}(-k)=\gamma_{lj}(k)$ (Beran, Lemma 5.1).
+\item $\sum_{s,t=1}^n\ba_s^*\bGam(s-t)\ba_t\ge0$ for all $n$ and $\ba_1,\ldots,\ba_n\in\C^m$. In particular $\bGam(0)$ is
+Hermitian positive semidefinite.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+Let $\bY_t=\bX_t-\bmu$. (a) By stationarity, $\bGam(-k)=\expc\bY_{s}\bY_{s+k}^*$ for every $s$ (put $t=s+k$), and this
+is $(\expc\bY_{s+k}\bY_s^*)^*=\bGam(k)^*$.
+(b) For $\xi=\sum_s\ba_s^*\bY_s$, $\abs\xi^2=\xi\bar\xi=\sum_{s,t}\ba_s^*\bY_s\bY_t^*\ba_t$, and $\expc\bY_s\bY_t^*=\bGam(s-t)$; so
+$\sum_{s,t}\ba_s^*\bGam(s-t)\ba_t=\expc\abs\xi^2\ge0$. With $n=1$ this is $\ba^*\bGam(0)\ba\ge0$, and $\bGam(0)=\bGam(0)^*$ by (a).
+\end{proof}
+
+\needspace{0.4\textheight}
+\begin{example}[A lagged copy]\label{ex:lagcopy}
+Let $(\varepsilon_t)\sim\mathrm{WN}(0,\sigma^2)$ be real, $\sigma^2>0$, $X_{t,1}=\varepsilon_t$ and $X_{t,2}=\varepsilon_{t-1}$ (Beran,
+Example 5.1). Then $\gamma_{12}(k)=\cov(\varepsilon_{t+k},\varepsilon_{t-1})=\sigma^2\indc\{k=-1\}$ and
+$\gamma_{21}(k)=\cov(\varepsilon_{t+k-1},\varepsilon_t)=\sigma^2\indc\{k=1\}$. So $\rho_{12}(0)=0$ although each series is a
+lagged copy of the other; $\gamma_{12}(1)=0\ne\gamma_{21}(1)$ and $\gamma_{21}(1)\ne\gamma_{21}(-1)$; and
+$\bGam(1)=\bigl(\begin{smallmatrix}0&0\\\sigma^2&0\end{smallmatrix}\bigr)$ is not positive semidefinite: $\ba=(1,-1)'$ gives
+$\ba^*\bGam(1)\ba=-\sigma^2$ (Beran, Remarks 5.1, 5.3 and 5.4).
+\end{example}
+
+\needspace{0.4\textheight}
+\begin{lemma}[Fourier coefficients determine complex measures]\label{lem:cuniq}
+Let $\mu,\nu$ be complex measures on the Borel sets of $(-\pi,\pi]$ (Prerequisites, Definition
+\emph{Complex measure}) with $\int e^{ik\lambda}\dd\mu=\int e^{ik\lambda}\dd\nu$ for all $k\in\Z$. Then $\mu=\nu$.
+\end{lemma}
+
+\begin{proof}
+$\rho=\mu-\nu$ is a complex measure with $\int e^{ik\lambda}\dd\rho=0$ for all $k$, and
+$\rho=\rho_1-\rho_2+i(\rho_3-\rho_4)$ with finite measures $\rho_r$ (Prerequisites, Lemma \emph{Integrals against
+complex measures}(i),(iv)). As $\cos(k\lambda)=\frac12(e^{ik\lambda}+e^{-ik\lambda})$ and
+$\sin(k\lambda)=\frac1{2i}(e^{ik\lambda}-e^{-ik\lambda})$, $\int\cos(k\lambda)\dd\rho=\int\sin(k\lambda)\dd\rho=0$. These functions are real,
+so by part (iv) of that lemma the real parts give $\int\cos(k\lambda)\dd\rho_1=\int\cos(k\lambda)\dd\rho_2$ and
+$\int\sin(k\lambda)\dd\rho_1=\int\sin(k\lambda)\dd\rho_2$. Hence $\int e^{ik\lambda}\dd\rho_1=\int e^{ik\lambda}\dd\rho_2$ for all $k$, and
+$\rho_1=\rho_2$ by Unit 6, Corollary \emph{Uniqueness}(a). The imaginary parts give $\rho_3=\rho_4$ in the
+same way. So $\rho=0$.
+\end{proof}
+
+\needspace{0.4\textheight}
+\begin{theorem}[Matrix Herglotz theorem]\label{thm:mherglotz}
+Let $(\bX_t)$ be weakly stationary with acvf $\bGam$. There is exactly one matrix $\bF=(F_{jl})_{j,l\le m}$
+of complex measures on $(-\pi,\pi]$ with
+\[
+\bGam(k)=\int_{(-\pi,\pi]}e^{ik\lambda}\dd\bF(\lambda),\quad\text{that is,}\quad\gamma_{jl}(k)=\int e^{ik\lambda}\dd F_{jl}(\lambda)\qquad(k\in\Z).
+\]
+For every Borel $A$, $\bF(A)=(F_{jl}(A))$ is Hermitian positive semidefinite; $F_{jj}$ is the spectral
+measure of $(X_{t,j})_{t\in\Z}$, and for $\ba\in\C^m$ the measure $\ba^*\bF\ba=\sum_{j,l}\bar a_ja_lF_{jl}$ is the
+spectral measure of $(\ba^*\bX_t)$. $\bF$ is the \emph{spectral measure} of $(\bX_t)$; $F_{jl}$, $j\ne l$, is
+the \emph{cross-spectrum} of series $j$ and $l$.
+\end{theorem}
+
+\begin{proof}
+\emph{Scalar measures.} For $\ba\in\C^m$, $(\ba^*\bX_t)$ is weakly stationary with acvf
+\[
+\expc\ba^*\bY_{t+k}(\ba^*\bY_t)^*=\ba^*\bGam(k)\ba ,
+\]
+where $\bY_t=\bX_t-\bmu$; let $F_\ba$ be its spectral measure (Unit 6,
+Theorem \emph{Herglotz}). Let $\mathbf{e}_j$ be the $j$th unit vector of $\C^m$.
+
+\emph{Polarisation.} For an $m\times m$ matrix $\bM$, $j\ne l$ and $\abs c=1$, expanding gives
+$(\mathbf{e}_l+c\mathbf{e}_j)^*\bM(\mathbf{e}_l+c\mathbf{e}_j)=M_{ll}+cM_{lj}+\bar cM_{jl}+M_{jj}$. Multiply by $c$ and sum over
+$c\in\{1,-1,i,-i\}$; since $\sum c=\sum c^2=0$ and $c\bar c=1$,
+\[
+M_{jl}=\frac14\sum_{c\in\{1,-1,i,-i\}}c\,(\mathbf{e}_l+c\mathbf{e}_j)^*\bM(\mathbf{e}_l+c\mathbf{e}_j).
+\]
+\emph{Existence.} Put $F_{jj}=F_{\mathbf{e}_j}$ and $F_{jl}=\frac14\sum_cc\,F_{\mathbf{e}_l+c\mathbf{e}_j}$ for $j\ne l$: complex
+measures. By Prerequisites, Lemma \emph{Integrals against complex measures}(i), and polarisation
+with $\bM=\bGam(k)$, $\int e^{ik\lambda}\dd F_{jl}=\frac14\sum_cc\,(\mathbf{e}_l+c\mathbf{e}_j)^*\bGam(k)(\mathbf{e}_l+c\mathbf{e}_j)=\gamma_{jl}(k)$; also
+$\int e^{ik\lambda}\dd F_{jj}=\mathbf{e}_j^*\bGam(k)\mathbf{e}_j=\gamma_{jj}(k)$.
+
+\emph{Uniqueness.} Entries of two such matrices have the same Fourier coefficients, so they are
+equal by Lemma~\ref{lem:cuniq}.
+
+\emph{Positivity.} For $\ba\in\C^m$, the complex measure $\ba^*\bF\ba$ has the Fourier coefficients
+$\sum_{j,l}\bar a_ja_l\gamma_{jl}(k)=\ba^*\bGam(k)\ba$, as has $F_\ba$; so $\ba^*\bF(A)\ba=F_\ba(A)\ge0$ for every $A$
+(Lemma~\ref{lem:cuniq}). The conjugate $\overline{F_{lj}}$ has the Fourier coefficients
+$\int e^{ik\lambda}\dd\overline{F_{lj}}=\overline{\int e^{-ik\lambda}\dd F_{lj}}=\overline{\gamma_{lj}(-k)}=\gamma_{jl}(k)$ (part (i) of the same lemma and
+Lemma~\ref{lem:vecprop}(a)), so $F_{jl}=\overline{F_{lj}}$ and $\bF(A)$ is Hermitian.
+\end{proof}
+
+\needspace{0.4\textheight}
+\begin{proposition}[Spectral measures define autocovariances]\label{prop:mconverse}
+Let $\bF=(F_{jl})$ be an $m\times m$ matrix of complex measures on $(-\pi,\pi]$ with $\bF(A)$ Hermitian
+positive semidefinite for every Borel $A$, and $\bGam(k)=\int e^{ik\lambda}\dd\bF(\lambda)$ $(k\in\Z)$.
+\begin{enumerate}[label=\textup{(\alph*)}]
+\item $\bGam(-k)=\bGam(k)^*$, and $\sum_{s,t=1}^n\ba_s^*\bGam(s-t)\ba_t\ge0$ for all $n$ and $\ba_1,\ldots,\ba_n\in\C^m$.
+\item If every $\bGam(k)$ is real, there is a real Gaussian process $(\bX_t)$ (that is, every finite family of
+coordinates $X_{t,j}$ is multivariate normal), weakly stationary with mean $\bzero$ and acvf $\bGam$ (Beran, Theorem 5.1).
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+(a) As $F_{jl}=\overline{F_{lj}}$, $\gamma_{jl}(-k)=\int e^{-ik\lambda}\dd\overline{F_{lj}}=\overline{\int e^{ik\lambda}\dd F_{lj}}=\overline{\gamma_{lj}(k)}$ (Prerequisites,
+Lemma \emph{Integrals against complex measures}(i)). Let $\bv(\lambda)=\sum_{t=1}^n\ba_te^{-it\lambda}$ with coordinates
+$v_j$. By linearity of the integral,
+\[
+\sum_{s,t}\ba_s^*\bGam(s-t)\ba_t=\sum_{j,l}\int\sum_{s,t}\bar a_{s,j}e^{is\lambda}a_{t,l}e^{-it\lambda}\dd F_{jl}(\lambda)=\sum_{j,l}\int\overline{v_j}v_l\dd F_{jl} .
+\]
+For $N\in\N$ let $I_{N,k}=(-\pi+2\pi(k-1)/N,-\pi+2\pi k/N]$, $\bv_{N,k}=\bv(-\pi+2\pi k/N)$, and let $\bu_N=\bv_{N,k}$ on
+$I_{N,k}$ $(k=1,\ldots,N)$. Since $\int\indc_{I}\dd F_{jl}=F_{jl}(I)$,
+$\sum_{j,l}\int\overline{u_{N,j}}u_{N,l}\dd F_{jl}=\sum_k\bv_{N,k}^*\bF(I_{N,k})\bv_{N,k}\ge0$. The continuous $\bv$ is uniformly
+continuous on $[-\pi,\pi]$ (Prerequisites, Theorem \emph{Uniform continuity on compacts}), so $\bu_N\to\bv$
+uniformly, and $\abs{u_{N,j}}\le\sup\abs{v_j}$. So $\overline{u_{N,j}}u_{N,l}\to\overline{v_j}v_l$ boundedly, and part (iii) of the
+same lemma gives $\sum_{j,l}\int\overline{v_j}v_l\dd F_{jl}\ge0$.
+
+(b) For $(t,j),(s,l)\in\Z\times\{1,\ldots,m\}$ let $K((t,j),(s,l))=\gamma_{jl}(t-s)$. By (a),
+$K((s,l),(t,j))=\gamma_{lj}(s-t)=\overline{\gamma_{jl}(t-s)}=K((t,j),(s,l))$, as $\bGam$ is real. For finitely many
+distinct pairs $(t_r,j_r)$ and $b_r\in\C$ (repeated pairs are merged by adding their coefficients, which does not
+change the sum below), take an integer $c$ and $n$ with all $t_r+c\in\{1,\ldots,n\}$, and put
+$a_{t,j}=\bar b_r$ if $(t,j)=(t_r+c,j_r)$, $a_{t,j}=0$ otherwise. As $\bGam(s-t)$ depends on $s-t$ only,
+$\sum_{r,r'}b_r\bar b_{r'}K((t_r,j_r),(t_{r'},j_{r'}))=\sum_{s,t=1}^n\ba_s^*\bGam(s-t)\ba_t\ge0$ by (a). The map
+$(t,j)\mapsto mt+j-1$ is a bijection of $\Z\times\{1,\ldots,m\}$ onto $\Z$ (division with remainder), so $K$ is a
+symmetric positive semidefinite kernel on $\Z$ in the sense of Unit 1, Definition \emph{Positive
+semidefinite kernel; Gaussian process}, and Unit 1, Corollary \emph{Gaussian processes exist}, gives
+a Gaussian process $(Y_r)_{r\in\Z}$ with mean $0$ and $\cov(Y_{mt+j-1},Y_{ms+l-1})=\gamma_{jl}(t-s)$. Then
+$X_{t,j}=Y_{mt+j-1}$ has $\cov(X_{t+k,j},X_{t,l})=\gamma_{jl}(k)$, and every finite family of coordinates $X_{t,j}$ is a finite
+family of the $Y_r$, hence multivariate normal.
+\end{proof}
+
+\needspace{0.4\textheight}
+\begin{remark}[Distribution functions]
+$\bF(\lambda)=\bF((-\pi,\lambda])$ $(-\pi\le\lambda\le\pi)$ has $\bF(-\pi)=\bzero$, is right-continuous (continuity from above,
+Prerequisites, Proposition \emph{Properties of measures}(v), for the finite measures of a
+representation of each $F_{jl}$), and is nondecreasing: $\bF(\lambda_2)-\bF(\lambda_1)=\bF((\lambda_1,\lambda_2])$ is positive
+semidefinite for $\lambda_1\le\lambda_2$. This is Beran's description of $\bF$ as a generalised distribution
+function (Definitions 5.2--5.4, Theorem 5.1).
+\end{remark}
+
+% \periodmark{End of period 1 of 3.}
+
+%==============================================================================
+\section{Spectral density matrix, coherence and phase}\label{sec:8.2}
+%==============================================================================
+
+\begin{reading}
+Beran (2017) §5.1--5.2. Background: Brockwell and Davis (1991), §11.6.
+\end{reading}
+
+\begin{definition}[Spectral density matrix]\label{def:sdm}
+Let $(\bX_t)$ be weakly stationary with spectral measure $\bF$. If there are Lebesgue integrable
+$f_{jl}:(-\pi,\pi]\to\C$ with $F_{jl}(A)=\int_Af_{jl}(\lambda)\dd\lambda$ for all Borel $A$ and all $j,l$, then
+$\bff=(f_{jl})$ is a \emph{spectral density matrix} of $(\bX_t)$; $f_{jl}$, $j\ne l$, is a
+\emph{cross-spectral density}.
+\end{definition}
+
+\needspace{0.4\textheight}
+\begin{lemma}[Spectral density matrices are positive]\label{lem:sdmpos}
+Let $\bff$ be a spectral density matrix. Then $\bff(\lambda)$ is Hermitian positive semidefinite for a.e.\
+$\lambda$, and changing $\bff$ on a null set gives a spectral density matrix with this property for
+every $\lambda$; spectral density matrices are chosen so from now on. Then
+$\abs{f_{jl}(\lambda)}^2\le f_{jj}(\lambda)f_{ll}(\lambda)$ for all $\lambda$ and $j,l$ (Beran, Lemmas 5.3 and 5.7).
+\end{lemma}
+
+\begin{proof}
+\emph{A sign criterion.} Let $h$ be real and integrable with $\int_Ah\dd\lambda\ge0$ for every Borel $A$. For
+$A=\{h<0\}$, $(-h)\indc_A\ge0$ and $\int(-h)\indc_A\dd\lambda\le0$, so $(-h)\indc_A=0$ a.e.\ (Prerequisites,
+Proposition \emph{Null sets and the integral}(iv)), that is $h\ge0$ a.e. If $\int_Ah\dd\lambda=0$ for every
+$A$, this applies to $h$ and $-h$, and $h=0$ a.e.
+
+\emph{Hermitian.} $F_{lj}(A)=\overline{F_{jl}(A)}$ (Theorem~\ref{thm:mherglotz}), so $\int_A(f_{lj}-\overline{f_{jl}})\dd\lambda=0$ for
+every $A$; the criterion, applied to the real and imaginary parts, gives $f_{lj}=\overline{f_{jl}}$ a.e.
+
+\emph{Positive.} For $\ba\in\C^m$, $\ba^*\bff\ba$ is real a.e.\ and $\int_A\ba^*\bff\ba\dd\lambda=\ba^*\bF(A)\ba\ge0$ for every $A$,
+so $\ba^*\bff(\lambda)\ba\ge0$ off a null set $N_\ba$. Let $D=\{\ba:\Ree a_j,\Imm a_j\in\mathbb{Q}\}$, a countable dense
+subset of $\C^m$, and let $N$ be the union of the $N_\ba$, $\ba\in D$, and of the null sets where
+$f_{lj}\ne\overline{f_{jl}}$; $N$ is null (same proposition, (vi)). For $\lambda\notin N$, $\bff(\lambda)$ is Hermitian and
+$\ba^*\bff(\lambda)\ba\ge0$ for $\ba\in D$, hence for all $\ba$, by continuity in $\ba$. Setting $\bff=\bzero$ on $N$
+keeps the integrals (Prerequisites, Theorem \emph{Properties of the integral}(iv)).
+
+\emph{The inequality.} Let $\bM=\bigl(\begin{smallmatrix}\alpha&\beta\\\bar\beta&\delta\end{smallmatrix}\bigr)$ be the submatrix of $\bff(\lambda)$ in rows
+and columns $j,l$; $\bx^*\bM\bx\ge0$ for $\bx\in\C^2$, as this is a value of the form of $\bff(\lambda)$. So $\alpha,\delta\ge0$.
+If $\alpha>0$, $\bx=(-\beta,\alpha)'$ gives $\bx^*\bM\bx=\alpha(\alpha\delta-\abs\beta^2)\ge0$. If $\alpha=0$, $\bx=(1,s)'$ and $\bx=(i,s)'$ give
+$2s\Ree\beta+\delta s^2\ge0$ and $2s\Imm\beta+\delta s^2\ge0$ for all real $s$; dividing by $s>0$ and by $s<0$ and letting $s\to0$ gives $\Ree\beta=0$ and $\Imm\beta=0$, so $\beta=0$. In both cases
+$\abs\beta^2\le\alpha\delta$.
+\end{proof}
+
+\needspace{0.4\textheight}
+\begin{proposition}[Absolutely summable cross-covariances]\label{prop:mabssum}
+Let $(\bX_t)$ be weakly stationary with acvf $\bGam=(\gamma_{jl})$ and $\sum_k\abs{\gamma_{jl}(k)}<\infty$ for all $j,l$. Then the series
+\[
+\bff(\lambda)=\frac1{2\pi}\sum_{k\in\Z}\bGam(k)e^{-ik\lambda}\qquad(-\pi<\lambda\le\pi)
+\]
+(the discrete Fourier transform of $\bGam$, Beran, Definition 5.6) converges absolutely and
+uniformly, $\bff$ is continuous, and $\bff$ is a spectral density matrix with $\bff(\lambda)$ Hermitian positive
+semidefinite for every $\lambda$.
+\end{proposition}
+
+\begin{proof}
+\emph{Convergence.} $\abs{\gamma_{jl}(k)e^{-ik\lambda}}=\abs{\gamma_{jl}(k)}$, so the M-test (Prerequisites, Theorem
+\emph{Uniform convergence}(i)), applied to $k\ge0$ and to $k<0$, gives absolute and uniform
+convergence, and $f_{jl}$ is continuous as a uniform limit of continuous functions (same theorem,
+(ii)).
+
+\emph{Identification.} Integrating term by term (same theorem, (iii)),
+\[
+\int_{-\pi}^\pi e^{ik\lambda}f_{jl}(\lambda)\dd\lambda=\frac1{2\pi}\sum_r\gamma_{jl}(r)\int_{-\pi}^\pi e^{i(k-r)\lambda}\dd\lambda=\gamma_{jl}(k).
+\]
+The complex measure
+$G_{jl}(A)=\int_Af_{jl}\dd\lambda$ has $\int e^{ik\lambda}\dd G_{jl}=\int e^{ik\lambda}f_{jl}\dd\lambda$ (Prerequisites, Lemma \emph{Integrals
+against complex measures}(v)), so $G_{jl}=F_{jl}$ by Lemma~\ref{lem:cuniq}.
+
+\emph{Positivity.} $f_{lj}(\lambda)=\frac1{2\pi}\sum_k\overline{\gamma_{jl}(-k)}e^{-ik\lambda}=\overline{f_{jl}(\lambda)}$ by Lemma~\ref{lem:vecprop}(a) and the
+substitution $k\mapsto-k$. For $\ba\in\C^m$, $(\ba^*\bX_t)$ has acvf $\gamma_\ba(k)=\ba^*\bGam(k)\ba$ with
+$\sum_k\abs{\gamma_\ba(k)}\le\sum_{j,l}\abs{a_j}\abs{a_l}\sum_k\abs{\gamma_{jl}(k)}<\infty$, and
+$\ba^*\bff(\lambda)\ba=\frac1{2\pi}\sum_k\gamma_\ba(k)e^{-ik\lambda}\ge0$ for every $\lambda$ by Unit 6, Theorem \emph{Absolutely summable acvf}.
+\end{proof}
+
+\needspace{0.4\textheight}
+\begin{example}[Summable autocovariances, non-summable cross-covariances]\label{ex:hilbert}
+Let the white noise $(\varepsilon_t)\sim\mathrm{WN}(0,\sigma^2)$ be real, $\sigma^2>0$, $A(\lambda)=-i\sign\lambda$ for $0<\abs\lambda<\pi$, $A(0)=A(\pi)=0$, and
+$a_j=\frac1{2\pi}\int_{-\pi}^\pi A(\lambda)e^{ij\lambda}\dd\lambda$; substituting $\lambda\mapsto-\lambda$ on $(-\pi,0)$,
+$a_j=\frac{-i}{2\pi}\int_0^\pi(e^{ij\lambda}-e^{-ij\lambda})\dd\lambda=\frac1\pi\int_0^\pi\sin(j\lambda)\dd\lambda=\frac{1-\cos(j\pi)}{\pi j}=\frac{1-(-1)^j}{\pi j}$ for $j\ne0$, and $a_0=0$. By Unit 7, Lemma \emph{When $A_n\to A$ in
+$L^2(F)$}(c), $\sum_ja_j^2=\frac1{2\pi}\int\abs A^2\dd\lambda=1$ and $A_n(\lambda)=\sum_{\abs j\le n}a_je^{-ij\lambda}\to A$ in $L^2(\dd\lambda)$. Let $X_{t,1}=\varepsilon_t$
+and $X_{t,2}=\sum_ja_j\varepsilon_{t-j}$ (the discrete Hilbert transform). By Unit 7, Corollary \emph{Linear
+processes}, $f_{22}=\frac{\sigma^2}{2\pi}\abs A^2=\frac{\sigma^2}{2\pi}$ a.e.: both series are white noise. By continuity of the inner
+product (Unit 3, Lemma \emph{Continuity of the inner product}),
+$\gamma_{12}(k)=\lim_n\sum_{\abs j\le n}a_j\expc\varepsilon_{t+k}\varepsilon_{t-j}=\sigma^2a_{-k}$, so $\sum_k\abs{\gamma_{12}(k)}=\frac{2\sigma^2}\pi\sum_{j\text{ odd}}\abs j^{-1}=\infty$. Yet
+$G(B)=\int_B\frac{\sigma^2}{2\pi}\overline{A}\dd\lambda$ has $\int e^{ik\lambda}\dd G=\frac{\sigma^2}{2\pi}\overline{\int e^{-ik\lambda}A\dd\lambda}=\sigma^2a_{-k}=\gamma_{12}(k)$
+(Prerequisites, Lemma \emph{Integrals against complex measures}(v)), so $G=F_{12}$ (Lemma~\ref{lem:cuniq})
+and $f_{12}=\frac{i\sigma^2}{2\pi}\sign\lambda$. No version $g$ of $f_{12}$ is continuous at $0$ ($g=\frac{i\sigma^2}{2\pi}$ a.e.\ on $(0,\pi)$
+and $g=-\frac{i\sigma^2}{2\pi}$ a.e.\ on $(-\pi,0)$, so $g(0)$ would equal both one-sided limits), whereas an absolutely convergent
+series $\frac1{2\pi}\sum_k\gamma_{12}(k)e^{-ik\lambda}$ would be continuous.
+\end{example}
+
+\needspace{0.4\textheight}
+\begin{remark}[Summability of the diagonal is not enough]
+Beran's Lemmas 5.2 and 5.6 assume only $\sum_k\abs{\gamma_{jj}(k)}<\infty$ for each $j$ and conclude that
+$\bff=\frac1{2\pi}\sum_k\bGam(k)e^{-ik\lambda}$. Example~\ref{ex:hilbert} shows that the series for $f_{jl}$ then need not
+converge absolutely; Proposition~\ref{prop:mabssum} assumes summable cross-covariances. Definition~\ref{def:sdm}
+and Lemma~\ref{lem:sdmpos} assume no summability (Beran, Remark 5.6: summability of the $\gamma_{jj}$ is not necessary).
+\end{remark}
+
+\needspace{0.4\textheight}
+\begin{definition}[Cross-spectral quantities]\label{def:coh}
+Let $\bff$ be a spectral density matrix (chosen as in Lemma~\ref{lem:sdmpos}) and $j\ne l$.
+\begin{itemize}
+\item $c_{jl}=\Ree f_{jl}$ is the \emph{co-spectrum} and $q_{jl}=-\Imm f_{jl}$ the \emph{quadrature spectrum}, so
+$f_{jl}=c_{jl}-iq_{jl}$.
+\item $\abs{f_{jl}}$ is the \emph{amplitude spectrum}. Where $f_{jl}(\lambda)\ne0$, the \emph{phase spectrum}
+$\varphi_{jl}(\lambda)=\Arg f_{jl}(\lambda)$ is the unique $\theta\in(-\pi,\pi]$ with $f_{jl}(\lambda)=\abs{f_{jl}(\lambda)}e^{i\theta}$ (Prerequisites,
+Proposition \emph{Principal logarithm and powers}(i), and $\theta=\pi$ if $f_{jl}(\lambda)<0$). Beran's
+$\arctan(\Imm f_{jl}/\Ree f_{jl})$ (Definition 5.8) determines $\theta$ only modulo $\pi$.
+\item $\kappa_{jl}=\abs{f_{jl}}^2/(f_{jj}f_{ll})$, with $0/0=0$, is the \emph{coherence} (squared coherency; Beran, Definition 5.9 and Remark 5.8). By Lemma~\ref{lem:sdmpos},
+$0\le\kappa_{jl}\le1$ (Beran, Lemma 5.8), and $f_{jl}=0$, $\kappa_{jl}=0$ where $f_{jj}f_{ll}=0$.
+\end{itemize}
+\end{definition}
+
+\needspace{0.4\textheight}
+\begin{lemma}[Symmetries]\label{lem:csym}
+\begin{enumerate}[label=\textup{(\alph*)}]
+\item Let $\bff$ be a spectral density matrix (chosen as in Lemma~\ref{lem:sdmpos}) and $j\ne l$. Then $f_{lj}=\overline{f_{jl}}$. Hence $c_{lj}=c_{jl}$, $q_{lj}=-q_{jl}$, $\abs{f_{lj}}=\abs{f_{jl}}$, $\kappa_{lj}=\kappa_{jl}$, and
+$\varphi_{lj}=-\varphi_{jl}$ where $f_{jl}\notin(-\infty,0]$ (both phases are $\pi$ where $f_{jl}<0$). (Beran, Remark 5.7, takes
+phases in $[0,2\pi)$; then $\varphi_{lj}=2\pi-\varphi_{jl}$ where $\varphi_{jl}\ne0$, not $-\varphi_{jl}$.)
+\item For real $(\bX_t)$ with $\sum_k\abs{\gamma_{jl}(k)}<\infty$ for all $j,l$, $\bff$ as in
+Proposition~\ref{prop:mabssum} and $j\ne l$, for all $\lambda$
+\[
+c_{jl}(\lambda)=\frac1{2\pi}\sum_k\frac{\gamma_{jl}(k)+\gamma_{jl}(-k)}2\cos(k\lambda),\qquad
+q_{jl}(\lambda)=\frac1{2\pi}\sum_k\frac{\gamma_{jl}(k)-\gamma_{jl}(-k)}2\sin(k\lambda),
+\]
+so $c_{jl}$ is even, $q_{jl}$ is odd, and $f_{jl}(-\lambda)=\overline{f_{jl}(\lambda)}$ for $\abs\lambda<\pi$. The following are
+equivalent: $f_{jl}(-\lambda)=f_{jl}(\lambda)$ for all $\abs\lambda<\pi$; $q_{jl}\equiv0$; $\gamma_{jl}(-k)=\gamma_{jl}(k)$ for all $k$ (Beran, Lemmas 5.4--5.5).
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(a) $\bff(\lambda)$ is Hermitian (Lemma~\ref{lem:sdmpos}); the rest follows from $\overline{\abs z e^{i\theta}}=\abs ze^{-i\theta}$, with
+$-\theta\in(-\pi,\pi)$ for $\theta\in(-\pi,\pi)$.
+
+(b) As $\gamma_{jl}(k)$ is real, the real and imaginary parts of the absolutely convergent series of
+Proposition~\ref{prop:mabssum} are $c_{jl}=\frac1{2\pi}\sum_k\gamma_{jl}(k)\cos(k\lambda)$ and $q_{jl}=\frac1{2\pi}\sum_k\gamma_{jl}(k)\sin(k\lambda)$.
+Reindexing $k\mapsto-k$ (Prerequisites, Lemma \emph{Absolutely summable families}) gives
+$\sum_k\gamma_{jl}(k)\cos(k\lambda)=\sum_k\gamma_{jl}(-k)\cos(k\lambda)$ and $\sum_k\gamma_{jl}(k)\sin(k\lambda)=-\sum_k\gamma_{jl}(-k)\sin(k\lambda)$; averaging
+gives the formulas. Parity follows, and $f_{jl}(-\lambda)=c_{jl}(\lambda)+iq_{jl}(\lambda)=\overline{f_{jl}(\lambda)}$. Hence $f_{jl}(-\lambda)=f_{jl}(\lambda)$ if
+and only if $q_{jl}(\lambda)=0$ $(\abs\lambda<\pi)$; as $q_{jl}(\pi)=0$ ($\sin(k\pi)=0$), the first two conditions are equivalent. If $\gamma_{jl}$ is symmetric, $q_{jl}\equiv0$. Conversely, let $q_{jl}\equiv0$ and $r\ge1$. As
+$\sin(k\lambda)\sin(r\lambda)=\frac12(\cos((k-r)\lambda)-\cos((k+r)\lambda))$, $\int_{-\pi}^\pi\sin(k\lambda)\sin(r\lambda)\dd\lambda=\pi(\indc\{k=r\}-\indc\{k=-r\})$, and
+term-by-term integration (Prerequisites, Theorem \emph{Uniform convergence}(iii)) gives
+$0=\int_{-\pi}^\pi q_{jl}(\lambda)\sin(r\lambda)\dd\lambda=\frac12(\gamma_{jl}(r)-\gamma_{jl}(-r))$.
+\end{proof}
+
+\needspace{0.4\textheight}
+\begin{remark}[Sign of the quadrature spectrum]
+Beran's Definition 5.7 gives the series for $q_{jl}$ with the opposite sign. For $X_{t,1}=\varepsilon_{t+1}$,
+$X_{t,2}=\varepsilon_t$ with real $(\varepsilon_t)\sim\mathrm{WN}(0,\sigma^2)$ (Beran, Example 5.3), $\gamma_{12}(k)=\sigma^2\indc\{k=-1\}$, so
+$f_{12}(\lambda)=\frac{\sigma^2}{2\pi}e^{i\lambda}$ and $q_{12}(\lambda)=-\frac{\sigma^2}{2\pi}\sin\lambda$, which is what the formula of
+Lemma~\ref{lem:csym}(b) gives; Beran's sign gives $+\frac{\sigma^2}{2\pi}\sin\lambda$.
+\end{remark}
+
+% \periodmark{End of period 2 of 3.}
+
+%==============================================================================
+\section{The vector spectral representation and coherence}\label{sec:8.3}
+%==============================================================================
+
+\begin{reading}
+Beran (2017) §5.1 (Theorem 5.2) and §5.2 (Corollaries 5.1--5.3).
+\end{reading}
+
+\begin{definition}[Vector orthogonal increment process]\label{def:voip}
+$\bZ=(Z_1,\ldots,Z_m)'$ is a \emph{vector orthogonal increment process} if each $Z_j$ is an orthogonal
+increment process (Unit 7, Definition \emph{Orthogonal increment process}) and
+\[
+\expc\bigl(\bZ(\lambda_2)-\bZ(\lambda_1)\bigr)\bigl(\bZ(\lambda_4)-\bZ(\lambda_3)\bigr)^*=\bzero\qquad(-\pi\le\lambda_1<\lambda_2\le\lambda_3<\lambda_4\le\pi)
+\]
+(Beran, Definition 5.5, where $\lambda_3<\lambda_3$ should read $\lambda_3<\lambda_4$). For a scalar $g$ with $g\in L^2(G_j)$
+for every $j$, $G_j$ the measure of $Z_j$ (Unit 7, Lemma \emph{The measure of $Z$}) and $L^2(G_j)$ as in Unit 7,
+Definition \emph{The space $L^2(G)$}, put
+$\int g\dd\bZ=(\int g\dd Z_1,\ldots,\int g\dd Z_m)'$, and $\bZ(A)=\int\indc_A\dd\bZ$; coordinatewise, $Z_j(A)=\int\indc_A\dd Z_j$ and
+$\int_Ag\dd Z_j=\int g\indc_A\dd Z_j$ (Unit 7, Remark \emph{Notation}).
+\end{definition}
+
+\needspace{0.4\textheight}
+\begin{theorem}[Vector spectral representation]\label{thm:vecrep}
+Let $(\bX_t)$ be weakly stationary with mean $\bzero$ and spectral measure $\bF$, and let $Z_j$ be the
+spectral process of $(X_{t,j})_{t\in\Z}$ (Unit 7, Theorem \emph{Spectral representation}).
+\begin{enumerate}[label=\textup{(\alph*)}]
+\item $\bZ=(Z_1,\ldots,Z_m)'$ is a vector orthogonal increment process, $\bX_t=\int e^{it\lambda}\dd\bZ(\lambda)$, and for
+bounded Borel $g,h$ on $(-\pi,\pi]$
+\[
+\expc\Bigl(\int g\dd Z_j\Bigr)\overline{\Bigl(\int h\dd Z_l\Bigr)}=\int g\bar h\dd F_{jl};\qquad\text{in particular}\quad
+\expc\bZ(A)\bZ(B)^*=\bF(A\cap B).
+\]
+\item If $\bff$ is a spectral density matrix, $g\in L^2(F_{jj})$ and $h\in L^2(F_{ll})$, then $g\bar hf_{jl}$ is integrable
+and $\expc(\int g\dd Z_j)\overline{(\int h\dd Z_l)}=\int g\bar hf_{jl}\dd\lambda$.
+\item If $\bW$ is a vector orthogonal increment process with $\bX_t=\int e^{it\lambda}\dd\bW(\lambda)$ for all $t$, then
+$W_j(\lambda)=Z_j(\lambda)$ a.s.\ for all $j$ and $\lambda$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+(a) \emph{Trigonometric polynomials.} For finite sums $g(\lambda)=\sum_sg_se^{is\lambda}$, $h(\lambda)=\sum_th_te^{it\lambda}$, linearity
+of the integral and $X_{s,j}=\int e^{is\lambda}\dd Z_j(\lambda)$ give
+$\expc(\int g\dd Z_j)\overline{(\int h\dd Z_l)}=\sum_{s,t}g_s\bar h_t\gamma_{jl}(s-t)=\sum_{s,t}g_s\bar h_t\int e^{i(s-t)\lambda}\dd F_{jl}=\int g\bar h\dd F_{jl}$
+(Prerequisites, Lemma \emph{Integrals against complex measures}(i)).
+
+\emph{A comparison.} Let $\mu=\sum_jF_{jj}$, a finite measure. If $\nu$ and $\mu$ are finite measures with
+$\nu(A)\le c\mu(A)$ for all $A$, then $\int u\dd\nu\le c\int u\dd\mu$ for Borel $u\ge0$: for simple $u$ by linearity,
+and in general by monotone convergence along simple $s_n\uparrow u$ (Prerequisites, Theorems
+\emph{Approximation by simple functions} and \emph{Monotone convergence theorem}). For a Hermitian
+positive semidefinite $\bM$, $(\bx+\by)^*\bM(\bx+\by)+(\bx-\by)^*\bM(\bx-\by)=2\bx^*\bM\bx+2\by^*\bM\by$ (expand both) and $(\bx-\by)^*\bM(\bx-\by)\ge0$ give $(\bx+\by)^*\bM(\bx+\by)\le2\bx^*\bM\bx+2\by^*\bM\by$; with $\bx=\mathbf{e}_l$,
+$\by=c\mathbf{e}_j$, $\abs c=1$ and $\bM=\bF(A)$, $F_{\mathbf{e}_l+c\mathbf{e}_j}(A)\le2F_{ll}(A)+2F_{jj}(A)\le2\mu(A)$. By the representation
+$F_{jl}=\frac14\sum_cc\,F_{\mathbf{e}_l+c\mathbf{e}_j}$ from the proof of Theorem~\ref{thm:mherglotz} and Prerequisites, Lemma
+\emph{Integrals against complex measures}(ii),
+\[
+\Bigl|\int u\dd F_{jl}\Bigr|\le\frac14\sum_c\int\abs u\dd F_{\mathbf{e}_l+c\mathbf{e}_j}\le2\int\abs u\dd\mu\qquad(u\text{ bounded Borel}),
+\]
+and this holds also for $j=l$, as $F_{jj}\le\mu$.
+
+\emph{Bounded $g,h$.} By Unit 7, Lemma \emph{Trigonometric polynomials are dense}(b), with $G=\mu$,
+there are trigonometric polynomials $g_n\to g$ and $h_n\to h$ in $L^2(\mu)$. By the comparison,
+$\nrm{g_n-g}_{F_{jj}}\le\nrm{g_n-g}_\mu\to0$, so $\int g_n\dd Z_j\to\int g\dd Z_j$ in $\Ltwo$ (Unit 7, Theorem \emph{The
+stochastic integral}); likewise $\int h_n\dd Z_l\to\int h\dd Z_l$, and the left sides converge (Unit 3, Lemma
+\emph{Continuity of the inner product}). By the bound and Prerequisites, Lemma \emph{Cauchy--Schwarz
+and Minkowski for integrals},
+\[
+\begin{aligned}
+\Bigl|\int g_n\bar h_n\dd F_{jl}-\int g\bar h\dd F_{jl}\Bigr|&\le2\int\abs{g_n-g}\abs{h_n}\dd\mu+2\int\abs g\abs{h_n-h}\dd\mu\\
+&\le2\nrm{g_n-g}_\mu\nrm{h_n}_\mu+2\nrm g_\mu\nrm{h_n-h}_\mu\to0,
+\end{aligned}
+\]
+as $\nrm{h_n}_\mu\to\nrm h_\mu$. So both sides of the identity for $g_n,h_n$ converge to those for $g,h$, and the identity holds for bounded $g,h$.
+\emph{Consequences.} With $g=\indc_A$, $h=\indc_B$: $\expc Z_j(A)\overline{Z_l(B)}=F_{jl}(A\cap B)$. For $\lambda_1<\lambda_2\le\lambda_3<\lambda_4$ the
+intervals $(\lambda_1,\lambda_2]$ and $(\lambda_3,\lambda_4]$ are disjoint, which is the cross-orthogonality; each $Z_j$ is an
+orthogonal increment process with $X_{t,j}=\int e^{it\lambda}\dd Z_j(\lambda)$ (Unit 7, Theorem \emph{Spectral representation}).
+
+(b) By Lemma~\ref{lem:sdmpos} and $2xy\le x^2+y^2$,
+$\abs{g\bar hf_{jl}}\le\abs g\abs h(f_{jj}f_{ll})^{1/2}\le\frac12\abs g^2f_{jj}+\frac12\abs h^2f_{ll}$, which is integrable since
+$\int\abs g^2f_{jj}\dd\lambda=\nrm g_{F_{jj}}^2$ (Prerequisites, Lemma \emph{Measures with a density}). For bounded $g,h$ the
+claim is (a), as $\int g\bar h\dd F_{jl}=\int g\bar hf_{jl}\dd\lambda$ (Prerequisites, Lemma \emph{Integrals against complex
+measures}(v)). In general let $g_n=g\indc\{\abs g\le n\}$ and $h_n=h\indc\{\abs h\le n\}$. Then $g_n\to g$ in $L^2(F_{jj})$ by
+dominated convergence ($\abs{g_n-g}^2\le\abs g^2$), likewise $h_n\to h$ in $L^2(F_{ll})$, so the left sides converge
+as in (a); and $g_n\bar h_nf_{jl}\to g\bar hf_{jl}$ pointwise with $\abs{g_n\bar h_nf_{jl}}\le\abs{g\bar hf_{jl}}$, so the right sides
+converge by dominated convergence (Prerequisites, Theorem \emph{Dominated convergence theorem}); the identity for $g_n,h_n$ passes to the limit.
+
+(c) Each $W_j$ is an orthogonal increment process with $X_{t,j}=\int e^{it\lambda}\dd W_j(\lambda)$; apply the uniqueness in
+Unit 7, Theorem \emph{Spectral representation}.
+\end{proof}
+
+\needspace{0.4\textheight}
+\begin{proposition}[Coherence is a squared correlation]\label{prop:cohcorr}
+Let $(\bX_t)$ be as in Theorem~\ref{thm:vecrep}, $j\ne l$, $-\pi<\lambda<\pi$, $0<\delta\le\pi-\lambda$ and $I=(\lambda,\lambda+\delta]$
+(Beran, Notation 13: $Z_j(I)=\Delta Z_j^{(\delta)}(\lambda)$).
+\begin{enumerate}[label=\textup{(\alph*)}]
+\item Let $F_{ll}(I)>0$, $a_I=F_{jl}(I)/F_{ll}(I)$ and $E_I=Z_j(I)-a_IZ_l(I)$. Then $\expc E_I\overline{Z_l(I)}=0$, $a_IZ_l(I)$ is the
+orthogonal projection of $Z_j(I)$ onto $\{cZ_l(I):c\in\C\}$, and $\expc\abs{E_I}^2=F_{jj}(I)-\abs{F_{jl}(I)}^2/F_{ll}(I)$. If
+also $F_{jj}(I)>0$, then
+\[
+\corr(Z_j(I),Z_l(I)):=\frac{\expc Z_j(I)\overline{Z_l(I)}}{\nrm{Z_j(I)}\nrm{Z_l(I)}}=\frac{F_{jl}(I)}{\sqrt{F_{jj}(I)F_{ll}(I)}},
+\]
+and $\expc\abs{E_I}^2/F_{jj}(I)=1-\abs{\corr(Z_j(I),Z_l(I))}^2$.
+\item Let $\bff$ be a spectral density matrix that is right-continuous at $\lambda$, with $f_{jj}(\lambda),f_{ll}(\lambda)>0$.
+Then as $\delta\downarrow0$, $a_I\to a_{jl}(\lambda)=f_{jl}(\lambda)/f_{ll}(\lambda)$ and
+\[
+\corr\bigl(Z_j(I),Z_l(I)\bigr)\to\frac{f_{jl}(\lambda)}{\sqrt{f_{jj}(\lambda)f_{ll}(\lambda)}}=a_{jl}(\lambda)\sqrt{\frac{f_{ll}(\lambda)}{f_{jj}(\lambda)}},
+\]
+a number with squared modulus $\kappa_{jl}(\lambda)$ and, if $f_{jl}(\lambda)\ne0$, argument $\varphi_{jl}(\lambda)$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+(a) By Theorem~\ref{thm:vecrep}(a), $\ip{Z_j(I)}{Z_l(I)}=F_{jl}(I)$, $\nrm{Z_l(I)}^2=F_{ll}(I)$ and $\nrm{Z_j(I)}^2=F_{jj}(I)$. By
+Unit 3, Proposition \emph{Projection onto a finite span}, with $n=1$ and $y_1=Z_l(I)$, the projection is
+$cZ_l(I)$ for the solution $c$ of $cF_{ll}(I)=F_{jl}(I)$, that is $c=a_I$, and $E_I\perp Z_l(I)$ (Unit 3, Theorem
+\emph{Characterisation of the projection}). Pythagoras (Unit 3, Lemma \emph{Cauchy--Schwarz,
+triangle inequality, parallelogram law}(iv)) gives $F_{jj}(I)=\expc\abs{E_I}^2+\abs{a_I}^2F_{ll}(I)$. The correlation
+is the definition evaluated with these values, and dividing the last identity by $F_{jj}(I)$ gives
+the ratio.
+
+(b) $\abs{\delta^{-1}F_{jl}(I)-f_{jl}(\lambda)}=\abs{\delta^{-1}\int_I(f_{jl}(\nu)-f_{jl}(\lambda))\dd\nu}\le\sup_{\nu\in I}\abs{f_{jl}(\nu)-f_{jl}(\lambda)}\to0$, and likewise for
+$F_{jj}$, $F_{ll}$. So $F_{jj}(I),F_{ll}(I)>0$ for small $\delta$, and $a_I=\frac{\delta^{-1}F_{jl}(I)}{\delta^{-1}F_{ll}(I)}\to\frac{f_{jl}(\lambda)}{f_{ll}(\lambda)}$; the
+correlation converges in the same way. The limit has squared modulus $\abs{f_{jl}}^2/(f_{jj}f_{ll})=\kappa_{jl}(\lambda)$, and
+the argument of $f_{jl}(\lambda)$, since $\sqrt{f_{jj}(\lambda)f_{ll}(\lambda)}>0$.
+\end{proof}
+
+\needspace{0.4\textheight}
+\begin{remark}
+Proposition~\ref{prop:cohcorr} is Beran's Corollaries 5.1--5.2 and Remark 5.9; part (a) uses Unit 3 where Beran
+proves Lemma 5.9 for two centred variables. Beran writes
+$\dd F_{jl}(\lambda)=\expc\,\dd Z_j(\lambda)\overline{\dd Z_l(\lambda)}=\cov(\dd Z_j(\lambda),\dd Z_l(\lambda))$ and $\dd\bF(\lambda)=\var(\dd\bZ(\lambda))$
+(Remark 5.5); the precise statement is Theorem~\ref{thm:vecrep}(a). Since $\expc Z_j(A)\overline{Z_l(B)}=0$ for disjoint
+$A,B$, components of different frequencies are uncorrelated also across series, and linear dependence
+between two series is carried frequency by frequency (Beran, Remark 5.10).
+\end{remark}
+
+\needspace{0.4\textheight}
+\begin{proposition}[Coherence one and coherence zero]\label{prop:cohonezero}
+Let $(\bX_t)$ be as in Theorem~\ref{thm:vecrep}, with spectral density matrix $\bff$, $j\ne l$, $B\subseteq\{\lambda:f_{jj}(\lambda)>0,f_{ll}(\lambda)>0\}$ Borel, and $a_{jl}=f_{jl}/f_{ll}$
+on $B$, $a_{jl}=0$ off $B$. Then $a_{jl}\in L^2(F_{ll})$, and for Borel $A\subseteq B$
+\[
+\expc\Bigl|Z_j(A)-\int_Aa_{jl}\dd Z_l\Bigr|^2=\int_Af_{jj}(1-\kappa_{jl})\dd\lambda .
+\]
+Hence (a) $\kappa_{jl}=1$ a.e.\ on $B$ if and only if $Z_j(A)=\int_Aa_{jl}\dd Z_l$ for every Borel $A\subseteq B$; (b)
+$\kappa_{jl}=0$ a.e.\ on $B$ if and only if $\expc Z_j(A)\overline{Z_l(A')}=0$ for all Borel $A,A'\subseteq B$ (Beran,
+Corollary 5.3).
+\end{proposition}
+
+\begin{proof}
+By Lemma~\ref{lem:sdmpos}, $\abs{a_{jl}}^2f_{ll}=\abs{f_{jl}}^2/f_{ll}=\kappa_{jl}f_{jj}\le f_{jj}$ on $B$, so
+$\int\abs{a_{jl}}^2\dd F_{ll}=\int_B\abs{a_{jl}}^2f_{ll}\dd\lambda\le\int f_{jj}\dd\lambda<\infty$ (Prerequisites, Lemma \emph{Measures with a
+density}). Expand the square. By Theorem~\ref{thm:vecrep}(b) with $g=\indc_A$ and $h=\indc_Aa_{jl}$,
+$\expc Z_j(A)\overline{\int_Aa_{jl}\dd Z_l}=\int_A\overline{a_{jl}}f_{jl}\dd\lambda=\int_A\kappa_{jl}f_{jj}\dd\lambda$, which is real; and by the isometry for
+$Z_l$, $\nrm{\int_Aa_{jl}\dd Z_l}^2=\int_A\abs{a_{jl}}^2f_{ll}\dd\lambda=\int_A\kappa_{jl}f_{jj}\dd\lambda$. With $\nrm{Z_j(A)}^2=\int_Af_{jj}\dd\lambda$ the
+square is $\int_Af_{jj}\dd\lambda-2\int_A\kappa_{jl}f_{jj}\dd\lambda+\int_A\kappa_{jl}f_{jj}\dd\lambda$, as claimed.
+
+(a) If $\kappa_{jl}=1$ a.e.\ on $B$, the right side vanishes. Conversely, $A=B$ gives $\int_Bf_{jj}(1-\kappa_{jl})\dd\lambda=0$
+with a non-negative integrand, so $f_{jj}(1-\kappa_{jl})=0$ a.e.\ on $B$ (Prerequisites, Proposition \emph{Null
+sets and the integral}(iv)), and $\kappa_{jl}=1$ a.e.\ on $B$ as $f_{jj}>0$ there.
+
+(b) $\expc Z_j(A)\overline{Z_l(A')}=F_{jl}(A\cap A')=\int_{A\cap A'}f_{jl}\dd\lambda$ by Theorem~\ref{thm:vecrep}(a), and on $B$, $\kappa_{jl}=0$
+if and only if $f_{jl}=0$. If $f_{jl}=0$ a.e.\ on $B$, these vanish. Conversely, $A=A'=C$ gives
+$\int_Cf_{jl}\dd\lambda=0$ for every Borel $C\subseteq B$, and the sign criterion in the proof of Lemma~\ref{lem:sdmpos},
+applied to the real and imaginary parts of $f_{jl}\indc_B$, gives $f_{jl}=0$ a.e.\ on $B$.
+\end{proof}
+
+\needspace{0.4\textheight}
+\begin{example}[Coherence ignores nonlinear dependence]\label{ex:nonlin}
+Let $(X_{t,1})$ be a real Gaussian process (Unit 1, Definition \emph{Positive semidefinite kernel;
+Gaussian process}), weakly stationary with mean $0$ and acvf $\gamma$, $\gamma(0)>0$, and $X_{t,2}=X_{t,1}^2-\gamma(0)$. Then
+$\expc X_{t,1}^4=3\gamma(0)^2$ (Prerequisites, Lemma \emph{Fourth moment of the normal}, for
+$X_{t,1}/\gamma(0)^{1/2}$), so $X_{t,2}\in\Ltwo$, and $\expc X_{t,2}=0$. For $s,t\in\Z$, $(X_{s,1},X_{t,1})'\sim N(\bzero,\bSig)$ with
+$\bSig=\bigl(\begin{smallmatrix}\gamma(0)&\gamma(s-t)\\\gamma(s-t)&\gamma(0)\end{smallmatrix}\bigr)$, which depends only on $s-t$, and an expectation of a
+function of a random vector depends only on its law (Prerequisites, Theorem \emph{Change of
+variables}); so $\expc X_{s,2}X_{t,2}=\expc X_{s,1}^2X_{t,1}^2-\gamma(0)^2$ depends only on $s-t$. As $-(X_{s,1},X_{t,1})'\sim N(\bzero,\bSig)$ too (Prerequisites, Theorem
+\emph{Closure under affine maps}), $\expc X_{s,1}X_{t,1}^2=\expc(-X_{s,1})(-X_{t,1})^2=-\expc X_{s,1}X_{t,1}^2$, so
+$\gamma_{12}(s-t)=\expc X_{s,1}X_{t,1}^2-\gamma(0)\expc X_{s,1}=0$, and $\gamma_{21}=0$ in the same way, with the roles of $s,t$
+exchanged; so $(X_{t,1},X_{t,2})'$ is weakly stationary. By Lemma~\ref{lem:cuniq}, $F_{12}=0$: if spectral densities exist, then $f_{12}=0$ a.e.\ and
+$\kappa_{12}=0$ a.e., although $X_{t,2}$ is a function of $X_{t,1}$ (Beran, Remark 5.15).
+\end{example}
+
+%==============================================================================
+\section{Filters, phase delay and group delay}\label{sec:8.4}
+%==============================================================================
+
+\begin{reading}
+Beran (2017) §5.2 (Theorems 5.3--5.4, Examples 5.3--5.4). Background: Brockwell and Davis (1991), §11.6 and §11.8.
+\end{reading}
+
+\begin{theorem}[Vector filters]\label{thm:vfilter}
+Let $(\bX_t)$ be as in Theorem~\ref{thm:vecrep}, $\bA_j\in\C^{p\times m}$ $(j\in\Z)$,
+$\bA^{(n)}(\lambda)=\sum_{\abs j\le n}\bA_je^{-ij\lambda}$, and let $\bA=(A_{rs})$ be a $p\times m$ matrix of Borel functions with
+$A^{(n)}_{rs}\to A_{rs}$ in $L^2(F_{ss})$ for all $r,s$ (for instance if $\sum_j\nrm{\bA_j}_F<\infty$, $\nrm{\bB}_F=(\sum_{r,s}\abs{B_{rs}}^2)^{1/2}$ the Frobenius norm of a matrix $\bB=(B_{rs})$ (Unit 4,
+Proposition \emph{Autocovariance matrices}), and
+$\bA=\sum_j\bA_je^{-ij\cdot}$, by Unit 7, Lemma \emph{When $A_n\to A$ in $L^2(F)$}(a), entrywise).
+\begin{enumerate}[label=\textup{(\alph*)}]
+\item For every $t$, $\bY_{t,n}=\sum_{\abs j\le n}\bA_j\bX_{t-j}$ converges in $\Ltwo$, coordinatewise, to $\bY_t$ with
+$Y_{t,r}=\sum_s\int e^{it\lambda}A_{rs}(\lambda)\dd Z_s(\lambda)$; we write $\bY_t=\int e^{it\lambda}\bA(\lambda)\dd\bZ(\lambda)$. $(\bY_t)$ is weakly
+stationary with mean $\bzero$.
+\item If $\bF$ has a spectral density matrix $\bff$, then $\bA\bff\bA^*$ is a spectral density matrix of
+$(\bY_t)$ (Beran, Theorem 5.4, where $\bA_n(\Bop)\bY_t$ should read $\bA_n(\Bop)\bX_t$).
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+(a) By linearity, and $X_{t-j,s}=\int e^{i(t-j)\lambda}\dd Z_s(\lambda)$, $Y_{t,n,r}=\sum_s\int e^{it\lambda}A^{(n)}_{rs}(\lambda)\dd Z_s(\lambda)$. By the
+isometry for $Z_s$, whose measure is $F_{ss}$ (Unit 7, Theorem \emph{The stochastic integral}), and $\abs{e^{it\lambda}}=1$,
+$\nrm{\int e^{it\lambda}(A^{(n)}_{rs}-A_{rs})(\lambda)\dd Z_s(\lambda)}=\nrm{A^{(n)}_{rs}-A_{rs}}_{F_{ss}}\to0$ ($A_{rs}\in L^2(F_{ss})$ as an $L^2(F_{ss})$-limit, so $Y_{t,r}$ is defined); the triangle inequality over $s$ gives the convergence. The finite
+sums have $\expc\bY_{t,n}=\bzero$ and $\expc\bY_{t+k,n}\bY_{t,n}^*=\sum_{\abs j,\abs{j'}\le n}\bA_j\bGam(k-j+j')\bA_{j'}^*$, free of $t$. By Unit 3,
+Lemma \emph{Continuity of the inner product}, $\expc\bY_t=\bzero$ and $\expc\bY_{t+k}\bY_t^*=\lim_n\expc\bY_{t+k,n}\bY_{t,n}^*$, also
+free of $t$.
+
+(b) $A_{rs}\in L^2(F_{ss})$, as an $L^2(F_{ss})$-limit. By (a) and Theorem~\ref{thm:vecrep}(b),
+\[
+\begin{aligned}
+\expc Y_{t+k,r}\overline{Y_{t,q}}&=\sum_{s,u}\expc\Bigl(\int e^{i(t+k)\lambda}A_{rs}\dd Z_s\Bigr)\overline{\Bigl(\int e^{it\lambda}A_{qu}\dd Z_u\Bigr)}\\
+&=\int e^{ik\lambda}\sum_{s,u}A_{rs}f_{su}\overline{A_{qu}}\dd\lambda=\int e^{ik\lambda}(\bA\bff\bA^*)_{rq}\dd\lambda .
+\end{aligned}
+\]
+Each term $A_{rs}f_{su}\overline{A_{qu}}$ is integrable (Theorem~\ref{thm:vecrep}(b)), so $B\mapsto\int_B(\bA\bff\bA^*)_{rq}\dd\lambda$ is a complex
+measure with these Fourier coefficients (Prerequisites, Lemma \emph{Integrals against complex
+measures}(v)), and it is the spectral measure of $(\bY_t)$ by Lemma~\ref{lem:cuniq}.
+\end{proof}
+
+\needspace{0.4\textheight}
+\begin{corollary}[Multivariate linear processes]\label{cor:vlin}
+Let $\bX_t=\bmu+\sum_j\bPsi_j\be_{t-j}$ be an $m$-variate linear process (Unit 4, Definition
+\emph{Multivariate linear process}): $\bPsi_j\in\Real^{m\times d}$, $\be_t\in\Real^d$ uncorrelated over $t$, $\expc\be_t=\bzero$, $\var\be_t=\bSig$, and
+$\sum_j\nrm{\bPsi_j}_F^2<\infty$. Let $\bPsi(\lambda)$ be the $L^2(\dd\lambda)$-limit of $\sum_{\abs j\le n}\bPsi_je^{-ij\lambda}$, entrywise (Unit 7,
+Lemma \emph{When $A_n\to A$ in $L^2(F)$}(b)). Then $(\bX_t)$ has the spectral density matrix
+$\bff(\lambda)=\frac1{2\pi}\bPsi(\lambda)\bSig\bPsi(\lambda)^*$.
+\end{corollary}
+
+\begin{proof}
+$(\be_t)$ is weakly stationary with $\bGam_\varepsilon(k)=\bSig\indc\{k=0\}$, so its spectral density matrix is the
+constant $\bSig/(2\pi)$ (Proposition~\ref{prop:mabssum}). Entrywise $\sum_j\abs{(\bPsi_j)_{rs}}^2<\infty$, so $\sum_{\abs j\le n}(\bPsi_j)_{rs}e^{-ij\lambda}\to\Psi_{rs}$ in
+$L^2(\dd\lambda)$, hence in $L^2(F_{\varepsilon,ss})$, whose squared norm is $\Sigma_{ss}/(2\pi)$ times that of $L^2(\dd\lambda)$
+(Prerequisites, Lemma \emph{Measures with a density}). Theorem~\ref{thm:vfilter} gives
+$\bY_t=\lim_n\sum_{\abs j\le n}\bPsi_j\be_{t-j}$ with spectral density matrix $\frac1{2\pi}\bPsi\bSig\bPsi^*$. In each coordinate the terms
+$(\bPsi_j\be_{t-j})_r$, $j\in\Z$, are orthogonal in $\Ltwo$, as $\expc\be_{t-j}\be_{t-j'}'=\bzero$ for $j\ne j'$, and with $c=\max_s\Sigma_{ss}$,
+$\nrm{(\bPsi_j\be_{t-j})_r}\le\sum_s\abs{(\bPsi_j)_{rs}}\nrm{\varepsilon_{t-j,s}}\le c^{1/2}\sum_s\abs{(\bPsi_j)_{rs}}$ (Unit 3, Lemma \emph{Cauchy--Schwarz, triangle
+inequality, parallelogram law}(ii)), so $\sum_j\nrm{(\bPsi_j\be_{t-j})_r}^2\le dc\sum_j\nrm{\bPsi_j}_F^2<\infty$ by $(\sum_{s=1}^dx_s)^2\le d\sum_sx_s^2$
+(Prerequisites, Theorem \emph{Cauchy--Schwarz}, with $\bv=(1,\ldots,1)'$). So their series has
+the same sum for every enumeration (Unit 3, Lemma \emph{Orthogonal series}(ii)): $\bY_t=\bX_t-\bmu$, which
+has the acvf of $(\bX_t)$.
+\end{proof}
+
+\needspace{0.4\textheight}
+\begin{corollary}[Input, output and noise]\label{cor:ion}
+Let $(X_{t,1})$ and $(e_t)$ be weakly stationary with mean $0$ and spectral densities $f_{11}$ and $f_e$,
+with $\cov(X_{s,1},e_t)=0$ for all $s,t$. Let $a_j\in\C$ with $A_n(\lambda)=\sum_{\abs j\le n}a_je^{-ij\lambda}\to A$ in $L^2(F_{11})$ (for
+instance $\sum_j\abs{a_j}<\infty$, or $\sum_j\abs{a_j}^2<\infty$ and $f_{11}$ bounded: Unit 7, Lemma \emph{When $A_n\to A$
+in $L^2(F)$}), and $X_{t,2}=\lim_n\sum_{\abs j\le n}a_jX_{t-j,1}+e_t$. Then $(X_{t,1},X_{t,2})'$ has the spectral density
+matrix with
+\[
+f_{21}=Af_{11},\qquad f_{12}=\bar Af_{11},\qquad f_{22}=\abs A^2f_{11}+f_e,\qquad
+\kappa_{12}=\frac{\abs A^2f_{11}}{\abs A^2f_{11}+f_e}\quad(0/0=0).
+\]
+So $A=f_{21}/f_{11}$ where $f_{11}>0$: the \emph{transfer function} is identified by second moments.
+\end{corollary}
+
+\begin{proof}
+The input $(X_{t,1},e_t)'$ is weakly stationary with mean $\bzero$ and vanishing cross-covariances, so its
+cross-spectrum is $0$ (Lemma~\ref{lem:cuniq}) and $\diag(f_{11},f_e)$ is a spectral density matrix. Apply
+Theorem~\ref{thm:vfilter} with $p=m=2$ and $\bA_j=\bigl(\begin{smallmatrix}\indc\{j=0\}&0\\a_j&\indc\{j=0\}\end{smallmatrix}\bigr)$: then
+$\bA^{(n)}=\bigl(\begin{smallmatrix}1&0\\A_n&1\end{smallmatrix}\bigr)$ converges as required, the output is $(X_{t,1},X_{t,2})'$, and
+\[
+\begin{pmatrix}1&0\\A&1\end{pmatrix}\begin{pmatrix}f_{11}&0\\0&f_e\end{pmatrix}\begin{pmatrix}1&\bar A\\0&1\end{pmatrix}
+=\begin{pmatrix}f_{11}&\bar Af_{11}\\Af_{11}&\abs A^2f_{11}+f_e\end{pmatrix}.
+\]
+By Definition~\ref{def:coh}, $\kappa_{12}=\abs A^2f_{11}^2/(f_{11}(\abs A^2f_{11}+f_e))$, which is the claim where $f_{11}>0$; where $f_{11}=0$, $\kappa_{12}=0$ and the claimed fraction is $0/f_e$ or $0/0=0$.
+\end{proof}
+
+\needspace{0.4\textheight}
+\begin{remark}[Correction]
+With $e_t=0$, $\kappa_{12}=1$ where $\abs A^2f_{11}>0$, and $\kappa_{12}=0$ where $Af_{11}=0$ (then $f_{22}=0$ and $0/0=0$).
+Beran's Theorem 5.3 states $\kappa_{12}\equiv1$; it also defines $X_{t,2}$ by a one-sided sum although the
+coefficients $a_j$, $j\in\Z$, are two-sided. With this correction, a filtered series has coherence $1$ with
+its input wherever it has spectral mass (Beran, Remark 5.17).
+\end{remark}
+
+\needspace{0.4\textheight}
+\begin{remark}
+By Corollary~\ref{cor:ion}, $\kappa_{12}\equiv1$ does not mean $X_{t,2}=X_{t,1}$ (any filter with $Af_{11}\ne0$ gives
+coherence $1$), and $\gamma_{12}(0)=0$ does not mean $\kappa_{12}\equiv0$ (Example~\ref{ex:lagcopy}, where $A=e^{-i\lambda}$).
+Coherence is unchanged by time shifts (Theorem~\ref{thm:vfilter} with $d\in\Z\setminus\{0\}$, $\bA_0=\diag(1,0)$, $\bA_d=\diag(0,1)$, other
+$\bA_j=\bzero$, replaces $f_{12}$ by $e^{id\lambda}f_{12}$ and keeps $f_{11},f_{22}$); correlation at a fixed lag is not (Beran, Remark 5.16).
+\end{remark}
+
+\needspace{0.4\textheight}
+\begin{theorem}[Regression on a whole series]\label{thm:wiener}
+Let $(X_{t,1},X_{t,2})'$ be weakly stationary with mean $\bzero$ and spectral density matrix $\bff$, and
+$\calH_1=\cspan\{X_{s,1}:s\in\Z\}$. With $H=f_{21}/f_{11}$ where $f_{11}>0$ and $H=0$ elsewhere,
+\[
+P_{\calH_1}X_{t,2}=\int e^{it\lambda}H(\lambda)\dd Z_1(\lambda),
+\]
+and $\eta_t=X_{t,2}-P_{\calH_1}X_{t,2}$ is weakly stationary with spectral density $f_{22}(1-\kappa_{12})$; so
+$\expc\abs{\eta_t}^2=\int_{-\pi}^\pi f_{22}(1-\kappa_{12})\dd\lambda$.
+\end{theorem}
+
+\begin{proof}
+By Lemma~\ref{lem:sdmpos}, $f_{21}=0$ where $f_{11}=0$, so $Hf_{11}=f_{21}$ everywhere, and
+$\abs H^2f_{11}=\abs{f_{21}}^2/f_{11}\le f_{22}$ where $f_{11}>0$; so $H\in L^2(F_{11})$. Let $\hat X_t=\int e^{it\lambda}H\dd Z_1$; it lies in
+$\calH_1$, since $\int g\dd Z_1=\Psi_1^{-1}(g)$ for the isomorphism $\Psi_1$ of $(X_{t,1})$ (Unit 7, Theorems
+\emph{Kolmogorov's isomorphism} and \emph{Spectral representation}). By Theorem~\ref{thm:vecrep}(b)
+for the pair $(2,1)$ and $(1,1)$,
+\[
+\expc(X_{t,2}-\hat X_t)\overline{X_{s,1}}=\int e^{i(t-s)\lambda}f_{21}\dd\lambda-\int e^{i(t-s)\lambda}Hf_{11}\dd\lambda=0\qquad(s\in\Z).
+\]
+By Unit 3, Theorem \emph{Characterisation of the projection}, $X_{t,2}-\hat X_t\perp\calH_1$ and
+$\hat X_t=P_{\calH_1}X_{t,2}$. As $\eta_{t+k}\perp\hat X_t$ and $\eta_t\perp\hat X_{t+k}$,
+$\expc\eta_{t+k}\overline{\eta_t}=\expc X_{t+k,2}\overline{X_{t,2}}-\expc\hat X_{t+k}\overline{\hat X_t}=\int e^{ik\lambda}\bigl(f_{22}-\abs H^2f_{11}\bigr)\dd\lambda$, using the
+isometry for $Z_1$. Here $f_{22}-\abs H^2f_{11}=f_{22}(1-\kappa_{12})$: where $f_{11}f_{22}>0$, $\abs H^2f_{11}=\kappa_{12}f_{22}$; where
+$f_{11}=0$, $H=0=\kappa_{12}$; where $f_{22}=0$, $f_{21}=0$, so both sides vanish. This function is non-negative
+and integrable, and $\expc\eta_t=0$, as $\expc\xi=\ip\xi1=0$ for every $\xi\in\calH_1$ (Unit 3, Lemma \emph{Continuity of the
+inner product}); so it is the spectral density of $(\eta_t)$ (Unit 6, Corollary \emph{Uniqueness}(a)).
+\end{proof}
+
+\needspace{0.4\textheight}
+\begin{remark}
+Corollary~\ref{cor:ion} is the case $H=A$, $\eta_t=e_t$. In general $H$ is the transfer function of the
+best linear reconstruction of series 2 from the whole of series 1, and $1-\kappa_{12}(\lambda)$ is the
+fraction of $f_{22}(\lambda)$ it leaves unexplained. In particular $X_{t,2}\in\calH_1$ if and only if $\kappa_{12}=1$ a.e.\
+on $\{f_{22}>0\}$, since $\expc\abs{\eta_t}^2=0$ if and only if $f_{22}(1-\kappa_{12})=0$ a.e.\ (Prerequisites, Proposition
+\emph{Null sets and the integral}(iv)).
+\end{remark}
+
+\needspace{0.4\textheight}
+\begin{definition}[Phase delay and group delay]\label{def:delay}
+Let $\bff$ be a spectral density matrix and $j\ne l$. At $\lambda\ne0$ with $f_{jl}(\lambda)\ne0$,
+$\tau_{jl}(\lambda)=\varphi_{jl}(\lambda)/\lambda$ is the \emph{phase delay} of series $j$ relative to series $l$ (Beran, Notation 14,
+also writes $t_{jl}(\lambda)=t+\tau_{jl}(\lambda)$). Let $J$ be an open interval with $f_{jl}\ne0$ on $J$, and let
+$\psi:J\to\Real$ be differentiable with $e^{i\psi}=e^{i\varphi_{jl}}$ on $J$ (a differentiable \emph{version} of the phase).
+Then $\psi'$ is the \emph{group delay} on $J$ (Beran, Definition 5.10, writes $\varphi_{jl}'$).
+\end{definition}
+
+\noindent The group delay does not depend on the version: if $\psi_1,\psi_2$ are continuous with
+$e^{i\psi_1}=e^{i\psi_2}$ on $J$, then $k=(\psi_1-\psi_2)/(2\pi)$ is continuous and integer-valued on $J$ ($e^{ix}=1$ if and only if $x\in2\pi\Z$:
+Prerequisites, Proposition \emph{Exponential function}(ii)). It is constant: if
+$x<y$ in $J$ had $k(x)<k(y)$ (or $k(x)>k(y)$), then $k$ would take the non-integer value $k(x)+\frac12$ (or $k(x)-\frac12$) on $[x,y]$
+(Prerequisites, Theorem \emph{Intermediate value theorem}). So $\psi_1'=\psi_2'$.
+
+\needspace{0.4\textheight}
+\begin{remark}[Polar form]
+Apply Theorem~\ref{thm:wiener} to $(X_{t,l},X_{t,j})'$: the projection of $X_{t,j}$ onto
+$\cspan\{X_{s,l}:s\in\Z\}$ is $\hat X_{t,j}=\int e^{it\lambda}a_{jl}(\lambda)\dd Z_l(\lambda)$, $a_{jl}=f_{jl}/f_{ll}$ ($0$ where $f_{ll}=0$), and
+$X_{t,j}-\hat X_{t,j}$ is uncorrelated with every $X_{s,l}$ (Beran, Corollary 5.4). Where $f_{ll}>0$ and $f_{jl}\ne0$,
+$a_{jl}=\abs{a_{jl}}e^{i\varphi_{jl}}$ with $\abs{a_{jl}}=\abs{f_{jl}}/f_{ll}$ (Beran's Remark 5.11 has $f_{jj}$ in the denominator), so
+for $\lambda\ne0$, $e^{it\lambda}a_{jl}(\lambda)=\abs{a_{jl}(\lambda)}e^{i\lambda(t+\tau_{jl}(\lambda))}$: the component of series $l$ at frequency
+$\lambda$ is scaled by $\abs{a_{jl}(\lambda)}$ and read at time $t+\tau_{jl}(\lambda)$.
+So $\tau_{jl}(\lambda)>0$ means that series $j$ is ahead of series $l$ at frequency $\lambda$ (Beran, Remark 5.13).
+\end{remark}
+
+\needspace{0.4\textheight}
+\begin{corollary}[Constant phase delay]\label{cor:constdelay}
+Let $\bff$ be a spectral density matrix, $j\ne l$, $0<a<b\le\pi$, $\alpha\in\Real$, and $f_{jl}\ne0$ and $\tau_{jl}=\alpha$ on $[a,b]$. Then $\varphi_{jl}(\lambda)=\alpha\lambda$ on $[a,b]$,
+and the group delay is $\alpha$ on $(a,b)$ (Beran, Corollary 5.5).
+\end{corollary}
+
+\begin{proof}
+$\varphi_{jl}(\lambda)=\lambda\tau_{jl}(\lambda)=\alpha\lambda$, a differentiable version with derivative $\alpha$ on $(a,b)$.
+\end{proof}
+
+\needspace{0.4\textheight}
+\begin{remark}[Reading the delays]
+(i) The converse fails. By Prerequisites, Corollary \emph{Mean value theorem}, the group delay is $\alpha$ on
+$J$ if and only if $\varphi_{jl}(\lambda)\equiv\theta+\alpha\lambda$ modulo $2\pi$ on $J$ for a constant $\theta$. Then
+$e^{it\lambda}a_{jl}=\abs{a_{jl}}e^{i\theta}e^{i\lambda(t+\alpha)}$ on $J$: the components are shifted by $\alpha$ and rotated by $\theta$, while the
+phase delay $\alpha+\theta/\lambda$ (modulo $2\pi/\lambda$) varies with $\lambda$ if $\theta\notin2\pi\Z$. In Example~\ref{ex:hilbert}, $\varphi_{12}=\frac\pi2\sign\lambda$, so
+$\tau_{12}(\lambda)=\frac\pi{2\abs\lambda}$ and the group delay is $0$ on $(0,\pi)$ and on $(-\pi,0)$. Beran's Remark 5.12 approximates
+the phase delay by step functions; this approximates $\varphi_{jl}/\lambda$, not the group delay.
+
+(ii) A shift by $d\notin\Z$ (Beran, Remark 5.14) is the filter with transfer function $e^{id\lambda}$ on $(-\pi,\pi]$, defined when
+the spectral density is bounded (Unit 7, Lemma \emph{When $A_n\to A$ in $L^2(F)$}(b),(c), and Theorem \emph{Filters
+multiply $\dd Z$}). Its coefficients $\frac1{2\pi}\int_{-\pi}^\pi e^{i(d+j)\lambda}\dd\lambda=\frac{e^{i\pi(d+j)}-e^{-i\pi(d+j)}}{2\pi i(d+j)}=\frac{\sin(\pi(d+j))}{\pi(d+j)}$ are all nonzero, as $d+j\notin\Z$: every lag
+enters. For $d\in\Z$ it is $X_{t+d}$. So a group delay reads as a time shift when it is close to an integer.
+\end{remark}
+
+\needspace{0.4\textheight}
+\begin{example}[Pure delay]\label{ex:delay}
+Let $(X_{t,1})$ be weakly stationary with mean $0$ and spectral density $f_{11}>0$, and $X_{t,2}=X_{t-d,1}$ with $d\in\Z\setminus\{0\}$. Corollary~\ref{cor:ion} with $a_d=1$, all other $a_j=0$
+and $e=0$, gives $A=e^{-id\lambda}$, $f_{12}=e^{id\lambda}f_{11}$ and $\kappa_{12}\equiv1$. The version $\psi(\lambda)=d\lambda$ gives group
+delay $d$ on $(-\pi,\pi)$: series 1 leads by $d$. The phase delay is $d$ for $0<\abs\lambda<\pi/\abs d$; for
+$\pi/\abs d<\abs\lambda\le\pi$, $\abs{d\lambda}>\pi$, so $\varphi_{12}(\lambda)=\Arg e^{id\lambda}=d\lambda-2\pi k$ with an integer $k\ne0$, and the phase
+delay $d-2\pi k/\lambda$ differs from $d$.
+\end{example}
+
+\begin{example}[Delay plus noise]\label{ex:delaynoise}
+Let $X_{t,2}=aX_{t+3,1}+e_t$ with real $a\ne0$, $X_1$ and $e$ as in Corollary~\ref{cor:ion} and real,
+$f_{11}>0$ (Beran, Example 5.4). With $a_{-3}=a$, $A=ae^{3i\lambda}$ and $f_{12}=ae^{-3i\lambda}f_{11}$. For $a>0$ the version
+$-3\lambda$, for $a<0$ the version $\pi-3\lambda$, gives group delay $-3$: series 2 leads by $3$. The phase delay is
+$-3$ for $a>0$, $\abs\lambda<\pi/3$, but $-3+\pi/\lambda$ for $a<0$, $0<\lambda<2\pi/3$ (Beran gives $\varphi_{12}=-3\lambda$ for both
+signs). The coherence $\kappa_{12}=1/(1+f_e/(a^2f_{11}))$ tends to $1$ as $\abs a\to\infty$ and, where $f_e>0$, to $0$ as $a\to0$. Since
+$\cov(X_{t,1},aX_{t+3,1}+e_t)=a\gamma_{11}(-3)=a\gamma_{11}(3)$ and $\var X_{t,2}=a^2\gamma_{11}(0)+\var e_t$ (the cross term vanishes), $\corr(X_{t,1},X_{t,2})=a\gamma_{11}(3)/\{\gamma_{11}(0)(a^2\gamma_{11}(0)+\var e_t)\}^{1/2}$,
+which tends to $\sign(a)\rho_{11}(3)$ as $\abs a\to\infty$: the lag-$0$ correlation can be small while the coherence
+is close to $1$.
+\end{example}
+
+%==============================================================================
+\section{Computation in R}\label{sec:8.5}
+%==============================================================================
+
+\emph{Estimates.} For data $\bx_1,\ldots,\bx_n\in\Real^2$ and $\bd(\lambda)=\sum_{t=1}^n\bx_te^{-it\lambda}$, the \emph{periodogram matrix}
+$\mathbf{J}(\lambda)=(2\pi n)^{-1}\bd(\lambda)\bd(\lambda)^*$ has rank at most one: $\abs{J_{12}}^2=\abs{d_1d_2}^2/(2\pi n)^2=J_{11}J_{22}$, so its coherence is $1$
+wherever $J_{11}J_{22}>0$, whatever the data. So \texttt{spec.pgram} replaces $\mathbf J(\lambda_k)$, $\lambda_k=2\pi k/n$, by a weighted
+average $\hat\bff(\lambda_k)$ of nearby $\mathbf J(\lambda_j)$, $0<\abs j<n$, with non-negative weights summing to $1$
+(\texttt{spec} holds $2\pi\hat\bff$; the $2\pi$ cancels below). Such an average is Hermitian positive semidefinite, so $\hat\kappa_{12}=\abs{\hat f_{12}}^2/(\hat f_{11}\hat f_{22})\in[0,1]$ (the last step of the proof of
+Lemma~\ref{lem:sdmpos}); $\hat\varphi_{12}=\Arg\hat f_{12}$ (\texttt{coh} and \texttt{phase}). These estimates are used descriptively. Below,
+\texttt{spans = c(25, 25)} averages over $49$ frequencies.
+
+\begin{keepends}
+<<cohsim>>=
+set.seed(3); n <- 4000
+x1 <- arima.sim(list(ar = 0.7), n = n + 3)
+x2 <- 0.8 * x1[1:n] + rnorm(n); x1 <- x1[4:(n + 3)]   # X2_t = 0.8 X1_{t-3} + e_t
+sp <- spec.pgram(cbind(x1, x2), spans = c(25, 25), taper = 0,
+                 detrend = FALSE, plot = FALSE)
+lam <- 2 * pi * sp$freq                  # R uses cycles per step
+f11 <- 1 / (2 * pi * (1 - 1.4 * cos(lam) + 0.49))
+kap <- 0.64 * f11 / (0.64 * f11 + 1 / (2 * pi))
+phs <- atan2(sin(3 * lam), cos(3 * lam)) # phi_12 = 3 lambda, wrapped
+@
+\end{keepends}
+
+\noindent In Figure~\ref{fig:coh} below, the coherence falls at high frequencies, where the AR(1) input has little power
+relative to the noise; the phase has slope $3$: series 1 leads by three steps (group delay $3$).
+
+\begin{figure}[H]\centering
+<<fig-coh, echo=FALSE, fig.width=6.4, fig.height=1.9, out.width="0.62\\linewidth">>=
+op <- par(mfrow = c(1, 2), mar = c(3, 3, 1.6, 0.6), mgp = c(1.8, 0.5, 0), cex = 0.75)
+plot(lam, sp$coh, type = "l", col = "grey55", ylim = c(0, 1), xlab = expression(lambda),
+     ylab = "coherence", main = "coherence")
+lines(lam, kap, col = "#1E3A8A", lwd = 2)
+plot(lam, sp$phase, pch = 16, cex = 0.25, col = "grey55", xlab = expression(lambda),
+     ylab = "phase", main = expression(paste("phase ", phi[12])))
+phs[c(FALSE, abs(diff(phs)) > pi)] <- NA   # do not join across the 2 pi wrap
+lines(lam, phs, col = "#B91C1C", lwd = 1.2)
+par(op)
+@
+\caption{$X_{t,2}=0.8X_{t-3,1}+e_t$, $(X_{t,1})$ AR(1) with coefficient $0.7$, $e_t$ i.i.d.\ $N(0,1)$, $4000$ values:
+\texttt{spec.pgram} estimates (grey) and theory (Corollary~\ref{cor:ion}): $\kappa_{12}$ (left), $\varphi_{12}(\lambda)=3\lambda$ modulo $2\pi$ (right).}\label{fig:coh}
+\end{figure}
+
+% \periodmark{End of period 3 of 3.}
+
+%==============================================================================
+\section{Applications: freezes and orange-juice prices}\label{sec:8.app}
+%==============================================================================
+
+\begin{reading}
+Hanck et al.\ (2024), \emph{Introduction to Econometrics with R}, online edition, §15.1--15.3, §15.6.
+\end{reading}
+
+\subsection*{A distributed lag as input, output and noise}
+
+\emph{Question and data.} How much, and for how long, does a freeze in Florida raise the price of
+frozen orange-juice concentrate (Hanck et al.\ 2024, §15.1, §15.6)? \texttt{FrozenJuice} (R package
+\texttt{AER}) is monthly, January 1950 to December 2000: \texttt{price} and \texttt{ppi} are producer price
+indices of frozen orange juice and of all finished goods, \texttt{fdd} the freezing degree days at Orlando
+airport, the sum of $\max(0,32-m_d)$ over the days $d$ from the 11th of the previous month to the 10th, $m_d$ the
+minimum temperature in degrees Fahrenheit. Input: $X_{t,1}=\texttt{fdd}_t$; output: $X_{t,2}=100(\log Q_t-\log Q_{t-1})$,
+the percentage change of the real price $Q_t=\texttt{price}_t/\texttt{ppi}_t$.
+
+\emph{Model.} The \emph{distributed lag model} (DL) of order $r$, $X_{t,2}=c+\sum_{j=0}^ra_jX_{t-j,1}+e_t$ with $\expc e_t=0$,
+is the relation of Corollary~\ref{cor:ion} with a finite causal filter, transfer function
+$A(\lambda)=\sum_{j=0}^ra_je^{-ij\lambda}$, and an intercept. A unit rise of the input at time $s$ only, the noise unchanged,
+raises $X_{s+h,2}$ by the \emph{dynamic multiplier} $a_h$ ($a_h=0$ for $h>r$) and $100\log Q_{s+h}=100\log Q_{s-1}+\sum_{t=s}^{s+h}X_{t,2}$
+by the \emph{cumulative multiplier} $\sum_{j\le h}a_j$, for $h\ge r$ the \emph{long-run multiplier} $A(0)$. The noise is
+\emph{exogenous} if $\cov(X_{s,1},e_t)=0$ for $s\le t$, \emph{strictly exogenous} if this holds for all $s,t$, that is,
+uncorrelated with the whole input as in Corollary~\ref{cor:ion} (Hanck et al.\ 2024, §15.2, with conditional means).
+
+\begin{lemma}[Distributed lags as projections]\label{lem:dlproj}
+Let $(X_{t,1})$, $(e_t)$ be real with finite second moments, $\expc e_t=0$, let (DL) hold, fix $t$, and let $S\supseteq\{t-r,\ldots,t\}$
+be finite with $\cov(X_{s,1},e_t)=0$ for $s\in S$. Then $P_MX_{t,2}=c+\sum_{j=0}^ra_jX_{t-j,1}$ for $M=\cspan(\{1\}\cup\{X_{s,1}:s\in S\})$. If
+the matrix of second moments of $1$ and the $X_{s,1}$, $s\in S$, is nonsingular, no other coefficients give $P_MX_{t,2}$:
+$X_{s,1}$ has coefficient $a_{t-s}$ if $t-r\le s\le t$ and $0$ otherwise.
+\end{lemma}
+
+\begin{proof}
+$Y=c+\sum_ja_jX_{t-j,1}\in M$, and $X_{t,2}-Y=e_t$ has $\ip{e_t}1=\expc e_t=0$ and
+$\ip{e_t}{X_{s,1}}=\cov(e_t,X_{s,1})+\expc e_t\,\expc X_{s,1}=0$ $(s\in S)$; so $e_t\perp M$ and $Y=P_MX_{t,2}$ (Unit 3, Theorem
+\emph{Characterisation of the projection}). Coefficients giving $P_MX_{t,2}$ leave a remainder orthogonal to $M$, so they
+solve the normal equations of Unit 3, Proposition \emph{Projection onto a finite span}, whose matrix is the
+matrix of second moments; if it is nonsingular, the solution is unique.
+\end{proof}
+
+Least squares, the regression of $X_{t,2}$ on $1,X_{t,1},\ldots,X_{t-r,1}$, solves these normal equations with sample
+averages for moments; it is used as a computation. Exogeneity gives the lemma's hypothesis for
+all finite $S\supseteq\{t-r,\ldots,t\}$ with $\max S\le t$, strict exogeneity also without $\max S\le t$: added lags of the input,
+and under strict exogeneity added leads, then get population coefficients $0$ (in the nonsingular case). Below, $r=18$ and $t$ runs from July 1951.
+
+\begin{keepends}
+<<oj-dl>>=
+data("FrozenJuice", package = "AER"); fdd <- FrozenJuice[, "fdd"]   # 1950:1-2000:12
+dp <- 100 * diff(log(FrozenJuice[, "price"] / FrozenJuice[, "ppi"]))  # from 1950:2
+r <- 18; Z <- embed(as.numeric(fdd), r + 1)   # row: fdd_t, fdd_{t-1}, ..., fdd_{t-18}
+y <- as.numeric(dp)[r:length(dp)]             # dp_t, t = 1951:7, ..., 2000:12
+dl <- lm(y ~ Z); a <- unname(coef(dl)[-1])                # a_0, ..., a_18
+mon <- factor(cycle(fdd)[(r + 1):length(fdd)])           # calendar month of t
+am <- unname(coef(lm(y ~ Z + mon))[2:(r + 2)])           # with monthly intercepts
+h <- c(0, 1, 3, 6, 7, 12, 18)
+m <- rbind(dynamic = a, cumulative = cumsum(a), cum.month = cumsum(am))[, h + 1]
+colnames(m) <- paste0("h=", h); round(m, 3)
+djfm <- cycle(fdd) %in% c(12, 1, 2, 3)                   # December to March
+round(c(n = length(y), R2 = summary(dl)$r.squared, zero = mean(fdd == 0),
+        max = max(fdd), DJFM = sum(fdd[djfm]) / sum(fdd)), 3)
+@
+\end{keepends}
+
+\begin{figure}[H]\centering
+<<fig-ojdl, echo=FALSE, fig.width=6.4, fig.height=1.7, out.width="0.62\\linewidth">>=
+op <- par(mfrow = c(1, 2), mar = c(3, 3, 1.6, 0.6), mgp = c(1.8, 0.5, 0), cex = 0.75)
+plot(0:r, a, type = "h", lwd = 3, col = "#1E3A8A", xlab = "lag h (months)",
+     ylab = "percent", main = "dynamic multipliers")
+abline(h = 0, col = "grey60")
+plot(0:r, cumsum(a), type = "o", pch = 16, cex = 0.5, col = "#B45309", ylim = c(0, 1),
+     xlab = "h (months)", ylab = "percent", main = "cumulative multipliers")
+abline(h = sum(a), lty = 2, col = "grey50")
+par(op)
+@
+\caption{Least-squares DL(18), July 1951 to December 2000: dynamic multipliers $\hat a_h$ (left) and cumulative
+multipliers $\sum_{j\le h}\hat a_j$ (right; dashed: the long-run multiplier $\hat A(0)$).}\label{fig:ojdl}
+\end{figure}
+
+\emph{Interpretation.} In the fitted lag (Figure~\ref{fig:ojdl}), one more freezing degree day raises the real price by $0.51$ percent at once and by
+a further $0.17$ percent the next month. The cumulative effect peaks at $0.91$ percent after seven months
+and falls back to $\hat A(0)=0.37$ percent, as the multipliers at lags $8$ to $16$ are negative: three fifths of the
+peak rise is reversed by $h=16$. Freezes are rare but large: $92$ percent of the months have none,
+and the largest, $37$ degree days, raises the real price at impact by $21$ percent ($e^{0.19}=1.21$). Yet they explain
+only $R^2=1-\sum_t\hat e_t^2/\sum_t(X_{t,2}-\bar X_2)^2=0.14$ of the variance of the price changes ($\hat e_t$ the residuals,
+$\bar X_2$ the mean of the $X_{t,2}$; \texttt{R2} above).
+
+\emph{Caveats.} (i) Least squares gives the coefficients of Lemma~\ref{lem:dlproj} only if sample averages approximate the
+moments; this and the precision are not assessed. (ii) Weather does not respond to prices, but strict exogeneity
+also fails if price determinants correlated with the input, such as freeze forecasts, enter $e_t$; an effect
+beyond $18$ months would put the terms $a_jX_{t-j,1}$, $j>18$, into $e_t$, against exogeneity. (iii) All freezing degree days fall in December to March (\texttt{DJFM}), so a weakly stationary model,
+with constant $\expc X_{t,1}$, is not credible. Lemma~\ref{lem:dlproj} needs no stationarity, but a seasonal pattern of the price changes correlated
+with that of the input would enter the multipliers; monthly intercepts in place of $c$ (row \texttt{cum.month})
+change the printed cumulative multipliers by less than $0.05$. (iv) (DL) is linear: one hard freeze may act
+differently from several mild ones.
+
+\subsection*{Coherence and phase}
+
+\emph{Question and model.} Do the coherence and phase of freezes and price changes agree with those
+implied by the fitted lag, as the simulation of Figure~\ref{fig:coh} agreed with theory? Let $(X_{t,1})$ and $(e_t)$
+be weakly stationary with spectral densities $f_{11}$, $f_e$, and the noise strictly exogenous. Corollary~\ref{cor:ion},
+for the centred processes, gives $f_{12}=\bar Af_{11}$, so $\varphi_{12}=\Arg\bar A$ where $f_{11}>0$, $A\ne0$, and
+$\kappa_{12}f_{22}=\abs A^2f_{11}=f_{22}-f_e$ (both sides $0$ where $f_{22}=0$). As $\expc e_t^2=\int f_e\dd\lambda$ and $\var X_{t,2}=\int f_{22}\dd\lambda$, the
+population $R^2$ of (DL), $1-\expc e_t^2/\var X_{t,2}=\int\kappa_{12}f_{22}\dd\lambda\big/\!\int f_{22}\dd\lambda$, is an $f_{22}$-weighted average of $\kappa_{12}$.
+
+\emph{Method.} The estimates $\hat\kappa_{12}$ and $\hat\varphi_{12}$ are those of Section~\ref{sec:8.5}, here with
+\texttt{spans = c(15, 15)}, an average over $29$ frequencies; they are used descriptively.
+
+\begin{keepends}
+<<oj-coh>>=
+x <- cbind(as.numeric(fdd)[-1], as.numeric(dp))    # (X_t1, X_t2), 1950:2-2000:12
+sp <- spec.pgram(x, spans = c(15, 15), taper = 0, detrend = FALSE, demean = TRUE,
+                 fast = FALSE, plot = FALSE)        # average over 29 frequencies
+lam <- 2 * pi * sp$freq                              # lambda_k in (0, pi)
+A <- sapply(lam, function(l) sum(a * exp(-1i * (0:r) * l)))  # fitted A(lambda)
+kapDL <- Mod(A)^2 * sp$spec[, 1] / sp$spec[, 2]      # kappa_12 implied by the DL
+w <- sp$spec[, 2] / sum(sp$spec[, 2]); k <- which.min(abs(lam - 1))
+round(c(lam = lam[k], ph = sp$phase[k], ph.DL = Arg(Conj(A[k])),
+        pos = mean(sp$phase > 0), max.coh = max(sp$coh), wcoh = sum(w * sp$coh),
+        wcoh.DL = sum(w * kapDL)), 3)
+@
+\end{keepends}
+
+\begin{figure}[H]\centering
+<<fig-ojcoh, echo=FALSE, fig.width=6.4, fig.height=1.7, out.width="0.62\\linewidth">>=
+op <- par(mfrow = c(1, 2), mar = c(3, 3, 1.6, 0.6), mgp = c(1.8, 0.5, 0), cex = 0.75)
+plot(lam, sp$coh, type = "l", col = "grey55", ylim = c(0, 0.6),
+     xlab = expression(lambda), ylab = "coherence", main = "coherence")
+lines(lam, kapDL, col = "#1E3A8A", lwd = 1.5)
+plot(lam, sp$phase, pch = 16, cex = 0.3, col = "grey55", ylim = c(-pi, pi),
+     xlab = expression(lambda), ylab = "phase",
+     main = expression(paste("phase ", phi[12])))
+lines(lam, Arg(Conj(A)), col = "#B91C1C", lwd = 1.2)
+par(op)
+@
+\caption{Freezing degree days (series 1) and real price changes (series 2), February 1950 to December 2000:
+\texttt{spec.pgram} estimates (grey) and the values implied by the fitted DL(18) through
+Corollary~\ref{cor:ion} (colour): $\abs{\hat A}^2\hat f_{11}/\hat f_{22}$ (left) and $\Arg\bar{\hat A}$ (right).}\label{fig:ojcoh}
+\end{figure}
+
+\emph{Interpretation.} The coherence (Figure~\ref{fig:ojcoh}) is small at all frequencies, at most $0.34$; the coherence implied by
+the fitted lag has the same size and shape, and the $\hat f_{22}$-weighted averages of the two, $0.13$ and $0.14$,
+match $R^2=0.14$. The phase is positive at $78$ percent of the $\lambda_k$ and mostly close to $\Arg\bar{\hat A}$. A
+positive phase delay $\varphi_{12}(\lambda)/\lambda$ (Definition~\ref{def:delay}) means that series 1, the freezes, is ahead
+(Remark \emph{Polar form}): at $\lambda\approx1$ by $0.52$ months, against $0.44$ for the fitted lag. Near $\lambda=\pi$, where $\hat\kappa_{12}\approx0$,
+the phase jumps between $-\pi$ and $\pi$; where $f_{12}=0$ it is undefined (Definition~\ref{def:coh}).
+
+\emph{Caveats.} (i) The span of the averaging trades bias against variability, which is not assessed here.
+(ii) Without weak stationarity (caveat (iii) above), the estimates describe second moments averaged over the
+calendar. (iii) Coherence and phase measure linear dependence only (Example~\ref{ex:nonlin}).
+
+%==============================================================================
+\section{Exercises}\label{sec:8.6}
+%==============================================================================
+
+\begin{exercise}\label{ex:8-lag}
+Let $(\varepsilon_t)\sim\mathrm{WN}(0,\sigma^2)$ be real, $\sigma^2>0$, $X_{t,1}=\varepsilon_{t+1}$ and $X_{t,2}=\varepsilon_t$ (Beran, Example 5.3).
+Find $\bff$, $c_{12}$, $q_{12}$, $\kappa_{12}$, $\varphi_{12}$, the phase delay and the group delay.
+\end{exercise}
+
+\needspace{0.25\textheight}
+\begin{solution}
+$\gamma_{11}(k)=\gamma_{22}(k)=\sigma^2\indc\{k=0\}$, $\gamma_{12}(k)=\cov(\varepsilon_{t+k+1},\varepsilon_t)=\sigma^2\indc\{k=-1\}$ and
+$\gamma_{21}(k)=\cov(\varepsilon_{t+k},\varepsilon_{t+1})=\sigma^2\indc\{k=1\}$, all absolutely summable. By
+Proposition~\ref{prop:mabssum}, $f_{11}=f_{22}=\frac{\sigma^2}{2\pi}$, $f_{12}(\lambda)=\frac{\sigma^2}{2\pi}e^{i\lambda}$ and
+$f_{21}=\overline{f_{12}}$. So $c_{12}=\frac{\sigma^2}{2\pi}\cos\lambda$ and $q_{12}=-\frac{\sigma^2}{2\pi}\sin\lambda$, as
+Lemma~\ref{lem:csym}(b) gives: its $q$-series has the terms $k=\pm1$, $\frac12\sigma^2\sin(-\lambda)$ and
+$-\frac12\sigma^2\sin\lambda$. Further $\kappa_{12}=\abs{f_{12}}^2/(f_{11}f_{22})=1$, and $\varphi_{12}(\lambda)=\lambda$ for $\lambda\in(-\pi,\pi]$,
+since $\abs{f_{12}}=\frac{\sigma^2}{2\pi}$ and $\lambda\in(-\pi,\pi]$. The phase delay is $\lambda/\lambda=1$ for $\lambda\ne0$, and $\psi(\lambda)=\lambda$ is a
+differentiable version on $(-\pi,\pi)$, so the group delay is $1$: series 1 leads by one step
+($X_{t,1}=X_{t+1,2}$), although $\gamma_{12}(0)=0$.
+\end{solution}
+
+\needspace{0.4\textheight}
+\begin{exercise}\label{ex:8-ma}
+Let $(\varepsilon_t)\sim\mathrm{WN}(0,\sigma^2)$ be real, $\sigma^2>0$, $X_{t,1}=\varepsilon_t$ and $X_{t,2}=\varepsilon_t+\varepsilon_{t-1}$ (Beran,
+Example 5.2). Find $\gamma_{12}$, $\gamma_{21}$, $f_{12}$, $f_{22}$, $\kappa_{12}$, and the phase and group delays.
+\end{exercise}
+
+\needspace{0.25\textheight}
+\begin{solution}
+$\gamma_{12}(k)=\cov(\varepsilon_{t+k},\varepsilon_t+\varepsilon_{t-1})=\sigma^2(\indc\{k=0\}+\indc\{k=-1\})$ and
+$\gamma_{21}(k)=\cov(\varepsilon_{t+k}+\varepsilon_{t+k-1},\varepsilon_t)=\sigma^2(\indc\{k=0\}+\indc\{k=1\})$; so $\gamma_{12}(1)=0\ne\sigma^2=\gamma_{21}(1)$.
+Also $\gamma_{22}(0)=2\sigma^2$, $\gamma_{22}(\pm1)=\sigma^2$, and $\gamma_{22}(k)=0$ otherwise. By Proposition~\ref{prop:mabssum},
+\[
+\begin{aligned}
+f_{12}(\lambda)&=\frac{\sigma^2}{2\pi}(1+e^{i\lambda})=\frac{\sigma^2}{2\pi}e^{i\lambda/2}\bigl(e^{-i\lambda/2}+e^{i\lambda/2}\bigr)=\frac{\sigma^2}\pi\cos(\lambda/2)\,e^{i\lambda/2},\\
+f_{22}(\lambda)&=\frac{\sigma^2}{2\pi}(2+2\cos\lambda)=\frac{2\sigma^2}\pi\cos^2(\lambda/2)\qquad(1+\cos\lambda=2\cos^2(\lambda/2)).
+\end{aligned}
+\]
+For $\abs\lambda<\pi$, $\cos(\lambda/2)>0$, so $\kappa_{12}=\frac{\sigma^4\pi^{-2}\cos^2(\lambda/2)}{(\sigma^2/2\pi)(2\sigma^2/\pi)\cos^2(\lambda/2)}=1$, and
+$\varphi_{12}(\lambda)=\lambda/2\in(-\frac\pi2,\frac\pi2)$; at $\lambda=\pi$, $f_{12}=f_{22}=0$ and $\kappa_{12}(\pi)=0$. The phase delay is
+$\frac12$ for $0<\abs\lambda<\pi$, and the version $\lambda/2$ gives group delay $\frac12$: the sum of the current and the
+previous value lags series 1 by half a step at every frequency.
+\end{solution}
+
+\needspace{0.4\textheight}
+\begin{exercise}\label{ex:8-inv}
+Let $(X_{t,1},X_{t,2})'$ be weakly stationary with mean $\bzero$ and spectral density matrix $\bff$, let
+$\sum_j\abs{a_j}<\infty$, $\sum_j\abs{b_j}<\infty$, $a(\lambda)=\sum_ja_je^{-ij\lambda}$, $b(\lambda)=\sum_jb_je^{-ij\lambda}$, and
+$Y_{t,1}=\sum_ja_jX_{t-j,1}$, $Y_{t,2}=\sum_jb_jX_{t-j,2}$. Show that the coherence of $(Y_{t,1},Y_{t,2})'$ equals
+$\kappa_{12}$ wherever $a(\lambda)b(\lambda)\ne0$.
+\end{exercise}
+
+\needspace{0.25\textheight}
+\begin{solution}
+Apply Theorem~\ref{thm:vfilter} with $\bA_j=\diag(a_j,b_j)$: $\sum_j\nrm{\bA_j}_F\le\sum_j(\abs{a_j}+\abs{b_j})<\infty$, and the
+entries of $\bA^{(n)}$ converge uniformly, hence in every $L^2(F_{ss})$ (Unit 7, Lemma \emph{When $A_n\to A$
+in $L^2(F)$}(a)), to those of $\bA=\diag(a,b)$. So
+\[
+\bff_Y=\bA\bff\bA^*=\begin{pmatrix}\abs a^2f_{11}&a\bar bf_{12}\\b\bar af_{21}&\abs b^2f_{22}\end{pmatrix}.
+\]
+Where $ab\ne0$ and $f_{11}f_{22}>0$, the coherence of $\bY$ is
+$\abs a^2\abs b^2\abs{f_{12}}^2/(\abs a^2f_{11}\abs b^2f_{22})=\kappa_{12}$. Where $ab\ne0$ and $f_{11}f_{22}=0$, also $\abs a^2f_{11}\abs b^2f_{22}=0$ and $f_{12}=0$ (Definition~\ref{def:coh}),
+and both coherences are $0$ by the convention $0/0=0$.
+\end{solution}
+
+\needspace{0.4\textheight}
+\begin{exercise}\label{ex:8-vma}
+Let $\bX_t=\be_t+\bTheta\be_{t-1}$ with $\be_t\in\Real^2$ uncorrelated over $t$, $\expc\be_t=\bzero$, $\var\be_t=\bI_2$, and
+$\bTheta=\bigl(\begin{smallmatrix}0&1\\0&0\end{smallmatrix}\bigr)$. Find $\bff$, $\kappa_{12}$, $\varphi_{12}$, and the phase and group delays.
+\end{exercise}
+
+\needspace{0.25\textheight}
+\begin{solution}
+$(\bX_t)$ is a bivariate linear process with $\bPsi_0=\bI_2$, $\bPsi_1=\bTheta$ and $\bPsi_j=\bzero$ otherwise, so by
+Corollary~\ref{cor:vlin}, with $\bPsi(\lambda)=\bI_2+\bTheta e^{-i\lambda}=\bigl(\begin{smallmatrix}1&e^{-i\lambda}\\0&1\end{smallmatrix}\bigr)$,
+\[
+\bff(\lambda)=\frac1{2\pi}\bPsi(\lambda)\bPsi(\lambda)^*=\frac1{2\pi}\begin{pmatrix}1&e^{-i\lambda}\\0&1\end{pmatrix}\begin{pmatrix}1&0\\e^{i\lambda}&1\end{pmatrix}
+=\frac1{2\pi}\begin{pmatrix}2&e^{-i\lambda}\\e^{i\lambda}&1\end{pmatrix}.
+\]
+Hence $\kappa_{12}=\abs{e^{-i\lambda}}^2/(2\cdot1)=\frac12$, $\varphi_{12}(\lambda)=-\lambda$ for $\abs\lambda<\pi$ ($\varphi_{12}(\pi)=\pi$), the phase delay is $-1$
+for $0<\abs\lambda<\pi$, and the version $-\lambda$ gives group delay $-1$. Indeed
+$X_{t,1}=\varepsilon_{t,1}+\varepsilon_{t-1,2}=\varepsilon_{t,1}+X_{t-1,2}$: series 1 contains series 2 one step late, plus uncorrelated
+noise of the same variance, which halves the coherence.
+\end{solution}
+
+\needspace{0.3\textheight}
+\begin{exercise}\label{ex:8-leads}
+For the data of Section~\ref{sec:8.app}, regress $X_{t,2}$ on $1$, the leads $X_{t+1,1},\ldots,X_{t+6,1}$ and the lags
+$X_{t,1},\ldots,X_{t-18,1}$. What does Lemma~\ref{lem:dlproj} say about the population coefficients of the leads under
+strict exogeneity, and under exogeneity alone? Compare the estimates with the dynamic multipliers, and name a
+mechanism that could make leads matter although prices do not influence the weather.
+\end{exercise}
+
+\needspace{0.25\textheight}
+\begin{solution}
+Under strict exogeneity the lemma applies with $S=\{t-18,\ldots,t+6\}$: if the matrix of second moments of $1$ and
+these $25$ inputs is nonsingular, the leads have coefficients $0$ and the lags $a_0,\ldots,a_{18}$. Exogeneity covers
+only sets $S$ without leads, so it says nothing about them.
+
+<<oj-leads>>=
+W <- embed(as.numeric(fdd), r + 7)          # row: fdd_{t+6}, ..., fdd_{t-18}
+yl <- as.numeric(dp)[r:(length(dp) - 6)]    # dp_t, t = 1951:7, ..., 2000:6
+b <- unname(coef(lm(yl ~ W))[-1])
+round(rbind(lead = b[6:1], lag = b[7:12], DL18 = a[1:6]), 3)   # t+1..t+6; t..t-5
+@
+
+\noindent The leads' coefficients lie between $-0.03$ and $0.05$, a tenth of the impact multiplier or less, and
+those of the lags shown are within $0.002$ of the dynamic multipliers of the DL(18), as strict exogeneity predicts;
+without standard errors it cannot be decided whether leads of this size are compatible with $0$. A
+mechanism: if traders act on weather forecasts before a freeze is recorded, the price change of month $t$
+carries news about $X_{t+1,1}$; then $\cov(X_{t+1,1},e_t)\ne0$, strict exogeneity fails although the weather does not
+depend on prices, and the leads can get nonzero coefficients.
+\end{solution}
+
+\needspace{0.4\textheight}
+\begin{exercise}\label{ex:8-stab}
+Fit the DL(18) of Section~\ref{sec:8.app} separately for $t$ in July 1951 to December 1966, 1967 to 1983, and 1984
+to 2000, and compare the cumulative multipliers at $h=0,3,6,12,18$. Which assumption of the model do the
+differences question, and what limits the comparison?
+\end{exercise}
+
+\needspace{0.5\textheight}
+\begin{solution}
+<<oj-stab>>=
+hh <- c(0, 3, 6, 12, 18)
+yr <- floor(time(fdd)[(r + 1):length(fdd)])        # year of t, for the rows of Z
+per <- cut(yr, c(1950, 1966, 1983, 2000), c("1951-66", "1967-83", "1984-00"))
+t(sapply(levels(per), function(p) {
+  k <- per == p; cm <- cumsum(coef(lm(y[k] ~ Z[k, ]))[-1])[hh + 1]
+  round(c(setNames(cm, paste0("h", hh)), freezes = sum(Z[k, 1] > 0)), 3)
+}))
+@
+
+\noindent The impact multiplier falls from $1.03$ to $0.54$ to $0.22$, the cumulative multiplier at $18$ months from
+$1.05$ to $0.74$ to $-0.41$: in the last period the rise is more than reversed. The model assumes coefficients
+$a_j$ that do not change over time, a time-invariant filter as in Corollary~\ref{cor:ion}; differences of this
+size question it, and the full-sample multipliers average over periods with different responses. The
+comparison is limited: each period has only $11$ to $21$ months with freezes (column \texttt{freezes}), so each
+set of estimates rests on a few episodes, of unassessed precision.
+\end{solution}
+
+\end{document}

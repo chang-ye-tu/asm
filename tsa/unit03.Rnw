@@ -1,0 +1,1169 @@
+% Compile:  python build.py 03
+\documentclass[17pt]{extarticle}
+
+\input{tsa_preamble.tex}
+
+\fancyhead[L]{\small\color{hdrBG}\textbf{Unit\ 3\ \ Hilbert Space, Projection and the Wold Decomposition}}
+
+\setcounter{theorem}{0}\setcounter{example}{0}
+\renewcommand\thedefinition{3.\arabic{theorem}}
+\renewcommand\thetheorem  {3.\arabic{theorem}}
+\renewcommand\thelemma    {3.\arabic{theorem}}
+\renewcommand\theproposition{3.\arabic{theorem}}
+\renewcommand\thecorollary{3.\arabic{theorem}}
+\renewcommand\theexample  {3.\arabic{example}}
+\renewcommand\theexercise {3.\arabic{exercise}}
+\renewcommand\thefigure   {3.\arabic{figure}}
+
+\title{\color{hdrBG}\bfseries\Huge Hilbert Space, Projection and the Wold Decomposition}
+\author{}\date{}
+
+\makeatletter
+\newcommand{\keeplines}{\clubpenalty\@M \@clubpenalty\@M \widowpenalty\@M}
+\makeatother
+\AtBeginEnvironment{example}{\keeplines}
+\AtBeginEnvironment{solution}{\keeplines}
+\AtBeginEnvironment{theorem}{\keeplines}\AtBeginEnvironment{lemma}{\keeplines}
+\AtBeginEnvironment{proposition}{\keeplines}\AtBeginEnvironment{corollary}{\keeplines}
+\AtBeginEnvironment{definition}{\keeplines}\AtBeginEnvironment{remark}{\keeplines}
+\AtBeginEnvironment{proof}{\keeplines}\AtBeginEnvironment{exercise}{\keeplines}
+
+\begin{document}
+
+<<setup, include=FALSE>>=
+source("tsa_knitr_setup.R")
+knitr::opts_chunk$set(fig.path = "figs/unit03-")
+@
+
+\begin{titlepage}
+\thispagestyle{empty}
+\vspace*{\fill}
+\begin{center}
+{\color{hdrBG}\bfseries\fontsize{26}{32}\selectfont
+ Unit 3.\ Hilbert Space, Projection and the Wold Decomposition}
+\end{center}
+\vspace*{\fill}
+\end{titlepage}
+
+\setcounter{page}{1}
+
+%==============================================================================
+\section{The Hilbert space \texorpdfstring{$L^2(\Omega)$}{L2(Omega)}}\label{sec:3.1}
+%==============================================================================
+
+\begin{reading}
+Beran (2017) §2.1.4 (first part). Background: Brockwell and Davis (1991), \emph{Time Series:
+Theory and Methods}, 2nd ed., Ch.~2.
+\end{reading}
+
+\begin{definition}[Inner product space; Hilbert space]\label{def:hilbert}
+A complex vector space $H$ with a map $\ip{\cdot}{\cdot}:H\times H\to\C$ is an \emph{inner
+product space} if for all $x,y,z\in H$ and $a\in\C$: $\ip{x}{y}=\overline{\ip{y}{x}}$;
+$\ip{ax+y}{z}=a\ip{x}{z}+\ip{y}{z}$; $\ip{x}{x}\ge0$, with equality only for $x=0$. Then
+$\ip{x}{ay+z}=\bar a\ip xy+\ip xz$. The \emph{norm} is $\nrm{x}=\ip{x}{x}^{1/2}$, and $x$, $y$
+are \emph{orthogonal}, $x\perp y$, if $\ip xy=0$. A sequence $(x_n)$ \emph{converges} to $x$ if
+$\nrm{x_n-x}\to0$; it is \emph{Cauchy} if for every $\delta>0$ there is $N$ with
+$\nrm{x_n-x_m}<\delta$ for all $m,n\ge N$. $H$ is a \emph{Hilbert space} if every Cauchy
+sequence in $H$ converges to some $x\in H$. Real inner product spaces and real Hilbert spaces
+are defined in the same way with real scalars.
+\end{definition}
+
+\needspace{0.35\textheight}
+\begin{lemma}[Cauchy--Schwarz, triangle inequality, parallelogram law]\label{lem:cs}
+Let $H$ be an inner product space and $x,y\in H$.
+\begin{enumerate}[label=\textup{(\roman*)}]
+\item $\abs{\ip{x}{y}}\le\nrm{x}\nrm{y}$ \emph{(Cauchy--Schwarz)}.
+\item $\nrm{x+y}\le\nrm{x}+\nrm{y}$, and $\bigl|\nrm x-\nrm y\bigr|\le\nrm{x-y}$.
+\item $\nrm{x+y}^2+\nrm{x-y}^2=2\nrm{x}^2+2\nrm{y}^2$ \emph{(parallelogram law)}.
+\item If $x_1,\ldots,x_n$ are pairwise orthogonal, then
+$\nrm{x_1+\cdots+x_n}^2=\nrm{x_1}^2+\cdots+\nrm{x_n}^2$ \emph{(Pythagoras)}.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+For $a\in\C$, linearity in the first and conjugate linearity in the second argument, with
+$a\ip yx=\overline{\bar a\ip xy}$, give
+\begin{equation}\label{eq:expand}
+\nrm{x+ay}^2=\nrm{x}^2+\bar a\ip xy+a\ip yx+\abs a^2\nrm y^2
+=\nrm x^2+2\Ree\bigl(\bar a\ip xy\bigr)+\abs a^2\nrm y^2 .
+\end{equation}
+(i) If $y=0$ both sides vanish, as $\ip x0=\ip x{0\cdot0}=0\cdot\ip x0$. If $y\ne0$, take
+$a=-\ip xy/\nrm y^2$ in \eqref{eq:expand}; then $\bar a\ip xy=-\abs{\ip xy}^2/\nrm y^2$ and
+\[
+0\le\nrm{x+ay}^2=\nrm x^2-\frac{2\abs{\ip xy}^2}{\nrm y^2}+\frac{\abs{\ip xy}^2}{\nrm y^2}
+=\nrm x^2-\frac{\abs{\ip xy}^2}{\nrm y^2}.
+\]
+(ii) By \eqref{eq:expand} with $a=1$, $\Ree z\le\abs z$ and (i),
+$\nrm{x+y}^2\le\nrm x^2+2\nrm x\nrm y+\nrm y^2=(\nrm x+\nrm y)^2$. Applied to
+$x=(x-y)+y$ and to $y=(y-x)+x$, this gives $\nrm x-\nrm y\le\nrm{x-y}$ and
+$\nrm y-\nrm x\le\nrm{x-y}$.
+(iii) Add \eqref{eq:expand} for $a=1$ and $a=-1$.
+(iv) For $n=2$ this is \eqref{eq:expand} with $a=1$ and $\ip{x_1}{x_2}=0$. If the identity
+holds for $n-1$ terms, then $\ip{x_n}{x_1+\cdots+x_{n-1}}=\sum_{j<n}\ip{x_n}{x_j}=0$, and the
+case $n=2$ applied to $x_1+\cdots+x_{n-1}$ and $x_n$ gives it for $n$.
+\end{proof}
+
+\begin{theorem}[$L^2(\Omega)$ is a Hilbert space]\label{thm:l2}
+Let $\Ltwo$ be the set of complex random variables $X$ on $(\Omega,\calF,\prb)$ with
+$\expc\abs X^2<\infty$, two of them being identified when they are equal a.s.
+\begin{enumerate}[label=\textup{(\roman*)}]
+\item $\Ltwo$ is a complex vector space, and $\ip XY=\expc(X\bar Y)$ is an inner product on it,
+with $\nrm X^2=\expc\abs X^2=\var X+\abs{\expc X}^2$, where $\var X=\expc\abs{X-\expc X}^2$.
+\item $\Ltwo$ is complete: if $(X_n)$ is Cauchy, there is $X\in\Ltwo$ with $\nrm{X_n-X}\to0$,
+and a subsequence of $(X_n)$ converges to $X$ a.s.
+\end{enumerate}
+\end{theorem}
+
+\needspace{0.35\textheight}
+\begin{proof}
+(i) For $X,Y\in\Ltwo$ and $a\in\C$, Minkowski's inequality with $p=2$ (Prerequisites, Theorem
+\emph{Minkowski's inequality}(i)) gives
+$(\expc\abs{X+aY}^2)^{1/2}\le(\expc\abs X^2)^{1/2}+\abs a(\expc\abs Y^2)^{1/2}<\infty$, so $\Ltwo$
+is a vector space. Hölder's inequality with $p=q=2$ (Prerequisites, Theorem \emph{H\"older's
+inequality}(i)) gives $\expc\abs{X\bar Y}\le(\expc\abs X^2)^{1/2}(\expc\abs Y^2)^{1/2}<\infty$, so
+$\ip XY$ is defined, and it does not change when $X$ or $Y$ is changed on a null set
+(Prerequisites, Theorem \emph{Properties of the integral}(iv)). It is linear in $X$ by part
+(i) of that theorem, and $\ip YX=\expc\overline{X\bar Y}=\overline{\ip XY}$, since the expectation
+of a complex variable is $\expc\Ree+i\,\expc\Imm$. Finally $\ip XX=\expc\abs X^2\ge0$, and
+$\expc\abs X^2=0$ if and only if $X=0$ a.s.\ (Prerequisites, Proposition \emph{Null sets and the
+integral}(iv)), that is, $X$ is the zero element of $\Ltwo$. The mean $m=\expc X=\ip X1$ is
+finite by Hölder's inequality with $Y=1$, and \eqref{eq:expand} with $x=X$, $y=1$, $a=-m$ gives
+$\expc\abs{X-m}^2=\expc\abs X^2-2\abs m^2+\abs m^2$.
+
+(ii) This is the case $p=2$ of Prerequisites, Theorem \emph{Completeness of $L^p$}, which
+covers complex functions.
+\end{proof}
+
+\begin{remark}
+A weakly stationary process (Unit 1, Definition \emph{Weak stationarity}) has
+$\expc\abs{X_t}^2<\infty$, so every $X_t$ lies in $\Ltwo$. Its
+autocovariances are inner products, $\gamma(k)=\ip{X_{t+k}-\mu}{X_t-\mu}$, variances are
+squared norms, and uncorrelated centred variables are orthogonal.
+\end{remark}
+
+\begin{lemma}[Continuity of the inner product]\label{lem:cont}
+If $x_n\to x$ and $y_n\to y$ in an inner product space, then $\nrm{x_n}\to\nrm{x}$ and
+$\ip{x_n}{y_n}\to\ip{x}{y}$. In particular, if $X_n\to X$ and $Y_n\to Y$ in $\Ltwo$, then
+$\expc X_n\to\expc X$ and $\cov(X_n,Y_n)\to\cov(X,Y)$.
+\end{lemma}
+
+\begin{proof}
+$\bigl|\nrm{x_n}-\nrm{x}\bigr|\le\nrm{x_n-x}\to0$ by Lemma~\ref{lem:cs}(ii). Next
+$\ip{x_n}{y_n}-\ip xy=\ip{x_n}{y_n-y}+\ip{x_n-x}{y}$, and Cauchy--Schwarz gives
+$\abs{\ip{x_n}{y_n}-\ip{x}{y}}\le\nrm{x_n}\nrm{y_n-y}+\nrm{x_n-x}\nrm{y}\to0$, the convergent
+sequence $\nrm{x_n}$ being bounded. In $\Ltwo$, $\expc X=\ip X1$ and
+$\cov(X,Y)=\expc(X-\expc X)\overline{(Y-\expc Y)}=\ip XY-\expc X\,\overline{\expc Y}$.
+\end{proof}
+
+\begin{lemma}[Orthogonal series]\label{lem:orthser}
+Let $H$ be a Hilbert space, $J$ a countable index set and $(e_j)_{j\in J}$ pairwise orthogonal.
+\begin{enumerate}[label=\textup{(\roman*)}]
+\item If $J=\{0,1,2,\ldots\}$, then $\sum_je_j$ converges if and only if $\sum_j\nrm{e_j}^2<\infty$, and
+then $\nrm{\sum_je_j}^2=\sum_j\nrm{e_j}^2$.
+\item If $\sum_{j\in J}\nrm{e_j}^2<\infty$, then for every enumeration $j_0,j_1,\ldots$ of $J$
+without repetitions the series $\sum_ne_{j_n}$ converges, and its sum $s$ does not depend on
+the enumeration; we write $s=\sum_{j\in J}e_j$. Also $\nrm s^2=\sum_{j\in J}\nrm{e_j}^2$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(i) Let $s_n=\sum_{j\le n}e_j$. For $m<n$, Pythagoras (Lemma~\ref{lem:cs}(iv)) gives
+$\nrm{s_n-s_m}^2=\sum_{j=m+1}^n\nrm{e_j}^2$. If $\sum_j\nrm{e_j}^2<\infty$, its tails tend to
+$0$, so $(s_n)$ is Cauchy and converges to some $s$, $H$ being complete; then
+$\nrm s^2=\lim_n\nrm{s_n}^2=\lim_n\sum_{j\le n}\nrm{e_j}^2$ by Lemma~\ref{lem:cont} and
+Pythagoras. Conversely, if $s_n\to s$, then $(s_n)$ is Cauchy, as
+$\nrm{s_n-s_m}\le\nrm{s_n-s}+\nrm{s-s_m}$; so for some $m$, $\sum_{j=m+1}^n\nrm{e_j}^2\le1$ for
+all $n>m$, the increasing partial sums of $\sum_j\nrm{e_j}^2$ are bounded, and the series
+converges.
+
+(ii) A sum of non-negative terms does not depend on their order (Prerequisites, Lemma
+\emph{Absolutely summable families}(i)), so $\sum_n\nrm{e_{j_n}}^2=\sum_{j\in J}\nrm{e_j}^2$,
+and (i) applied to $(e_{j_n})_n$ gives convergence and the norm identity. Let $s$ and $s'$ be
+the sums along two enumerations, and $F\subseteq J$ finite. For large $N$ the first $N$ terms of
+either enumeration include all $e_j$ with $j\in F$, and their sum $s_N$ satisfies, by
+Pythagoras, $\nrm{s_N-\sum_{j\in F}e_j}^2\le\sum_{j\notin F}\nrm{e_j}^2$. Letting $N\to\infty$
+(Lemma~\ref{lem:cont}) gives $\nrm{s-\sum_{j\in F}e_j}^2\le\sum_{j\notin F}\nrm{e_j}^2$, and the
+same for $s'$. Hence, by Lemma~\ref{lem:cs}(ii), $\nrm{s-s'}\le2\bigl(\sum_{j\notin F}\nrm{e_j}^2\bigr)^{1/2}$, which is
+arbitrarily small for $F=\{j_0,\ldots,j_M\}$ with $M$ large, as then $\sum_{j\notin F}\nrm{e_j}^2=\sum_{n>M}\nrm{e_{j_n}}^2$ is the tail of a convergent series; so $s=s'$.
+\end{proof}
+
+%==============================================================================
+\section{The projection theorem}\label{sec:3.2}
+%==============================================================================
+
+\begin{reading}
+Beran (2017) §2.1.4; §2.2.5, Lemmas 2.26--2.28.
+\end{reading}
+
+\begin{definition}[Closed and convex sets; subspaces]\label{def:subsp}
+Let $H$ be a Hilbert space. A set $A\subseteq H$ is \emph{closed} if limits of convergent sequences in $A$ lie in $A$, and
+\emph{convex} if $cx+(1-c)y\in A$ for $x,y\in A$, $c\in[0,1]$. A \emph{linear subspace} is a
+nonempty set closed under addition and scalar multiplication. The \emph{orthogonal complement}
+of $A$ is $A^\perp=\{x:\ip{x}{y}=0\text{ for all }y\in A\}$; we write $x\perp A$ if $x\in
+A^\perp$, and $A\perp B$ if $\ip xy=0$ for all $x\in A$, $y\in B$.
+\end{definition}
+
+\begin{lemma}[Subspaces and complements]\label{lem:subsp}
+Let $A\subseteq H$ and let $M$ be a linear subspace of $H$.
+\begin{enumerate}[label=\textup{(\roman*)}]
+\item $M$ is convex.
+\item $A^\perp$ is a closed linear subspace.
+\item The closure $\bar M$ of $M$, the set of limits of convergent sequences in $M$, is a closed
+linear subspace.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(i) $cx+(1-c)y$ is a linear combination of $x,y\in M$. (ii) $0\in A^\perp$, and if
+$x,x'\in A^\perp$, $a,b\in\C$, then $\ip{ax+bx'}{y}=a\ip xy+b\ip{x'}y=0$ for $y\in A$. If
+$x_n\in A^\perp$ and $x_n\to x$, then $\ip xy=\lim_n\ip{x_n}y=0$ for $y\in A$
+(Lemma~\ref{lem:cont}). (iii) If $x_n\to x$ and $y_n\to y$ with $x_n,y_n\in M$, then
+$ax_n+by_n\in M$ and $\nrm{ax_n+by_n-ax-by}\le\abs a\nrm{x_n-x}+\abs b\nrm{y_n-y}\to0$, so
+$ax+by\in\bar M$. If $z_k\in\bar M$ and $z_k\to z$, choose $x_k\in M$ with
+$\nrm{x_k-z_k}<1/k$; then $x_k\to z$, so $z\in\bar M$.
+\end{proof}
+
+\begin{definition}[Closed linear span]\label{def:span}
+For $S\subseteq H$, $\cspan S$ is the closure of the set of finite linear combinations of
+elements of $S$. By Lemma~\ref{lem:subsp}(iii) it is a closed linear subspace, and it lies in
+every closed linear subspace containing $S$, which contains the combinations and their limits.
+\end{definition}
+
+\begin{theorem}[Projection theorem]\label{thm:proj}
+Let $A$ be a nonempty closed convex subset of a Hilbert space $H$ and $x\in H$. There is a
+unique $\hat x\in A$ with $\nrm{x-\hat x}=\inf_{y\in A}\nrm{x-y}$.
+\end{theorem}
+
+\needspace{0.4\textheight}
+\begin{proof}
+\emph{Existence.} Let $d=\inf_{y\in A}\nrm{x-y}$, which exists since $A\ne\emptyset$ and
+distances are non-negative, and choose $y_n\in A$ with $\nrm{x-y_n}^2<d^2+1/n$. The
+parallelogram law (Lemma~\ref{lem:cs}(iii)) for $y_n-x$ and $y_m-x$ reads
+\[
+\nrm{y_n-y_m}^2=2\nrm{y_n-x}^2+2\nrm{y_m-x}^2-4\Bigl\|\tfrac{y_n+y_m}2-x\Bigr\|^2
+<\tfrac2n+\tfrac2m,
+\]
+because $\frac12(y_n+y_m)\in A$ by convexity, so that its distance to $x$ is at least $d$. Given
+$\delta>0$ and $N>4/\delta^2$, this gives $\nrm{y_n-y_m}<\delta$ for $m,n\ge N$: $(y_n)$ is
+Cauchy and converges to some $\hat x\in H$. As $A$ is closed, $\hat x\in A$; and
+$d\le\nrm{x-y_n}<(d^2+1/n)^{1/2}$ gives $\nrm{x-\hat x}=\lim_n\nrm{x-y_n}=d$
+(Lemma~\ref{lem:cont}).
+
+\emph{Uniqueness.} If $\hat x_1,\hat x_2\in A$ both have distance $d$ to $x$, the same identity,
+with $\hat x_1,\hat x_2$ in place of $y_n,y_m$, gives
+$\nrm{\hat x_1-\hat x_2}^2\le2d^2+2d^2-4d^2=0$.
+\end{proof}
+
+\begin{theorem}[Characterisation of the projection]\label{thm:projchar}
+Let $M$ be a closed linear subspace of $H$, $x\in H$ and $\hat x\in M$. Then
+$\nrm{x-\hat x}=\inf_{y\in M}\nrm{x-y}$ if and only if $x-\hat x\perp M$. By
+Theorem~\ref{thm:proj} and Lemma~\ref{lem:subsp}(i) exactly one $\hat x\in M$ has these
+properties; the map $P_M:x\mapsto\hat x$ is the \emph{orthogonal projection} onto $M$. If
+$M=\cspan S$ (Definition~\ref{def:span}), then $z\perp M$ as soon as $z\perp y$ for all
+$y\in S$.
+\end{theorem}
+
+\begin{proof}
+If $x-\hat x\perp M$ and $y\in M$, then $\hat x-y\in M$, and Pythagoras gives
+$\nrm{x-y}^2=\nrm{(x-\hat x)+(\hat x-y)}^2=\nrm{x-\hat x}^2+\nrm{\hat x-y}^2\ge\nrm{x-\hat x}^2$.
+Conversely, let $\hat x$ be the minimiser and $y\in M$, $y\ne0$, and put
+$c=\ip{x-\hat x}{y}/\nrm y^2$. Then $\hat x+cy\in M$, and \eqref{eq:expand} with $a=-c$ gives
+\[
+\nrm{x-\hat x-cy}^2=\nrm{x-\hat x}^2-2\Ree\bigl(\bar c\ip{x-\hat x}{y}\bigr)+\abs c^2\nrm y^2
+=\nrm{x-\hat x}^2-\frac{\abs{\ip{x-\hat x}y}^2}{\nrm y^2},
+\]
+so minimality forces $\ip{x-\hat x}{y}=0$. For the last claim, $\{z\}^\perp$ is a closed linear
+subspace (Lemma~\ref{lem:subsp}(ii)) containing $S$, hence containing $\cspan S$.
+\end{proof}
+
+\begin{proposition}[Properties of projections]\label{prop:projprop}
+Let $M,M_1,M_2$ be closed linear subspaces of $H$ and $P=P_M$.
+\begin{enumerate}[label=\textup{(\roman*)}]
+\item $P$ is linear, $Px=x$ if and only if $x\in M$, $P^2=P$, and
+$\nrm{x}^2=\nrm{Px}^2+\nrm{x-Px}^2$; so $\nrm{Px-Py}\le\nrm{x-y}$.
+\item If $M_1\subseteq M_2$, then $P_{M_1}P_{M_2}=P_{M_1}$.
+\item If $M_1\perp M_2$, then $M_1\oplus M_2=\{x_1+x_2:x_i\in M_i\}$ is a closed linear
+subspace and $P_{M_1\oplus M_2}=P_{M_1}+P_{M_2}$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+(i) For $x,y\in H$ and $a,b\in\C$, $aPx+bPy\in M$, and
+$ax+by-(aPx+bPy)=a(x-Px)+b(y-Py)\perp M$; by Theorem~\ref{thm:projchar} this element of $M$ is
+$P(ax+by)$. If $x\in M$, then $x-x=0\perp M$, so $Px=x$; conversely $Px\in M$. Hence
+$P(Px)=Px$. Since $Px\in M\perp x-Px$, Pythagoras gives the norm identity, so
+$\nrm{Pz}\le\nrm z$, and $z=x-y$ gives the last claim by linearity.
+(ii) Write $x-P_{M_1}P_{M_2}x=(x-P_{M_2}x)+(P_{M_2}x-P_{M_1}P_{M_2}x)$: the first term is
+orthogonal to $M_2\supseteq M_1$, the second to $M_1$. So $x-P_{M_1}P_{M_2}x\perp M_1$, and
+$P_{M_1}P_{M_2}x\in M_1$ is $P_{M_1}x$ by Theorem~\ref{thm:projchar}.
+(iii) $M_1\oplus M_2$ is a linear subspace. If $x_2\in M_2$, then $x_2-0\perp M_1$, so
+$P_{M_1}x_2=0$; likewise $P_{M_2}x_1=0$ for $x_1\in M_1$. Let $x_1^{(n)}+x_2^{(n)}\to y$ with
+$x_i^{(n)}\in M_i$. By (i), $x_1^{(n)}=P_{M_1}(x_1^{(n)}+x_2^{(n)})\to P_{M_1}y$ and likewise
+$x_2^{(n)}\to P_{M_2}y$, so $y=P_{M_1}y+P_{M_2}y\in M_1\oplus M_2$: the sum is closed. For
+$x\in H$, $z=P_{M_1}x+P_{M_2}x\in M_1\oplus M_2$, and for $y_1\in M_1$,
+$\ip{x-z}{y_1}=\ip{x-P_{M_1}x}{y_1}-\ip{P_{M_2}x}{y_1}=0$; likewise $x-z\perp M_2$. So
+$x-z\perp M_1\oplus M_2$, and $z=P_{M_1\oplus M_2}x$ by Theorem~\ref{thm:projchar}.
+\end{proof}
+
+\begin{proposition}[Projections onto monotone sequences]\label{prop:monotone}
+Let $M_1\subseteq M_2\subseteq\cdots$ be closed linear subspaces and $M_\infty$ the closure of
+$\bigcup_nM_n$; let $N_1\supseteq N_2\supseteq\cdots$ be closed linear subspaces and
+$N_\infty=\bigcap_nN_n$. Then for every $x$, $P_{M_n}x\to P_{M_\infty}x$ and
+$P_{N_n}x\to P_{N_\infty}x$.
+\end{proposition}
+
+\begin{proof}
+$\bigcup_nM_n$ is a linear subspace, as the $M_n$ increase, so $M_\infty$ is a closed linear
+subspace (Lemma~\ref{lem:subsp}(iii)); $N_\infty$ is one too, as an intersection of closed
+linear subspaces.
+
+\emph{Increasing case.} Given $\delta>0$ choose $n_0$ and $y\in M_{n_0}$ with
+$\nrm{P_{M_\infty}x-y}<\delta$. For $n\ge n_0$, $y\in M_n$ and, by
+Proposition~\ref{prop:projprop}(ii), $P_{M_n}x=P_{M_n}(P_{M_\infty}x)$, the point of $M_n$
+nearest to $P_{M_\infty}x$; so $\nrm{P_{M_\infty}x-P_{M_n}x}\le\nrm{P_{M_\infty}x-y}<\delta$.
+
+\emph{Decreasing case.} Let $z_n=P_{N_n}x$. For $m>n$, $N_m\subseteq N_n$, so
+$z_m=P_{N_m}z_n$ by Proposition~\ref{prop:projprop}(ii), and part (i) of that proposition
+gives $\nrm{z_n}^2=\nrm{z_m}^2+\nrm{z_n-z_m}^2$. Hence $\nrm{z_n}^2$ decreases and, being
+non-negative, converges (Prerequisites, Theorem \emph{Monotone convergence for sequences}, applied
+to $-\nrm{z_n}^2$), and
+$\nrm{z_n-z_m}^2=\nrm{z_n}^2-\nrm{z_m}^2\to0$: $(z_n)$ is Cauchy, with a limit $z$. For each
+$n$, $z_m\in N_n$ for $m\ge n$ and $N_n$ is closed, so $z\in N_n$; thus $z\in N_\infty$. For
+$y\in N_\infty\subseteq N_n$, $\ip{x-z_n}{y}=0$, and Lemma~\ref{lem:cont} gives
+$\ip{x-z}{y}=0$. By Theorem~\ref{thm:projchar}, $z=P_{N_\infty}x$.
+\end{proof}
+
+\begin{proposition}[Projection onto a finite span]\label{prop:finite}
+Let $y_1,\ldots,y_n\in H$, $M_0$ the set of their linear combinations and
+$M=\cspan\{y_1,\ldots,y_n\}$. Then $M=M_0$, and $P_Mx=\sum_jc_jy_j$ for every solution
+$(c_1,\ldots,c_n)$ of the \emph{normal equations}
+\[
+\sum_{j=1}^nc_j\ip{y_j}{y_k}=\ip{x}{y_k}\qquad(k=1,\ldots,n),
+\]
+which always have a solution, unique if and only if the Gram matrix
+$\bG=[\ip{y_j}{y_k}]_{j,k}$ is nonsingular.
+\end{proposition}
+
+\begin{proof}
+\emph{$M_0$ is closed.} If all $y_j=0$, $M_0=\{0\}$. Otherwise remove, one at a time, any $y_j$
+that is a linear combination of the remaining ones; this does not change the span and leaves $u_1,\ldots,u_r$ spanning
+$M_0$ such that $\sum_ld_lu_l=0$ only for $d=0$: if $d_m\ne0$, then $u_m=-\sum_{l\ne m}(d_l/d_m)u_l$ could still be removed. Let $\bG_0=[\ip{u_l}{u_k}]_{l,k}$. If
+$\bG_0'\bd=\bzero$ (the prime is the transpose, without conjugation, so
+$(\bG_0'\bd)_k=\sum_ld_l\ip{u_l}{u_k}$), then
+$0=\sum_{k,l}\bar d_kd_l\ip{u_l}{u_k}=\nrm{\sum_ld_lu_l}^2$, so $\bd=\bzero$. Thus
+$\bd\mapsto\bG_0'\bd$ is a linear map of $\C^r$ into itself with null space $\{\bzero\}$; by
+rank--nullity (Prerequisites, Theorem \emph{Rank--nullity}, whose proof holds word for word over
+$\C$) its range has dimension $r$, so it is a bijection, and $\bG_0'$ is nonsingular; the inverse
+matrix $(\bG_0')^{-1}$ defines a continuous map, each coordinate of $(\bG_0')^{-1}\mathbf v$
+being a finite linear combination of the coordinates of $\mathbf v$. Let $z_m=\sum_ld^{(m)}_lu_l\to z$. By Lemma~\ref{lem:cont},
+$(\bG_0'\bd^{(m)})_k=\ip{z_m}{u_k}\to\ip z{u_k}$, so
+$\bd^{(m)}\to\bd:=(\bG_0')^{-1}(\ip z{u_k})_k$, and
+$\nrm{z_m-\sum_ld_lu_l}\le\sum_l\abs{d^{(m)}_l-d_l}\nrm{u_l}\to0$. So $z=\sum_ld_lu_l\in M_0$,
+and $M=M_0$.
+
+\emph{Normal equations.} By Theorem~\ref{thm:projchar}, $\sum_jc_jy_j=P_Mx$ if and only if
+$x-\sum_jc_jy_j\perp y_k$ for $k=1,\ldots,n$, which are the normal equations. A solution exists
+because $P_Mx\in M=M_0$ is a combination of the $y_j$. The equations read $\bG'\bc=\mathbf{b}_x$ with
+$\mathbf{b}_x=(\ip x{y_k})_k$: the solution is unique if $\bG$ is nonsingular, and if $\bG$ is singular, so is $\bG'$, which then has a null vector
+$\bd\neq\bzero$ (rank--nullity, as above), and $\bc+\bd$ is a second solution.
+\end{proof}
+
+\begin{proposition}[Projection onto an orthonormal sequence]\label{prop:orthonormal}
+Let $e_1,e_2,\ldots$ be orthonormal, $\ip{e_j}{e_k}=\indc\{j=k\}$, let
+$V_n=\cspan\{e_1,\ldots,e_n\}$, $V=\cspan\{e_j:j\ge1\}$, $x\in H$ and $b_j=\ip x{e_j}$. Then
+$P_{V_n}x=\sum_{j\le n}b_je_j$ for every $n$, $\sum_j\abs{b_j}^2\le\nrm x^2$ \emph{(Bessel's
+inequality)}, and $P_Vx=\sum_{j\ge1}b_je_j$.
+\end{proposition}
+
+\begin{proof}
+The Gram matrix of $e_1,\ldots,e_n$ is the identity, so the normal equations of
+Proposition~\ref{prop:finite} read $c_k=b_k$: $P_{V_n}x=\sum_{j\le n}b_je_j$, with coefficients
+that do not depend on $n$. By Pythagoras and Proposition~\ref{prop:projprop}(i),
+$\sum_{j\le n}\abs{b_j}^2=\nrm{P_{V_n}x}^2\le\nrm x^2$; let $n\to\infty$. So
+$\sum_j\nrm{b_je_j}^2<\infty$, the series $\sum_jb_je_j$ converges (Lemma~\ref{lem:orthser}),
+and its limit $\lim_nP_{V_n}x$ is $P_Vx$ by Proposition~\ref{prop:monotone}, since the $V_n$ increase and $V$ is the
+closure of $\bigcup_nV_n$, the set of finite combinations of the $e_j$ (Proposition~\ref{prop:finite}).
+\end{proof}
+
+% \periodmark{End of period 1 of 3.}
+
+%==============================================================================
+\section{Best prediction}\label{sec:3.3}
+%==============================================================================
+
+\begin{reading}
+Beran (2017) §2.1.4, Definitions 2.7--2.15, Problems 2.1--2.3.
+\end{reading}
+
+\begin{definition}[Linear past and linear prediction]\label{def:past}
+Let $(X_t)$ be weakly stationary with mean $0$ and $k\ge1$. Put
+$\calF_t=\sigma(X_s:s\le t)$, let $L^2(\calF_t)$ be the set of elements of $\Ltwo$ that have an
+$\calF_t$-measurable version, and
+\[
+\calH_t=\cspan\{X_s:s\le t\},\qquad\calH=\cspan\{X_s:s\in\Z\},\qquad
+\calH_{-\infty}=\bigcap_{t\in\Z}\calH_t .
+\]
+For $Y\in\Ltwo$, $\sigma_k^2(Y)=\expc\abs{X_{t+k}-Y}^2$ is the mean squared error of $Y$ as a
+predictor of $X_{t+k}$. A minimiser of $\sigma_k^2(Y)$ over $Y\in L^2(\calF_t)$ is an
+\emph{optimal predictor}; the minimiser over $Y\in\calH_t$,
+$\hat X_{t+k}=P_{\calH_t}X_{t+k}$, is the \emph{best linear predictor}, and
+$\sigma_k^2=\sigma_k^2(\hat X_{t+k})$ is the \emph{$k$-step prediction error}. By
+Theorems~\ref{thm:proj} and~\ref{thm:projchar}, $\hat X_{t+k}$ is the unique minimiser over
+$\calH_t$, characterised by $X_{t+k}-\hat X_{t+k}\perp X_s$ for all $s\le t$, and
+$\sigma_k^2\le\sigma_k^2(0)=\gamma(0)$. As $\calH_s\subseteq\calH_t$ for $s\le t$,
+$\calH_{-\infty}=\bigcap_{t\le s}\calH_t$ for every $s$.
+\end{definition}
+
+\begin{theorem}[Conditional expectation is a projection]\label{thm:condexp}
+Let $\calG\subseteq\calF$ be a $\sigma$-field and $L^2(\calG)$ the set of elements of $\Ltwo$
+with a $\calG$-measurable version.
+\begin{enumerate}[label=\textup{(\roman*)}]
+\item $L^2(\calG)$ is a closed linear subspace of $\Ltwo$.
+\item For $X\in\Ltwo$ put $\expc(X\mid\calG)=\expc(\Ree X\mid\calG)+i\,\expc(\Imm X\mid\calG)$,
+with the conditional expectations of real variables of Prerequisites, Theorem
+\emph{Conditional expectation in $L^2$}. Then $\expc(X\mid\calG)=P_{L^2(\calG)}X$, the a.s.\
+unique minimiser of $\expc\abs{X-Z}^2$ over $Z\in L^2(\calG)$. Moreover
+$\expc[X\indc_A]=\expc[\expc(X\mid\calG)\indc_A]$ for $A\in\calG$, and
+$\expc[\expc(X\mid\calG)]=\expc X$.
+\item For a weakly stationary $(X_t)$ with mean $0$, the optimal predictor of $X_{t+k}$ is
+$\expc(X_{t+k}\mid\calF_t)$, unique a.s.; $\calH_t\subseteq L^2(\calF_t)$; and
+$\sigma_k^2\ge\expc\abs{X_{t+k}-\expc(X_{t+k}\mid\calF_t)}^2$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+(i) Sums and scalar multiples of $\calG$-measurable complex variables are $\calG$-measurable
+(Prerequisites, Proposition \emph{Operations preserving measurability}(i), applied to real and
+imaginary parts), so $L^2(\calG)$ is a linear subspace; it is closed by Prerequisites, Lemma
+\emph{$L^2(\calG)$ is closed}.
+
+(ii) Let first $X$ be real. By Prerequisites, Theorem \emph{Conditional expectation in $L^2$},
+$\expc(X\mid\calG)$ is a real element of $L^2(\calG)$ with $\expc[(X-\expc(X\mid\calG))W]=0$ for
+every real $W\in L^2(\calG)$. A complex $W\in L^2(\calG)$ is $W_1+iW_2$ with $W_1,W_2$ real
+elements of $L^2(\calG)$, so
+$\ip{X-\expc(X\mid\calG)}{W}=\expc[(X-\expc(X\mid\calG))W_1]-i\,\expc[(X-\expc(X\mid\calG))W_2]=0$.
+Hence $X-\expc(X\mid\calG)\perp L^2(\calG)$, and $\expc(X\mid\calG)=P_{L^2(\calG)}X$ by (i) and
+Theorem~\ref{thm:projchar}. For complex $X$, linearity of $P_{L^2(\calG)}$
+(Proposition~\ref{prop:projprop}(i)) gives
+$P_{L^2(\calG)}X=P_{L^2(\calG)}\Ree X+iP_{L^2(\calG)}\Imm X=\expc(X\mid\calG)$. Minimality and
+uniqueness are Theorems~\ref{thm:proj} and~\ref{thm:projchar}. By Prerequisites, Lemma
+\emph{Conditional expectation in $L^1$}, $\expc(\Ree X\mid\calG)$ is also the conditional
+expectation of the integrable $\Ree X$ defined there, so
+$\expc[\Ree X\,\indc_A]=\expc[\expc(\Ree X\mid\calG)\indc_A]$ for $A\in\calG$, $\indc_A$ being
+bounded and $\calG$-measurable; the same holds for $\Imm X$, and adding gives the identity for
+$X$. Prerequisites, Proposition \emph{Tower property}, applied to $\Ree X$ and $\Imm X$, gives
+$\expc[\expc(X\mid\calG)]=\expc X$.
+
+(iii) The first claim is (ii) with $\calG=\calF_t$ and $X=X_{t+k}$. Each $X_s$, $s\le t$, is
+$\calF_t$-measurable, and so are finite linear combinations of them; $L^2(\calF_t)$ is a closed
+linear subspace containing them, so it contains $\calH_t$ (Definition~\ref{def:span}).
+Minimising over the smaller set $\calH_t$ gives an error at least as large.
+\end{proof}
+
+\begin{lemma}[The shift isometry]\label{lem:shift}
+Let $(X_t)$ be weakly stationary with mean $0$. There is a unique linear map $U:\calH\to\calH$
+with $UX_t=X_{t+1}$ for all $t$ and $\ip{Ux}{Uy}=\ip{x}{y}$ for all $x,y\in\calH$. It maps
+$\calH$ onto $\calH$ and $\calH_t$ onto $\calH_{t+1}$, and $UP_{\calH_t}x=P_{\calH_{t+1}}Ux$ for
+$x\in\calH$. Consequently $\sigma_k^2$ does not depend on $t$.
+\end{lemma}
+
+\begin{proof}
+\emph{Finite combinations.} For $x=\sum_ja_jX_{t_j}$ put $U_0x=\sum_ja_jX_{t_j+1}$. For a second
+combination $y=\sum_lb_lX_{s_l}$, weak stationarity gives
+\[
+\Bigl\langle\sum_ja_jX_{t_j+1},\sum_lb_lX_{s_l+1}\Bigr\rangle=\sum_{j,l}a_j\bar b_l\gamma(t_j-s_l)
+=\ip xy .
+\]
+If two combinations represent the same element of $\Ltwo$, their difference $D$ is $0$, and the
+same formula applied to $D$ shows that the images differ by an element of norm $\nrm D=0$. So
+$U_0$ is a well-defined linear map on the finite combinations, and it preserves inner products.
+
+\emph{Extension.} For $x\in\calH$ take finite combinations $x_n\to x$. Since
+$\nrm{U_0x_n-U_0x_m}=\nrm{x_n-x_m}$, $(U_0x_n)$ is Cauchy and has a limit in the closed $\calH$;
+another sequence $x_n'\to x$ gives the same limit, as $\nrm{U_0x_n-U_0x_n'}=\nrm{x_n-x_n'}\to0$.
+Put $Ux=\lim_nU_0x_n$. Then $U$ is linear and, by Lemma~\ref{lem:cont},
+$\ip{Ux}{Uy}=\lim_n\ip{U_0x_n}{U_0y_n}=\lim_n\ip{x_n}{y_n}=\ip xy$. A linear map $\tilde U$ with
+the stated properties agrees with $U_0$ on finite combinations and satisfies
+$\nrm{\tilde Ux-\tilde Uy}=\nrm{x-y}$, so it agrees with $U$ on $\calH$.
+
+\emph{Onto.} The construction with $t_j-1$ in place of $t_j+1$ gives $U_-$ with $U_-X_t=X_{t-1}$.
+$UU_-$ and $U_-U$ are the identity on finite combinations and are continuous, hence are the identity
+on $\calH$: $U$ is a bijection of $\calH$, with inverse $U^{-1}=U_-$.
+
+\emph{Pasts.} $U_0$ maps the combinations of $X_s$, $s\le t$, onto those of $X_s$, $s\le t+1$.
+Taking limits, $U\calH_t\subseteq\calH_{t+1}$ and $U^{-1}\calH_{t+1}\subseteq\calH_t$, so
+$\calH_{t+1}=UU^{-1}\calH_{t+1}\subseteq U\calH_t$: $U\calH_t=\calH_{t+1}$.
+
+\emph{Projections.} For $x\in\calH$, $UP_{\calH_t}x\in\calH_{t+1}$, and every $y\in\calH_{t+1}$ is
+$Uz$ with $z\in\calH_t$, so $\ip{Ux-UP_{\calH_t}x}{Uz}=\ip{x-P_{\calH_t}x}{z}=0$. By
+Theorem~\ref{thm:projchar}, $UP_{\calH_t}x=P_{\calH_{t+1}}Ux$. Then
+$X_{t+k+1}-P_{\calH_{t+1}}X_{t+k+1}=U(X_{t+k}-P_{\calH_t}X_{t+k})$ has the same norm as
+$X_{t+k}-P_{\calH_t}X_{t+k}$.
+\end{proof}
+
+\begin{definition}[Deterministic and purely nondeterministic]\label{def:determ}
+A weakly stationary process $(X_t)$ with mean $0$ is \emph{deterministic} (or \emph{singular}) if
+$\sigma_1^2=0$, that is $X_{t+1}\in\calH_t$ for all $t$, and \emph{purely nondeterministic} if
+$\calH_{-\infty}=\{0\}$. A process $(Z_t)$ with all $Z_t\in\Ltwo$ is \emph{deterministic
+with respect to} $(X_t)$ if $\inf_{Y\in\calH_t}\expc\abs{Z_{t+1}-Y}^2=0$, that is
+$Z_{t+1}\in\calH_t$, for all $t$.
+\end{definition}
+
+\needspace{0.3\textheight}
+\begin{lemma}[Deterministic processes]\label{lem:allk}
+Let $(X_t)$ be weakly stationary with mean $0$, with $\sigma_k^2$, $\calH_t$ and $\calH_{-\infty}$
+as in Definition~\ref{def:past}.
+\begin{enumerate}[label=\textup{(\roman*)}]
+\item If $\sigma_1^2=0$, then $\sigma_k^2=0$ for all $k\ge1$ and $\calH_t=\calH_{-\infty}=\calH$
+for all $t$. Conversely, if $X_t\in\calH_{-\infty}$ for all $t$, then $\sigma_1^2=0$.
+\item If $(Z_t)$ is a process with $Z_t\in\calH_{-\infty}$ ($\subseteq\Ltwo$) for all $t$, then
+$(Z_t)$ is deterministic with respect to $(X_t)$. The converse fails: for $(X_t)\sim\mathrm{WN}(0,1)$
+(Unit 1, Definition \emph{White noise}), $Z_t=X_{t-1}$ is deterministic with
+respect to $(X_t)$, but $\calH_{-\infty}=\{0\}$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(i) By Lemma~\ref{lem:shift}, $\sigma_1^2=\nrm{X_s-P_{\calH_{s-1}}X_s}^2$ for every $s$, and $\sigma_1^2=0$ means $X_s=P_{\calH_{s-1}}X_s\in\calH_{s-1}$
+for every $s$. Then $\calH_{s-1}$ is a closed linear subspace containing $X_r$ for all $r\le s$,
+so $\calH_s\subseteq\calH_{s-1}$; with $\calH_{s-1}\subseteq\calH_s$, all $\calH_t$ coincide,
+and each equals their intersection $\calH_{-\infty}$. Then $\calH_0$ is a closed linear subspace
+containing every $X_s\in\calH_s=\calH_0$, so $\calH\subseteq\calH_0\subseteq\calH$. Hence
+$X_{t+k}\in\calH=\calH_t$, $P_{\calH_t}X_{t+k}=X_{t+k}$ and $\sigma_k^2=0$.
+Conversely, $X_{t+1}\in\calH_{-\infty}\subseteq\calH_t$ gives $\sigma_1^2=0$.
+
+(ii) $Z_{t+1}\in\calH_{-\infty}\subseteq\calH_t$. In the example $Z_{t+1}=X_t\in\calH_t$. If
+$y\in\calH_{-\infty}$, then $y\in\calH_{t-1}$ for every $t$, and $X_t\perp X_s$ for $s\le t-1$
+gives $X_t\perp\calH_{t-1}$ (Theorem~\ref{thm:projchar}); so $y\perp X_t$ for all $t$, hence
+$y\perp\calH\ni y$, and $y=0$. Yet $Z_t\ne0$.
+\end{proof}
+
+\needspace{0.25\textheight}
+\begin{example}[Harmonic processes are deterministic]\label{ex:harmdet}
+Let $X_t=\sum_{j=1}^J(A_j\cos\lambda_jt+B_j\sin\lambda_jt)$ be a harmonic process (Unit 1,
+Example \emph{Harmonic process}). Beran's $X_t=A\cos(\lambda t+\varphi)$, with $\lambda\in[0,\pi]$, real $A$,
+$\expc A^2<\infty$, and $\varphi$ uniform on $[-\pi,\pi]$ and independent of $A$, is the case $J=1$
+with $A_1=A\cos\varphi$ and $B_1=-A\sin\varphi$, as $\cos(\lambda t+\varphi)=\cos\lambda t\cos\varphi-\sin\lambda t\sin\varphi$. Indeed, $\expc\abs A\le(\expc A^2)^{1/2}<\infty$
+(Prerequisites, Theorem \emph{H\"older's inequality}(iii)); by Prerequisites, Lemma \emph{Disjoint
+functions of independent variables}, and the integrals
+$\frac1{2\pi}\int_{-\pi}^{\pi}\cos u\,\dd u=\frac1{2\pi}\int_{-\pi}^{\pi}\sin u\,\dd u
+=\frac1{2\pi}\int_{-\pi}^{\pi}\cos u\sin u\,\dd u=0$ and
+$\frac1{2\pi}\int_{-\pi}^{\pi}\cos^2u\,\dd u=\frac1{2\pi}\int_{-\pi}^{\pi}\sin^2u\,\dd u=\frac12$
+(Prerequisites, Lemma \emph{Integration against a density}), $A_1$ and $B_1$ have mean $0$ and
+variance $\expc A^2/2$, and $\expc(A_1B_1)=-\expc A^2\,\expc(\cos\varphi\sin\varphi)=0$.
+
+For one frequency $\lambda$ and $Y_t=A\cos\lambda t+B\sin\lambda t$, the identities
+$\cos(u+\lambda)+\cos(u-\lambda)=2\cos\lambda\cos u$ and
+$\sin(u+\lambda)+\sin(u-\lambda)=2\cos\lambda\sin u$ at $u=\lambda(t-1)$ give
+$Y_t-2\cos\lambda\,Y_{t-1}+Y_{t-2}=0$. For $J$ frequencies let
+$p(z)=\prod_{j=1}^J(1-2\cos\lambda_jz+z^2)=\sum_{k=0}^{2J}p_kz^k$, $p_0=1$. Writing
+$p(z)=(1-2\cos\lambda_jz+z^2)q_j(z)$ with $q_j(z)=\sum_mq_{j,m}z^m$ the product of the other $J-1$ factors and $q_{j,m}=0$ for $m<0$ or $m>2J-2$, comparison of coefficients
+gives $p_k=q_{j,k}-2\cos\lambda_jq_{j,k-1}+q_{j,k-2}$, so for the $j$-th component $Y^{(j)}$,
+\[
+\sum_kp_kY^{(j)}_{t-k}=\sum_mq_{j,m}\bigl(Y^{(j)}_{t-m}-2\cos\lambda_jY^{(j)}_{t-m-1}+Y^{(j)}_{t-m-2}\bigr)=0 .
+\]
+Summing over $j$ gives $X_t=-\sum_{k=1}^{2J}p_kX_{t-k}\in\calH_{t-1}$ for every $t$, and for
+every path. So $\sigma_1^2=0$: the process is deterministic, although
+$\var X_t=\sum_j\sigma_j^2>0$ if some $\sigma_j^2>0$, and $\calH_t=\calH$ for all $t$ by Lemma~\ref{lem:allk}.
+\end{example}
+
+% \periodmark{End of period 2 of 3.}
+
+%==============================================================================
+\section{The Wold decomposition}\label{sec:3.4}
+%==============================================================================
+
+\begin{reading}
+Beran (2017) §2.1.4, Theorem 2.3 and Examples 2.8--2.13.
+\end{reading}
+
+\begin{definition}[Innovations]\label{def:innov}
+For a weakly stationary $(X_t)$ with mean $0$, the \emph{innovation} at time $t$ is
+$\varepsilon_t=X_t-P_{\calH_{t-1}}X_t$. Its squared norm is the one-step prediction error
+$\sigma^2=\sigma_1^2$.
+\end{definition}
+
+\begin{lemma}[Innovations are white noise]\label{lem:innov}
+Let $(X_t)$ be weakly stationary with mean $0$, with $\calH_t$, $\calH$ as in
+Definition~\ref{def:past}, $\varepsilon_t$, $\sigma^2$ as in Definition~\ref{def:innov} and $U$
+as in Lemma~\ref{lem:shift}. Every $y\in\calH$ has mean $0$. Moreover $\varepsilon_t\in\calH_t$, $\varepsilon_t\perp\calH_{t-1}$, $U\varepsilon_t=\varepsilon_{t+1}$,
+$(\varepsilon_t)\sim\mathrm{WN}(0,\sigma^2)$, and
+$\calH_t=\cspan\{\varepsilon_t\}\oplus\calH_{t-1}$.
+\end{lemma}
+
+\begin{proof}
+$X_t\in\calH_t$ and $P_{\calH_{t-1}}X_t\in\calH_{t-1}\subseteq\calH_t$, so $\varepsilon_t\in\calH_t$;
+$\varepsilon_t\perp\calH_{t-1}$ by Theorem~\ref{thm:projchar}. By Lemma~\ref{lem:shift},
+$U\varepsilon_t=X_{t+1}-UP_{\calH_{t-1}}X_t=X_{t+1}-P_{\calH_t}X_{t+1}=\varepsilon_{t+1}$, and
+$\nrm{\varepsilon_t}^2=\sigma_1^2$ for every $t$. For $s<t$,
+$\varepsilon_s\in\calH_s\subseteq\calH_{t-1}\perp\varepsilon_t$. Every $y\in\calH$ is a limit of
+finite combinations of the mean-zero $X_s$, and $\expc y=\ip y1$ is a limit of their means
+(Lemma~\ref{lem:cont}), so $\expc y=0$; in particular $\expc\varepsilon_t=0$, and
+$(\varepsilon_t)\sim\mathrm{WN}(0,\sigma^2)$. Finally,
+$\cspan\{\varepsilon_t\}=\{c\varepsilon_t:c\in\C\}$ (Proposition~\ref{prop:finite}) is orthogonal to
+$\calH_{t-1}$, so $M=\cspan\{\varepsilon_t\}\oplus\calH_{t-1}$ is a closed linear subspace
+(Proposition~\ref{prop:projprop}(iii)), contained in $\calH_t$. It contains
+$X_t=\varepsilon_t+P_{\calH_{t-1}}X_t$ and all $X_s$, $s\le t-1$, so $\calH_t\subseteq M$.
+\end{proof}
+
+\begin{theorem}[Wold decomposition]\label{thm:wold}
+Let $(X_t)$ be weakly stationary with mean $0$ and one-step prediction error $\sigma^2>0$, with
+innovations $\varepsilon_t$, and put $\calE_t=\cspan\{\varepsilon_s:s\le t\}$. Then
+$X_t=\sum_{j=0}^\infty a_j\varepsilon_{t-j}+V_t$ $(t\in\Z)$, the series converging in $L^2$, where
+\begin{enumerate}[label=\textup{(\roman*)}]
+\item $(\varepsilon_t)\sim\mathrm{WN}(0,\sigma^2)$;
+\item $a_j=\ip{X_t}{\varepsilon_{t-j}}/\sigma^2$ does not depend on $t$, $a_0=1$ and
+$\sum_j\abs{a_j}^2<\infty$;
+\item $V_t=P_{\calH_{-\infty}}X_t$, and $\ip{V_s}{\varepsilon_t}=0$ for all $s,t$;
+\item $(V_t)$ and $Y_t=\sum_ja_j\varepsilon_{t-j}$ are weakly stationary with mean $0$, and
+$\ip{Y_s}{V_t}=0$ for all $s,t$; $(V_t)$ is deterministic, with
+$\cspan\{V_s:s\le r\}=\calH_{-\infty}$ for every $r$; $(Y_t)$ is purely nondeterministic, with
+$\cspan\{Y_s:s\le t\}=\calE_t$, and its innovations are the $\varepsilon_t$;
+\item $\calH_t=\calE_t\oplus\calH_{-\infty}$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+\emph{Step 1: coefficients.} By Lemmas~\ref{lem:shift} and~\ref{lem:innov},
+$\ip{X_{t+1}}{\varepsilon_{t+1-j}}=\ip{UX_t}{U\varepsilon_{t-j}}=\ip{X_t}{\varepsilon_{t-j}}$, so $a_j$
+does not depend on $t$, and $a_0=\ip{\varepsilon_t+P_{\calH_{t-1}}X_t}{\varepsilon_t}/\sigma^2=1$, as
+$P_{\calH_{t-1}}X_t\perp\varepsilon_t$.
+
+\emph{Step 2: $Y_t=P_{\calE_t}X_t$.} The $\varepsilon_{t-j}/\sigma$, $j\ge0$, are orthonormal, and
+$\ip{X_t}{\varepsilon_{t-j}/\sigma}=\sigma a_j$. By Proposition~\ref{prop:orthonormal} (Bessel),
+$\sigma^2\sum_j\abs{a_j}^2\le\nrm{X_t}^2$, and
+$P_{\calE_t}X_t=\sum_j\sigma a_j\,\varepsilon_{t-j}/\sigma=Y_t$, the series converging in $L^2$.
+
+\emph{Step 3: $V_t=X_t-Y_t$ is orthogonal to every $\varepsilon_s$.} For $s\le t$,
+$V_t=X_t-P_{\calE_t}X_t\perp\calE_t\ni\varepsilon_s$. For $s>t$, $\varepsilon_s\perp\calH_{s-1}$,
+which contains $X_t$ and $\calE_t$ (as $\varepsilon_r\in\calH_r\subseteq\calH_{s-1}$ for $r\le t$),
+hence $Y_t$; so $\varepsilon_s\perp V_t$.
+
+\emph{Step 4: $V_t\in\calH_{-\infty}$.} Fix $k\ge1$ and let
+$F_k=\cspan\{\varepsilon_t,\ldots,\varepsilon_{t-k+1}\}$, the set of linear combinations of these
+innovations (Proposition~\ref{prop:finite}). Lemma~\ref{lem:innov}, applied at the times
+$t,t-1,\ldots,t-k+1$, writes every element of $\calH_t$ as $f+h$ with $f\in F_k$ and
+$h\in\calH_{t-k}$; such sums lie in $\calH_t$, and $F_k\perp\calH_{t-k}$, since
+$\varepsilon_s\perp\calH_{s-1}\supseteq\calH_{t-k}$ for $s>t-k$. So
+$\calH_t=F_k\oplus\calH_{t-k}$. Now $V_t\in\calH_t$, as $X_t\in\calH_t$ and $Y_t\in\calE_t\subseteq\calH_t$; and
+$V_t\perp F_k$ by Step 3 and Theorem~\ref{thm:projchar}, so $P_{F_k}V_t=0$. By
+Proposition~\ref{prop:projprop}(iii) and (i),
+$V_t=P_{\calH_t}V_t=P_{F_k}V_t+P_{\calH_{t-k}}V_t=P_{\calH_{t-k}}V_t\in\calH_{t-k}$. As $k$ is
+arbitrary, $V_t\in\bigcap_k\calH_{t-k}=\calH_{-\infty}$.
+
+\emph{Step 5: (iii) and (v).} For $s\le t$ and $y\in\calH_{-\infty}\subseteq\calH_{s-1}$,
+$\varepsilon_s\perp y$; so $\calE_t\perp\calH_{-\infty}$ (Theorem~\ref{thm:projchar}). The closed
+linear subspace $\calE_t\oplus\calH_{-\infty}$ (Proposition~\ref{prop:projprop}(iii)) lies in
+$\calH_t$ and contains every $X_s=Y_s+V_s$, $s\le t$, since $Y_s\in\calE_s\subseteq\calE_t$ and
+$V_s\in\calH_{-\infty}$ by Step 4. Hence $\calH_t=\calE_t\oplus\calH_{-\infty}$, and
+$X_t=P_{\calH_t}X_t=P_{\calE_t}X_t+P_{\calH_{-\infty}}X_t=Y_t+P_{\calH_{-\infty}}X_t$ gives
+$V_t=P_{\calH_{-\infty}}X_t$. Step 3 gives $\ip{V_s}{\varepsilon_t}=0$.
+
+\emph{Step 6: stationarity.} $U$ is a bijection of $\calH$, so
+$U\calH_{-\infty}=\bigcap_tU\calH_t=\bigcap_t\calH_{t+1}=\calH_{-\infty}$. As in
+Lemma~\ref{lem:shift}, $UP_{\calH_{-\infty}}x\in\calH_{-\infty}$ and
+$Ux-UP_{\calH_{-\infty}}x=U(x-P_{\calH_{-\infty}}x)\perp U\calH_{-\infty}=\calH_{-\infty}$, so
+$UP_{\calH_{-\infty}}=P_{\calH_{-\infty}}U$ on $\calH$. Hence $V_{t+1}=UV_t$ and
+$Y_{t+1}=UX_t-UV_t=UY_t$, so $V_t=U^tV_0$ and $Y_t=U^tY_0$ for all $t\in\Z$. Then
+$\ip{V_{s+k}}{V_s}=\ip{U^sV_k}{U^sV_0}=\ip{V_k}{V_0}$ does not depend on $s$, and the means are
+$0$ (Lemma~\ref{lem:innov}); likewise for $(Y_t)$. Finally $Y_s\in\calE_s\perp\calH_{-\infty}\ni V_t$.
+
+\emph{Step 7: $(V_t)$ is deterministic.} For $y\in\calH_{-\infty}\subseteq\calH_r$ take finite
+combinations $\sum_jc_{n,j}X_{s_{n,j}}\to y$ with all $s_{n,j}\le r$. Applying
+$P_{\calH_{-\infty}}$, which is linear and continuous (Proposition~\ref{prop:projprop}(i)), gives
+$\sum_jc_{n,j}V_{s_{n,j}}\to P_{\calH_{-\infty}}y=y$. So $y\in\cspan\{V_s:s\le r\}$; the reverse
+inclusion holds as $V_s\in\calH_{-\infty}$. In particular $V_{t+1}\in\cspan\{V_s:s\le t\}$.
+
+\emph{Step 8: $(Y_t)$.} Let $\calH^Y_t=\cspan\{Y_s:s\le t\}\subseteq\calE_t$. Every $X_s$, $s\le
+t$, lies in $\calH^Y_t\oplus\calH_{-\infty}$, a closed linear subspace by
+Proposition~\ref{prop:projprop}(iii), as $\calH^Y_t\subseteq\calE_t\perp\calH_{-\infty}$ (Step 5); so by Step 5
+$\calE_t\oplus\calH_{-\infty}=\calH_t\subseteq\calH^Y_t\oplus\calH_{-\infty}$. For $e\in\calE_t$ write
+$e=y+v$ with $y\in\calH^Y_t$, $v\in\calH_{-\infty}$; then $v=e-y\in\calE_t\perp\calH_{-\infty}$, so
+$v=0$. Hence $\calH^Y_t=\calE_t$. By Lemma~\ref{lem:cont}, applied to the partial sums of
+$Y_t$, $\ip{Y_t}{\varepsilon_{t-j}}=\sigma^2a_j$; so Proposition~\ref{prop:orthonormal}, with the
+orthonormal $\varepsilon_{t-j}/\sigma$, $j\ge1$, gives $P_{\calE_{t-1}}Y_t=\sum_{j\ge1}a_j\varepsilon_{t-j}$
+and $Y_t-P_{\calH^Y_{t-1}}Y_t=a_0\varepsilon_t=\varepsilon_t$: the innovations of $(Y_t)$ are the
+$\varepsilon_t$, and its one-step prediction error is $\sigma^2>0$. If $y\in\bigcap_t\calE_t$, then $y\in\calE_{s-1}\perp\varepsilon_s$ for every
+$s$, so $y\perp\calE_t\ni y$ and $y=0$.
+\end{proof}
+
+\begin{remark}[Deterministic and regular processes]
+If $\sigma^2=0$, the process is deterministic and $\calH_{-\infty}=\calH$ (Lemma~\ref{lem:allk}),
+so $P_{\calH_{-\infty}}X_t=X_t$: the decomposition reduces to $X_t=V_t$, with no moving average
+part, as for the harmonic processes of Example~\ref{ex:harmdet}. If $\sigma^2>0$, then $(X_t)$ is
+purely nondeterministic if and only if $V_t=0$ for all $t$: $V_t=P_{\calH_{-\infty}}X_t=0$ for
+all $t$ means $X_t\perp\calH_{-\infty}$ for all $t$, that is $\calH\perp\calH_{-\infty}$
+(Theorem~\ref{thm:projchar}), and as $\calH_{-\infty}\subseteq\calH$ this means
+$\calH_{-\infty}=\{0\}$. These processes, called \emph{regular} or \emph{purely stochastic}, are
+the one-sided moving averages $X_t=\sum_{j\ge0}a_j\varepsilon_{t-j}$ of their own innovations. A
+nonzero mean $\mu$ is treated by applying the theorem to $X_t-\mu$.
+\end{remark}
+
+\begin{corollary}[Uniqueness]\label{cor:unique}
+Let $(X_t)$ be weakly stationary with mean $0$ and $X_t=\sum_{j\ge0}b_j\eta_{t-j}+W_t$ with $b_0=1$, $\sum_j\abs{b_j}^2<\infty$,
+$(\eta_t)\sim\mathrm{WN}(0,\tau^2)$, $\tau^2>0$, $W_t\in\calH_{-\infty}$, $\eta_t\in\calH_t$ and
+$\eta_t\perp\calH_{t-1}$ for all $t$. Then $\eta_t=\varepsilon_t$, $b_j=a_j$ and $W_t=V_t$.
+\end{corollary}
+
+\begin{proof}
+For $j\ge1$, $\eta_{t-j}\in\calH_{t-j}\subseteq\calH_{t-1}$; the series
+$\sum_{j\ge1}b_j\eta_{t-j}$ converges in $L^2$ (Lemma~\ref{lem:orthser}) and lies in the closed
+$\calH_{t-1}$, and $W_t\in\calH_{-\infty}\subseteq\calH_{t-1}$. So $X_t-\eta_t\in\calH_{t-1}$, and
+$X_t-(X_t-\eta_t)=\eta_t\perp\calH_{t-1}$; by Theorem~\ref{thm:projchar},
+$X_t-\eta_t=P_{\calH_{t-1}}X_t$, that is $\eta_t=\varepsilon_t$, and $\tau^2=\sigma^2$, so $\sigma^2>0$ and Theorem~\ref{thm:wold} applies. For $j\ge0$,
+by Lemma~\ref{lem:cont},
+$\ip{X_t}{\eta_{t-j}}=\sum_lb_l\ip{\eta_{t-l}}{\eta_{t-j}}+\ip{W_t}{\eta_{t-j}}=b_j\tau^2$, because
+$W_t\in\calH_{t-j-1}\perp\eta_{t-j}$. Hence $b_j=a_j$, and $W_t=X_t-\sum_ja_j\varepsilon_{t-j}=V_t$.
+\end{proof}
+
+\begin{proposition}[When a moving average is the Wold decomposition]\label{prop:causalwold}
+Let $X_t=\sum_{j\ge0}a_j\varepsilon_{t-j}$ with $a_0=1$, $\sum_j\abs{a_j}^2<\infty$ and
+$(\varepsilon_t)\sim\mathrm{WN}(0,\sigma^2)$, $\sigma^2>0$. Then the series converges in $L^2$,
+and $(X_t)$ is weakly stationary with mean $0$ and $\gamma(k)=\sigma^2\sum_{j\ge0}a_{j+k}\bar a_j$
+for $k\ge0$. This is the Wold decomposition of $(X_t)$ (the $\varepsilon_t$ are its innovations, the $a_j$ its Wold coefficients, and $V_t=0$) if
+and only if $\varepsilon_t\in\calH_t$ for all $t$. Then $(X_t)$ is purely nondeterministic.
+\end{proposition}
+
+\begin{proof}
+\emph{Stationarity.} Since $\sum_j\nrm{a_j\varepsilon_{t-j}}^2=\sigma^2\sum_j\abs{a_j}^2<\infty$,
+the series converges in $L^2$ by Lemma~\ref{lem:orthser}. Let $S_{t,N}=\sum_{j\le N}a_j\varepsilon_{t-j}$,
+so $S_{t,N}\to X_t$ in $L^2$. By Lemma~\ref{lem:cont},
+$\expc X_t=\ip{X_t}1=\lim_N\ip{S_{t,N}}1=0$, and for $k\ge0$, as only $j=l+k$ contributes,
+\[
+\ip{X_{t+k}}{X_t}=\lim_N\ip{S_{t+k,N}}{S_{t,N}}=\lim_N\sum_{j,l\le N}a_j\bar a_l\ip{\varepsilon_{t+k-j}}{\varepsilon_{t-l}}
+=\lim_N\sigma^2\sum_{l\le N-k}a_{l+k}\bar a_l ;
+\]
+the limit $\sigma^2\sum_la_{l+k}\bar a_l$ converges absolutely by Hölder's inequality for sums
+(Prerequisites, Theorem \emph{H\"older's inequality}(ii)). As the means vanish, this is
+$\cov(X_{t+k},X_t)$, which does not depend on $t$; for $k<0$,
+$\cov(X_{t+k},X_t)=\overline{\cov(X_t,X_{t+k})}$ does not depend on $t$ either. So $(X_t)$ is
+weakly stationary with mean $0$ and the stated $\gamma$.
+
+\emph{Wold decomposition.} Necessity is Lemma~\ref{lem:innov}. Conversely, let $\calE_t=\cspan\{\varepsilon_s:s\le t\}$. Each
+$X_s$, $s\le t-1$, is a limit of combinations of $\varepsilon_r$, $r\le s$, so
+$\calH_{t-1}\subseteq\calE_{t-1}$, and $\varepsilon_t\perp\calE_{t-1}$ (Theorem~\ref{thm:projchar});
+so $\varepsilon_t\perp\calH_{t-1}$. With $\varepsilon_t\in\calH_t$ and $W_t=0$,
+Corollary~\ref{cor:unique} applies. The last claim is Remark \emph{Deterministic and regular
+processes}, as $V_t=0$ and $\sigma^2>0$.
+\end{proof}
+
+\begin{corollary}[Autocovariances and prediction]\label{cor:woldpred}
+Let $(X_t)$ be purely nondeterministic with one-step prediction error $\sigma^2>0$ and Wold
+decomposition $X_t=\sum_ja_j\varepsilon_{t-j}$.
+Then $\gamma(k)=\sigma^2\sum_{j\ge0}a_{j+k}\bar a_j$ for $k\ge0$, and for $k\ge1$
+\[
+P_{\calH_t}X_{t+k}=\sum_{j\ge k}a_j\varepsilon_{t+k-j},\qquad
+\sigma_k^2=\sigma^2\sum_{j=0}^{k-1}\abs{a_j}^2\uparrow\gamma(0)\quad(k\to\infty).
+\]
+\end{corollary}
+
+\begin{proof}
+By Theorem~\ref{thm:wold}(i),(ii), $(\varepsilon_t)\sim\mathrm{WN}(0,\sigma^2)$, $a_0=1$ and
+$\sum_j\abs{a_j}^2<\infty$, so Proposition~\ref{prop:causalwold} gives the formula for $\gamma$. Split
+$X_{t+k}=\sum_{j<k}a_j\varepsilon_{t+k-j}+\sum_{j\ge k}a_j\varepsilon_{t+k-j}$. The second sum lies
+in $\calE_t$, which is $\calH_t$ by Theorem~\ref{thm:wold}(v), as $\calH_{-\infty}=\{0\}$.
+The first is orthogonal to $\calH_t$, since $\varepsilon_s\perp\calH_{s-1}\supseteq\calH_t$ for
+$s\ge t+1$. By Theorem~\ref{thm:projchar} the second sum is $P_{\calH_t}X_{t+k}$, and the first is
+the error, of squared norm $\sigma^2\sum_{j<k}\abs{a_j}^2$ (Pythagoras). This increases to
+$\sigma^2\sum_j\abs{a_j}^2=\nrm{X_t}^2=\gamma(0)$ (Lemma~\ref{lem:orthser}).
+\end{proof}
+
+\begin{example}[AR(1)]\label{ex:ar1wold}
+Let $(\varepsilon_t)\sim\mathrm{WN}(0,\sigma^2)$, $\sigma^2>0$, $\varphi\in(-1,1)$ and
+$X_t=\sum_{j\ge0}\varphi^j\varepsilon_{t-j}$, which converges in $L^2$ by Lemma~\ref{lem:orthser}, as
+$\sum_j\nrm{\varphi^j\varepsilon_{t-j}}^2=\sigma^2\sum_j\varphi^{2j}<\infty$, and $(X_t)$ is weakly
+stationary with mean $0$ by Proposition~\ref{prop:causalwold}. The partial sums satisfy
+$\sum_{j\le n}\varphi^j\varepsilon_{t-j}-\varphi\sum_{j\le n}\varphi^j\varepsilon_{t-1-j}
+=\varepsilon_t-\varphi^{n+1}\varepsilon_{t-n-1}\to\varepsilon_t$, so $\varepsilon_t=X_t-\varphi
+X_{t-1}\in\calH_t$. By Proposition~\ref{prop:causalwold} this is the Wold decomposition, with
+$a_j=\varphi^j$, and $(X_t)$ is purely nondeterministic with one-step error $\sigma^2$; so Corollary~\ref{cor:woldpred} gives
+$\hat X_{t+k}=\sum_{j\ge k}\varphi^j\varepsilon_{t+k-j}=\varphi^k\sum_{i\ge0}\varphi^i\varepsilon_{t-i}=\varphi^kX_t$ and
+$\sigma_k^2=\sigma^2\sum_{j<k}\varphi^{2j}=\sigma^2(1-\varphi^{2k})/(1-\varphi^2)$.
+\end{example}
+
+\needspace{0.3\textheight}
+\begin{example}[A moving average that is not its Wold decomposition]\label{ex:ma2}
+Let $X_t=\varepsilon_t+2\varepsilon_{t-1}$ with $(\varepsilon_t)\sim\mathrm{WN}(0,\sigma^2)$,
+$\sigma^2>0$; $(X_t)$ is weakly stationary with mean $0$ (Unit 1, Example \emph{Moving average of
+order $q$}). The series $\eta_t=\sum_{j\ge0}(-\frac12)^jX_{t-j}$ converges in $L^2$, since
+$\sum_j\nrm{2^{-j}X_{t-j}}=2\sqrt5\,\sigma<\infty$ makes its partial sums Cauchy (Lemma~\ref{lem:cs}(ii)), and
+$\eta_t\in\calH_t$. In the partial sums the coefficient of $X_{t-j}$, $j\ge1$, in
+$\eta_t+\frac12\eta_{t-1}$ is $(-\frac12)^j+\frac12(-\frac12)^{j-1}=0$; the partial sums up to $n$ give $X_t-(-\frac12)^{n+1}X_{t-n-1}$, and the last term tends to $0$, so
+$\eta_t+\frac12\eta_{t-1}=X_t$. Substituting $X$,
+\[
+\sum_{j=0}^n(-\tfrac12)^jX_{t-j}=\varepsilon_t+\tfrac32\sum_{i=1}^n(-\tfrac12)^{i-1}\varepsilon_{t-i}
++2(-\tfrac12)^n\varepsilon_{t-n-1},
+\]
+as $(-\frac12)^i+2(-\frac12)^{i-1}=\frac32(-\frac12)^{i-1}$; the last term tends to $0$, so
+$\eta_t=\varepsilon_t+\frac32\sum_{i\ge1}(-\frac12)^{i-1}\varepsilon_{t-i}$. By
+Lemma~\ref{lem:orthser}, $\var\eta_t=\sigma^2\bigl(1+\frac94\sum_{i\ge1}4^{1-i}\bigr)
+=\sigma^2(1+\frac94\cdot\frac43)=4\sigma^2$, and for $k\ge1$, collecting the coefficients of
+$\varepsilon_t,\varepsilon_{t-1},\ldots$ in $\eta_{t+k}$ and $\eta_t$ (Lemma~\ref{lem:cont} applied
+to the partial sums),
+\[
+\cov(\eta_{t+k},\eta_t)=\sigma^2\Bigl[\tfrac32(-\tfrac12)^{k-1}
++\tfrac94\sum_{m\ge1}(-\tfrac12)^{k+m-1}(-\tfrac12)^{m-1}\Bigr]
+=\tfrac32\sigma^2(-\tfrac12)^{k-1}\bigl[1-\tfrac32\cdot\tfrac23\bigr]=0 ,
+\]
+using $\sum_{m\ge1}(-\frac12)^{2m-1}=-\frac23$. As $\expc\eta_t=0$ ($\eta_t\in\calH$,
+Lemma~\ref{lem:innov}), $(\eta_t)\sim\mathrm{WN}(0,4\sigma^2)$ and
+$\eta_t\perp X_s=\eta_s+\frac12\eta_{s-1}$ for $s<t$, hence $\eta_t\perp\calH_{t-1}$ (Theorem~\ref{thm:projchar}). By
+Corollary~\ref{cor:unique}, the Wold decomposition is $X_t=\eta_t+\frac12\eta_{t-1}$: the
+innovations are $\eta_t$, and $\sigma_1^2=4\sigma^2$, not $\sigma^2$. In particular
+$\varepsilon_t\in\calH_t$ cannot hold for all $t$, for otherwise
+Proposition~\ref{prop:causalwold} would make $\varepsilon_t$ the innovations.
+\end{example}
+
+\begin{example}[Stochastic volatility]\label{ex:sv}
+Let $\zeta_t,\xi_t$ $(t\in\Z)$ be independent $N(0,1)$ variables, $\psi_0,\psi_1>0$ and
+$X_t=\sigma_t\zeta_t$ with $\sigma_t^2=\psi_0\xi_t^2+\psi_1\xi_{t-1}^2$. By Prerequisites, Lemma
+\emph{Disjoint functions of independent variables}, applicable as all factors below are
+integrable ($\expc\sigma_t\le(\expc\sigma_t^2)^{1/2}=(\psi_0+\psi_1)^{1/2}$ and
+$\expc\sigma_{t+k}\sigma_t\le(\expc\sigma_{t+k}^2\,\expc\sigma_t^2)^{1/2}=\psi_0+\psi_1$ by
+Prerequisites, Theorem \emph{H\"older's inequality}(iii) and (i) with $p=q=2$), $\expc X_t=\expc\sigma_t\,\expc\zeta_t=0$,
+$\expc X_t^2=\expc\sigma_t^2\,\expc\zeta_t^2=\psi_0+\psi_1$, and for $k\ne0$
+$\expc X_{t+k}X_t=\expc(\sigma_{t+k}\sigma_t)\,\expc\zeta_{t+k}\,\expc\zeta_t=0$. So
+$(X_t)\sim\mathrm{WN}(0,\psi_0+\psi_1)$, and its Wold decomposition is $X_t=\varepsilon_t$ with
+$\varepsilon_t=X_t\in\calH_t$ (Proposition~\ref{prop:causalwold} with $a=(1,0,0,\ldots)$): the
+best linear predictor of $X_t$ from the past is $0$. Yet the $X_t$ are dependent: $\sigma_{t+1}^2\sigma_t^2=\psi_0^2\xi_{t+1}^2\xi_t^2+\psi_0\psi_1\xi_{t+1}^2\xi_{t-1}^2+\psi_0\psi_1\xi_t^4+\psi_1^2\xi_t^2\xi_{t-1}^2$ is a sum of products of independent integrable factors, so by the same
+lemma and
+$\var\xi_t^2=2$ (Prerequisites, Lemma \emph{Fourth moment of the normal}),
+\[
+\cov(X_{t+1}^2,X_t^2)=\expc(\sigma_{t+1}^2\sigma_t^2)-(\psi_0+\psi_1)^2=\cov(\sigma_{t+1}^2,\sigma_t^2)
+=\psi_1\psi_0\var(\xi_t^2)=2\psi_0\psi_1>0 .
+\]
+So the innovations of a Wold decomposition are uncorrelated, but need not be independent.
+\end{example}
+
+%==============================================================================
+\section{Computation in R}\label{sec:3.5}
+%==============================================================================
+
+\begin{remark}
+For a real weakly stationary process with mean $0$, Proposition~\ref{prop:finite} shows that the
+best linear predictor of $X_{n+1}$ from $X_n,\ldots,X_1$ is $\sum_j\phi_jX_{n+1-j}$ with $\bSig_n\bphi=\bgamma_n$ (the normal equations, as $\ip{X_{n+1-j}}{X_{n+1-k}}=\gamma(k-j)$),
+$\bSig_n=[\gamma(i-j)]_{i,j=1}^n$, $\bgamma_n=(\gamma(1),\ldots,\gamma(n))'$, and if $\bSig_n$ is
+nonsingular its error is $\gamma(0)-\bgamma_n'\bSig_n^{-1}\bgamma_n$: by
+Proposition~\ref{prop:projprop}(i) it is $\nrm{X_{n+1}}^2-\nrm{\hat X}^2$ with
+$\hat X=\sum_j\phi_jX_{n+1-j}$, and, as $X_{n+1}-\hat X\perp\hat X$ (Theorem~\ref{thm:projchar}),
+$\nrm{\hat X}^2=\ip{\hat X}{X_{n+1}}=\sum_j\phi_j\gamma(j)=\bphi'\bgamma_n=\bgamma_n'\bSig_n^{-1}\bgamma_n$.
+The normal equations and the error involve only $\gamma$, so the same holds for predicting $X_t$
+from $X_{t-1},\ldots,X_{t-n}$. These spans increase with $n$, their union is the set of finite combinations of the $X_s$, $s\le t-1$ (Proposition~\ref{prop:finite}), and its closure is
+$\calH_{t-1}$; so the errors decrease to $\sigma_1^2$ (Proposition~\ref{prop:monotone} and
+Lemma~\ref{lem:cont}). For Example~\ref{ex:ma2} with $\sigma^2=1$ the
+limit is $4$.
+\end{remark}
+
+\begin{keepends}
+<<pred-errors>>=
+g <- function(k) ifelse(k == 0, 5, ifelse(abs(k) == 1, 2, 0))  # acvf of e_t + 2 e_{t-1}
+mse <- function(n) { S <- outer(1:n, 1:n, function(i, j) g(i - j)); gam <- g(1:n)
+  g(0) - sum(gam * solve(S, gam)) }
+sapply(c(1, 2, 5, 10, 20, 40), mse)
+@
+\end{keepends}
+
+\begin{keepends}
+<<wold-filter>>=
+set.seed(7); e <- rnorm(20200); x <- e + 2 * c(0, e[-length(e)])
+eta <- stats::filter(x, -0.5, method = "recursive")    # eta_t = x_t - 0.5 eta_{t-1}
+eta <- eta[-(1:200)]
+c(var_eta = var(eta), acf_lag1 = acf(eta, plot = FALSE)$acf[2],
+  acf_lag2 = acf(eta, plot = FALSE)$acf[3])
+@
+\end{keepends}
+
+\begin{remark}
+The recursion $\eta_t=X_t-\frac12\eta_{t-1}$, started at $\eta_0=0$, gives
+$\eta_t=\sum_{j<t}(-\frac12)^jX_{t-j}$, which differs from the series of Example~\ref{ex:ma2} by
+$(-\frac12)^t$ times that series at time $0$; the first $200$ values are dropped. The filtered
+series has variance near $4$ and no autocorrelation.
+\end{remark}
+
+% \periodmark{End of period 3 of 3.}
+
+%==============================================================================
+\section{Applications: GDP forecasts}\label{sec:3.app}
+%==============================================================================
+
+\begin{reading}
+Hanck, Arnold, Gerber and Schmelzer (2024), \emph{Introduction to Econometrics with R}, online
+edition, §14.1 and §14.3.
+\end{reading}
+
+\emph{Question.} What is the best linear forecast of next quarter's GDP growth from this
+quarter's, how is it related to the least-squares autoregression of Hanck et al.\ (2024, §14.3),
+and how well does it forecast?
+
+\emph{Data.} The annualised growth rate $g_t$ of US real GDP, in percent per year (Unit 1,
+Section \emph{Applications: US real GDP}): 1947:Q2--2003:Q4 ($n=227$) to compute the
+coefficients, and the four quarters of 2004, held back, to compare forecasts with outcomes.
+Hanck et al.\ (2024, §14.3) fit the same regression to a later vintage over 1962--2012.
+
+\emph{Model and method.} For real $Y,Z\in\Ltwo$ with $\var Z>0$, Proposition~\ref{prop:finite}
+with $y_1=1$, $y_2=Z$ gives the projection of $Y$ onto $\cspan\{1,Z\}$ as $c_1+c_2Z$, where
+$c_1+c_2\expc Z=\expc Y$ and $c_1\expc Z+c_2\expc Z^2=\expc YZ$; the Gram matrix has determinant
+$\var Z>0$, and the unique solution, from the second equation minus $\expc Z$ times the first, is $c_2=\cov(Y,Z)/\var Z$, $c_1=\expc Y-c_2\expc Z$. The error
+is $\expc\bigl(Y-\expc Y-c_2(Z-\expc Z)\bigr)^2=\var Y-2c_2\cov(Y,Z)+c_2^2\var Z=\var Y-\cov(Y,Z)^2/\var Z$. Two cases:
+\begin{enumerate}[label=(\roman*)]
+\item For a real weakly stationary $(X_t)$ with mean $\mu$ and $\gamma(0)>0$, $Y=X_{t+1}$ and
+$Z=X_t$: the best linear predictor of $X_{t+1}$ from $1$ and $X_t$ is $\mu+\rho(1)(X_t-\mu)$, with
+error $\gamma(0)(1-\rho(1)^2)$.
+\item For a path $x_1,\ldots,x_n$, $\Omega=\{1,\ldots,n-1\}$ with the uniform probability,
+$Y(t)=x_{t+1}$ and $Z(t)=x_t$, with $x_1,\ldots,x_{n-1}$ not all equal, so that $\var Z>0$: $\Ltwo$ is a Hilbert space (Theorem~\ref{thm:l2}), the projection
+minimises $\sum_{t=1}^{n-1}(x_{t+1}-a-bx_t)^2$, and $c_1,c_2$ are the least-squares coefficients
+$\hat a,\hat b$; the error is the mean squared residual, $\hat\sigma^2=v_y(1-r^2)$, with $v_y$ the
+variance of $x_2,\ldots,x_n$ and $r$ the sample correlation of $x_{t+1}$ and $x_t$.
+\end{enumerate}
+So least squares computes the best linear predictor for the empirical distribution of the pairs
+$(x_t,x_{t+1})$. If the model is strictly stationary and ergodic with $\expc X_0^2<\infty$, the
+averages over $t\le n-1$ of $x_t$, $x_{t+1}$, $x_t^2$ and $x_tx_{t+1}$ converge a.s.\ to $\mu$,
+$\mu$, $\gamma(0)+\mu^2$ and $\gamma(1)+\mu^2$ (Unit 2, Corollary \emph{Ergodic averages of
+functions}, with $m=2$; $\expc\abs{X_1X_2}\le\expc X_0^2$ by Prerequisites, Theorem \emph{H\"older's inequality}(i)), and $(\hat a,\hat b)$, a continuous function of these averages where
+$\gamma(0)>0$, converges a.s.\ to $(\mu(1-\rho(1)),\rho(1))$. Their sampling error is not studied
+here.
+
+\needspace{0.4\textheight}
+\begin{keepends}
+<<ar1-fit>>=
+data("USMacroSWQ", package = "AER")
+g <- 400 * diff(log(USMacroSWQ[, "gdp"]))       # percent per year
+x <- as.numeric(window(g, end = c(2003, 4))); n <- length(x)
+y <- x[-1]; z <- x[-n]                           # x_{t+1} and x_t, t = 1, ..., n - 1
+ab <- coef(lm(y ~ z))                            # least squares
+b <- cov(y, z) / var(z)                          # c_2 for the empirical law
+rbind(lm = ab, moments = c(mean(y) - b * mean(z), b))
+e <- y - ab[1] - ab[2] * z                       # residuals
+c(rms = sqrt(mean(e^2)), sd_y = sqrt(mean((y - mean(y))^2)), r = cor(y, z),
+  mu = unname(ab[1] / (1 - ab[2])))
+@
+\end{keepends}
+
+\begin{keepends}
+<<ar1-onestep>>=
+x04 <- as.numeric(window(g, start = c(2003, 4)))   # 2003 Q4, 2004 Q1, ..., 2004 Q4
+fc <- ab[1] + ab[2] * x04[1:4]                     # one-step forecasts of 2004 Q1-Q4
+rbind(previous = x04[1:4], forecast = fc, outcome = x04[2:5], error = x04[2:5] - fc)
+@
+\end{keepends}
+
+For $k$ steps ahead we assume more: if
+$X_t-\mu$ is the AR(1) process of Example~\ref{ex:ar1wold} and $\calH_t=\cspan\{X_s-\mu:s\le t\}$,
+then $1\perp\calH_t$, as $\ip{X_s-\mu}{1}=0$ (Theorem~\ref{thm:projchar}), so $\cspan\{1\}=\{c\cdot1:c\in\C\}\perp\calH_t$ (Proposition~\ref{prop:finite}), and the closed span of $1$ and the $X_s$, $s\le t$, is $\cspan\{1\}\oplus\calH_t$
+(each contains the generators of the other; the sum is closed by
+Proposition~\ref{prop:projprop}(iii)), and by the same proposition the best linear predictor of
+$X_{t+k}$ from it is
+$\mu+\varphi^k(X_t-\mu)$: the projection onto $\cspan\{1\}$ is $\expc X_{t+k}=\mu$, and that onto
+$\calH_t$ is $P_{\calH_t}(X_{t+k}-\mu)=\varphi^k(X_t-\mu)$ by Example~\ref{ex:ar1wold}, as
+$P_{\calH_t}1=0$. The error is
+$\sigma^2(1-\varphi^{2k})/(1-\varphi^2)$. We plug in $\varphi=\hat b$, $\mu=\hat a/(1-\hat b)$ and
+$\sigma^2=\hat\sigma^2$.
+
+\begin{keepends}
+<<ar1-forecast>>=
+phi <- ab[2]; mu <- ab[1] / (1 - ab[2]); k <- 1:6  # k steps ahead of 2003 Q4
+rbind(forecast = mu + phi^k * (x04[1] - mu),
+      sd = sqrt(mean(e^2) * (1 - phi^(2 * k)) / (1 - phi^2)))
+round(sapply(1:5, function(k) cor(e[k:(n - 1)], x[1:(n - k)])), 3)  # e_t, x_{t-k}
+@
+\end{keepends}
+
+\emph{Interpretation.} The least-squares line and the moment formula agree:
+$\hat x_{t+1}=2.261+0.333\,x_t$, a forecast that moves one third of the way from the mean
+$\hat\mu=\hat a/(1-\hat b)=3.39$ of the fitted model towards the current growth rate. Its root
+mean squared error is $3.79$ percentage points, against a standard deviation of $4.02$ for growth
+itself: the ratio $0.943=(1-0.333^2)^{1/2}$
+means that the current quarter removes about $11\%$ of the mean squared error of the constant
+forecast. In 2004 the four one-step errors are $0.77$, $-0.47$, $0.58$ and $0.21$ percentage
+points, all well inside the in-sample root mean squared error; four quarters say little about
+accuracy. The $k$-step forecasts from 2003:Q4 approach $\hat\mu=3.39$ geometrically, to within
+$0.01$ from $k=4$ on, and
+their error standard deviations rise from $3.79$ to $4.02$, the standard deviation of growth: under
+the fitted AR(1) model, the forecast from $x_t$ is of little use beyond a quarter or two. The residuals
+$e_t=x_t-\hat a-\hat b\,x_{t-1}$ are uncorrelated with $x_{t-1}$ by construction ($k=1$); their
+correlations with $x_{t-k}$ for $k=2,\ldots,5$ are $0.08$, $-0.09$, $-0.12$ and $-0.13$, where
+the AR(1) model, whose errors are the innovations and orthogonal to the whole past, predicts $0$.
+
+\emph{Caveats.} No standard errors are computed, so nothing here says how far $\hat b$ is from
+$\rho(1)$. The projection is the best \emph{linear} forecast from $1$ and $x_t$ only: more lags
+or nonlinear functions could do better, and the correlations of $-0.12$ and $-0.13$ at lags $4$
+and $5$ are the kind of dependence the AR(1) model ignores, though nothing here says whether
+correlations of this size exceed sampling noise. The $k$-step formula needs the AR(1) model, and
+all of it needs a stable law; the variance of growth fell over the sample (Unit 1, Section
+\emph{Applications: US real GDP}), so the in-sample error overstates the error of 2004.
+
+%==============================================================================
+\section{Exercises}\label{sec:3.6}
+%==============================================================================
+
+\begin{exercise}\label{ex:3-polar}
+Prove the polarisation identity $\ip{x}{y}=\frac14\sum_{k=0}^3i^k\nrm{x+i^ky}^2$ in a complex
+inner product space, and conclude that a linear map preserving norms preserves inner products.
+\end{exercise}
+
+\begin{solution}
+By \eqref{eq:expand} with $a=i^k$ and $z=\ip xy$,
+$\nrm{x+i^ky}^2=\nrm{x}^2+\nrm{y}^2+\overline{i^k}z+i^k\bar z$. Multiply by $i^k$ and sum over
+$k=0,\ldots,3$: the constant terms cancel, as $\sum_ki^k=0$; $i^k\overline{i^k}=1$ gives $4z$;
+and $\sum_ki^{2k}\bar z=\bar z\sum_k(-1)^k=0$. So the sum is $4z$. If $U$ is linear and
+$\nrm{Uw}=\nrm{w}$ for all $w$, then
+$\ip{Ux}{Uy}=\frac14\sum_ki^k\nrm{U(x+i^ky)}^2=\frac14\sum_ki^k\nrm{x+i^ky}^2=\ip xy$.
+\end{solution}
+
+\begin{exercise}\label{ex:3-mean}
+Let $(X_t)$ be weakly stationary with mean $\mu$ and let $Y_t=X_t-\mu$. Show that the projection of
+$X_{t+1}$ onto $\cspan(\{1\}\cup\{X_s:s\le t\})$ is $\mu+P_{\calH^Y_t}Y_{t+1}$, where
+$\calH^Y_t=\cspan\{Y_s:s\le t\}$.
+\end{exercise}
+
+\begin{solution}
+Let $M=\cspan(\{1\}\cup\{X_s:s\le t\})$. Each $X_s=Y_s+\mu\cdot1$ is a combination of $1$ and
+$Y_s$, and conversely, so $M=\cspan(\{1\}\cup\{Y_s:s\le t\})$. Since $\ip{Y_s}1=\expc Y_s=0$,
+$1\perp\calH^Y_t$ (Theorem~\ref{thm:projchar}). So $\cspan\{1\}=\{c\cdot1:c\in\C\}$ (Proposition~\ref{prop:finite}) is orthogonal to $\calH^Y_t$, and the closed linear subspace
+$\cspan\{1\}\oplus\calH^Y_t$ (Proposition~\ref{prop:projprop}(iii)) contains the generators of
+$M$ and lies in $M$, so it is $M$, and by the same proposition
+$P_MX_{t+1}=P_{\cspan\{1\}}X_{t+1}+P_{\calH^Y_t}X_{t+1}$. Proposition~\ref{prop:finite} with $n=1$,
+$y_1=1$: the normal equation $c\ip{1}{1}=\ip{X_{t+1}}{1}$ gives $c=\mu$, so
+$P_{\cspan\{1\}}X_{t+1}=\mu$, and
+$P_{\calH^Y_t}X_{t+1}=P_{\calH^Y_t}Y_{t+1}+\mu P_{\calH^Y_t}1=P_{\calH^Y_t}Y_{t+1}$, since
+$1\perp\calH^Y_t$ means $P_{\calH^Y_t}1=0$.
+\end{solution}
+
+\begin{exercise}\label{ex:3-nonlin}
+Let $\varepsilon_t$ be iid $N(0,1)$, $\theta\neq0$, and $X_t=\varepsilon_t+\theta(\varepsilon_{t-1}^2-1)$.
+Show that $(X_t)$ is white noise, so that its best linear predictor of $X_{t+1}$ is $0$ with
+error $1+2\theta^2$. Show $\cov(X_{t+1},X_t^2)=2\theta$ and conclude that a nonlinear function of
+$X_t$ predicts $X_{t+1}$ better.
+\end{exercise}
+
+\begin{solution}
+\emph{Moments of $\varepsilon_t$.} By Prerequisites, Lemma \emph{Fourth moment of the normal},
+$\expc\varepsilon_t^4=3$ and $\var\varepsilon_t^2=2$; by Prerequisites, Lemma \emph{Moments of the
+normal}, $\expc\abs{\varepsilon_t}^m<\infty$ for all $m\ge1$ and $\expc\varepsilon_t^3=0$.
+
+\emph{White noise.} $\expc X_t=0$ and, as $\varepsilon_t$ and $\varepsilon_{t-1}^2$ are independent
+(Prerequisites, Lemma \emph{Disjoint functions of independent variables}),
+$\var X_t=1+\theta^2\var\varepsilon_{t-1}^2=1+2\theta^2$. By the same lemma,
+$\cov(X_{t+1},X_t)=\expc[\varepsilon_{t+1}\varepsilon_t]+\theta\expc[\varepsilon_{t+1}(\varepsilon_{t-1}^2-1)]
++\theta\expc[(\varepsilon_t^2-1)\varepsilon_t]+\theta^2\expc[(\varepsilon_t^2-1)(\varepsilon_{t-1}^2-1)]
+=\theta\expc\varepsilon_t^3=0$, and for $k\ge2$, $X_{t+k}$ and $X_t$ are functions of the disjoint
+pairs $(\varepsilon_{t+k},\varepsilon_{t+k-1})$ and $(\varepsilon_t,\varepsilon_{t-1})$, hence independent.
+So $(X_t)\sim\mathrm{WN}(0,1+2\theta^2)$, $X_{t+1}\perp\calH_t$ (Theorem~\ref{thm:projchar}), $\hat X_{t+1}=0$ and
+$\sigma_1^2=1+2\theta^2$.
+
+\emph{A better predictor.} $\varepsilon_{t+1}$ is independent of $X_t^2$, so
+$\cov(X_{t+1},X_t^2)=\theta\cov(\varepsilon_t^2,X_t^2)$. Expanding
+$X_t^2=\varepsilon_t^2+2\theta\varepsilon_t(\varepsilon_{t-1}^2-1)+\theta^2(\varepsilon_{t-1}^2-1)^2$,
+$\cov(\varepsilon_t^2,\varepsilon_t^2)=2$,
+$\cov(\varepsilon_t^2,\varepsilon_t(\varepsilon_{t-1}^2-1))=\expc\varepsilon_t^3\,\expc(\varepsilon_{t-1}^2-1)=0$
+and $\cov(\varepsilon_t^2,(\varepsilon_{t-1}^2-1)^2)=0$; so $\cov(X_{t+1},X_t^2)=2\theta$. Let
+$v=\var X_t^2$, finite since $(a+b)^2\le2a^2+2b^2$, used twice, gives $X_t^4\le8\varepsilon_t^4+8\theta^4(\varepsilon_{t-1}^2-1)^4$ and all
+moments of $\varepsilon_t$ are finite; $v>0$, since otherwise the covariance would vanish
+by Cauchy--Schwarz. The predictor $c(X_t^2-\expc X_t^2)$ with $c=2\theta/v$ has error
+\[
+\expc X_{t+1}^2-2c\cov(X_{t+1},X_t^2)+c^2v=1+2\theta^2-\frac{8\theta^2}v+\frac{4\theta^2}v
+=1+2\theta^2-\frac{4\theta^2}v<1+2\theta^2 .
+\]
+\end{solution}
+
+\begin{exercise}\label{ex:3-season}
+Let $\varphi\in(-1,1)$, $\varepsilon_t\sim\mathrm{IID}(0,\sigma^2)$ (Unit 1, Definition \emph{White
+noise}) with $\sigma^2>0$, and
+$X_t=\sum_{j\ge0}\varphi^j\varepsilon_{t-12j}$, a stationary solution of
+$X_t=\varphi X_{t-12}+\varepsilon_t$. Find the Wold coefficients and $\sigma_k^2$ for
+$k=1,\ldots,24$. Is the process deterministic?
+\end{exercise}
+
+\needspace{0.25\textheight}
+\begin{solution}
+The series converges in $L^2$ by Lemma~\ref{lem:orthser}, as
+$\sum_j\nrm{\varphi^j\varepsilon_{t-12j}}^2=\sigma^2\sum_j\varphi^{2j}<\infty$, and $(X_t)$ is weakly
+stationary with mean $0$ by Proposition~\ref{prop:causalwold} with $a_{12j}=\varphi^j$ and $a_j=0$
+otherwise. As in Example~\ref{ex:ar1wold}, its partial sums satisfy
+$\sum_{j\le n}\varphi^j\varepsilon_{t-12j}-\varphi\sum_{j\le n}\varphi^j\varepsilon_{t-12-12j}
+=\varepsilon_t-\varphi^{n+1}\varepsilon_{t-12(n+1)}$, so $\varepsilon_t=X_t-\varphi X_{t-12}\in\calH_t$.
+By Proposition~\ref{prop:causalwold} this is the Wold decomposition: $a_{12j}=\varphi^j$ and
+$a_j=0$ otherwise. As $(X_t)$ is purely nondeterministic (Proposition~\ref{prop:causalwold}), Corollary~\ref{cor:woldpred} gives $\sigma_k^2=\sigma^2\sum_{j<k}a_j^2$, so
+$\sigma_k^2=\sigma^2$ for $1\le k\le12$ (only $j=0$) and $\sigma_k^2=\sigma^2(1+\varphi^2)$ for
+$13\le k\le24$ ($j=0,12$). Since $\sigma_1^2=\sigma^2>0$, the process is not deterministic; it is
+purely nondeterministic by Proposition~\ref{prop:causalwold}.
+\end{solution}
+
+\begin{exercise}\label{ex:3-ma}
+Generalise Example~\ref{ex:ma2}: for $X_t=\varepsilon_t+\theta\varepsilon_{t-1}$ with real $\theta$, $\abs\theta>1$,
+and $(\varepsilon_t)\sim\mathrm{WN}(0,\sigma^2)$, $\sigma^2>0$, show that the Wold decomposition is
+$X_t=\eta_t+\theta^{-1}\eta_{t-1}$ with $\var\eta_t=\theta^2\sigma^2$.
+\end{exercise}
+
+\begin{solution}
+$(X_t)$ is weakly stationary with mean $0$ (Unit 1, Example \emph{Moving average of order $q$}).
+Let $r=-\theta^{-1}$, $\abs r<1$. The series $\eta_t=\sum_{j\ge0}r^jX_{t-j}$ converges in $L^2$, as
+$\sum_j\nrm{r^jX_{t-j}}=(1+\theta^2)^{1/2}\sigma/(1-\abs r)<\infty$ makes its partial sums Cauchy (Lemma~\ref{lem:cs}(ii)), and $\eta_t\in\calH_t$. In $\eta_t+\theta^{-1}\eta_{t-1}$ the
+coefficient of $X_{t-j}$, $j\ge1$, is $r^j-r\cdot r^{j-1}=0$; the partial sums up to $n$ give $X_t-r^{n+1}X_{t-n-1}$, and $\nrm{r^{n+1}X_{t-n-1}}\to0$, so
+$\eta_t+\theta^{-1}\eta_{t-1}=X_t$. As in Example~\ref{ex:ma2},
+$\sum_{j\le n}r^jX_{t-j}=\varepsilon_t+c\sum_{i=1}^nr^{i-1}\varepsilon_{t-i}+\theta r^n\varepsilon_{t-n-1}$ with
+$c=r+\theta=\theta-\theta^{-1}$, as $r^i+\theta r^{i-1}=cr^{i-1}$, and the last term tends to $0$. With $q=r^2=\theta^{-2}$,
+by Lemma~\ref{lem:orthser}, $\var\eta_t=\sigma^2(1+c^2\sum_{i\ge1}q^{i-1})=\sigma^2(1+c^2/(1-q))=\sigma^2(1+\theta^2-1)=\theta^2\sigma^2$, since
+$c^2/(1-q)=(\theta^2-1)^2\theta^{-2}/(1-\theta^{-2})=\theta^2-1$. For $k\ge1$, by
+Lemma~\ref{lem:cont} applied to the partial sums, with the coefficients $cr^{k-1}$, $1$ of $\varepsilon_t$ and $cr^{k+m-1}$, $cr^{m-1}$ of $\varepsilon_{t-m}$ ($m\ge1$) in $\eta_{t+k}$, $\eta_t$,
+\[
+\cov(\eta_{t+k},\eta_t)=\sigma^2\Bigl[cr^{k-1}+c^2\sum_{m\ge1}r^{k+m-1}r^{m-1}\Bigr]
+=\sigma^2cr^{k-1}\Bigl[1+\frac{cr}{1-q}\Bigr]=0 ,
+\]
+because $cr/(1-q)=-(\theta-\theta^{-1})\theta^{-1}/(1-\theta^{-2})=-1$. As $\expc\eta_t=0$
+($\eta_t\in\calH$, Lemma~\ref{lem:innov}), $(\eta_t)\sim\mathrm{WN}(0,\theta^2\sigma^2)$ and $\eta_t\perp X_s=\eta_s+\theta^{-1}\eta_{s-1}$
+for $s<t$, so $\eta_t\perp\calH_{t-1}$ (Theorem~\ref{thm:projchar}); Corollary~\ref{cor:unique} with $b=(1,\theta^{-1},0,\ldots)$
+and $W=0$ concludes.
+\end{solution}
+
+\begin{exercise}\label{ex:3-proj}
+In $\Ltwo$ let $X,Y$ have mean $0$, $\var Y>0$. Show that $P_{\cspan\{Y\}}X=\frac{\cov(X,Y)}{\var Y}Y$
+and that the error variance is $\var X-\abs{\cov(X,Y)}^2/\var Y$, which equals
+$\var X\,(1-\abs{\corr(X,Y)}^2)$ with $\corr(X,Y)=\cov(X,Y)/(\var X\var Y)^{1/2}$ if $\var X>0$.
+\end{exercise}
+
+\needspace{0.3\textheight}
+\begin{solution}
+Proposition~\ref{prop:finite} with $n=1$: the normal equation $c\ip YY=\ip XY$ gives
+$c=\cov(X,Y)/\var Y$, as the means vanish. By Proposition~\ref{prop:projprop}(i) the error has
+squared norm $\nrm{X}^2-\nrm{cY}^2=\var X-\abs{\cov(X,Y)}^2/\var Y$, and if $\var X>0$ this is
+$\var X(1-\abs{\corr(X,Y)}^2)$ by the definition of $\corr(X,Y)$.
+\end{solution}
+
+\needspace{0.5\textheight}
+\begin{exercise}\label{ex:3-arp}
+Let $x_1,\ldots,x_n$ be the growth rates of Section~\ref{sec:3.app}, 1947:Q2--2003:Q4, and for
+$p=1,\ldots,4$ let $\hat\sigma_p$ be the root mean squared residual of the least-squares
+regression of $x_t$ on $1,x_{t-1},\ldots,x_{t-p}$ over the common sample $t=5,\ldots,n$.
+(a) Show that $\hat\sigma_p$ does not increase with $p$. (b) Compute $\hat\sigma_p$, the
+forecast of 2004:Q1 and the root mean squared one-step error over the four quarters of 2004,
+with the coefficients from 1947--2003 and the observed lagged values. (c) Interpret.
+\end{exercise}
+
+\begin{solution}
+(a) Let $\Omega=\{5,\ldots,n\}$ carry the uniform probability, $Y(t)=x_t$ and $Z_j(t)=x_{t-j}$;
+$\Ltwo$ is a Hilbert space (Theorem~\ref{thm:l2}), and the regression on $p$ lags is the
+projection of $Y$ onto $M_p=\cspan\{1,Z_1,\ldots,Z_p\}$, with $\hat\sigma_p=\nrm{Y-P_{M_p}Y}$,
+as in Section~\ref{sec:3.app}. For $p<q$, $M_p\subseteq M_q$, so $P_{M_p}Y\in M_q$, and
+$P_{M_q}Y$ is the point of $M_q$ nearest to $Y$ (Theorem~\ref{thm:proj}):
+$\hat\sigma_q\le\hat\sigma_p$. The common sample matters: on different samples the inner products
+differ, and the argument does not apply.
+
+(b)
+<<ex-arp>>=
+E <- embed(x, 5)                        # row t - 4: x_t, x_{t-1}, ..., x_{t-4}
+xa <- as.numeric(g); N <- length(xa)    # 1947 Q2 - 2004 Q4; the last four are 2004
+round(sapply(setNames(1:4, paste0("p=", 1:4)), function(p) {
+  f <- lm(E[, 1] ~ E[, 2:(p + 1), drop = FALSE]); cf <- coef(f)
+  err <- sapply((N - 3):N, function(t) xa[t] - sum(cf * c(1, xa[(t - 1):(t - p)])))
+  c(rms_in = sqrt(mean(resid(f)^2)), fc_2004Q1 = xa[N - 3] - err[1],
+    rms_2004 = sqrt(mean(err^2)))
+}), 3)
+@
+(c) The in-sample error falls from $3.800$ to $3.736$, by less than $2\%$; by (a) it cannot rise,
+whatever the extra lags are worth, so it cannot choose $p$. The 2004:Q1 forecast rises from $3.61$
+($3.63$ on the longer sample of Section~\ref{sec:3.app}) to $4.20$, nearer the outcome $4.39$, but
+the 2004 errors are not monotone in $p$: four quarters cannot rank the models.
+\end{solution}
+
+\end{document}

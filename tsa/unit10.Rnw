@@ -1,0 +1,1347 @@
+% Compile:  python build.py 10
+\documentclass[17pt]{extarticle}
+
+\input{tsa_preamble.tex}
+
+\fancyhead[L]{\small\color{hdrBG}\textbf{Unit\ 10\ \ Integrated and Fractional Models}}
+
+\setcounter{theorem}{0}\setcounter{example}{0}
+\renewcommand\thedefinition{10.\arabic{theorem}}
+\renewcommand\thetheorem  {10.\arabic{theorem}}
+\renewcommand\thelemma    {10.\arabic{theorem}}
+\renewcommand\theproposition{10.\arabic{theorem}}
+\renewcommand\thecorollary{10.\arabic{theorem}}
+\renewcommand\theexample  {10.\arabic{example}}
+\renewcommand\theexercise {10.\arabic{exercise}}
+\renewcommand\thefigure   {10.\arabic{figure}}
+
+\title{\color{hdrBG}\bfseries\Huge Integrated and Fractional Models}
+\author{}\date{}
+
+\makeatletter
+\newcommand{\keeplines}{\clubpenalty\@M \@clubpenalty\@M \widowpenalty\@M}
+\makeatother
+\AtBeginEnvironment{example}{\keeplines}
+\AtBeginEnvironment{solution}{\keeplines}
+\AtBeginEnvironment{theorem}{\keeplines}\AtBeginEnvironment{lemma}{\keeplines}
+\AtBeginEnvironment{proposition}{\keeplines}\AtBeginEnvironment{corollary}{\keeplines}
+\AtBeginEnvironment{definition}{\keeplines}\AtBeginEnvironment{remark}{\keeplines}
+\AtBeginEnvironment{proof}{\keeplines}\AtBeginEnvironment{exercise}{\keeplines}
+
+\begin{document}
+
+<<setup, include=FALSE>>=
+source("tsa_knitr_setup.R")
+knitr::opts_chunk$set(fig.path = "figs/unit10-")
+@
+
+\begin{titlepage}
+\thispagestyle{empty}
+\vspace*{\fill}
+\begin{center}
+{\color{hdrBG}\bfseries\fontsize{26}{32}\selectfont
+ Unit 10.\ Integrated, Seasonal and Fractional Models:\\[2mm] Long Memory, Unit Roots and Cointegration}
+\end{center}
+\vspace*{\fill}
+\end{titlepage}
+
+\setcounter{page}{1}
+
+%==============================================================================
+\section{Integrated and seasonal ARMA processes}\label{sec:10.1}
+%==============================================================================
+
+\begin{reading}
+Beran (2017) §6.6.1--6.6.2 and Definition 6.11. Background: Brockwell and Davis (1991), \emph{Time Series: Theory and Methods}, 2nd ed., §9.1 and §9.6.
+\end{reading}
+
+\begin{lemma}[Differencing polynomials]\label{lem:diffpoly}
+Let $n\ge0$ and $m(t)=\sum_{j=0}^n\beta_jt^j$ $(t\in\Z)$ with real $\beta_j$. Then $(1-\Bop)^nm(t)=n!\,\beta_n$ and $(1-\Bop)^rm(t)=0$
+for all $t$ and all $r>n$. If $n\ge1$, then $(1-\Bop)m(t)=m(t)-m(t-1)$ is a polynomial in $t$ of degree at most $n-1$ whose
+coefficient of $t^{n-1}$ is $n\beta_n$.
+\end{lemma}
+
+\begin{proof}
+By the binomial theorem, $(t-1)^j=\sum_{i=0}^j\binom ji(-1)^{j-i}t^i$, so for $j\ge1$
+\[
+t^j-(t-1)^j=jt^{j-1}-\sum_{i=0}^{j-2}\binom ji(-1)^{j-i}t^i ,
+\]
+of degree at most $j-1$ with coefficient $j$ of $t^{j-1}$; for $j=0$ the difference is $0$. In $(1-\Bop)m(t)=\sum_j\beta_j\{t^j-(t-1)^j\}$
+only $j=n$ contributes to $t^{n-1}$: this is the last claim. The first two follow by induction on $n$. For $n=0$, $m=\beta_0=0!\,\beta_0$ and
+$(1-\Bop)\beta_0=0$. For $n\ge1$, $\tilde m=(1-\Bop)m=\sum_{j=0}^{n-1}\tilde\beta_jt^j$ with $\tilde\beta_{n-1}=n\beta_n$, so the case $n-1$ gives
+$(1-\Bop)^nm=(1-\Bop)^{n-1}\tilde m=(n-1)!\,n\beta_n=n!\,\beta_n$ and $(1-\Bop)^rm=(1-\Bop)^{r-1}\tilde m=0$ for $r-1>n-1$.
+\end{proof}
+
+\needspace{0.54\textheight}
+\begin{definition}[ARIMA process; order of integration]\label{def:arima}
+For a real process $(X_t)_{t\in\Z}$ and an integer $r\ge0$, $(1-\Bop)^rX_t=\sum_{j=0}^r\binom rj(-1)^jX_{t-j}$. Let $d\ge1$ be an integer.
+A real process $(X_t)_{t\in\Z}$ with all $X_t\in\Ltwo$ is an \emph{ARIMA$(p,d,q)$ process} if $Y_t=(1-\Bop)^dX_t$ $(t\in\Z)$ is a causal and invertible ARMA$(p,q)$ process with some
+mean $\mu$ (Unit 9, Definitions \emph{ARMA process} and \emph{Causal; invertible}) whose polynomials $\varphi,\psi$ have no common zero.
+A real process $(X_t)_{t\in\Z}$ with all $X_t\in\Ltwo$ is \emph{integrated of order $d\ge0$}, $X\sim I(d)$, if $(1-\Bop)^dX$ is weakly
+stationary but $(1-\Bop)^rX$ is not for $0\le r<d$; so $I(0)$ means weakly stationary. $X$ has a \emph{unit root} if $X\sim I(1)$
+and $(1-\Bop)X$ is an ARMA process with some mean (Beran, Definitions 6.3 and 6.11).
+\end{definition}
+
+\noindent Beran indexes such processes by $t\in\N$. For $d=1$, given $(Y_t)$ and $X_0$, the equation $X_t-X_{t-1}=Y_t$ $(t\in\Z)$ has
+exactly one solution: $X_t=X_0+\sum_{s=1}^tY_s$ for $t\ge1$ and $X_t=X_0-\sum_{s=t+1}^0Y_s$ for $t<0$.
+
+\needspace{0.3\textheight}
+\begin{proposition}[ARIMA processes are integrated]\label{prop:arimaint}
+An ARIMA$(p,d,q)$ process is $I(d)$; in particular, it is not weakly stationary.
+\end{proposition}
+
+\begin{proof}
+$(1-\Bop)^dX=Y$ is weakly stationary. Suppose that $(1-\Bop)^rX$ is weakly stationary for some $0\le r<d$. Then so is
+$W=(1-\Bop)^{d-1}X=(1-\Bop)^{d-1-r}\bigl((1-\Bop)^rX\bigr)$, a finite filter of it (Unit 4, Propositions \emph{Filtering a stationary
+process} and \emph{Composition of filters}).
+\emph{The mean.} $Y_t=W_t-W_{t-1}$, so $\mu=\expc W_t-\expc W_{t-1}=0$, and $\varphi(\Bop)Y_t=\psi(\Bop)\varepsilon_t$.
+\emph{A unit-circle zero.} By composition of finite filters, $\tilde\varphi(\Bop)W_t=\varphi(\Bop)Y_t=\psi(\Bop)\varepsilon_t$ with $\tilde\varphi(z)=\varphi(z)(1-z)$, a
+real polynomial with constant term $1$ and nonzero leading coefficient. So $W$ is a weakly stationary solution of an ARMA
+equation whose autoregressive polynomial $\tilde\varphi$ vanishes at $z=1$.
+\emph{No common zero.} $Y$ is causal, so $\varphi\ne0$ on $\{\abs z\le1\}$ (Unit 9, Theorem \emph{Causality}), and invertible, so $\psi\ne0$
+on $\{\abs z\le1\}$ (Unit 9, Theorem \emph{Invertibility}); in particular $\psi(1)\ne0$. The zeros of $\tilde\varphi$ are those of $\varphi$ and $1$, so
+$\tilde\varphi$ and $\psi$ have no common zero.
+By Unit 9, Proposition \emph{No stationary solution with a unit-circle zero}, $W$ cannot exist: a contradiction. Hence $(1-\Bop)^rX$
+is not weakly stationary for $0\le r<d$, $X\sim I(d)$, and $r=0$ gives the last claim.
+\end{proof}
+
+\begin{remark}[Trends and drift]
+(Beran, Remark 6.8.) Let $X$ be ARIMA$(p,d,q)$ with $\mu=0$, so $\varphi(\Bop)(1-\Bop)^dX_t=\psi(\Bop)\varepsilon_t$, and $m(t)=\sum_{j=0}^d\beta_jt^j$. By
+Lemma~\ref{lem:diffpoly}, $(1-\Bop)^dm(t)=d!\,\beta_d$ for all $t$, and $\varphi(\Bop)$ maps a constant $c_0$ to $\varphi(1)c_0$. Hence
+\[
+\varphi(\Bop)(1-\Bop)^d\bigl(X_t+m(t)\bigr)=c+\psi(\Bop)\varepsilon_t,\qquad c=\varphi(1)\,d!\,\beta_d :
+\]
+an intercept in the equation of an integrated process is a polynomial trend of degree $d$. For $p=q=0$ and $d=1$, $\tilde X=X+m$
+satisfies $\tilde X_t=c+\tilde X_{t-1}+\varepsilon_t$, so $\tilde X_t=\tilde X_0+ct+\sum_{s=1}^t\varepsilon_s$ $(t\ge1)$: a \emph{random walk with drift} $c$.
+\end{remark}
+
+\begin{remark}[Overdifferencing]\label{rem:overdiff}
+Let $X$ be a causal invertible ARMA$(p,q)$ process whose polynomials have no common zero, and $W=(1-\Bop)X$. By Unit 4,
+Proposition \emph{Composition of filters}, $\varphi(\Bop)W_t=\tilde\psi(\Bop)\varepsilon_t$ with $\tilde\psi(z)=(1-z)\psi(z)$, so $W$ is an ARMA$(p,q+1)$ process,
+and $\varphi,\tilde\psi$ have no common zero, as $\varphi(1)\ne0$. Since $\tilde\psi(1)=0$, $W$ is not invertible (Unit 9, Theorem
+\emph{Invertibility}), and by Unit 9, Theorem \emph{Exponential decay}, $\sum_k\abs{\gamma_W(k)}<\infty$ and
+$\sum_k\gamma_W(k)=\sigma^2\tilde\psi(1)^2/\varphi(1)^2=0$: $W$ is antipersistent (Unit 5, Definition \emph{Memory}). For white noise $X=\varepsilon$,
+$W_t=\varepsilon_t-\varepsilon_{t-1}$ has $\gamma_W(0)=2\sigma^2$ and $\gamma_W(1)=-\sigma^2$, so $\rho_W(1)=-\frac12$.
+\end{remark}
+
+\needspace{0.56\textheight}
+\begin{definition}[Seasonal ARIMA]\label{def:sarima}
+Let $s\ge2$ (the \emph{period}) and $d,D\ge0$ be integers, $\varphi,\psi$ and $(\varepsilon_t)$ as in Unit 9, Definition \emph{ARMA process}, and
+$\alpha(z)=1-\sum_{j=1}^P\alpha_jz^j$, $\beta(z)=1+\sum_{j=1}^Q\beta_jz^j$ real polynomials with $\alpha_P\ne0$ if $P\ge1$ and $\beta_Q\ne0$ if $Q\ge1$. A real
+process $(X_t)_{t\in\Z}$ with all $X_t\in\Ltwo$ is a \emph{SARIMA$(p,d,q)\times(P,D,Q)_s$ process} if $W_t=(1-\Bop)^d(1-\Bop^s)^DX_t$ defines a
+weakly stationary process and, a.s.\ for all $t$,
+\[
+\varphi(\Bop)\alpha(\Bop^s)(1-\Bop)^d(1-\Bop^s)^DX_t=\psi(\Bop)\beta(\Bop^s)\varepsilon_t .
+\]
+For $d=D=0$ (then $W=X$) it is a \emph{seasonal ARMA} (SARMA) process (Beran, Definition 6.4).
+\end{definition}
+
+\needspace{0.39\textheight}
+\begin{proposition}[Seasonal ARMA]\label{prop:sarma}
+Let $d=D=0$, and let $\Phi(z)=\varphi(z)\alpha(z^s)$ and $\Psi(z)=\psi(z)\beta(z^s)$ have no common zero. A causal SARMA process exists if
+and only if $\varphi(z)\ne0$ and $\alpha(z)\ne0$ for all $\abs z\le1$. It is then the only weakly stationary solution, and its spectral density is
+\[
+f(\lambda)=\frac{\sigma^2}{2\pi}\,\frac{\abs{\psi(e^{-i\lambda})}^2\,\abs{\beta(e^{-is\lambda})}^2}{\abs{\varphi(e^{-i\lambda})}^2\,\abs{\alpha(e^{-is\lambda})}^2}.
+\]
+\end{proposition}
+
+\begin{proof}
+By Unit 4, Proposition \emph{Composition of filters}, the equation is the ARMA equation $\Phi(\Bop)X_t=\Psi(\Bop)\varepsilon_t$, and $\Phi,\Psi$ are
+real polynomials as in Unit 9, Definition \emph{ARMA process}, of degrees $p+sP$ and $q+sQ$.
+\emph{Zeros.} $\Phi(z)\ne0$ for all $\abs z\le1$ if and only if $\varphi$ and $\alpha$ have no zero in $\{\abs z\le1\}$: if $\abs z\le1$, then $\abs{z^s}\le1$;
+conversely, if $\alpha(\zeta)=0$ with $\zeta=\abs\zeta e^{i\theta}$, $\abs\zeta\le1$, then $z=\abs\zeta^{1/s}e^{i\theta/s}$ has $z^s=\zeta$, $\abs z\le1$ and $\Phi(z)=0$.
+\emph{Conclusion.} If $\Phi\ne0$ on $\{\abs z\le1\}$, Unit 9, Theorems \emph{Existence and uniqueness} and \emph{Causality}, give exactly one weakly
+stationary solution, which is causal, with the stated density, as $\Psi(e^{-i\lambda})=\psi(e^{-i\lambda})\beta(e^{-is\lambda})$ and likewise for $\Phi$.
+Conversely, a causal solution forces $\Phi\ne0$ on $\{\abs z\le1\}$ by Unit 9, Theorem \emph{Causality}.
+\end{proof}
+
+\needspace{0.95\textheight}
+\begin{example}[Seasonal autoregression]\label{ex:sar}
+(Beran, Examples 6.7--6.8.) Let $0<\abs{\alpha_1}<1$ and $(1-\alpha_1\Bop^{12})X_t=\varepsilon_t$, an AR(12) equation. The zeros of $1-\alpha_1z^{12}$ have
+modulus $\abs{\alpha_1}^{-1/12}>1$, and $1/(1-\alpha_1z^{12})=\sum_{i\ge0}\alpha_1^iz^{12i}$ for $\abs z<\abs{\alpha_1}^{-1/12}$. By Unit 9, Theorems \emph{Existence and
+uniqueness} and \emph{Causality}, the stationary solution is $X_t=\sum_{i\ge0}\alpha_1^i\varepsilon_{t-12i}$, and Unit 4, Lemma \emph{Convergence and
+autocovariances}(ii), gives
+\[
+\gamma(12m)=\sigma^2\sum_{i\ge0}\alpha_1^{i+\abs m}\alpha_1^i=\frac{\sigma^2\alpha_1^{\abs m}}{1-\alpha_1^2}\quad(m\in\Z),\qquad\gamma(k)=0\quad(k\notin12\Z):
+\]
+for each $r\in\{0,\ldots,11\}$, $(X_{12n+r})_{n\in\Z}$ is an AR(1) process with parameter $\alpha_1$, and these twelve processes are
+uncorrelated. By Proposition~\ref{prop:sarma}, with $\alpha(z)=1-\alpha_1z$,
+\[
+f(\lambda)=\frac{\sigma^2}{2\pi}\,\frac1{\abs{1-\alpha_1e^{-12i\lambda}}^2}=\frac{\sigma^2}{2\pi}\,\frac1{1-2\alpha_1\cos(12\lambda)+\alpha_1^2},
+\]
+as $\abs{1-\alpha_1e^{-12i\lambda}}^2=(1-\alpha_1\cos(12\lambda))^2+\alpha_1^2\sin^2(12\lambda)$. For $\alpha_1>0$ it is largest at the \emph{seasonal frequencies} $2\pi j/12$, where $\cos(12\lambda)=1$. With an extra factor,
+$(1-\varphi_1\Bop)(1-\alpha_1\Bop^{12})X_t=\varepsilon_t$ with $0<\abs{\varphi_1}<1$, $f$ is multiplied by $\abs{1-\varphi_1e^{-i\lambda}}^{-2}$. (Beran writes $X_{t-12}$ for
+$X_t$ on the left of both equations.)
+\end{example}
+
+\needspace{0.74\textheight}
+\begin{example}[Airline model]\label{ex:airline}
+The SARIMA$(0,1,1)\times(0,1,1)_{12}$ model $(1-\Bop)(1-\Bop^{12})X_t=(1+\theta\Bop)(1+\Theta\Bop^{12})\varepsilon_t$ of Box and Jenkins fits many
+monthly series. $W_t=(1-\Bop)(1-\Bop^{12})X_t=\varepsilon_t+\theta\varepsilon_{t-1}+\Theta\varepsilon_{t-12}+\theta\Theta\varepsilon_{t-13}$ is weakly stationary, an MA(13) process
+if $\theta\Theta\ne0$. By Unit 9, Proposition \emph{Generating function of a linear process}, for $z\ne0$
+\[
+G(z)=\sigma^2(1+\theta z)(1+\theta z^{-1})(1+\Theta z^{12})(1+\Theta z^{-12})=\sigma^2\bigl(1+\theta^2+\theta(z+z^{-1})\bigr)\bigl(1+\Theta^2+\Theta(z^{12}+z^{-12})\bigr).
+\]
+Comparing coefficients on $\abs z=1$ (Unit 9, Lemma \emph{Coefficients are determined by the function}(a)): $\gamma_W(0)=\sigma^2(1+\theta^2)(1+\Theta^2)$,
+$\gamma_W(1)=\sigma^2\theta(1+\Theta^2)$, $\gamma_W(11)=\gamma_W(13)=\sigma^2\theta\Theta$, $\gamma_W(12)=\sigma^2\Theta(1+\theta^2)$, and $\gamma_W(k)=0$ for all other $k\ge0$. So
+$\rho_W$ vanishes except at the lags $0,\pm1,\pm11,\pm12,\pm13$, with $\rho_W(1)=\theta/(1+\theta^2)$, $\rho_W(12)=\Theta/(1+\Theta^2)$ and
+$\rho_W(11)=\rho_W(13)=\rho_W(1)\rho_W(12)$.
+\end{example}
+
+% \periodmark{End of period 1 of 3.}
+
+\needspace{0.52\textheight}
+%==============================================================================
+\section{Fractional differencing and long memory}\label{sec:10.2}
+%==============================================================================
+
+\begin{reading}
+Beran (2017) §6.6.3. Background: Brockwell and Davis (1991), §13.2; Beran, Feng, Ghosh and Kulik (2013),
+Chapter 1.
+\end{reading}
+
+\begin{definition}[Binomial coefficients]\label{def:binom}
+For real $\delta$ let $\pi_0(\delta)=1$ and $\pi_j(\delta)=\prod_{i=1}^j\frac{i-1-\delta}i$ $(j\ge1)$. For $\abs z\le1$, $z\ne1$, $\Ree(1-z)>0$, and
+$(1-z)^\delta=e^{\delta\operatorname{Log}(1-z)}$ is the principal power (Prerequisites, Proposition \emph{Principal logarithm and powers}(iv));
+$0^\delta=0$ for $\delta>0$ and $0^0=1$. For a process $(X_t)$, $(1-\Bop)^\delta X_t=\sum_{j\ge0}\pi_j(\delta)X_{t-j}$ whenever the partial sums converge in $L^2$
+(Beran, Problem 6.8 and Definition 6.9).
+\end{definition}
+
+\noindent For sequences, $a_k\sim b_k$ means $a_k/b_k\to1$ as $k\to\infty$; for functions, $g(x)\sim h(x)$ as $x\to x_0$ means $g(x)/h(x)\to1$
+(Beran, Notation 17). $\Gamma$ is the function of (Prerequisites, Definition \emph{Gamma function}), extended to real
+$x\notin\{0,-1,-2,\ldots\}$ by (Prerequisites, Proposition \emph{Properties of $\Gamma$}(iii)).
+
+\needspace{0.78\textheight}
+\begin{lemma}[Binomial series]\label{lem:binser}
+Let $\delta\in\Real$ (Beran, Remark 6.10, Problem 6.9, Lemmas 6.20--6.21, Corollary 6.14).
+\begin{enumerate}[label=\textup{(\alph*)}]
+\item $\pi_j(\delta)=(-1)^j\binom\delta j=(-1)^j\delta(\delta-1)\cdots(\delta-j+1)/j!$, and $(1-z)^\delta=\sum_{j\ge0}\pi_j(\delta)z^j$ absolutely for $\abs z<1$. If
+$\delta\in\{0,1,2,\ldots\}$, then $\pi_j(\delta)=0$ for $j>\delta$; otherwise $\pi_j(\delta)=\Gamma(j-\delta)/\{\Gamma(j+1)\Gamma(-\delta)\}\ne0$.
+\item If $\delta\notin\{0,1,2,\ldots\}$, then $\pi_j(\delta)\sim j^{-\delta-1}/\Gamma(-\delta)$. For every real $\delta$, $\sum_j\abs{\pi_j(\delta)}<\infty$ if and only
+if $\delta\ge0$, and $\sum_j\pi_j(\delta)^2<\infty$ if and only if $\delta>-\frac12$.
+\item If $\delta\ge0$, then $\sum_j\pi_j(\delta)z^j$ converges absolutely and uniformly on $\{\abs z\le1\}$ to $(1-z)^\delta$; in particular
+$\sum_j\pi_j(\delta)=0$ if $\delta>0$. If $-1<\delta<0$, then $\pi_j(\delta)>0$ decreases to $0$, and for every $\eta>0$ the series converges
+uniformly to $(1-z)^\delta$ on $K_\eta=\{z:\abs z\le1,\ \abs{1-z}\ge\eta\}$.
+\item If $\delta>-\frac12$, then $C_n(\lambda)=\sum_{j=0}^n\pi_j(\delta)e^{-ij\lambda}\to(1-e^{-i\lambda})^\delta$ in $L^2(\dd\lambda)$ on $(-\pi,\pi]$; so $\abs{1-e^{-i\lambda}}^{2\delta}$ is
+integrable.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+\emph{(a)} $\prod_{i=1}^j(i-1-\delta)=(-1)^j\prod_{i=1}^j(\delta-i+1)$; divide by $j!$. If $\delta\in\{0,1,\ldots\}$ and $j>\delta$, the factor $i=\delta+1$
+vanishes. Otherwise $-\delta\notin\{0,-1,-2,\ldots\}$, and $\Gamma(x+1)=x\Gamma(x)$ (Prerequisites, Proposition \emph{Properties of $\Gamma$}(iii)) with
+$x=-\delta,1-\delta,\ldots,j-1-\delta$ gives $\Gamma(j-\delta)=\Gamma(-\delta)\prod_{i=1}^j(i-1-\delta)$, while $\Gamma(j+1)=j!$ (ibid.\ (i)) and $\Gamma(-\delta)\ne0$ by the
+positivity of $\Gamma$ on $(0,\infty)$ in (i) if $-\delta>0$ and the sign statement in (iii) if $-\delta<0$. The series is (Prerequisites, Corollary \emph{Binomial series}) at $-z$, as $\binom\delta j(-z)^j=\pi_j(\delta)z^j$.
+
+\emph{(b)} For $j\ge1$, $\Gamma(j+1)=j\Gamma(j)$, so $\pi_j(\delta)\,j^{\delta+1}\Gamma(-\delta)=\Gamma(j-\delta)/\{j^{-\delta}\Gamma(j)\}\to1$ by (Prerequisites, Proposition
+\emph{Ratios of Gamma functions}(ii)) with $x=j$, $a=-\delta$. If $\delta\in\{0,1,\ldots\}$, only finitely many $\pi_j(\delta)$ are nonzero. Otherwise,
+for large $j$, $\abs{\pi_j(\delta)}$ lies between $\frac12$ and $2$ times $j^{-\delta-1}/\abs{\Gamma(-\delta)}$; so $\sum_j\abs{\pi_j}<\infty$ iff $\sum_jj^{-\delta-1}<\infty$ iff $\delta>0$,
+and $\sum_j\pi_j^2<\infty$ iff $\sum_jj^{-2\delta-2}<\infty$ iff $\delta>-\frac12$ (Prerequisites, Corollary \emph{Power sums}(i)).
+
+\emph{(c), $\delta\ge0$.} By (b) and the Weierstrass M-test (Prerequisites, Theorem \emph{Uniform convergence}(i)) with $\sup_{\abs z\le1}\abs{\pi_jz^j}=\abs{\pi_j}$,
+the series converges absolutely and uniformly on $\{\abs z\le1\}$, and its sum $s$ is continuous there (ibid.\ (ii)), the partial sums being
+polynomials. For $\abs z\le1$, $z\ne1$, and $0<r<1$, $s(rz)=(1-rz)^\delta$ by (a); as $r\uparrow1$, $1-rz\to1-z\in\C\setminus(-\infty,0]$, where $w\mapsto w^\delta$
+is continuous (Prerequisites, Proposition \emph{Principal logarithm and powers}(iv)), so $s(z)=(1-z)^\delta$. If $\delta>0$, $s(1)=\lim_{r\uparrow1}(1-r)^\delta=0$.
+
+\emph{(c), $-1<\delta<0$.} Each factor $(i-1-\delta)/i$ is positive, and $\pi_{j+1}/\pi_j=(j-\delta)/(j+1)<1$; $\pi_j\to0$ by (b). Fix $\eta>0$, $z\in K_\eta$ and
+integers $0\le m<n$. (Prerequisites, Lemma \emph{Ces\`aro means; summation by parts}(ii)) with $a_k=\pi_{m+k}(\delta)$, $b_k=z^{m+k}$
+$(1\le k\le n-m)$ and $B_k=z^{m+1}(1-z^k)/(1-z)$, so $\abs{B_k}\le2/\eta$, gives
+\[
+\Bigl|\sum_{j=m+1}^n\pi_jz^j\Bigr|=\Bigl|a_{n-m}B_{n-m}-\sum_{k=1}^{n-m-1}(a_{k+1}-a_k)B_k\Bigr|\le\frac2\eta\Bigl(a_{n-m}+\sum_{k=1}^{n-m-1}(a_k-a_{k+1})\Bigr)=\frac{2\pi_{m+1}}\eta .
+\]
+So the partial sums $s_n$ converge at each $z\in K_\eta$ to some $s(z)$, with $\abs{s(z)-s_m(z)}\le2\pi_{m+1}/\eta\to0$ uniformly on $K_\eta$, and $s$ is
+continuous on $K_\eta$ (Prerequisites, Theorem \emph{Uniform convergence}(ii)). For $z\in K_\eta$ and $1-\eta/2\le r<1$,
+$\abs{1-rz}\ge\abs{1-z}-(1-r)\ge\eta/2$, so $rz\in K_{\eta/2}$, and continuity of $s$ on $K_{\eta/2}$ and of $w\mapsto w^\delta$ give $s(z)=\lim_{r\uparrow1}(1-rz)^\delta=(1-z)^\delta$.
+
+\emph{(d)} For $m<n$, $\int_{-\pi}^\pi\abs{C_n-C_m}^2\dd\lambda=2\pi\sum_{j=m+1}^n\pi_j(\delta)^2$, as $\int_{-\pi}^\pi e^{-ij\lambda}e^{il\lambda}\dd\lambda=2\pi\indc\{j=l\}$. By
+(b) this tends to $0$, so (Prerequisites, Theorem \emph{Completeness of $L^p$}), $p=2$, gives a limit $C$ in
+$L^2(\dd\lambda)$ and a subsequence converging to $C$ a.e. By (c) with $z=e^{-i\lambda}$, $C_n(\lambda)\to(1-e^{-i\lambda})^\delta$ for every
+$\lambda\in(-\pi,\pi]\setminus\{0\}$, as $\delta\ge0$ or $-1<\delta<0$. Hence $C=(1-e^{-i\lambda})^\delta$ a.e., and $\abs C^2=\abs{1-e^{-i\lambda}}^{2\delta}$ is integrable, as $\abs{w^\delta}=e^{\delta\log\abs w}=\abs w^\delta$ (Prerequisites, Proposition \emph{Principal logarithm and powers}(ii),(iv); Prerequisites, Proposition \emph{Exponential function}(ii)).
+\end{proof}
+
+\begin{remark}[The complex Gamma function]
+Real arguments of $\Gamma$ suffice here. Beran (Definition 6.8, Lemmas 6.13--6.19) uses the complex Gamma function; from Lang
+(1999), \emph{Complex Analysis}, 4th ed., Chapter XV, §2 ($\Gamma1$, $\Gamma3$, $\Gamma12$ with the identification on pp.~421--422, $\Gamma14$; quoted): $\Gamma=1/g$ with $g$ entire with zeros $0,-1,-2,\ldots$, so $\Gamma$ is
+holomorphic off these points and $\abs{\Gamma(z)}\to\infty$ at them; $\Gamma(z+1)=z\Gamma(z)$; $\Gamma(z)=\int_0^\infty t^{z-1}e^{-t}\dd t$ for $\Ree z>0$; and
+$\Gamma(x+1)/(\sqrt{2\pi}\,e^{-x}x^{x+1/2})\to1$ as $x\to\infty$ (Stirling), which Beran uses for ratios of Gamma functions; here (Prerequisites,
+Proposition \emph{Ratios of Gamma functions}(ii)) replaces it.
+\end{remark}
+
+\begin{theorem}[Fractionally integrated noise]\label{thm:farima0}
+Let $0<\abs d<\frac12$, $(\varepsilon_t)\sim\mathrm{WN}(0,\sigma^2)$ real with $\sigma^2>0$, $A(\lambda)=(1-e^{-i\lambda})^{-d}$ and $C(\lambda)=(1-e^{-i\lambda})^d$ for
+$\lambda\in(-\pi,\pi]\setminus\{0\}$, and $A(0)=C(0)=0$ (Beran, Corollaries 6.14--6.16).
+\begin{enumerate}[label=\textup{(\alph*)}]
+\item $X_t=\sum_{j\ge0}\pi_j(-d)\varepsilon_{t-j}$ converges in $L^2$ for every $t$. This \emph{fractionally integrated noise}, or \emph{FARIMA$(0,d,0)$
+process}, is a causal linear process in white noise, weakly stationary with mean $0$ and spectral density
+$f(\lambda)=\frac{\sigma^2}{2\pi}\abs{A(\lambda)}^2=\frac{\sigma^2}{2\pi}\abs{1-e^{-i\lambda}}^{-2d}=\frac{\sigma^2}{2\pi}(2\abs{\sin\frac\lambda2})^{-2d}$ $(\lambda\ne0)$.
+\item For every $t$, $\sum_{j=0}^n\pi_j(d)X_{t-j}\to\varepsilon_t$ in $L^2$ (and a.s.\ if $d>0$): $(1-\Bop)^dX_t=\varepsilon_t$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+\emph{(a)} By Lemma~\ref{lem:binser}(b) with $\delta=-d>-\frac12$, $\sum_j\pi_j(-d)^2<\infty$, so Unit 4, Lemma \emph{Convergence and
+autocovariances}, gives the convergence, weak stationarity and mean $0$; only $j\ge0$ occur, so $X$ is causal. By Unit 6, Theorem
+\emph{Linear processes have spectral densities}, $f=\frac{\sigma^2}{2\pi}\abs{\tilde A}^2$ with $\tilde A$ the $L^2(\dd\lambda)$-limit of $\sum_{j\le n}\pi_j(-d)e^{-ij\lambda}$, and
+$\tilde A=A$ a.e.\ by Lemma~\ref{lem:binser}(d). Finally $\abs{w^{-d}}=e^{-d\log\abs w}=\abs w^{-d}$ (Prerequisites, Propositions \emph{Principal logarithm
+and powers}(ii) and \emph{Exponential function}(ii)), and $\abs{1-e^{-i\lambda}}^2=(1-\cos\lambda)^2+\sin^2\lambda=2-2\cos\lambda=4\sin^2(\lambda/2)$.
+
+\emph{(b)} Let $Z_\varepsilon$, $Z_X$ be the spectral processes (Unit 7, Theorem \emph{Spectral representation}). By Unit 7, Corollary \emph{Linear
+processes}, and Theorem \emph{Filters multiply $\dd Z$}, $\int g\dd Z_X=\int gA\dd Z_\varepsilon$ for $g\in L^2(F_X)$. Let $C_n(\lambda)=\sum_{j\le n}\pi_j(d)e^{-ij\lambda}$.
+If $d>0$, then $\sum_j\abs{\pi_j(d)}<\infty$ and $C_n\to C$ uniformly on $(-\pi,\pi]$ (Lemma~\ref{lem:binser}(b), (c); $C(0)=0=\sum_j\pi_j(d)$). If $d<0$,
+then $C_n\to C$ in $L^2(\dd\lambda)$ by Lemma~\ref{lem:binser}(d), and $f\le\frac{\sigma^2}{2\pi}2^{-2d}$ is bounded, as $\abs{1-e^{-i\lambda}}\le2$ and $-2d>0$. In
+both cases $C_n\to C$ in $L^2(F_X)$ (Unit 7, Lemma \emph{When $A_n\to A$ in $L^2(F)$}(a), (b)), and Unit 7, Theorem \emph{Filters multiply
+$\dd Z$}, gives
+\[
+\sum_{j\le n}\pi_j(d)X_{t-j}\convL\int e^{it\lambda}C(\lambda)\dd Z_X(\lambda)=\int e^{it\lambda}C(\lambda)A(\lambda)\dd Z_\varepsilon(\lambda)=\int e^{it\lambda}\dd Z_\varepsilon(\lambda)=\varepsilon_t .
+\]
+Here $e^{it\cdot}C\in L^2(F_X)$, as $\abs C^2f=\frac{\sigma^2}{2\pi}$ off $0$; $C(\lambda)A(\lambda)=(1-e^{-i\lambda})^{d-d}=1$ for $\lambda\ne0$ (Prerequisites, Proposition
+\emph{Principal logarithm and powers}(iv)); and $F_\varepsilon(\{0\})=0$, as $F_\varepsilon$ has the density $\frac{\sigma^2}{2\pi}$. If $d>0$, $(\pi_j(d))$ is a
+filter, and the series also converges a.s.\ (Unit 4, Proposition \emph{Filtering a stationary process}).
+\end{proof}
+
+\needspace{0.3\textheight}
+\begin{proposition}[Uniqueness of fractionally integrated noise]\label{prop:farima0uniq}
+In Theorem~\ref{thm:farima0}, let $(Y_t)$ be real and weakly stationary with mean $\mu$ and spectral measure $F_Y$, such that
+$\sum_{j=0}^n\pi_j(d)Y_{t-j}\to\varepsilon_t$ in $L^2$ for every $t$. If $d>0$ and $F_Y(\{0\})=0$, then $Y_t=X_t+\mu$ a.s.\ for all $t$. If $d<0$, then
+$\mu=0$, $F_Y(\{0\})=0$, and $Y_t=X_t$ a.s.\ for all $t$ (Beran, Corollary 6.16, with the mean fixed).
+\end{proposition}
+
+\begin{proof}
+Let $C_n(\lambda)=\sum_{j\le n}\pi_j(d)e^{-ij\lambda}$, and let $Z_\varepsilon$, $Z_X$ be the spectral processes of $(\varepsilon_t)$, $(X_t)$, as in the
+proof of Theorem~\ref{thm:farima0}(b).
+
+\emph{The mean.} If $d>0$, $\mu\sum_{j\le n}\pi_j(d)\to0$ (Lemma~\ref{lem:binser}(c)). If $d<0$, the means $\mu\sum_{j\le n}\pi_j(d)$ of the partial sums converge
+to $\expc\varepsilon_t=0$ (Unit 3, Lemma \emph{Continuity of the inner product}), while $\sum_{j\le n}\pi_j(d)\to\infty$, as $\pi_j(d)>0$ (Lemma~\ref{lem:binser}(c))
+and $\sum_j\abs{\pi_j(d)}=\infty$ (Lemma~\ref{lem:binser}(b)); so $\mu=0$. In both cases $Y^\circ=Y-\mu$ is weakly stationary with mean $0$,
+spectral measure $F_Y$, and $\sum_{j\le n}\pi_j(d)Y^\circ_{t-j}\to\varepsilon_t$ in $L^2$.
+
+\emph{The filter in $L^2(F_Y)$.} With $Z$ the spectral process of $Y^\circ$, $\sum_{j\le n}\pi_j(d)Y^\circ_{t-j}=\int e^{it\lambda}C_n\dd Z$ (Unit 7,
+Theorem \emph{Spectral representation}), so by the isometry (Unit 7, Theorem \emph{The stochastic integral}) $\int\abs{C_n-C_m}^2\dd F_Y$ is the squared $L^2$ distance of two partial sums,
+which tends to $0$ as $m,n\to\infty$. By (Prerequisites, Theorem \emph{Completeness of $L^p$}), $C_n\to\tilde C$ in $L^2(F_Y)$ for some $\tilde C$,
+and a subsequence converges $F_Y$-a.e. If $d<0$ and $F_Y(\{0\})>0$, then $\abs{C_n(0)-C_m(0)}^2F_Y(\{0\})\le\int\abs{C_n-C_m}^2\dd F_Y\to0$ would
+make the divergent sequence $C_n(0)=\sum_{j\le n}\pi_j(d)$ a Cauchy sequence; so $F_Y(\{0\})=0$ in both cases. For $\lambda\ne0$, $C_n(\lambda)\to C(\lambda)$
+(Lemma~\ref{lem:binser}(c), $z=e^{-i\lambda}$); hence $\tilde C=C$ $F_Y$-a.e., and $C_n\to C$ in $L^2(F_Y)$. As $\abs{e^{it\lambda}}=1$, the isometry
+gives $\int e^{it\lambda}C_n\dd Z\to\int e^{it\lambda}C\dd Z$ in $L^2$, so $\varepsilon_t=\int e^{it\lambda}C\dd Z$ for all $t$.
+
+\emph{Inversion.} $C$ vanishes only at $0$, an $F_Y$-null point. By Unit 7, Theorem \emph{Inverting a filter}, $C^{-1}=A$ off $0$, and
+$F_\varepsilon(\{0\})=0$, $Y^\circ_t=\int e^{it\lambda}C^{-1}\dd Z_\varepsilon=\int e^{it\lambda}A\dd Z_\varepsilon$. This is $\int e^{it\lambda}\dd Z_X=X_t$, by the identity
+$\int g\dd Z_X=\int gA\dd Z_\varepsilon$ of the proof of Theorem~\ref{thm:farima0}(b) and Unit 7, Theorem \emph{Spectral representation}.
+\end{proof}
+
+\needspace{0.25\textheight}
+\begin{remark}[Fractional noise: uniqueness, invertibility, boundary]
+(a) \emph{The uniqueness class.} For $d>0$, $(1-\Bop)^d$ annihilates constants, so the mean of $Y$ is free, and $F_Y(\{0\})=0$ cannot
+be dropped: if $U\in\Ltwo$ has mean $0$, $\var U>0$ and $\expc U\varepsilon_s=0$ for all $s$, then $Y_t=X_t+U$ is weakly stationary, as $\expc(X_tU)=0$ ($X_t$ is an $L^2$ limit of combinations of the $\varepsilon_s$; Unit 3, Lemma \emph{Continuity of the inner product}), with
+$\sum_j\pi_j(d)Y_{t-j}=\varepsilon_t$, and $Y\ne X$. Beran (Corollaries 6.16--6.17) asks for a ``purely stochastic'' solution and leaves the mean free.
+If $Y-\mu\ne0$ is purely nondeterministic (Unit 3, Definition \emph{Deterministic and purely nondeterministic}), its one-step
+prediction error is positive (otherwise every $Y_t-\mu$ would lie in $\calH_{-\infty}=\{0\}$, by Unit 3, Lemma \emph{Deterministic processes}(i)), so
+by Unit 3, Theorem \emph{Wold decomposition}, it is a linear process in its innovations, $F_Y$ has a density (Unit 6, Theorem
+\emph{Linear processes have spectral densities}), and $F_Y(\{0\})=0$: Proposition~\ref{prop:farima0uniq} covers this class.
+
+(b) \emph{Invertibility.} For $d>0$, Theorem~\ref{thm:farima0}(b) and $\sum_j\abs{\pi_j(d)}<\infty$ say that $X$ is invertible with respect to $(\varepsilon_t)$ (Unit 4,
+Definition \emph{Invertibility}). For $d<0$ the inversion holds only in $L^2$: no filter $c$ (Unit 4, Definition \emph{Filter; backshift})
+satisfies $\varepsilon_t=c(\Bop)X_t$ for all $t$. Otherwise, as in the proof of Theorem~\ref{thm:farima0}(b), with Unit 7, Lemma \emph{When $A_n\to A$ in $L^2(F)$}(a),
+$\varepsilon_t=\int e^{it\lambda}c(e^{-i\lambda})A(\lambda)\dd Z_\varepsilon(\lambda)$, and the isometry gives $\int\abs{c(e^{-i\lambda})A(\lambda)-1}^2\dd\lambda=0$, so
+$\abs{c(e^{-i\lambda})}=\abs{1-e^{-i\lambda}}^d$ for a.e.\ $\lambda$. The left side is at most $\sum_j\abs{c_j}$, while the right side tends to $\infty$ as
+$\lambda\to0$, so it exceeds this bound on a set of positive measure.
+
+(c) \emph{The boundary.} For $d=\frac12$, $\pi_j(-\frac12)\sim j^{-1/2}/\Gamma(\frac12)=j^{-1/2}/\sqrt\pi$ is not square summable, so $\sum_j\pi_j(-\frac12)\varepsilon_{t-j}$
+diverges in $L^2$ (Unit 3, Lemma \emph{Orthogonal series}(i)). For $d=-\frac12$, $X_t=\sum_j\pi_j(\frac12)\varepsilon_{t-j}$, with $\pi_j(\frac12)\sim j^{-3/2}/\Gamma(-\frac12)=-j^{-3/2}/(2\sqrt\pi)$, as $\Gamma(\frac12)=-\frac12\Gamma(-\frac12)$ and $\Gamma(\frac12)=\sqrt\pi$ (Prerequisites, Proposition \emph{Properties of $\Gamma$}(iii), (i))
+(Beran, Remark 6.11, has $\Gamma(\frac12)$ and $k$ here), is a causal linear process with an absolutely summable filter and
+$f(\lambda)=\frac{\sigma^2}{2\pi}\abs{1-e^{-i\lambda}}$. By Unit 7, Theorem \emph{Inverting a filter}, $\varepsilon_t=\int e^{it\lambda}(1-e^{-i\lambda})^{-1/2}\dd Z_X(\lambda)$ lies in
+$\cspan\{X_s:s\in\Z\}$, but by the argument of (b) no filter $c$ gives $\varepsilon_t=c(\Bop)X_t$. Beran concludes that $(1-\Bop)^{-1/2}X_t=\varepsilon_t$
+is not well defined because $(1-e^{-i\lambda})^{-1/2}\notin L^2(F_\varepsilon)$; the relevant space is $L^2(F_X)$, which contains it.
+\end{remark}
+
+\needspace{0.59\textheight}
+\begin{theorem}[Autocorrelations of fractionally integrated noise]\label{thm:farimaacf}
+For the process of Theorem~\ref{thm:farima0} and $k\ge0$, with $\gamma(-k)=\gamma(k)$,
+\[
+\gamma(0)=\sigma^2\frac{\Gamma(1-2d)}{\Gamma(1-d)^2},\qquad\rho(k)=\prod_{i=0}^{k-1}\frac{i+d}{i+1-d}=\frac{\Gamma(k+d)\,\Gamma(1-d)}{\Gamma(k+1-d)\,\Gamma(d)},
+\]
+and $\gamma(k)=\sigma^2(-1)^k\Gamma(1-2d)/\{\Gamma(k+1-d)\Gamma(1-k-d)\}$.
+As $k\to\infty$, $\rho(k)\sim\frac{\Gamma(1-d)}{\Gamma(d)}k^{2d-1}$ and $\gamma(k)\sim\frac{\sigma^2}\pi\Gamma(1-2d)\sin(\pi d)\,k^{2d-1}$. If $d>0$, then $\rho(k)>0$ for all
+$k$; if $d<0$, then $\rho(k)<0$ for all $k\ge1$ (Beran, Example 6.9).
+\end{theorem}
+
+\begin{proof}
+By Theorem~\ref{thm:farima0}(a), $\abs{1-e^{-i\lambda}}^2=2-2\cos\lambda$ and the evenness of $f$ (the imaginary part of $e^{ik\lambda}f$ integrates to $0$),
+\[
+\gamma(k)=\int_{-\pi}^\pi e^{ik\lambda}f(\lambda)\dd\lambda=\frac{\sigma^2}\pi I_k,\qquad I_k=\int_0^\pi\cos(k\lambda)\,g(\lambda)\dd\lambda,\qquad g(\lambda)=(2-2\cos\lambda)^{-d}.
+\]
+\emph{Step 1: $\gamma(0)$.} $g$ is positive and continuous on $(0,\pi)$. The substitution $\lambda=2u$ (Prerequisites, Remark \emph{Integrals
+over intervals}), $2-2\cos2u=4\sin^2u$, and (Prerequisites, Proposition \emph{Beta integral; duplication formula}(ii)) with $a=\frac12-d$,
+$b=\frac12$ give
+\[
+I_0=2\int_0^{\pi/2}(2\sin u)^{-2d}\dd u=2^{-2d}\cdot2\int_0^{\pi/2}\sin^{2a-1}u\,\cos^{2b-1}u\dd u=2^{-2d}B(\tfrac12-d,\tfrac12),
+\]
+which is $2^{-2d}\Gamma(\frac12-d)\sqrt\pi/\Gamma(1-d)$ by part (i) and $\Gamma(\frac12)=\sqrt\pi$ (Prerequisites, Proposition \emph{Properties of $\Gamma$}(i)). Part (iii) with $z=\frac12-d$ reads
+$\Gamma(\frac12-d)\Gamma(1-d)=2^{2d}\sqrt\pi\,\Gamma(1-2d)$. Hence $I_0=\pi\Gamma(1-2d)/\Gamma(1-d)^2<\infty$, $g$ is integrable on $(0,\pi)$, and $\gamma(0)$ is as stated.
+
+\emph{Step 2: a recursion.} On $(0,\pi)$, $g'(\lambda)=-2d\sin\lambda\,(2-2\cos\lambda)^{-d-1}$, so $(1-\cos\lambda)g'(\lambda)=-d\sin\lambda\,g(\lambda)$. Fix $k\ge1$ and let
+$J=\int_0^\pi\sin(k\lambda)(1-\cos\lambda)g'(\lambda)\dd\lambda$. By this identity and $2\sin(k\lambda)\sin\lambda=\cos((k-1)\lambda)-\cos((k+1)\lambda)$,
+$J=-\frac d2(I_{k-1}-I_{k+1})$. Integrating by parts on $[\epsilon,\pi]$, where $\sin(k\pi)=0$,
+\[
+\int_\epsilon^\pi\sin(k\lambda)(1-\cos\lambda)g'\dd\lambda=-\sin(k\epsilon)(1-\cos\epsilon)g(\epsilon)-\int_\epsilon^\pi\bigl[k\cos(k\lambda)(1-\cos\lambda)+\sin(k\lambda)\sin\lambda\bigr]g\dd\lambda .
+\]
+The boundary term is at most $2^{-d}(1-\cos\epsilon)^{1-d}\to0$, and as $\epsilon\downarrow0$ both integrals tend to those over $(0,\pi)$ by dominated
+convergence (Prerequisites, Theorem \emph{Dominated convergence theorem}), the integrands being bounded by $\abs d\,g$ and $(2k+1)g$.
+With $2\cos(k\lambda)\cos\lambda=\cos((k+1)\lambda)+\cos((k-1)\lambda)$, the bracket is $k\cos(k\lambda)-\frac{k+1}2\cos((k+1)\lambda)-\frac{k-1}2\cos((k-1)\lambda)$, so
+$J=-kI_k+\frac{k+1}2I_{k+1}+\frac{k-1}2I_{k-1}$. Equating the two expressions for $J$,
+\[
+(k+1-d)I_{k+1}=2kI_k-(k-1+d)I_{k-1}\qquad(k\ge1).
+\]
+\emph{Step 3: solving the recursion.} Let $D_k=(k+1-d)I_{k+1}-(k+d)I_k$ $(k\ge0)$. For $k\ge1$ the recursion gives $D_k=(k-d)I_k-(k-1+d)I_{k-1}=D_{k-1}$,
+so $D_k=D_0$ for all $k$. With $c=D_0/(1-2d)$, $(k+1-d)(I_{k+1}-c)-(k+d)(I_k-c)=D_0-c(1-2d)=0$, hence $I_{k+1}-c=\frac{k+d}{k+1-d}(I_k-c)$, and
+$I_k-c=(I_0-c)h_k$ with $h_k=\prod_{i=0}^{k-1}\frac{i+d}{i+1-d}$. By $\Gamma(x+1)=x\Gamma(x)$ (Prerequisites, Proposition \emph{Properties of $\Gamma$}(iii)),
+$\prod_{i<k}(i+d)=\Gamma(k+d)/\Gamma(d)$ and $\prod_{i<k}(i+1-d)=\Gamma(k+1-d)/\Gamma(1-d)$, as $d,1-d\notin\{0,-1,\ldots\}$: the Gamma form of $h_k$.
+(Prerequisites, Proposition \emph{Ratios of Gamma functions}(ii)) with $x=k$ and $a=d$, $a=1-d$ gives
+$\Gamma(k+d)/\Gamma(k+1-d)\sim k^d\Gamma(k)/\{k^{1-d}\Gamma(k)\}=k^{2d-1}$, so $h_k\sim\frac{\Gamma(1-d)}{\Gamma(d)}k^{2d-1}\to0$. Also $I_k=\frac\pi{\sigma^2}\gamma(k)\to0$ by Unit 6,
+Lemma \emph{Riemann--Lebesgue}. Letting $k\to\infty$ in $I_k-c=(I_0-c)h_k$ gives $c=0$, so $\rho(k)=I_k/I_0=h_k$.
+
+\emph{Step 4: the other forms.} $\gamma(k)=\gamma(0)h_k\sim\sigma^2\frac{\Gamma(1-2d)}{\Gamma(1-d)\Gamma(d)}k^{2d-1}$, and $\Gamma(d)\Gamma(1-d)=\pi/\sin(\pi d)$ (Prerequisites,
+Remark \emph{Reflection formula; quoted}, $x=d$). The same formula with $x=k+d$ gives $\Gamma(k+d)\Gamma(1-k-d)=\pi/\sin(\pi(k+d))=(-1)^k\pi/\sin(\pi d)$,
+so $\Gamma(k+d)/\{\Gamma(d)\Gamma(1-d)\}=(-1)^k/\Gamma(1-k-d)$, which turns $\gamma(0)h_k=\sigma^2\Gamma(1-2d)\Gamma(k+d)/\{\Gamma(k+1-d)\Gamma(d)\Gamma(1-d)\}$ into the last form. Signs: for $d>0$ all factors of $h_k$ are positive;
+for $d<0$ the factor $i=0$ is $d/(1-d)<0$ and the others are positive.
+\end{proof}
+
+\noindent This is Beran's Example 3.8, which leaves open whether $k\mapsto\Gamma(\abs k+d)\Gamma(1-d)/\{\Gamma(\abs k+1-d)\Gamma(d)\}$ is positive
+semidefinite. For $0<\abs d<\frac12$ it is $\rho(k)=\int_{-\pi}^\pi e^{ik\lambda}f(\lambda)\dd\lambda/\gamma(0)$, with $f$ the spectral density of
+Theorem~\ref{thm:farima0}(a), so it is positive semidefinite by (Unit 6, Theorem \emph{Herglotz}). At $d=0$ the product form gives
+$\rho(k)=\indc\{k=0\}$, the autocorrelation function of white noise.
+
+\needspace{0.8\textheight}
+\begin{proposition}[FARIMA$(p,d,q)$]\label{prop:farima}
+Let $0<\abs d<\frac12$; let $\varphi,\psi,(\varepsilon_t)$ be as in Unit 9, Definition \emph{ARMA process}, with no common zero and $\varphi(z)\psi(z)\ne0$
+for $\abs z\le1$; let $\sum_{j\ge0}a_jz^j=\psi(z)/\varphi(z)$ for $\abs z<R$, some $R>1$ (Unit 9, Theorem \emph{Causality}); and let $Y$ be the
+process $X$ of Theorem~\ref{thm:farima0}.
+\begin{enumerate}[label=\textup{(\alph*)}]
+\item $X_t=\sum_{j\ge0}a_jY_{t-j}$ converges a.s.\ and in $L^2$, and $(X_t)$ is weakly stationary with mean $0$. In $L^2$,
+$X_t=\sum_{m\ge0}c_m\varepsilon_{t-m}$ with $c_m=\sum_{j=0}^ma_j\pi_{m-j}(-d)$, $\sum_mc_m^2<\infty$ and $\sum_mc_mz^m=(1-z)^{-d}\psi(z)/\varphi(z)$ for $\abs z<1$. Moreover
+$f_X(\lambda)=\frac{\sigma^2}{2\pi}\abs{\psi(e^{-i\lambda})/\varphi(e^{-i\lambda})}^2\abs{1-e^{-i\lambda}}^{-2d}$ for $\lambda\ne0$.
+\item For every $t$, $(1-\Bop)^dX_t=\lim_n\sum_{j\le n}\pi_j(d)X_{t-j}$ exists in $L^2$ and equals $U_t=\sum_{j\ge0}a_j\varepsilon_{t-j}$, the causal
+ARMA process with $\varphi(\Bop)U_t=\psi(\Bop)\varepsilon_t$. Hence $\varphi(\Bop)(1-\Bop)^dX_t=\psi(\Bop)\varepsilon_t$.
+\end{enumerate}
+$X$, and $X+\mu$ for $\mu\in\Real$, is a \emph{FARIMA$(p,d,q)$} (or ARFIMA) process (Beran, Definition 6.10, Corollaries 6.17--6.18).
+\end{proposition}
+
+\begin{proof}
+\emph{(a)} $(a_j)$ is a causal filter, $\sum_j\abs{a_j}<\infty$ (Unit 9, Theorem \emph{Exponential decay}), so Unit 4, Proposition \emph{Filtering a
+stationary process}, gives the convergence, weak stationarity and mean $0$, and Unit 6, Theorem \emph{Filtering multiplies the
+spectrum}, gives $f_X=\abs{\tilde a}^2f_Y$ with $\tilde a(\lambda)=\sum_ja_je^{-ij\lambda}=\psi(e^{-i\lambda})/\varphi(e^{-i\lambda})$. Each $Y_{t-j}$ lies in
+$\calE_t=\cspan\{\varepsilon_s:s\le t\}$, hence so does $X_t$, an $L^2$ limit of finite combinations of them. The $\varepsilon_{t-m}/\sigma$, $m\ge0$, are
+orthonormal and span $\calE_t$, so by Unit 3, Proposition \emph{Projection onto an orthonormal sequence}, $X_t=\sum_{m\ge0}\sigma^{-2}\expc(X_t\varepsilon_{t-m})\varepsilon_{t-m}$,
+with square-summable coefficients (Bessel's inequality). By Unit 3, Lemma \emph{Continuity of the inner product}, applied to the
+partial sums of $X_t$ and of $Y_{t-j}$, $\expc(X_t\varepsilon_{t-m})=\sum_ja_j\expc(Y_{t-j}\varepsilon_{t-m})=\sigma^2\sum_{j\le m}a_j\pi_{m-j}(-d)=\sigma^2c_m$. Both $\sum_ja_jz^j$ and
+$\sum_j\pi_j(-d)z^j=(1-z)^{-d}$ (Lemma~\ref{lem:binser}(a)) converge absolutely for $\abs z<1$, so their Cauchy product is $\sum_mc_mz^m$ (Prerequisites,
+Theorem \emph{Operations on power series}(i)).
+
+\emph{(b)} $\tilde a$ is continuous and bounded. By Unit 7, Theorem \emph{Filters multiply $\dd Z$}, and Lemma \emph{When $A_n\to A$ in
+$L^2(F)$}(a), $\int g\dd Z_X=\int g\tilde a\dd Z_Y$ for $g\in L^2(F_X)$; and $\int\abs{g\tilde a}^2\dd F_Y=\int\abs g^2\dd F_X$, so by the proof of
+Theorem~\ref{thm:farima0}(b), $\int g\dd Z_X=\int g\tilde aA\dd Z_\varepsilon$. If $d>0$, $C_n\to C$ uniformly; if $d<0$, $C_n\to C$ in $L^2(\dd\lambda)$ and $f_X$ is
+bounded by $\frac{\sigma^2}{2\pi}2^{-2d}\max_\lambda\abs{\tilde a(\lambda)}^2$. As in that proof, in $L^2$,
+\[
+\sum_{j\le n}\pi_j(d)X_{t-j}\to\int e^{it\lambda}C\dd Z_X=\int e^{it\lambda}C\tilde aA\dd Z_\varepsilon=\int e^{it\lambda}\tilde a\dd Z_\varepsilon=U_t,
+\]
+the last step by Unit 7, Corollary \emph{Linear processes}. $U$ is the causal solution of $\varphi(\Bop)U_t=\psi(\Bop)\varepsilon_t$ by Unit 9, Theorems
+\emph{Existence and uniqueness} and \emph{Causality}.
+\end{proof}
+
+\needspace{0.36\textheight}
+\begin{proposition}[Invertibility of FARIMA processes]\label{prop:farimainv}
+In Proposition~\ref{prop:farima}, let $\sum_{l\ge0}h_lz^l=\varphi(z)/\psi(z)$ (Unit 9, Theorem \emph{Invertibility}), $H(\lambda)=\sum_lh_le^{-il\lambda}$ and
+$b_j=\sum_{l=0}^jh_l\pi_{j-l}(d)$. For every $t$, $\sum_{j=0}^nb_jX_{t-j}\to\varepsilon_t$ in $L^2$. If $d>0$, then $\sum_j\abs{b_j}<\infty$ and $X$ is invertible with
+respect to $(\varepsilon_t)$ (Unit 4, Definition \emph{Invertibility}); if $d<0$, no filter $c$ satisfies $\varepsilon_t=c(\Bop)X_t$ for all $t$ (Beran,
+Corollary 6.17).
+\end{proposition}
+
+\begin{proof}
+The series $H(\lambda)=\varphi(e^{-i\lambda})/\psi(e^{-i\lambda})$ converges absolutely, and $H\tilde a=1$. Let $B=CH$ and
+$B_n(\lambda)=\sum_{j\le n}b_je^{-ij\lambda}$. If $d>0$, then $\sum_j\abs{b_j}\le\sum_l\abs{h_l}\sum_j\abs{\pi_j(d)}<\infty$ and $\sum_jb_jz^j=\sum_lh_lz^l\sum_j\pi_j(d)z^j$ for
+$\abs z\le1$ (Prerequisites, Lemma \emph{Absolutely summable families}(iii)); at $z=e^{-i\lambda}$ the right side is $H(\lambda)C(\lambda)$ by
+Lemma~\ref{lem:binser}(c), so $B_n\to B$ uniformly (Unit 7, Lemma \emph{When $A_n\to A$ in $L^2(F)$}(a)). Also, $(b_j)$ is a filter, so $\sum_jb_jX_{t-j}$ converges a.s.\ to the $L^2$ limit of
+$\sum_{j\le n}b_jX_{t-j}$ (Unit 4, Proposition \emph{Filtering a stationary process}), which is $\varepsilon_t$ by the computation that follows. If $d<0$,
+then $B\in L^2(\dd\lambda)$, as $H$ is bounded and $C\in L^2(\dd\lambda)$ (Lemma~\ref{lem:binser}(d)), and for $j\in\Z$
+\[
+\frac1{2\pi}\int_{-\pi}^\pi B(\lambda)e^{ij\lambda}\dd\lambda=\sum_lh_l\,\frac1{2\pi}\int_{-\pi}^\pi C(\lambda)e^{i(j-l)\lambda}\dd\lambda=\sum_{0\le l\le j}h_l\pi_{j-l}(d),
+\]
+which is $b_j$ for $j\ge0$ and $0$ for $j<0$. Here the series of $H$ is integrated termwise by dominated convergence, the partial sums
+being bounded by $\abs C\sum_l\abs{h_l}$, integrable, as $\int\abs C\dd\lambda\le(2\pi\int\abs C^2\dd\lambda)^{1/2}$ (Prerequisites, Lemma \emph{Cauchy--Schwarz and Minkowski for integrals}, $u=\abs C$, $v=1$); and $\frac1{2\pi}\int Ce^{im\lambda}\dd\lambda=\lim_n\frac1{2\pi}\int C_ne^{im\lambda}\dd\lambda$ (Unit 3, Lemma \emph{Continuity of
+the inner product}, in $L^2(\dd\lambda)$) is $\pi_m(d)$ for $m\ge0$ and $0$ for $m<0$. By Unit 7, Lemma \emph{When $A_n\to A$ in $L^2(F)$}(c),
+$B_n\to B$ in $L^2(\dd\lambda)$, and by (b) of that lemma in $L^2(F_X)$, $f_X$ being bounded. In both cases, as in the proof of
+Proposition~\ref{prop:farima}(b),
+\[
+\sum_{j\le n}b_jX_{t-j}\convL\int e^{it\lambda}B\dd Z_X=\int e^{it\lambda}CH\tilde aA\dd Z_\varepsilon=\int e^{it\lambda}\dd Z_\varepsilon=\varepsilon_t .
+\]
+If $d<0$ and $\varepsilon_t=c(\Bop)X_t$ for a filter $c$, the same computation gives $\int\abs{c(e^{-i\lambda})\tilde a(\lambda)A(\lambda)-1}^2\dd\lambda=0$, so
+$\abs{c(e^{-i\lambda})}=\abs{H(\lambda)}\abs{1-e^{-i\lambda}}^d$ a.e. The left side is at most $\sum_j\abs{c_j}$; the right side tends to $\infty$ as $\lambda\to0$,
+as $H(0)=\varphi(1)/\psi(1)\ne0$, so it exceeds this bound on a set of positive measure.
+\end{proof}
+
+\needspace{0.3\textheight}
+\begin{proposition}[Uniqueness of FARIMA processes]\label{prop:farimauniq}
+In Proposition~\ref{prop:farimainv}, let $(V_t)$ be real and weakly stationary with mean $\mu$, such that $W_t=\lim_n\sum_{j\le n}\pi_j(d)V_{t-j}$
+exists in $L^2$ and $\varphi(\Bop)W_t=\psi(\Bop)\varepsilon_t$ for all $t$. If $d>0$ and $F_V(\{0\})=0$, then $V_t=X_t+\mu$ a.s.\ for all $t$. If $d<0$, then
+$\mu=0$ and $V_t=X_t$ a.s.\ for all $t$ (Beran, Corollary 6.17, with the mean fixed).
+\end{proposition}
+
+\begin{proof}
+\emph{Step 1: $W=U$, the process of Proposition~\ref{prop:farima}(b).} If $d>0$, $W=\pi(d)(\Bop)V$ for the filter $\pi(d)=(\pi_j(d))_j$, weakly stationary with mean $\mu\sum_j\pi_j(d)=0$ (Unit
+4, Proposition \emph{Filtering a stationary process}). If $d<0$, then $\mu=0$ as in the proof of Proposition~\ref{prop:farima0uniq}: the means $\mu\sum_{j\le n}\pi_j(d)$ of the partial sums converge to the finite $\expc W_t$, while $\sum_{j\le n}\pi_j(d)\to\infty$; and $W$ is
+weakly stationary with mean $0$: by Unit 3, Lemma \emph{Continuity of the inner product}, $\cov(W_{t+k},W_t)$ is the limit of the
+covariances of the partial sums, which do not depend on $t$. So $W$ is a weakly stationary solution of the ARMA equation, and $W=U$
+by Unit 9, Theorem \emph{Existence and uniqueness}.
+
+\emph{Step 2: removing $\varphi$ and $\psi$.} Let $\tilde Y=h(\Bop)V$, weakly stationary with mean $\mu H(0)$ and $F_{\tilde Y}(\dd\lambda)=\abs{H(\lambda)}^2F_V(\dd\lambda)$
+(Unit 4, Proposition \emph{Filtering a stationary process}; Unit 6, Theorem \emph{Filtering multiplies the spectrum}); so
+$F_{\tilde Y}(\{0\})=0$ if $F_V(\{0\})=0$. Let $P_{n,s}=\sum_{j\le n}\pi_j(d)V_{s-j}$. Rearranging finitely many a.s.\ convergent series,
+$\sum_{j\le n}\pi_j(d)\tilde Y_{t-j}=\sum_lh_lP_{n,t-l}$ a.s. The distance $\delta_n=\nrm{P_{n,s}-W_s}$ does not depend on $s$: it is the limit as $m\to\infty$
+of $\nrm{P_{n,s}-P_{m,s}}$, which depends only on $\mu$ and $\gamma_V$. So (Prerequisites, Theorem \emph{Minkowski's inequality}(ii)), $p=2$,
+gives $\nrm{\sum_lh_lP_{n,t-l}-\sum_lh_lW_{t-l}}\le\delta_n\sum_l\abs{h_l}\to0$. Hence $(1-\Bop)^d\tilde Y_t=h(\Bop)W_t=h(\Bop)U_t=\varepsilon_t$, the last step by Unit 4,
+Proposition \emph{Composition of filters}, and Unit 9, Lemma \emph{Coefficients are determined by the function}(a), as $H\tilde a=1$.
+
+\emph{Step 3: conclusion.} Proposition~\ref{prop:farima0uniq}, with $\tilde Y$ in place of the $Y$ there and the present $Y$ in place of its $X$, gives $\tilde Y_t=Y_t+\mu H(0)$ ($\mu=0$ if $d<0$). As $a(\Bop)h(\Bop)$ is the identity filter
+(by the same two results), $V=a(\Bop)\tilde Y=a(\Bop)Y+\mu H(0)\tilde a(0)=X+\mu$.
+\end{proof}
+
+\needspace{0.43\textheight}
+\begin{corollary}[Memory of FARIMA processes]\label{cor:farimamem}
+Let $X$ and $Y$ be as in Proposition~\ref{prop:farima}, $c_f=\frac{\sigma^2}{2\pi}\frac{\psi(1)^2}{\varphi(1)^2}$ and $c_\gamma=2c_f\Gamma(1-2d)\sin(\pi d)$. Then $f_X(\lambda)\sim c_f\abs\lambda^{-2d}$
+as $\lambda\to0$, and as $k\to\infty$, $\gamma_X(k)/\gamma_Y(k)\to\psi(1)^2/\varphi(1)^2$ and $\gamma_X(k)\sim c_\gamma k^{2d-1}$. For $0<d<\frac12$, $X$ has long memory; for
+$-\frac12<d<0$, $X$ is antipersistent (Unit 5, Definition \emph{Memory}). (For $d=0$, $X=a(\Bop)\varepsilon$ is the causal ARMA process, which
+has short memory as $\psi(1)\ne0$: Unit 9, Theorem \emph{Exponential decay}.) (Beran, Corollaries 6.19--6.20.)
+\end{corollary}
+
+\begin{proof}
+\emph{Spectral density.} $\abs{1-e^{-i\lambda}}/\abs\lambda=\abs{\sin(\lambda/2)}/\abs{\lambda/2}\to1$, and $\abs{\psi(e^{-i\lambda})/\varphi(e^{-i\lambda})}^2\to\psi(1)^2/\varphi(1)^2$ by continuity.
+
+\emph{Ratio.} By Unit 4, Proposition \emph{Filtering a stationary process}, $\gamma_X(k)=\sum_{j,l\ge0}a_ja_l\gamma_Y(k-j+l)$, and by Unit 9,
+Theorem \emph{Exponential decay}, $\abs{a_j}\le Ks^{-j}$ for some $s>1$ and $K<\infty$. By Theorem~\ref{thm:farimaacf}, $\gamma_Y(k)\sim c'k^{2d-1}$ with
+$c'=\gamma_Y(0)\Gamma(1-d)/\Gamma(d)\ne0$, so there is $k_0$ with $\frac12\abs{c'}m^{2d-1}\le\abs{\gamma_Y(m)}\le2\abs{c'}m^{2d-1}$ for $m\ge k_0$. Let $k\ge4k_0$. As
+$\abs{\gamma_Y}\le\gamma_Y(0)$, the terms with $j>k/4$ or $l>k/4$ add up to at most $2\gamma_Y(0)\sum_{j>k/4}\abs{a_j}\sum_l\abs{a_l}\le K's^{-k/4}$, with $K'=2\gamma_Y(0)K\sum_l\abs{a_l}/(1-s^{-1})$ by the geometric series, and
+$s^{-k/4}/\abs{\gamma_Y(k)}\le2s^{-k/4}k^{1-2d}/\abs{c'}\to0$. For $j,l\le k/4$, $m=k-j+l\in[\frac34k,\frac54k]$, so $\abs{\gamma_Y(m)/\gamma_Y(k)}\le4(m/k)^{2d-1}\le4(\frac34)^{-2}<8$,
+and $\gamma_Y(k-j+l)/\gamma_Y(k)\to1$ for fixed $j,l$. Dominated convergence on $\{0,1,\ldots\}^2$ with counting measure (Prerequisites, Theorem
+\emph{Dominated convergence theorem}), with the bound $8\abs{a_ja_l}$, gives $\sum_{j,l\le k/4}a_ja_l\gamma_Y(k-j+l)/\gamma_Y(k)\to(\sum_ja_j)^2=\psi(1)^2/\varphi(1)^2$.
+Adding the terms with $j>k/4$ or $l>k/4$, which are $o(\gamma_Y(k))$, $\gamma_X(k)/\gamma_Y(k)\to\psi(1)^2/\varphi(1)^2$. Hence $\gamma_X(k)\sim\frac{\psi(1)^2}{\varphi(1)^2}c'k^{2d-1}=c_\gamma k^{2d-1}$, by Theorem~\ref{thm:farimaacf} for $\gamma_Y(0)$ and $\Gamma(d)\Gamma(1-d)=\pi/\sin(\pi d)$.
+
+\emph{Memory.} If $d>0$, then $c_\gamma>0$, so $\gamma_X(k)\ge\frac12c_\gamma k^{2d-1}$ for large $k$, and $\sum_kk^{2d-1}=\infty$ (Prerequisites, Corollary
+\emph{Power sums}(i)) gives $\sum_{\abs k<m}\gamma_X(k)\to\infty$. If $d<0$, then $\abs{\gamma_X(k)}\le2\abs{c_\gamma}k^{2d-1}$ for large $k$ and
+$2d-1<-1$, so $\sum_k\abs{\gamma_X(k)}<\infty$, and by Unit 6, Theorem \emph{Absolutely summable acvf}, $\tilde f(\lambda)=\frac1{2\pi}\sum_k\gamma_X(k)e^{-ik\lambda}$ is a
+continuous spectral density of $X$. $\tilde f-f_X$ is integrable with all Fourier coefficients $0$, so $\tilde f=f_X$ a.e.\ (Unit 6, Corollary
+\emph{Uniqueness}(b)). The formula for $f_X$ extends continuously to $[-\pi,\pi]$ with value $0$ at $\lambda=0$, as $-2d>0$; two continuous
+functions that agree a.e.\ agree everywhere (if they differed at a point, they would differ on an interval), so
+$\sum_k\gamma_X(k)=2\pi\tilde f(0)=0$.
+\end{proof}
+
+\needspace{0.31\textheight}
+\begin{proposition}[Fourier series of a spectral density]\label{prop:fourier}
+Let $f$ be a spectral density with acvf $\gamma$, extended to $\Real$ with period $2\pi$, and let $f$ be differentiable at $\lambda_0$. Then
+$\sum_{\abs k\le n}\gamma(k)e^{-ik\lambda_0}\to2\pi f(\lambda_0)$ as $n\to\infty$. In particular, for a FARIMA$(p,d,q)$ process,
+$f_X(\lambda)=\frac1{2\pi}\lim_n\sum_{\abs k\le n}\gamma_X(k)e^{-ik\lambda}$ for every $\lambda\in(-\pi,\pi]\setminus\{0\}$ (Beran, Lemma 6.22).
+\end{proposition}
+
+\needspace{0.25\textheight}
+\begin{proof}
+\emph{The Dirichlet kernel.} Let $D_n(u)=\sum_{\abs k\le n}e^{iku}$; then $\int_{-\pi}^\pi D_n\dd u=2\pi$, and for $u\notin2\pi\Z$, $D_n(u)=\sin((n+\frac12)u)/\sin(u/2)$ (Unit 6, Lemma \emph{Properties of the Fejér kernel}(i), whose Dirichlet kernel is $D_n/(2\pi)$). By Unit 6, Definition \emph{Spectral measure and density}, and periodicity,
+\[
+\sum_{\abs k\le n}\gamma(k)e^{-ik\lambda_0}=\int_{-\pi}^\pi f(\nu)D_n(\nu-\lambda_0)\dd\nu=\int_{-\pi}^\pi f(\lambda_0+u)D_n(u)\dd u ,
+\]
+so its difference from $2\pi f(\lambda_0)$ is $\int_{-\pi}^\pi g(u)\sin((n+\frac12)u)\dd u$, where $g(u)=\{f(\lambda_0+u)-f(\lambda_0)\}/\sin(u/2)$.
+
+\emph{$g$ is integrable.} By differentiability, and as $\sin x/x\to1$ as $x\to0$, there are $\eta\in(0,\pi)$ and $M$ with
+$\abs{f(\lambda_0+u)-f(\lambda_0)}\le M\abs u$ and $\abs{\sin(u/2)}\ge\abs u/4$ for $\abs u\le\eta$; there $\abs g\le4M$. For $\eta\le\abs u\le\pi$,
+$\abs{\sin(u/2)}\ge\sin(\eta/2)>0$, and $\abs g\le\{f(\lambda_0+u)+f(\lambda_0)\}/\sin(\eta/2)$, which is integrable.
+
+\emph{Riemann--Lebesgue.} $\sin((n+\frac12)u)=\sin(nu)\cos(u/2)+\cos(nu)\sin(u/2)$, and $g(u)\cos(u/2)$, $g(u)\sin(u/2)$ are integrable. Their integrals
+against $\sin(nu)$ and $\cos(nu)$, the imaginary and real parts of $e^{inu}$, tend to $0$ by Unit 6, Lemma \emph{Riemann--Lebesgue},
+applied to the $2\pi$-periodic extensions of these functions.
+
+\emph{FARIMA.} $f_X$ is differentiable on $\Real\setminus2\pi\Z$: $\abs{\psi(e^{-i\lambda})}^2$ and $\abs{\varphi(e^{-i\lambda})}^2>0$ are trigonometric polynomials, and
+$(2-2\cos\lambda)^{-d}$ is differentiable where $2-2\cos\lambda>0$.
+\end{proof}
+
+\needspace{0.35\textheight}
+\begin{definition}[Slowly varying functions]\label{def:slowvar}
+Let $x_0>0$ and $L:[x_0,\infty)\to(0,\infty)$. $L$ is \emph{slowly varying} (in Karamata's sense) if $L(tx)/L(x)\to1$ as $x\to\infty$, for every
+$t>0$. It is \emph{slowly varying in Zygmund's sense} if for every $\tau>0$ there is $x_\tau\ge x_0$ such that $x^\tau L(x)$ is nondecreasing and
+$x^{-\tau}L(x)$ is nonincreasing on $[x_\tau,\infty)$. A positive function $L$ on $(0,\eta]$ is \emph{slowly varying at $0$} (in either sense) if
+$x\mapsto L(1/x)$ is so on $[1/\eta,\infty)$ (Beran, Definitions 6.5--6.6).
+\end{definition}
+
+\needspace{0.35\textheight}
+\begin{lemma}[Zygmund implies Karamata]\label{lem:zygkar}
+Let $L$ be slowly varying in Zygmund's sense, $\tau>0$ and $x_\tau$ as in Definition~\ref{def:slowvar}. Then $t^{-\tau}\le L(tx)/L(x)\le t^\tau$ for
+$t\ge1$ and $x\ge x_\tau$, and $L$ is slowly varying. A positive function with a positive finite limit at $\infty$ is slowly varying.
+$L(x)=x$ is not, although $x^\tau L(x)$ and $x^{-\tau}L(x)$ are monotone for every $\tau>0$, which is the condition of Beran's Definition 6.6.
+\end{lemma}
+
+\begin{proof}
+For $t\ge1$ and $x\ge x_\tau$, $tx\ge x$, so $(tx)^{-\tau}L(tx)\le x^{-\tau}L(x)$ and $(tx)^\tau L(tx)\ge x^\tau L(x)$: these are the two bounds. Fix $t\ge1$.
+For every $\tau>0$ and $x\ge x_\tau$, $\abs{L(tx)/L(x)-1}\le\max(t^\tau-1,1-t^{-\tau})=t^\tau-1$, as $t^\tau+t^{-\tau}\ge2$; so $\limsup_{x\to\infty}\abs{L(tx)/L(x)-1}\le t^\tau-1$ for every $\tau>0$, which tends to $0$ as $\tau\downarrow0$; hence
+$L(tx)/L(x)\to1$. For $0<t<1$, $L(tx)/L(x)=1/\{L(t^{-1}y)/L(y)\}$ with $y=tx\to\infty$. If $L(x)\to c\in(0,\infty)$, then $L(tx)/L(x)\to c/c=1$.
+For $L(x)=x$, $L(tx)/L(x)=t$, while $x^{1+\tau}$ increases and $x^{1-\tau}$ is monotone.
+\end{proof}
+
+\needspace{0.41\textheight}
+\begin{definition}[Memory in the spectral domain]\label{def:specmem}
+Let $X$ be weakly stationary with spectral density $f$, and suppose that $f(\lambda)\sim L_f(\abs\lambda)\abs\lambda^{-2d}$ as $\lambda\to0$ for some
+$d\in(-\frac12,\frac12)$ and some $L_f$ slowly varying at $0$. $X$ has \emph{long-range dependence} if $0<d<\frac12$; \emph{intermediate dependence}
+if $d=0$ and $L_f(\lambda)\to\infty$ as $\lambda\downarrow0$; \emph{short-range dependence} if $d=0$ and $L_f(\lambda)\to c\in(0,\infty)$; and
+\emph{antipersistence} if $-\frac12<d<0$ (Beran, Definition 6.7, whose short-range case also allows $c=0$).
+\end{definition}
+
+\noindent $d$ is determined by $f$: if $f(\lambda)\sim L_1(\abs\lambda)\abs\lambda^{-2d_1}$ and $f(\lambda)\sim L_2(\abs\lambda)\abs\lambda^{-2d_2}$ with $d_1<d_2$, then $R(x)=L_1(1/x)/L_2(1/x)$
+satisfies $R(x)x^{-2(d_2-d_1)}\to1$, so $R(2x)/R(x)\to2^{2(d_2-d_1)}\ne1$, whereas $R(2x)/R(x)\to1$, as $x\mapsto L_i(1/x)$ are slowly varying. For
+a FARIMA$(p,d,q)$ process, $L_f(\lambda)=f_X(\lambda)\lambda^{2d}\to c_f>0$ (Corollary~\ref{cor:farimamem}), so $L_f$ is slowly varying at $0$ by
+Lemma~\ref{lem:zygkar}: the process has long-range dependence, short-range dependence or antipersistence according as $d>0$,
+$d=0$ or $d<0$ (Beran, Corollary 6.20).
+
+\needspace{0.3\textheight}
+\begin{remark}[Spectral and covariance definitions]\label{rem:specdefs}
+Let $X$ be weakly stationary with acvf $\gamma$, $0<d<\frac12$, $\kappa_\gamma=2\Gamma(1-2d)\sin(\pi d)$ and $\kappa_f=\pi^{-1}\Gamma(2d)\cos(\pi d)$. In corrected form, Beran's Theorems 6.5--6.6 (Abelian and Tauberian
+theorems; quoted: (i) is Zygmund (2002), \emph{Trigonometric Series}, 3rd ed., Vol.~I, Chapter V, Theorem (2.24), whose proof he only sketches, and (ii) is his Theorem (2.6); Beran's hypotheses, with ``$\sim$'' in place of ``$=$'', are too weak) read: (i) if $X$ has a spectral density $f$ with $f(\lambda)=L_f(\abs\lambda)\abs\lambda^{-2d}$ for $0<\abs\lambda\le\pi$, $L_f$ slowly varying
+at $0$ in Zygmund's sense and of bounded variation on $[\epsilon,\pi]$ for every $\epsilon>0$ (that is,
+$\sup\sum_{i=1}^m\abs{L_f(\lambda_i)-L_f(\lambda_{i-1})}<\infty$ over all $\epsilon=\lambda_0<\cdots<\lambda_m=\pi$), then $\gamma(k)\sim\kappa_\gamma L_f(1/k)k^{2d-1}$; (ii) if
+$\gamma(k)=L_\gamma(k)k^{2d-1}$ for $k\ge1$ with $L_\gamma$ slowly varying in Zygmund's sense, then $X$ has a spectral density $f$ (Pipiras and Taqqu 2017, \emph{Long-Range Dependence and Self-Similarity}, Proposition~2.2.14, stated for quasi-monotone slowly varying functions, a class that contains Zygmund's: their remark after Definition~2.2.11), and $f(\lambda)\sim\kappa_fL_\gamma(1/\abs\lambda)\abs\lambda^{-2d}$. The constants are
+consistent: $\kappa_\gamma\kappa_f=\pi^{-1}\Gamma(2d)\Gamma(1-2d)\sin(2\pi d)=1$ by the reflection formula with $x=2d$. With $L_f\equiv c_f$, (i) reads
+$f(\lambda)=c_f\abs\lambda^{-2d}\Rightarrow\gamma(k)\sim2c_f\Gamma(1-2d)\sin(\pi d)k^{2d-1}$. For FARIMA processes, where only $f_X(\lambda)\sim c_f\abs\lambda^{-2d}$ holds, Corollary~\ref{cor:farimamem} proves this conclusion directly.
+Let $X$ have long-range dependence, and suppose that $L_f(\lambda)=f(\lambda)\abs\lambda^{2d}$ $(0<\abs\lambda\le\pi)$, so that the equality in (i) holds,
+is slowly varying at $0$ in Zygmund's sense and of bounded variation on every $[\epsilon,\pi]$. Then $X$ has long memory (Unit 5,
+Definition \emph{Memory}): with $\tilde L(x)=L_f(1/x)$, (i) gives $\gamma(k)\sim\kappa_\gamma\tilde L(k)k^{2d-1}$, and
+Lemma~\ref{lem:zygkar} with $\tau=d$ gives $\tilde L(k)\ge(k/x_d)^{-d}\tilde L(x_d)$ for $k\ge x_d$, so $\gamma(k)\ge\frac12\kappa_\gamma\tilde L(x_d)x_d^dk^{d-1}$ for large
+$k$, and $\sum_kk^{d-1}=\infty$ (Prerequisites, Corollary \emph{Power sums}(i), with $\alpha=1-d<1$).
+\end{remark}
+
+% \periodmark{End of period 2 of 3.}
+
+%==============================================================================
+\section{Unit roots, spurious correlation and cointegration}\label{sec:10.3}
+%==============================================================================
+
+\begin{reading}
+Beran (2017) §6.7. Background: Hamilton (1994), \emph{Time Series Analysis}, Chapters 17--19; Billingsley (1999), \emph{Convergence of Probability Measures}, 2nd ed.; Kallenberg (2021), Chapters 14 and 22.
+\end{reading}
+
+\begin{remark}[Random walks]
+Let $(\xi_t)_{t\in\Z}$ be iid with mean $0$ and variance $\sigma^2\in(0,\infty)$, and let $X_0=0$ and $X_t-X_{t-1}=\xi_t$ $(t\in\Z)$, so that
+$X_t=\sum_{s=1}^t\xi_s$ for $t\ge1$ and $X_t=-\sum_{s=t+1}^0\xi_s$ for $t<0$: a \emph{random walk}. As $(1-\Bop)X=\xi$ is white noise, a causal
+and invertible ARMA$(0,0)$ process, and each $X_t$ is a finite sum of variables in $\Ltwo$, $X$ is ARIMA$(0,1,0)$, hence $I(1)$ by Proposition~\ref{prop:arimaint}, with a unit root. Since
+the $\xi_s$ are uncorrelated, $\var X_t=\abs t\sigma^2$ and $\cov(X_s,X_t)=\sigma^2\min(s,t)$ for $s,t\ge1$; with
+$\sum_{s,t=1}^n\min(s,t)=\sum_{k=1}^n(n-k+1)^2=\frac{n(n+1)(2n+1)}6$ (the pair $(s,t)$ counts once for each $k\le\min(s,t)$, and $n-k+1$ values of $s$ and of $t$ are $\ge k$; Prerequisites, Remark \emph{Elementary facts assumed}), the sample mean $\bar x_n=\frac1n\sum_{t=1}^nX_t$ has
+$\var\bar x_n=\sigma^2\frac{(n+1)(2n+1)}{6n}\to\infty$. A random walk wanders on the scale $\sqrt{\abs t}$, and its sample mean does not settle.
+Two independent random walks therefore often look related, and regressing one on the other gives ``significant'' fits:
+\emph{spurious regression} (Granger and Newbold 1974, \emph{J.\ Econometrics} 2, 111--120).
+\end{remark}
+
+\needspace{0.68\textheight}
+\begin{definition}[Brownian motion]\label{def:bm}
+A \emph{Brownian motion} is a process $(B(s))_{s\in[0,1]}$ such that $B(0)=0$, every path $s\mapsto B(s)$ is continuous, and for
+$0=s_0<s_1<\cdots<s_m\le1$ the increments $B(s_i)-B(s_{i-1})$ are independent with laws $N(0,s_i-s_{i-1})$; one exists on some
+probability space $(\Omega_0,\calF_0,P_0)$ (Kallenberg 2021, Theorem 14.5, with $B$ redefined as $0$ on the null set of
+discontinuous paths; quoted).
+\end{definition}
+
+\begin{theorem}[Donsker's theorem]\label{thm:donsker}
+Let $(\xi_t)_{t\ge1}$ and $(\eta_t)_{t\ge1}$ be independent
+iid sequences with mean $0$ and variances $\sigma_\xi^2,\sigma_\eta^2\in(0,\infty)$, $X_0=Y_0=0$, $X_t=\sum_{s=1}^t\xi_s$, $Y_t=\sum_{s=1}^t\eta_s$, and
+$S_n(u)=X_{\lfloor nu\rfloor}/(\sigma_\xi\sqrt n)$, $T_n(u)=Y_{\lfloor nu\rfloor}/(\sigma_\eta\sqrt n)$ $(u\in[0,1])$. Then, with integrals over $[0,1]$ and
+independent Brownian motions $B_1,B_2$:
+(i) $\bigl(\int S_n,\int S_n^2\bigr)\convd\bigl(\int B_1,\int B_1^2\bigr)$ (this needs only $(\xi_t)$); (ii)
+$\bigl(\int S_n,\int T_n,\int S_n^2,\int T_n^2,\int S_nT_n\bigr)\convd\bigl(\int B_1,\int B_2,\int B_1^2,\int B_2^2,\int B_1B_2\bigr)$.
+\end{theorem}
+
+\begin{proof}
+\emph{Laws of Brownian functionals.} For all Brownian motions $B$, on any probability space, the vector $(B(1),$ $\int B,$ $\int B^2,$ $\int(u-\frac12)B(u)\dd u,$
+$\sup_{u\le1}\abs{B(u)})$ has the same law; for independent Brownian motions $B_1,B_2$, so does $(\Phi,M)$, where
+$\Phi=(\int B_1,$ $\int B_2,$ $\int B_1^2,$ $\int B_2^2,$ $\int B_1B_2)$ and $M=\sup_{u\le1}\{B_1(u)^2+B_2(u)^2\}^{1/2}$. By path continuity, each vector is the
+pointwise limit as $m\to\infty$ of one Borel function (Riemann sums, grid maxima) of the grid values $(B(\frac im))_{i\le m}$, resp.\
+$(B_1(\frac im),B_2(\frac im))_{i\le m}$ (Prerequisites, Remark \emph{Assumed facts}(c), and Theorem \emph{Uniform continuity on compacts}). These are
+partial sums of the increments, whose joint law Definition~\ref{def:bm} and the independence of $B_1,B_2$ fix (Prerequisites, Definition
+\emph{Independence}); a pointwise limit is a limit in distribution, which is unique (Prerequisites, Proposition \emph{The hierarchy}, and
+Corollary \emph{Uniqueness}). \emph{Coupling.} Kallenberg (2021), Theorem 22.20 (quoted): if random walks $Z^n_k=\sum_{t\le k}\zeta_{n,t}$ in $\Real^r$ with iid steps satisfy $Z^n_n\convd N(\bzero,\bI)$,
+then, on a possibly enlarged probability space (no law of a function of the steps changes), there are Brownian motions $B^n$ in $\Real^r$
+(for $r=2$, pairs of independent ones) with $\delta_n=\sup_{u\le1}\abs{Z^n_{\lfloor nu\rfloor}-B^n(u)}\convp0$. For (ii) let $r=2$ and
+$\zeta_{n,t}=(\xi_t/\sigma_\xi,\eta_t/\sigma_\eta)/\sqrt n$, so $Z^n_{\lfloor nu\rfloor}=(S_n,T_n)(u)$. For $\ba\ne\bzero$, $\sqrt n\,\ba'Z^n_n$ is a sum of the iid
+$a_1\xi_t/\sigma_\xi+a_2\eta_t/\sigma_\eta$ (the two sequences are independent and iid), of mean $0$ and variance $\abs\ba^2$ (Prerequisites, Lemma
+\emph{Disjoint functions of independent variables}); so $\ba'Z^n_n\convd N(0,\abs\ba^2)$ (Prerequisites, Corollary \emph{Lindeberg--L\'evy}), and
+$Z^n_n\convd N(\bzero,\bI)$ (Prerequisites, Corollary \emph{Cram\'er--Wold}). Let $\Phi_n$ be the vector of (ii), $\Phi(B^n)$ that of $B^n$, and
+$M_n=\sup_{u\le1}\abs{B^n(u)}$. As $\abs{f_1f_2-g_1g_2}\le\abs{f_1-g_1}\abs{f_2}+\abs{g_1}\abs{f_2-g_2}\le\delta(\delta+2M)$ if $\abs{f_i-g_i}\le\delta$ and $\abs{g_i}\le M$,
+each coordinate of $\Phi_n-\Phi(B^n)$ is at most $\bar\delta_n=\delta_n(1+\delta_n+2M_n)$ in absolute value, and $(\Phi(B^n),M_n)$ has the law of $(\Phi,M)$
+(above). By (Prerequisites, Theorem \emph{Slutsky}(iii)) twice, $1+\delta_n+2M_n\convd1+2M$ and
+$\bar\delta_n\convd0$, so $\bar\delta_n\convp0$ (Prerequisites, Proposition \emph{Convergence to a constant}), and
+$\Phi_n=\Phi(B^n)+\{\Phi_n-\Phi(B^n)\}\convd\Phi$ (Slutsky(iii)). For (i): $r=1$, $\zeta_{n,t}=\xi_t/(\sigma_\xi\sqrt n)$ ($Z^n_n\convd N(0,1)$ by Lindeberg--L\'evy), and the law of
+$(\int B,\int B^2,\sup_{u\le1}\abs{B(u)})$ above.
+\end{proof}
+
+\needspace{0.75\textheight}
+\begin{theorem}[Spurious correlation]\label{thm:spurious}
+In the setting of Theorem~\ref{thm:donsker}, let $\bar x=\frac1n\sum_{t=1}^nX_t$, $\bar y=\frac1n\sum_{t=1}^nY_t$, and
+\[
+\hat\rho_n=\frac{\sum_{t=1}^n(X_t-\bar x)(Y_t-\bar y)}{\bigl(\sum_{t=1}^n(X_t-\bar x)^2\sum_{t=1}^n(Y_t-\bar y)^2\bigr)^{1/2}},
+\]
+with $\hat\rho_n=0$ if the denominator is $0$. Let $\bar B_i=\int_0^1B_i$. Then $\int_0^1(B_i-\bar B_i)^2>0$ a.s.\ $(i=1,2)$,
+\[
+\hat\rho_n\convd\zeta=\frac{\int_0^1(B_1-\bar B_1)(B_2-\bar B_2)}{\bigl(\int_0^1(B_1-\bar B_1)^2\int_0^1(B_2-\bar B_2)^2\bigr)^{1/2}},\qquad\prb(\zeta\ne0)=1,
+\]
+although $\cor(X_t,Y_t)=0$ for all $t\ge1$. So $\hat\rho_n$ does not converge to $0$ in probability (Beran, Theorem 6.7).
+\end{theorem}
+
+\begin{proof}
+\emph{Step 1: sums as integrals.} For $0\le t\le n-1$ and $u\in[\frac tn,\frac{t+1}n)$, $\lfloor nu\rfloor=t$. Hence
+$\int S_n=n^{-3/2}\sigma_\xi^{-1}\sum_{t=0}^{n-1}X_t$, $\int S_n^2=n^{-2}\sigma_\xi^{-2}\sum_{t=0}^{n-1}X_t^2$, $\int S_nT_n=n^{-2}(\sigma_\xi\sigma_\eta)^{-1}\sum_{t=0}^{n-1}X_tY_t$,
+and likewise for $T_n$. Let $V_n\in\Real^5$ consist of the same five expressions with the sums over $t=1,\ldots,n$. As $X_0=Y_0=0$, the
+difference of $V_n$ and the vector of integrals has the coordinates $n^{-3/2}X_n/\sigma_\xi$, $n^{-3/2}Y_n/\sigma_\eta$, $n^{-2}X_n^2/\sigma_\xi^2$,
+$n^{-2}Y_n^2/\sigma_\eta^2$ and $n^{-2}X_nY_n/(\sigma_\xi\sigma_\eta)$. Their expected absolute values are at most $1/n$: $\expc X_n^2=n\sigma_\xi^2$,
+$\expc\abs{X_n}\le(\expc X_n^2)^{1/2}$ (Prerequisites, Lemma \emph{Cauchy--Schwarz and Minkowski for integrals}, with $u=\abs{X_n}$, $v=1$), and $\expc\abs{X_nY_n}=\expc\abs{X_n}\,\expc\abs{Y_n}$ (Prerequisites, Lemma \emph{Disjoint functions of independent
+variables}). So the difference tends to $0$ in probability (Prerequisites, Proposition \emph{The hierarchy}), and Theorem~\ref{thm:donsker}(ii)
+with (Prerequisites, Theorem \emph{Slutsky}(iii)) gives $V_n\convd V=\bigl(\int B_1,\int B_2,\int B_1^2,\int B_2^2,\int B_1B_2\bigr)$.
+
+\emph{Step 2: continuous mapping.} Let $O=\{v\in\Real^5:v_3>v_1^2,\ v_4>v_2^2\}$, an open set, and $g(v)=(v_5-v_1v_2)/\{(v_3-v_1^2)(v_4-v_2^2)\}^{1/2}$
+on $O$, $g=0$ off $O$; $g$ is Borel and continuous at every point of $O$. Since $\sum_t(X_t-\bar x)(Y_t-\bar y)=\sum_tX_tY_t-\frac1n\sum_tX_t\sum_tY_t$ and
+$\sum_t(X_t-\bar x)^2=\sum_tX_t^2-\frac1n(\sum_tX_t)^2\ge0$, division by $n^2\sigma_\xi\sigma_\eta$, $n^2\sigma_\xi^2$, $n^2\sigma_\eta^2$ shows $\hat\rho_n=g(V_n)$, also when the denominator
+vanishes, that is, when $V_n\notin O$. For $V$, $v_3-v_1^2=\int(B_1-\bar B_1)^2\ge0$ and $v_5-v_1v_2=\int(B_1-\bar B_1)(B_2-\bar B_2)$, by expanding the
+products. If $\int(B_1-\bar B_1)^2=0$, the continuous function $(B_1-\bar B_1)^2\ge0$ vanishes identically, so $B_1$ is constant, equal to
+$B_1(0)=0$, and $B_1(1)=0$, an event of probability $0$ as $B_1(1)\sim N(0,1)$. The same holds for $B_2$, so $\prb\{V\in O\}=1$, the
+discontinuity points of $g$ form a $V$-null set, and (Prerequisites, Theorem \emph{Continuous mapping}) gives
+$\hat\rho_n=g(V_n)\convd g(V)=\zeta$.
+
+\emph{Step 3: $\prb(\zeta\ne0)=1$.} The law of $V$ being fixed (proof of Theorem~\ref{thm:donsker}), we may take $B_1(\omega_1,\omega_2)=B(\omega_1)$ and $B_2(\omega_1,\omega_2)=B(\omega_2)$
+on $\Omega_0\times\Omega_0$ with the product measure $P_0\otimes P_0$, under which they are independent Brownian motions. Fix a continuous $h$ on
+$[0,1]$, let $H(w)=\int_w^1h(u)\dd u$, and $N_h=\int_0^1h(u)B(u)\dd u$ on $\Omega_0$. We show $N_h\sim N(0,v(h))$ with $v(h)=\int_0^1H(w)^2\dd w$. The
+Riemann sums $R_m=\frac1m\sum_{i=1}^mh(\frac im)B(\frac im)$ converge to $N_h$ on $\Omega_0$, the paths being continuous (Prerequisites, Remark
+\emph{Assumed facts}(c)). With the increments $\Delta_j=B(\frac jm)-B(\frac{j-1}m)$ and $H_m(j)=\frac1m\sum_{i=j}^mh(\frac im)$,
+$R_m=\sum_{j=1}^mH_m(j)\Delta_j$, and $(\Delta_1,\ldots,\Delta_m)=m^{-1/2}Z$ with $Z$ having independent standard normal coordinates. By
+(Prerequisites, Definition \emph{Multivariate normal}, and Theorem \emph{Closure under affine maps}), $R_m\sim N(0,v_m)$ with
+$v_m=\frac1m\sum_{j=1}^mH_m(j)^2$. Let $\omega(\eta)=\sup\{\abs{h(u)-h(u')}:\abs{u-u'}\le\eta\}$, which tends to $0$ as $\eta\downarrow0$ (Prerequisites,
+Theorem \emph{Uniform continuity on compacts}), and $M=\max\abs h$. Each $\frac1mh(\frac im)$ $(i>j)$ differs from $\int_{(i-1)/m}^{i/m}h$ by at most $\frac1m\omega(\frac1m)$, and $\abs{\frac1mh(\frac jm)}\le\frac Mm$; summing over the at most $m$ indices gives
+$\abs{H_m(j)-H(\frac jm)}\le\omega(\frac1m)+\frac Mm=\delta_m$, so $\abs{H_m(j)^2-H(\frac jm)^2}\le\delta_m(2M+\delta_m)$, and $v_m\to\int_0^1H^2=v(h)$, Riemann sums of the
+continuous $H^2$. By (Prerequisites, Proposition \emph{The Gaussian characteristic function}) and dominated convergence
+($\abs{e^{isR_m}}\le1$), $\expc e^{isN_h}=\lim_m\expc e^{isR_m}=\lim_me^{-s^2v_m/2}=e^{-s^2v(h)/2}$ for all real $s$, so $N_h\sim N(0,v(h))$ by
+(Prerequisites, Corollary \emph{Uniqueness}). If $v(h)=0$, then $H\equiv0$, as $H^2\ge0$ is continuous, and $h=-H'\equiv0$ (fundamental theorem
+of calculus; Prerequisites, Remark \emph{Elementary facts assumed}). So $P_0(N_h=0)=0$ unless $h\equiv0$.
+
+Now let $h_{\omega_1}=B(\omega_1)-\int_0^1B(\omega_1)$. As $\int h_{\omega_1}=0$, the numerator of $\zeta$ is
+$N(\omega_1,\omega_2)=\int_0^1h_{\omega_1}(u)B(\omega_2)(u)\dd u=N_{h_{\omega_1}}(\omega_2)$, a pointwise limit of Riemann sums, hence measurable. By (Prerequisites,
+Theorem \emph{Fubini--Tonelli theorem}), $\prb(N=0)=\int P_0(N_{h_{\omega_1}}=0)\,P_0(\dd\omega_1)=0$: the integrand vanishes unless
+$h_{\omega_1}\equiv0$, and $\{h_{\omega_1}\equiv0\}\subseteq\{B(\omega_1)(1)=0\}$ is $P_0$-null, as in Step 2. With Step 2, $\prb(\zeta\ne0)=1$. Finally, if
+$\hat\rho_n\convp0$, then $\hat\rho_n\convd0$ (Prerequisites, Proposition \emph{The hierarchy}), and the limit law would be the point mass at $0$
+(two weak limits have the same characteristic function: Prerequisites, Corollary \emph{Uniqueness}), contradicting $\prb(\zeta\ne0)=1$.
+\end{proof}
+
+\begin{remark}[Spurious slope; differencing]
+(a) Beran's Theorem 6.7 states $\prb(\zeta=0)=1$, the opposite of Step 3, and the denominator of its $\hat\rho$ lacks the squares
+(as printed it is $0$, since $\sum_t(X_t-\bar x)=0$). The least squares slope of $Y$ on $X$ with intercept,
+$\hat\beta_n=\sum_t(X_t-\bar x)(Y_t-\bar y)/\sum_t(X_t-\bar x)^2=\frac{\sigma_\eta}{\sigma_\xi}\frac{v_5-v_1v_2}{v_3-v_1^2}$ at $v=V_n$, converges in distribution, by the
+same argument, to $\frac{\sigma_\eta}{\sigma_\xi}\int(B_1-\bar B_1)(B_2-\bar B_2)/\int(B_1-\bar B_1)^2$, which is nonzero a.s., and its $t$-statistic $\hat\beta_n\{\sum_t(X_t-\bar x)^2\}^{1/2}/s_n$ ($(n-2)s_n^2$ the residual sum of squares, $s_n>0$) diverges
+(Phillips 1986, \emph{J.\ Econometrics} 33, 311--340, Theorem 1(a),(c), stated for innovations with moments of order $>2$; its proof uses only the convergence in Theorem~\ref{thm:donsker}(ii); quoted).
+
+(b) Differencing removes the problem (Beran, Remark 6.12). The differences $(\xi_t,\eta_t)$ are iid pairs, and $\xi_1\eta_1$, $\xi_1^2$, $\eta_1^2$,
+$\xi_1$, $\eta_1$ are integrable with means $\expc\xi_1\,\expc\eta_1=0$, $\sigma_\xi^2$, $\sigma_\eta^2$, $0$, $0$ (Prerequisites, Lemma \emph{Disjoint functions of
+independent variables}). By Unit 2, Corollary \emph{Strong law of large numbers}, the corresponding averages converge a.s.,
+and since $(r_1,\ldots,r_5)\mapsto(r_1-r_4r_5)/\{(r_2-r_4^2)(r_3-r_5^2)\}^{1/2}$ is continuous near $(0,\sigma_\xi^2,\sigma_\eta^2,0,0)$, the sample correlation of
+$(\xi_t,\eta_t)_{t\le n}$ tends to $0$ a.s.; so does the least squares slope $\sum_t\xi_t\eta_t/\sum_t\xi_t^2$. For two-sided independent random
+walks $X,Y$ (Remark \emph{Random walks}) and $(\alpha_1,\alpha_2)\ne(0,0)$, $\alpha_1Y_t+\alpha_2X_t$ is again a random walk, with iid increments
+$\alpha_1\eta_t+\alpha_2\xi_t$ of variance $\alpha_1^2\sigma_\eta^2+\alpha_2^2\sigma_\xi^2>0$, hence $I(1)$; Beran states this for all $\alpha_1,\alpha_2$.
+\end{remark}
+
+\noindent In applications one looks instead for combinations $\alpha_1Y_t+\alpha_2X_t$ that are $I(0)$, interpreted as equilibria (Beran,
+Remark 6.13):
+
+\needspace{0.35\textheight}
+\begin{definition}[Cointegration]\label{def:coint}
+Let $d\ge1$ and $1\le b\le d$ be integers, and let $\bX_t=(X_{t,1},\ldots,X_{t,m})'$ $(t\in\Z)$ have $I(d)$ components. They are
+\emph{cointegrated of order $(d,b)$}, $\bX_t\sim CI(d,b)$, if $\bbeta'\bX_t\sim I(d-b)$ for some $\bbeta\in\Real^m\setminus\{\bzero\}$, a
+\emph{cointegrating vector} (Engle and Granger 1987, \emph{Econometrica} 55, 251--276, p.~253; Beran, Definition 6.12, which omits $\bbeta\ne\bzero$: with $\bbeta=\bzero$, every such
+$\bX$ would be $CI(d,d)$).
+\end{definition}
+
+\noindent By Remark \emph{Spurious slope; differencing}(b), two independent random walks are not cointegrated. More general definitions are
+discussed by Dhrymes (1997) and Lütkepohl (2005) (Beran, Remark 6.14).
+
+\begin{example}[A cointegrated pair]\label{ex:coint}
+Let $X$ be a random walk as in Remark \emph{Random walks}, with increments $\xi_t$ of variance $\sigma_\xi^2$, let $\beta\ne0$, and let $(u_t)$ be
+the ARMA process of Unit 9, Theorem \emph{Existence and uniqueness}, with $\varphi(z)\ne0$ for $\abs z\le1$, such that for every $n$ the
+vectors $(\xi_{-n},\ldots,\xi_n)$ and $(u_{-n},\ldots,u_n)$ are independent. Let $Y_t=\beta X_t+u_t$. Then $(1-\Bop)Y_t=\beta\xi_t+u_t-u_{t-1}$ is weakly
+stationary, as the two parts are uncorrelated, while $\var Y_t=\beta^2\abs t\sigma_\xi^2+\gamma_u(0)$ depends on $t$; so $Y\sim I(1)$. As
+$Y_t-\beta X_t=u_t$ is $I(0)$, $(X_t,Y_t)'\sim CI(1,1)$ with cointegrating vector $(-\beta,1)'$.
+\end{example}
+
+\needspace{0.35\textheight}
+\begin{proposition}[Superconsistency]\label{prop:supercons}
+In Example~\ref{ex:coint}, let $\hat\beta_n=\sum_{t=1}^nX_tY_t/\sum_{t=1}^nX_t^2$, and $\hat\beta_n=0$ if the denominator is $0$. For every $\epsilon>0$
+there are $M<\infty$ and $n_0$ such that $\prb\bigl(n\abs{\hat\beta_n-\beta}>M\bigr)<\epsilon$ for all $n\ge n_0$. In particular $\hat\beta_n\convp\beta$, at the
+rate $n$ instead of $n^{1/2}$ (Stock 1987; Hamilton 1994, Proposition 19.2).
+\end{proposition}
+
+\begin{proof}
+\emph{Decomposition.} $X_tY_t=\beta X_t^2+X_tu_t$, so on $\{\sum_tX_t^2>0\}$, $n(\hat\beta_n-\beta)=N_n/D_n$ with $N_n=\frac1n\sum_{t=1}^nX_tu_t$ and
+$D_n=\frac1{n^2}\sum_{t=1}^nX_t^2$.
+\emph{The numerator.} By (Prerequisites, Lemma \emph{Disjoint functions of independent variables}) with the independent vectors
+$(\xi_1,\ldots,\xi_n)$ and $(u_1,\ldots,u_n)$, $\expc(X_sX_tu_su_t)=\expc(X_sX_t)\expc(u_su_t)=\sigma_\xi^2\min(s,t)\gamma_u(s-t)$. With $\min(s,t)\le n$,
+$\expc N_n^2\le\frac{\sigma_\xi^2}n\sum_{s,t=1}^n\abs{\gamma_u(s-t)}\le\sigma_\xi^2\sum_{k\in\Z}\abs{\gamma_u(k)}=K<\infty$ (at most $n$ pairs $(s,t)$ have $s-t=k$)
+by Unit 9, Theorem \emph{Exponential decay}. By (Prerequisites, Theorem \emph{Markov, Chebyshev}), $\prb(\abs{N_n}\ge a)\le K/a^2$ for $a>0$.
+\emph{The denominator.} As in Step 1 of the proof of Theorem~\ref{thm:spurious}, $D_n=\sigma_\xi^2\int S_n^2+n^{-2}X_n^2$ with $\expc n^{-2}X_n^2=\sigma_\xi^2/n$, so
+Theorem~\ref{thm:donsker}(i), (Prerequisites, Theorems \emph{Continuous mapping} and \emph{Slutsky}(iii)) and (Prerequisites,
+Proposition \emph{The hierarchy}) give $D_n\convd D=\sigma_\xi^2\int_0^1B_1^2$, and $\prb(D>0)=1$ as in Step 2 of that proof. Choose $\delta>0$ with
+$\prb(D>\delta)>1-\epsilon/2$ (Prerequisites, Proposition \emph{Properties of measures}(iv), continuity from below along $\{D>1/m\}\uparrow\{D>0\}$). As $\indc_{(\delta,\infty)}$ is lower semicontinuous, (Prerequisites, Theorem
+\emph{Portmanteau}(b)) gives $\liminf_n\prb(D_n>\delta)\ge\prb(D>\delta)$, so $\prb(D_n\le\delta)<\epsilon/2$ for $n\ge n_0$.
+\emph{Conclusion.} Let $a^2=2K/\epsilon$ and $M=a/\delta$. On $\{D_n>\delta,\ \abs{N_n}<a\}$, $n\abs{\hat\beta_n-\beta}=\abs{N_n}/D_n<M$, so for $n\ge n_0$,
+$\prb(n\abs{\hat\beta_n-\beta}>M)\le\prb(D_n\le\delta)+\prb(\abs{N_n}\ge a)<\epsilon$. For $\eta>0$ and $n\ge\max(n_0,M/\eta)$,
+$\prb(\abs{\hat\beta_n-\beta}>\eta)\le\prb(n\abs{\hat\beta_n-\beta}>M)<\epsilon$.
+\end{proof}
+
+\noindent Cointegration of order $(1,1)$ is tested by estimating $\beta$ and testing whether the residuals $Y_t-\hat\beta_nX_t$ are $I(1)$ or
+$I(0)$, for instance with the Dickey--Fuller test (Dickey and Fuller 1979; Said and Dickey 1984; Beran, Remark 6.15).
+Systems are modelled by multivariate ARMA models with cointegration constraints (Johansen 1995; Beran, Remark 6.16).
+
+\needspace{0.55\textheight}
+%==============================================================================
+\section{Computation in R}\label{sec:10.4}
+%==============================================================================
+
+\begin{keepends}
+<<farima, results="hold">>=
+rho_far <- function(K, d)               # rho(0), ..., rho(K)
+  c(1, cumprod((0:(K - 1) + d) / (1:K - d)))
+I_k <- function(k, d)                   # I_k, with lambda = u^3
+  integrate(function(u) 3 * u^2 * cos(k * u^3) *
+              (2 * sin(u^3 / 2))^(-2 * d), 0, pi^(1/3))$value
+d <- 0.3; I <- sapply(0:4, I_k, d = d)
+rbind(integral = I / I[1], product = rho_far(4, d))
+c(gamma0 = I[1] / pi, formula = gamma(1 - 2 * d) / gamma(1 - d)^2)
+@
+\end{keepends}
+
+\noindent The integrals $I_k$ of the proof of Theorem~\ref{thm:farimaacf}, computed numerically after the substitution $\lambda=u^3$
+(which removes the singularity at $0$), agree with the product formula for $\rho$, and $I_0/\pi$ agrees with the formula for
+$\gamma(0)/\sigma^2$. Next, two independent random walks (Theorem~\ref{thm:spurious}):
+
+\needspace{0.5\textheight}
+\begin{keepends}
+<<spurious, results="hold">>=
+set.seed(1)
+sim <- function(n) {                    # independent random walks
+  x <- cumsum(rnorm(n)); y <- cumsum(rnorm(n))
+  c(levels = cor(x, y), diffs = cor(diff(x), diff(y)))
+}
+r1 <- replicate(2000, sim(100)); r2 <- replicate(2000, sim(1000))
+rbind(n100 = apply(r1, 1, sd), n1000 = apply(r2, 1, sd))  # sd
+mean(abs(r1[1, ]) > 0.5); mean(abs(r2[1, ]) > 0.5)  # |rho| > 0.5
+@
+\end{keepends}
+
+\noindent As $n$ grows tenfold, the standard deviation of the correlation of the levels stays near $0.49$, and
+$\abs{\hat\rho_n}>0.5$ in about $40\%$ of the samples, as the nondegenerate limit $\zeta$ predicts; that of the differences falls like
+$n^{-1/2}$, from $0.10$ to $0.033$ (Remark \emph{Spurious slope; differencing}(b)).
+
+\begin{figure}[H]\centering
+<<fig-memory, echo=FALSE, fig.width=6.4, fig.height=2.1, out.width="0.72\\linewidth">>=
+op <- par(mfrow = c(1, 2), mar = c(3, 3, 1.6, 0.6), mgp = c(1.8, 0.5, 0), cex = 0.75)
+k <- 1:200
+plot(k, rho_far(200, 0.3)[-1], log = "xy", type = "l", lwd = 2, col = "#1E3A8A",
+     ylim = c(1e-4, 1), xlab = "lag k", ylab = expression(rho(k)), main = "long vs short memory")
+lines(k, (3 / 7)^k, lwd = 2, col = "#B45309")
+hist(r2["levels", ], breaks = 30, freq = FALSE, col = "#DBEAFE", border = "white",
+     xlim = c(-1, 1), ylim = c(0, 1.6), xlab = "sample correlation", main = "independent random walks")
+lines(density(r2["diffs", ]), lwd = 2, col = "#B45309")
+par(op)
+@
+\caption{Left: $\rho(k)$ of FARIMA$(0,0.3,0)$ (blue) and of the AR(1) with the same $\rho(1)=\frac37$ (orange), log scales. Right:
+$\hat\rho_n$ for $n=1000$: levels (histogram) and differences (orange density, clipped at the top).}\label{fig:memory}
+\end{figure}
+
+\noindent The power law $\rho(k)\sim\frac{\Gamma(0.7)}{\Gamma(0.3)}k^{-0.4}$ is a straight line on log scales; the geometric decay $(\frac37)^k$ falls off
+it. The correlations of the levels spread over $(-1,1)$; those of the differences concentrate at $0$.
+
+\needspace{0.5\textheight}
+\noindent For the airline model (Example~\ref{ex:airline}) take the classical monthly numbers of airline passengers 1949--1960,
+logged; \texttt{acf} computes the sample autocorrelations (Unit 1, Section \emph{Computation in R}), and \texttt{arima} fits the
+model by Gaussian maximum likelihood: it maximises over the coefficients and $\sigma^2$ the likelihood that the differenced series $W$ of Example~\ref{ex:airline} would have if $\varepsilon$ were Gaussian (Prerequisites, Section \emph{Maximum Likelihood}):
+
+\begin{keepends}
+<<airline, results="hold">>=
+x <- log(AirPassengers)
+w <- diff(diff(x), lag = 12)            # (1 - B)(1 - B^12) x
+r <- acf(w, lag.max = 13, plot = FALSE)$acf[-1]   # lags 1..13
+round(r, 2)
+th <- coef(arima(x, order = c(0, 1, 1), seasonal = c(0, 1, 1)))
+a <- th[[1]]; A <- th[[2]]; round(c(theta = a, Theta = A), 3)
+m <- c(a / (1 + a^2), a * A / ((1 + a^2) * (1 + A^2)), A / (1 + A^2))
+tab <- rbind(sample = r[c(1, 11, 12, 13)], model = m[c(1, 2, 3, 2)])
+colnames(tab) <- paste0("lag", c(1, 11, 12, 13)); round(tab, 2)
+@
+\end{keepends}
+
+\noindent The sample autocorrelations of $w$ are largest in absolute value at the lags $1$ and $12$, as Example~\ref{ex:airline}
+predicts. With the fitted $\theta=-0.40$ and $\Theta=-0.56$, the model autocorrelations of Example~\ref{ex:airline} are close to the
+sample ones at the lags $1$, $12$ and $13$; at lag $11$ the sample value $0.06$ is smaller than the model value $0.15$.
+
+% \periodmark{End of period 3 of 3.}
+
+\needspace{0.5\textheight}
+%==============================================================================
+\section{Applications: unit roots and cointegration}\label{sec:10.app}
+%==============================================================================
+\providecommand{\bxi}{\boldsymbol{\xi}}
+
+\begin{reading}
+Hanck, Arnold, Gerber and Schmelzer (2024), \emph{Introduction to Econometrics with R}, §14.7 and §16.2--16.3.
+Hamilton (1994), §17.4, §17.7, §19.2 and Appendix B.
+\end{reading}
+
+\noindent{\large\bfseries\color{hdrBG}1. Dickey--Fuller tests}\par\nobreak\smallskip
+
+\noindent\emph{Question.} Is a series a random walk, possibly around a constant or a linear trend, or a stationary autoregression
+around them? Dickey and Fuller (1979, \emph{J.\ Amer.\ Statist.\ Assoc.} 74, 427--431) test whether $X_{t-1}$ has coefficient $1$ in a
+regression of $X_t$ on deterministic terms and $X_{t-1}$ (Hanck et al.\ 2024, §14.7). The data are simulated.
+
+\needspace{0.15\textheight}
+\begin{definition}[Dickey--Fuller statistics]\label{def:dfstat}
+Let $n\ge4$, $X_0,\ldots,X_n$ real, $\bx=(X_1,\ldots,X_n)'$, $\bx_-=(X_0,\ldots,X_{n-1})'$, and $\bD$ the $n\times k_0$ matrix of rows $d_t'$:
+no column ($k_0=0$) in case (a), $d_t=1$ in case (b), $(1,t)'$ in case (c). Let $\bZ=(\bD,\bx_-)$, $k=k_0+1$. If $\bZ$ has full
+column rank (so $\bZ'\bZ$ is invertible: Prerequisites, Proposition \emph{Gram matrices}), let $\hat\bgamma=(\bZ'\bZ)^{-1}\bZ'\bx$, the least
+squares coefficients of $X_t$ on $d_t$, $X_{t-1}$, $\hat\rho$ its last entry, $\hat\be=\bx-\bZ\hat\bgamma$ and $s^2=\abs{\hat\be}^2/(n-k)$. The
+\emph{Dickey--Fuller statistics} are $n(\hat\rho-1)$ and $\hat\tau=(\hat\rho-1)/[s\{(\bZ'\bZ)^{-1}\}_{kk}^{1/2}]$, both $0$ if $\bZ$ lacks full
+column rank or $s=0$. In general, for a response $\bx$ and an $n\times k$ regressor matrix $\bZ$ of full column rank with $k<n$, $\hat\bgamma$,
+$\hat\be$ and $s$ are defined by the same formulas; the \emph{standard error} of the $j$-th coefficient $\hat\gamma_j$ is $s\{(\bZ'\bZ)^{-1}\}_{jj}^{1/2}$, and its
+\emph{$t$-statistic} is $\hat\gamma_j$ divided by it (defined for $s>0$). The \emph{Dickey--Fuller test} rejects a unit root if $\hat\tau<c$, a critical value.
+\end{definition}
+
+\Needspace{0.45\textheight}
+\begin{theorem}[Dickey--Fuller limits]\label{thm:dflim}
+Let $(\xi_t)_{t\ge1}$ be iid with mean $0$, variance $\sigma^2>0$, ${W_t=\sum_{s=1}^t\xi_s}$ $(t\ge0)$, $X_0$ a random variable,
+$\mu\in\Real$, $X_t=X_0+\mu t+W_t$; $X_0=0$ in case~(a), $\mu=0$ in cases~(a),~(b). Let $B$ be a Brownian motion,
+$\bar B=\int_0^1B$, $J=\int_0^1(u-\frac12)B(u)\dd u$, and
+\[
+\begin{array}{ll}
+\text{(a)} & N=\frac12\{B(1)^2-1\},\ D=\int_0^1B^2;\quad
+\text{(b)}\ N=\frac12\{B(1)^2-1\}-B(1)\bar B,\ D=\int_0^1(B-\bar B)^2;\\[1pt]
+\text{(c)} & N=\frac12\{B(1)^2-1\}-B(1)\bar B-12J\{\frac12B(1)-\bar B\},\ D=\int_0^1\{B(u)-\bar B-12J(u-\frac12)\}^2\dd u.
+\end{array}
+\]
+Then $D>0$ a.s., $n(\hat\rho-1)\convd N/D$ and $\hat\tau\convd N/D^{1/2}$, whatever $\sigma^2$, the law of $\xi_1$, $X_0$ and $\mu$.
+\end{theorem}
+
+\begin{proof}
+\emph{Step 1: projections.} Let $\bP$ be the matrix of the orthogonal projection onto $\col(\bD)$: $\bP=\bzero$ in case (a), and
+$\bP=\bD(\bD'\bD)^{-1}\bD'$ in cases (b), (c), where $\bD$ has full column rank (Prerequisites, Theorem \emph{Orthogonal projection}); $\bP$
+and $\bI-\bP$ are symmetric and idempotent (Prerequisites, Proposition \emph{Projections are the symmetric idempotents}). Let $\bd=\bx-\bx_-$,
+$\tilde\bx=(\bI-\bP)\bx_-$ and $\tilde\bd=(\bI-\bP)\bd$, both orthogonal to $\col(\bD)$, as $\bv'(\bI-\bP)=\{(\bI-\bP)\bv\}'=\bzero'$ for $\bv\in\col(\bD)$.
+$\bZ$ has full column rank if and only if $\tilde\bx\ne\bzero$: if $\tilde\bx=\bzero$, then $\bx_-=\bP\bx_-\in\col(\bD)$; if $\tilde\bx\ne\bzero$, applying
+$\bI-\bP$ to $\bD\balpha+\beta\bx_-=\bzero$ gives $\beta\tilde\bx=\bzero$, so $\beta=0$ and $\balpha=\bzero$. Let $\tilde\bx\ne\bzero$ and
+$g=\tilde\bx'\tilde\bd/\abs{\tilde\bx}^2$. Then $\tilde\bd-g\tilde\bx$ is orthogonal to $\col(\bD)$ and to $\tilde\bx$, hence to $\col(\bZ)=\col(\bD)+\{a\tilde\bx:a\in\Real\}$,
+and $\bx-(\tilde\bd-g\tilde\bx)=\bP\bd-g\bP\bx_-+(g+1)\bx_-\in\col(\bZ)$. So this is the projection $\bZ\hat\bgamma$ of $\bx$ onto $\col(\bZ)$
+(Prerequisites, Theorem \emph{Orthogonal projection}); the columns of $\bZ$ being independent, $\hat\rho=g+1$, $\hat\be=\tilde\bd-g\tilde\bx$, and
+$\abs{\tilde\bd}^2=\abs{\hat\be}^2+g^2\abs{\tilde\bx}^2$ (Prerequisites, Theorem \emph{Pythagoras}). By (Prerequisites, Theorem \emph{Schur complement})
+with $\bA=\bD'\bD$ and $\bB=\bC'=\bD'\bx_-$, the last diagonal entry of $(\bZ'\bZ)^{-1}$ is $1/\{\bx_-'(\bI-\bP)\bx_-\}=1/\abs{\tilde\bx}^2$, also in
+case (a). Hence, if $\tilde\bx\ne\bzero$ and $s>0$,
+\[
+n(\hat\rho-1)=\frac{n\,\tilde\bx'\tilde\bd}{\abs{\tilde\bx}^2},\qquad\hat\tau=\frac{\tilde\bx'\tilde\bd}{s\abs{\tilde\bx}},\qquad
+(n-k)s^2=\abs{\tilde\bd}^2-\frac{(\tilde\bx'\tilde\bd)^2}{\abs{\tilde\bx}^2}.\tag{DF1}
+\]
+
+\emph{Step 2: reduction to the walk.} Let $\bw_-=(W_0,\ldots,W_{n-1})'$ and $\bxi=(\xi_1,\ldots,\xi_n)'$. Then
+$\bx_-=X_0\bone+\mu(t-1)_{t\le n}+\bw_-$ and $\bd=\mu\bone+\bxi$; the added vectors lie in $\col(\bD)$ (in case (a) they are $\bzero$).
+So $\tilde\bx=(\bI-\bP)\bw_-$ and $\tilde\bd=(\bI-\bP)\bxi$: by (DF1), the statistics do not depend on $X_0$ and $\mu$.
+
+\emph{Step 3: sums as integrals.} Let $S_n(u)=W_{\lfloor nu\rfloor}/(\sigma\sqrt n)$ $(0\le u\le1)$, $Q_n=\frac1{n\sigma^2}\sum_{t=1}^n\xi_t^2$,
+$J_n=\int_0^1(u-\frac12)S_n(u)\dd u$, $K_n=\frac{n-1}{2n}S_n(1)-\int S_n$, $\kappa_n=\frac{12n^2}{n^2-1}$, and $\bc=(c_t)_{t\le n}$ with
+$c_t=t-\frac{n+1}2$. As $S_n=W_t/(\sigma\sqrt n)$ on $[\frac tn,\frac{t+1}n)$ $(0\le t<n)$ and $\int_{t/n}^{(t+1)/n}(u-\frac12)\dd u=(t-\frac{n-1}2)/n^2$,
+\[
+\textstyle\bw_-'\bw_-=\sigma^2n^2\int S_n^2,\qquad\bone'\bw_-=\sigma n^{3/2}\int S_n,\qquad
+\bc'\bw_-=\sum_{t=0}^{n-1}\bigl(t-\frac{n-1}2\bigr)W_t=\sigma n^{5/2}J_n.
+\]
+Summing $W_t^2=W_{t-1}^2+2W_{t-1}\xi_t+\xi_t^2$ over $t\le n$ gives $\bw_-'\bxi=\frac12(W_n^2-\sum_t\xi_t^2)=\frac{\sigma^2n}2\{S_n(1)^2-Q_n\}$; also
+$\bone'\bxi=\sigma\sqrt n\,S_n(1)$, $\bxi'\bxi=\sigma^2nQ_n$, and, as $\sum_{t=1}^nt\xi_t=\sum_{t=1}^nt(W_t-W_{t-1})=nW_n-\sum_{t=0}^{n-1}W_t$,
+$\bc'\bxi=\frac{n-1}2W_n-\sum_{t=0}^{n-1}W_t=\sigma n^{3/2}K_n$. In case (b), $\bP=\bone\bone'/n$; in case (c), $\col(\bD)=\col(\bone,\bc)$ with
+$\bone'\bc=0$ and $\bc'\bc=\sum_tt^2-\frac{n(n+1)^2}4=\frac{n(n^2-1)}{12}$ (as $\sum_{t\le n}t^2=\frac{n(n+1)(2n+1)}6$, Prerequisites, Remark \emph{Elementary facts assumed}), so $\bP=\bone\bone'/n+\bc\bc'/\bc'\bc$: for $\by\in\Real^n$, the image of $\by$ under this
+matrix lies in $\col(\bone,\bc)$, and $\by$ minus it is orthogonal to $\bone$ and $\bc$ (Prerequisites, Theorem \emph{Orthogonal projection}). Substituting these into $\bu'(\bI-\bP)\bv=\bu'\bv-(\bone'\bu)(\bone'\bv)/n-(\bc'\bu)(\bc'\bv)/\bc'\bc$ (case (c); without the last term in case (b), and $\bu'\bv$ in case (a)), with $\abs{(\bI-\bP)\bu}^2=\bu'(\bI-\bP)\bu$ by idempotence,
+$\abs{\tilde\bx}^2=\bw_-'(\bI-\bP)\bw_-=\sigma^2n^2D_n$, $\tilde\bx'\tilde\bd=\bw_-'(\bI-\bP)\bxi=\sigma^2nN_n$ and $\abs{\tilde\bd}^2=\bxi'(\bI-\bP)\bxi=\sigma^2n(Q_n-R_n/n)$,
+with $N_n^{\mathrm{(a)}}$ the $N_n$ of case (a), and so on:
+\[
+\begin{array}{llll}
+\text{(a)} & N_n=\frac12\{S_n(1)^2-Q_n\}, & D_n=\int S_n^2, & R_n=0;\\[1pt]
+\text{(b)} & N_n=N_n^{\mathrm{(a)}}-S_n(1)\int S_n, & D_n=\int S_n^2-(\int S_n)^2, & R_n=S_n(1)^2;\\[1pt]
+\text{(c)} & N_n=N_n^{\mathrm{(b)}}-\kappa_nJ_nK_n, & D_n=D_n^{\mathrm{(b)}}-\kappa_nJ_n^2, & R_n=R_n^{\mathrm{(b)}}+\kappa_nK_n^2.
+\end{array}\tag{DF2}
+\]
+By (DF1), if $D_n>0$ and $s>0$,
+\[
+n(\hat\rho-1)=\frac{N_n}{D_n},\qquad\frac{s^2}{\sigma^2}=\frac n{n-k}\Bigl(Q_n-\frac{R_n}n-\frac{N_n^2}{nD_n}\Bigr),\qquad
+\hat\tau=\frac{N_n}{D_n^{1/2}\,s/\sigma}.\tag{DF3}
+\]
+
+\emph{Step 4: joint convergence.} For bounded Borel $f$ on $[0,1]$ let $V(f)=\bigl(f(1),\int f,\int f^2,\int(u-\frac12)f(u)\dd u\bigr)$, so
+that $V_n=V(S_n)=\bigl(S_n(1),\int S_n,\int S_n^2,J_n\bigr)$. As $W_n/(\sigma\sqrt n)\convd N(0,1)$ (Prerequisites, Corollary
+\emph{Lindeberg--L\'evy}), Kallenberg's Theorem 22.20, quoted in the proof of Theorem~\ref{thm:donsker}, with $r=1$ and $\zeta_{n,t}=\xi_t/(\sigma\sqrt n)$,
+gives Brownian motions $B^n$ with $\delta_n=\sup_{u\le1}\abs{S_n(u)-B^n(u)}\convp0$. With $M_n=\sup_{u\le1}\abs{B^n(u)}$, $\abs{S_n+B^n}\le\delta_n+2M_n$, so
+each coordinate of $V_n-V(B^n)$ is at most $\bar\delta_n=\delta_n(1+\delta_n+2M_n)$ in absolute value, and $(V(B^n),M_n)$ has the law of $(V,M)$, $V=V(B)$,
+$M=\sup_{u\le1}\abs{B(u)}$ (proof of Theorem~\ref{thm:donsker}). The Slutsky argument of that proof gives $\bar\delta_n\convp0$ and $V_n\convd V$. By (Unit 2, Corollary \emph{Strong law of large
+numbers}) for the iid integrable $\xi_t^2$, $Q_n\convas1$, hence $Q_n\convp1$ (Prerequisites, Proposition \emph{The hierarchy}), and
+$(V_n,Q_n,\frac1n)\convd(V,1,0)$ (Prerequisites, Theorem \emph{Slutsky}(i)).
+
+\emph{Step 5: continuous mapping.} For $v\in\Real^4$, $q\in\Real$ and $\abs h<\frac1{2k}$ let $N(v,q,h)$, $D(v,h)$, $R(v,h)$ be given by (DF2)
+with $\bigl(S_n(1),\int S_n,\int S_n^2,J_n,Q_n\bigr)$ replaced by $(v_1,v_2,v_3,v_4,q)$, $\kappa_n$ by $12/(1-h^2)$ and $K_n$ by $\frac{1-h}2v_1-v_2$,
+and let $\Sigma=(q-hR-hN^2/D)/(1-kh)$. On the open set $O$ of the points of $\Real^6$ with $\abs h<\frac1{2k}$, $D>0$ and $\Sigma>0$ let $G_1=N/D$ and
+$G_2=N/(D\Sigma)^{1/2}$; off $O$ let $G_1=G_2=0$. These are Borel functions, continuous on $O$. At $h=\frac1n$ the replacements give back $\kappa_n$ and $K_n$, and
+$1/(1-kh)=\frac n{n-k}$; so by (DF3), Step 1 and the convention of Definition~\ref{def:dfstat}, $n(\hat\rho-1)=G_1(V_n,Q_n,\frac1n)$ and
+$\hat\tau=G_2(V_n,Q_n,\frac1n)$ for $n>2k$: if $D_n>0$ and $s>0$, the point lies in $O$, with $\Sigma=s^2/\sigma^2$; otherwise $\tilde\bx=\bzero$ or
+$\Sigma=0$, and both sides are $0$. At $(V,1,0)$, $\Sigma=1$, and $N$, $D$ are those of the theorem: in case (b), $\int B^2-\bar B^2=\int(B-\bar B)^2$;
+in case (c), as $\int_0^1(u-\frac12)\dd u=0$, $\int_0^1(u-\frac12)^2\dd u=\frac1{12}$ and $\int_0^1(B-\bar B)(u-\frac12)\dd u=J$,
+$\int_0^1\{B-\bar B-12J(u-\frac12)\}^2\dd u=\int(B-\bar B)^2-12J^2$. If $D=0$, its continuous integrand vanishes identically. In case (a), $B\equiv0$,
+and in case (b), $B\equiv\bar B=B(0)=0$; so $B(1)=0$, an event of probability $0$, as in Step 2 of the proof of Theorem~\ref{thm:spurious}. In
+case (c), $B=\bar B+12J(u-\frac12)$ is affine with $B(0)=0$, so $B(\frac12)-\frac12B(1)=0$, an event of probability $0$, as $B(\frac12)-\frac12B(1)=\frac12\{B(\frac12)-(B(1)-B(\frac12))\}\sim N(0,\frac14)$
+(Prerequisites, Definition \emph{Multivariate normal}, and Theorem \emph{Closure under affine maps}). So $(V,1,0)\in O$ a.s., and
+(Prerequisites, Theorem \emph{Continuous mapping}) gives $n(\hat\rho-1)\convd G_1(V,1,0)=N/D$ and $\hat\tau\convd G_2(V,1,0)=N/D^{1/2}$,
+functions of $B$ alone, whose law is fixed (Step 4).
+\end{proof}
+
+\noindent By (Prerequisites, Theorem \emph{Portmanteau}(c)), $\prb(\hat\tau<c)\to\prb(N/D^{1/2}<c)$ whenever $\prb(N/D^{1/2}=c)=0$: a $c$ with
+$\prb(N/D^{1/2}<c)=\alpha$ and $\prb(N/D^{1/2}=c)=0$ is a critical value of asymptotic level $\alpha$, whatever $\sigma^2$, the law of $\xi_1$, $X_0$
+and $\mu$; such values are tabulated by simulation (Hamilton 1994, Tables B.5 and B.6, Cases 1, 2, 4 for our (a), (b), (c)). Here \texttt{df\_stat} computes the statistics by
+(DF1) for $10000$ walks with $n=500$ and $N(0,1)$ steps, each in the three cases; \texttt{N01} is the frequency of $\hat\tau<-1.645$, the
+$5\%$ point of $N(0,1)$.
+
+\begin{keepends}
+<<dfsim>>=
+df_stat <- function(x, D) {     # x = (X_0, ..., X_n); D = deterministic terms
+  xl <- head(x, -1); d <- diff(x); n <- length(d); k <- ncol(D) + 1
+  if (k > 1) { q <- qr(D); xl <- qr.resid(q, xl); d <- qr.resid(q, d) }
+  r <- sum(xl * d) / sum(xl^2); s2 <- (sum(d^2) - r^2 * sum(xl^2)) / (n - k)
+  c(rho = n * r, tau = r * sqrt(sum(xl^2) / s2))      # r = rho - 1, by (DF1)
+}
+set.seed(10); n <- 500                        # D: cases (a) to (c); X_0 = 0
+D <- list(a = matrix(0, n, 0), b = matrix(1, n, 1), c = cbind(1, 1:n))
+dfs <- replicate(10000, sapply(D, df_stat, x = cumsum(c(0, rnorm(n)))))
+qs <- function(v) quantile(v, c(0.01, 0.05, 0.10))
+@
+\end{keepends}
+
+\noindent\begin{minipage}{\linewidth}
+<<dftab, results="hold", firstnumber="last">>=
+round(t(apply(dfs, 2, function(m) c(tau = qs(m["tau", ]), rho = qs(m["rho", ]),
+                                    N01 = mean(m["tau", ] < -1.645)))), 2)
+@
+\end{minipage}
+
+\noindent\emph{Interpretation.} The simulated $5\%$ quantiles are close to those of Hamilton (1994, Tables B.6 and B.5, $T=500$): $-1.95$,
+$-2.87$, $-3.42$ for $\hat\tau$ and $-8.0$, $-14.0$, $-21.5$ for $n(\hat\rho-1)$, in cases (a), (b), (c). With the normal value $-1.645$, a true unit root would be rejected in $9\%$, $46\%$ and $78\%$ of the samples: each deterministic term
+shifts the law to the left.
+
+\noindent\emph{Caveats.} Theorem~\ref{thm:dflim} assumes iid increments $\Delta X_t=X_t-X_{t-1}$. Regressing $\Delta X_t$ instead of $X_t$
+on $\bZ$ gives the coefficient $\hat\rho-1$ of $X_{t-1}$, the same $\hat\be$ and $s$, and hence the $t$-statistic $\hat\tau$; with
+serially correlated increments, lagged differences are added to this regression:
+
+\Needspace{0.55\textheight}
+\begin{theorem}[Augmented Dickey--Fuller test; quoted]\label{thm:adf}
+Let $p\ge2$, let $(\varepsilon_t)$ be iid with mean $0$, variance $\sigma^2>0$ and $\expc\varepsilon_t^4<\infty$, let $\zeta_1,\ldots,\zeta_{p-1}\in\Real$
+with $1-\zeta_1z-\cdots-\zeta_{p-1}z^{p-1}\ne0$ for $\abs z\le1$, and let
+$\Delta X_t=\alpha+\zeta_1\Delta X_{t-1}+\cdots+\zeta_{p-1}\Delta X_{t-p+1}+\varepsilon_t$ for $t\ge1$, given $X_{-p+1},\ldots,X_0$, where $\alpha=0$ in
+cases (a) and (b) and $\alpha\in\Real$ in case (c). Let $\hat\tau$ be the least squares $t$-statistic of the coefficient of $X_{t-1}$ in the
+regression of $\Delta X_t$ on $d_t$ (Definition~\ref{def:dfstat}), $X_{t-1}$ and $\Delta X_{t-1},\ldots,\Delta X_{t-p+1}$ $(t=1,\ldots,n)$. Then
+$\hat\tau\convd N/D^{1/2}$, with $N$, $D$ of Theorem~\ref{thm:dflim} in the same case (Hamilton 1994, §17.7 and Table 17.3, Cases 1, 2,
+4). If instead $\Delta X_t-\alpha$ is a causal and invertible ARMA process in iid noise, the same holds when the number $p-1$ of lagged
+differences tends to infinity with $(p-1)/n^{1/3}\to0$ and $c(p-1)>n^{1/r}$ for some $c,r>0$ (Said and Dickey 1984, \emph{Biometrika} 71,
+599--607; Maddala and Kim 1998, §3.6.1; Hamilton 1994, p.~530).
+\end{theorem}
+
+\Needspace{0.2\textheight}
+\noindent{\large\bfseries\color{hdrBG}2. Unit roots in US GDP and interest rates}\par\nobreak\smallskip
+
+\noindent\emph{Question.} Are US log real GDP, the 3-month and 10-year interest rates and their spread $I(1)$
+(Definition~\ref{def:arima})? (Hanck et al.\ 2024, §14.7 and §16.2--16.3.)
+
+\noindent\emph{Data.} \texttt{USMacroSWQ} (R package \texttt{AER}): real GDP (billions of chained 2000 dollars, seasonally adjusted annual rate),
+1962:Q1--2004:Q4, and the 3-month Treasury bill rate
+$r_{3,t}$; \texttt{tcm} (R package \texttt{tseries}): the 10-year Treasury yield $r_{10,t}$, averaged over quarters. The rates (percent per
+year) and their spread $r_{10,t}-r_{3,t}$ cover 1962:Q1--1999:Q3 (151 quarters).
+
+\Needspace{0.3\textheight}
+\begin{remark}[The DF-GLS test]
+Elliott, Rothenberg and Stock (1996, \emph{Econometrica} 64, 813--836) let $\hat\btheta$ be the least squares coefficients of
+$(X_1,X_2-\bar aX_1,\ldots,X_n-\bar aX_{n-1})'$ on the same transformation of $d_t$, with $\bar a=1-7/n$ in case (b) and $\bar a=1-13.5/n$ in case
+(c), and $X_t^d=X_t-d_t'\hat\btheta$. The \emph{DF-GLS statistic} is the $t$-statistic of $X_{t-1}^d$ in the regression of $\Delta X_t^d$ on
+$X_{t-1}^d,\Delta X_{t-1}^d,\ldots,\Delta X_{t-p}^d$ (Maddala and Kim 1998, \emph{Unit Roots, Cointegration, and Structural Change}, §4.3.7).
+If $X_t$ satisfies the hypotheses of Theorem~\ref{thm:adf} with $p+1$ in place of $p$, the DF-GLS statistic converges in distribution in
+case (b) to $N/D^{1/2}$ with $N$, $D$ of case (a) of Theorem~\ref{thm:dflim} (Elliott et al.\ 1996); in case (c) its $1\%$, $5\%$, $10\%$
+critical values are $-3.58$, $-3.03$, $-2.74$ for $n=100$, $-3.46$, $-2.93$, $-2.64$ for $n=200$ and $-3.48$, $-2.89$, $-2.57$ asymptotically
+(Maddala and Kim 1998, Table 4.2, from Elliott et al.\ 1996, Table 1).
+\end{remark}
+
+\noindent\emph{Method.} ADF (Theorem~\ref{thm:adf}) by \texttt{ur.df} of the R package \texttt{urca}, case (c) for $\log$ GDP and case (b)
+otherwise, with $1$ to $6$ lagged differences chosen by Akaike's criterion $m\log\hat\sigma^2+2q$ on a common sample of $m$ quarters
+($\hat\sigma^2$ the mean squared residual, $q$ the number of coefficients); DF-GLS (Remark \emph{The DF-GLS test}) by \texttt{ur.ers} with
+$4$ lagged differences. \texttt{cv5}: the $5\%$ critical values of urca: for ADF, Hamilton's Table B.6, $T=250$; for DF-GLS, in case (c) the value of the
+remark for $n=200$ (urca's choice for $100\le n\le200$), in case (b) urca's finite-sample approximation to the $5\%$ point of the limit in the
+remark. A unit root is rejected when the statistic is below them.
+
+\begin{keepends}
+<<urtests, message=FALSE, results="hold">>=
+library(urca)
+data("USMacroSWQ", package = "AER"); data("tcm", package = "tseries")
+lgdp <- window(log(USMacroSWQ[, "gdp"]), start = c(1962, 1))     # to 2004:Q4
+r10 <- window(aggregate(tcm[, "tcm10y"], 4, mean), start = c(1962, 1))
+r3 <- window(USMacroSWQ[, "tbill"], start = c(1962, 1), end = c(1999, 3))
+ur2 <- function(x, a, g) {    # ADF (1 to 6 lags, by AIC) and DF-GLS (4 lags)
+  u <- ur.df(x, type = a, lags = 6, selectlags = "AIC")
+  v <- ur.ers(x, type = "DF-GLS", model = g, lag.max = 4)
+  c(adf = u@teststat[1], cv5 = u@cval[1, 2], gls = v@teststat, cv5 = v@cval[2])
+}
+X <- list(lgdp = lgdp, dlgdp = diff(lgdp), r3 = r3, r10 = r10, sp = r10 - r3)
+ty <- c("trend", rep("drift", 4)); mo <- c("trend", rep("constant", 4))
+@
+\end{keepends}
+
+\noindent\begin{minipage}{\linewidth}
+<<urtab, results="hold", firstnumber="last">>=
+round(t(mapply(ur2, X, ty, mo)), 2)
+@
+\end{minipage}
+
+\noindent\emph{Interpretation and caveats.} For $\log$ GDP, ADF rejects a unit root at $5\%$ ($-4.19<-3.43$) and DF-GLS does not
+($-2.25>-2.93$); both reject for the growth rate. So $\log$ GDP is $I(1)$ or stationary around a linear trend, and the tests disagree on
+which. Neither test rejects for $r_{3,t}$ or $r_{10,t}$; both reject for the spread \texttt{sp}. If the rates are $I(1)$ and the spread is
+$I(0)$, then $(r_{10,t},r_{3,t})'\sim CI(1,1)$ with cointegrating vector $(1,-1)'$ (Definition~\ref{def:coint}): the rates share one
+stochastic trend. The tests assume a linear trend without breaks, the lag choice moves the statistics, and a non-rejection does not
+establish a unit root.
+
+\Needspace{0.25\textheight}
+\noindent{\large\bfseries\color{hdrBG}3. Spurious regression}\par\nobreak\smallskip
+
+\noindent\emph{Question.} How often does the $t$-test of a regression declare two independent random walks related, and do observed
+trending series behave alike? (Hanck et al.\ 2024, §14.7.)
+
+\begin{corollary}[Spurious $t$-statistics]\label{cor:spurt}
+In the setting of Theorem~\ref{thm:spurious}, let $a_n=\sum_{t=1}^n(X_t-\bar x)^2$ and $b_n=\sum_{t=1}^n(Y_t-\bar y)^2$, let $\hat\beta_n$ be the
+least squares slope of the regression of $Y_t$ on $1$ and $X_t$ $(t=1,\ldots,n)$, $s_n^2$ its residual sum of squares divided by $n-2$, and
+$t_n=\hat\beta_na_n^{1/2}/s_n$ its $t$-statistic, with $t_n=0$ if $a_nb_n=0$ and $\abs{t_n}=\infty$ if $a_nb_n>0=s_n$. Then
+$\prb(\abs{t_n}>c)\to1$ for every $c>0$.
+\end{corollary}
+
+\Needspace{0.2\textheight}
+\begin{proof}
+Let $a_nb_n>0$ and $h_n=\sum_t(X_t-\bar x)(Y_t-\bar y)$, so that $\hat\beta_n=h_n/a_n$, with residuals $Y_t-\bar y-\hat\beta_n(X_t-\bar x)$: these are orthogonal to $\bone$ and to $(X_t-\bar x)_t$, which span the same space as $\bone$ and $(X_t)_t$ (Prerequisites, Theorem \emph{Orthogonal projection}), and $\hat\rho_n=h_n/(a_nb_n)^{1/2}$. The residual sum of squares
+is $\sum_t\{Y_t-\bar y-\hat\beta_n(X_t-\bar x)\}^2=b_n-2\hat\beta_nh_n+\hat\beta_n^2a_n=b_n(1-\hat\rho_n^2)$, so $s_n=0$ if and only if $\abs{\hat\rho_n}=1$, and
+otherwise $t_n=\hat\rho_n(n-2)^{1/2}/(1-\hat\rho_n^2)^{1/2}$. In all cases $\abs{t_n}\ge(n-2)^{1/2}\abs{\hat\rho_n}$; if $a_nb_n=0$, then $\hat\rho_n=0$. Fix $c>0$
+and $\eta\in(0,1)$. For $(n-2)^{1/2}\eta>c$, $\prb(\abs{t_n}>c)\ge\prb(\abs{\hat\rho_n}>\eta)$. The indicator of the open set $\{x:\abs x>\eta\}$ is lower
+semicontinuous, so Theorem~\ref{thm:spurious} and (Prerequisites, Theorem \emph{Portmanteau}(b)) give
+$\liminf_n\prb(\abs{t_n}>c)\ge\prb(\abs\zeta>\eta)$. As $\eta\downarrow0$, $\prb(\abs\zeta>\eta)\uparrow\prb(\zeta\ne0)=1$ (Prerequisites, Proposition
+\emph{Properties of measures}(iv)), so $\liminf_n\prb(\abs{t_n}>c)\ge1$; probabilities being at most $1$, $\prb(\abs{t_n}>c)\to1$.
+\end{proof}
+
+\noindent\emph{Data and method.} By the identity of the proof, the correlations \texttt{r1}, \texttt{r2} of Section~\ref{sec:10.4}
+give the frequency of $\abs{t_n}>1.96$, the two-sided $5\%$ test with the normal critical value, in levels ($n=100$, $1000$) and in
+differences ($n=99$). \texttt{USMacroSW} (R package \texttt{AER}): the US unemployment rate $U_t$ (percent) and Japan's nominal GDP $G_t$ (billions of yen, annual rate: the \texttt{AER} help page calls the series real GDP, but its levels
+are those of Japan's nominal GDP), quarterly; $t$-statistics of the slope of $U_t$ on $1$ and $\log G_t$, 1962:Q1--1985:Q4 and 1986:Q1--2004:Q4, in levels and in differences:
+
+\begin{keepends}
+<<spurdata, results="hold">>=
+rej <- function(r, n) mean(abs(r) * sqrt((n - 2) / (1 - r^2)) > 1.96)
+c(n100 = rej(r1[1, ], 100), n1000 = rej(r2[1, ], 1000), dif = rej(r1[2, ], 99))
+data("USMacroSW", package = "AER")
+u <- USMacroSW[, "unemp"]; g <- log(USMacroSW[, "gdpjp"])
+tv <- function(f, y0, y1) {    # t of the slope of u on g, y0:Q1 to y1:Q4
+  w <- function(x) f(window(x, c(y0, 1), c(y1, 4)))
+  coef(summary(lm(w(u) ~ w(g))))[2, 3]
+}
+tt <- function(f) c(t6285 = tv(f, 1962, 1985), t8604 = tv(f, 1986, 2004))
+round(rbind(levels = tt(identity), diffs = tt(diff)), 2)
+@
+\end{keepends}
+
+\noindent\emph{Interpretation and caveats.} In levels the test rejects in $76\%$ of the simulated samples for $n=100$ and in
+$93\%$ for $n=1000$, a frequency that tends to $1$ by Corollary~\ref{cor:spurt}; in differences in about $6\%$. For the data in levels,
+$t=9.96$ (1962--1985) and $-3.59$ (1986--2004): by $N(0,1)$ highly significant, with opposite signs; in differences, $-1.32$ and $0.06$.
+By Corollary~\ref{cor:spurt}, independent random walks produce such $t$-statistics in levels. As $U_t$ is bounded and $\log G_t$ has a
+drift, the series are not driftless random walks: the corollary shows that the normal reference fails for independent random walks, and
+suggests, without proving it for these data, that these $t$-statistics are no evidence of a relation.
+
+\Needspace{0.2\textheight}
+\noindent{\large\bfseries\color{hdrBG}4. Cointegration of the 3-month and 10-year rates}\par\nobreak\smallskip
+
+\noindent\emph{Question.} Are the rates of Application 2 cointegrated (Definition~\ref{def:coint}), that is, is
+$z_t=r_{10,t}-\alpha-\beta r_{3,t}$ stationary for some $\alpha$, $\beta$, and which rate moves when $z_t\ne0$? (Hanck et al.\ 2024, §16.3.) Cointegration is tested on
+least squares residuals:
+
+\Needspace{0.55\textheight}
+\begin{theorem}[Engle--Granger test; quoted]\label{thm:eg}
+Let $\bX_t=(X_{t,1},X_{t,2})'$ with $\Delta\bX_t=\sum_{s\ge0}\bPsi_s\be_{t-s}$, where $(\be_t)$ is iid with mean $\bzero$, positive definite
+covariance matrix $\bSig$ and finite fourth moments, $\sum_ss\abs{(\bPsi_s)_{ij}}<\infty$ for all $i,j$, and $\bPsi(1)\bSig\bPsi(1)'$ is nonsingular,
+$\bPsi(1)=\sum_s\bPsi_s$: the null hypothesis of no cointegration. Let $\hat z_t$ $(t=1,\ldots,n)$ be the residuals of the least squares
+regression of $X_{t,1}$ on $1$ and $X_{t,2}$, and $\hat\tau$ the ADF $t$-statistic of $\hat z_t$ without deterministic terms and with $p-1$
+lagged differences. If $\bPhi(\Bop)\Delta\bX_t=\bTheta(\Bop)\be_t$ for $2\times2$ matrix polynomials $\bPhi$, $\bTheta$ with $\det\bPhi(z)\ne0$ for
+$\abs z\le1$, and $p\to\infty$ with $p/n^{1/3}\to0$, then $\hat\tau$ converges in distribution to a law that depends neither on the $\bPsi_s$ nor
+on $\bSig$; in samples of size $500$ simulated from independent Gaussian random walks, the $1\%$, $5\%$ and $10\%$ quantiles of $\hat\tau$ are
+$-3.96$, $-3.37$ and $-3.07$, used as approximate critical values (Hamilton 1994, Proposition 19.4(d), Table 19.1, Case 2, and Table
+B.9). No cointegration is rejected when $\hat\tau$ is below the critical value.
+\end{theorem}
+
+\noindent\emph{Method.} (i) Least squares of $r_{10,t}$ on $1$ and $r_{3,t}$, with residuals $\hat z_t$; (ii) the test of
+Theorem~\ref{thm:eg}, with $1$ to $6$ lagged differences chosen by Akaike's criterion; (iii) least squares of the error-correction
+regressions
+\[
+\Delta r_{i,t}=c_i+\gamma_i\hat z_{t-1}+\sum_{j=1}^2\bigl(a_{ij}\Delta r_{10,t-j}+b_{ij}\Delta r_{3,t-j}\bigr)+e_{i,t}\qquad(i=10,3).
+\]
+Quoted (Engle and Granger 1987, Theorem~2 and its proof): if the rates form a cointegrated system in which each equation holds with
+$z_{t-1}$ in place of $\hat z_{t-1}$ and white-noise errors, the least squares estimates with $\hat z_{t-1}$ have the limit law of those with
+$z_{t-1}$, and the least squares standard errors are consistent; the limit is normal under further assumptions.
+
+\begin{keepends}
+<<eg, message=FALSE, results="hold">>=
+fs <- lm(r10 ~ r3); round(coef(fs), 2)                      # first stage
+z <- ts(resid(fs), start = c(1962, 1), frequency = 4)       # z-hat
+round(ur.df(z, type = "none", lags = 6, selectlags = "AIC")@teststat[1], 2)
+library(dynlm)                                              # error correction
+e10 <- dynlm(d(r10) ~ L(z) + L(d(r10), 1:2) + L(d(r3), 1:2))
+e3 <- dynlm(d(r3) ~ L(z) + L(d(r10), 1:2) + L(d(r3), 1:2))
+gam <- function(e) coef(summary(e))[2, 1:3]                # the row of L(z)
+round(rbind(dr10 = gam(e10), dr3 = gam(e3)), 3)
+@
+\end{keepends}
+
+\noindent\emph{Interpretation.} The first stage is $\hat r_{10,t}=2.27+0.85\,r_{3,t}$; if the rates form a cointegrated system satisfying the conditions
+of Hamilton (1994), Proposition 19.2, its slope converges to $\beta$ at the rate $n$ (Proposition~\ref{prop:supercons} proves this
+for Example~\ref{ex:coint}, without intercept). The test statistic, $-2.69$, is above the $10\%$ value
+$-3.07$ of Theorem~\ref{thm:eg}: no cointegration is not rejected, although the spread, with the vector $(1,-1)'$ fixed in advance,
+rejected at $5\%$ in Application 2 (critical value $-2.88$); estimating $\beta$ lowers the $5\%$ value to $-3.37$. In the error-correction
+regressions, $\hat\gamma_{10}=-0.128$ (standard error $0.040$): when $r_{10}$ lies $1$ percentage point above $\hat\alpha+\hat\beta r_3$, its
+change over the next quarter is on average $0.13$ points lower, the lagged differences held fixed; $\hat\gamma_3=-0.043$ ($0.064$). So
+$\hat\gamma_{10}$ lies $3.19$ standard errors below $0$ and $\hat\gamma_3$ only $0.68$: the estimates point to the long rate adjusting.
+Reading these ratios against $N(0,1)$ needs a central limit theorem for least squares with lagged regressors, which this unit does not
+prove; the quoted result only transfers such a limit from $z_{t-1}$ to $\hat z_{t-1}$.
+
+\noindent\emph{Caveats.} This inference presupposes cointegration, which the test did not establish; without it, $\hat z_{t-1}$ is $I(1)$
+and the $t$-ratios need not be approximately normal. The critical values of Theorem~\ref{thm:eg} are for $n=500$ and $p\to\infty$; here
+$n=151$. The theorem also assumes driftless rates with iid innovations and constant coefficients; the sample spans changes in monetary
+policy.
+
+%==============================================================================
+\section{Exercises}\label{sec:10.5}
+%==============================================================================
+
+\begin{exercise}\label{ex:10-trend}
+Let $(\varepsilon_t)_{t\in\Z}\sim\mathrm{WN}(0,\sigma^2)$ with $\sigma^2>0$, $R_0=0$ and $R_t-R_{t-1}=\varepsilon_t$ $(t\in\Z)$, and $X_t=\beta_0+\beta_1t+\beta_2t^2+R_t$ with
+$\beta_2\ne0$. Compute $(1-\Bop)X_t$ and $(1-\Bop)^2X_t$, show that $X\sim I(2)$, and show that $X$ is not an ARIMA process.
+\end{exercise}
+
+\begin{solution}
+$(1-\Bop)X_t=\beta_1+\beta_2\{t^2-(t-1)^2\}+\varepsilon_t=\beta_1-\beta_2+2\beta_2t+\varepsilon_t$ has a mean that depends on $t$, as $\beta_2\ne0$, and so has $X_t$;
+neither is weakly stationary. By Lemma~\ref{lem:diffpoly} with $n=2$, $(1-\Bop)^2X_t=2\beta_2+\varepsilon_t-\varepsilon_{t-1}$, which is weakly stationary; so
+$X\sim I(2)$ (Definition~\ref{def:arima}). If $X$ were ARIMA$(p,d,q)$, then $X\sim I(d)$ by Proposition~\ref{prop:arimaint}, so $d=2$: for $d=1$,
+$(1-\Bop)X$ would be weakly stationary, and for $d\ge3$, $(1-\Bop)^2X$ would not. Then $W_t=(1-\Bop)^2X_t-2\beta_2=\varepsilon_t-\varepsilon_{t-1}$ would be a
+causal and invertible ARMA process, in some white noise of variance $\sigma'^2>0$, whose polynomials $\varphi,\psi$ have no common zero.
+By Unit 9, Theorems \emph{Causality}, \emph{Invertibility} and \emph{Exponential decay}, $\sum_k\gamma_W(k)=\sigma'^2\psi(1)^2/\varphi(1)^2>0$. But
+$\gamma_W(0)=2\sigma^2$, $\gamma_W(\pm1)=-\sigma^2$ and $\gamma_W(k)=0$ otherwise, so $\sum_k\gamma_W(k)=0$ (Remark \emph{Overdifferencing}): a contradiction. The
+random part $R$ is only $I(1)$; the quadratic trend raises the order to $2$.
+\end{solution}
+
+\begin{exercise}\label{ex:10-airline}
+For the airline model of Example~\ref{ex:airline}: (a) show that $W$ is invertible with respect to $(\varepsilon_t)$ (Unit 9, Definition
+\emph{Causal; invertible}) if and only if $\abs\theta<1$ and $\abs\Theta<1$; (b) show that
+$f_W(\lambda)=\frac{\sigma^2}{2\pi}(1+2\theta\cos\lambda+\theta^2)(1+2\Theta\cos(12\lambda)+\Theta^2)$; (c) for $\Theta=-1$, find the zeros of $f_W$.
+\end{exercise}
+
+\begin{solution}
+(a) $W_t=\tilde\psi(\Bop)\varepsilon_t$ with $\tilde\psi(z)=(1+\theta z)(1+\Theta z^{12})$ and autoregressive polynomial $1$, so by Unit 9, Theorem
+\emph{Invertibility}, $W$ is invertible if and only if $\tilde\psi(z)\ne0$ for $\abs z\le1$. The zeros of $\tilde\psi$ are $-1/\theta$ (if $\theta\ne0$), of modulus
+$\abs\theta^{-1}$, and the twelve solutions of $z^{12}=-1/\Theta$ (if $\Theta\ne0$), of modulus $\abs\Theta^{-1/12}$. All have modulus $>1$ if and only if
+$\abs\theta<1$ and $\abs\Theta<1$. (b) By Unit 6, Theorem \emph{Linear processes have spectral densities}, $f_W(\lambda)=\frac{\sigma^2}{2\pi}\abs{\tilde\psi(e^{-i\lambda})}^2$, and
+$\abs{1+\theta e^{-i\lambda}}^2=(1+\theta\cos\lambda)^2+\theta^2\sin^2\lambda=1+2\theta\cos\lambda+\theta^2$; likewise with $\Theta$ and $12\lambda$. (c) For $\Theta=-1$ the second factor is
+$2-2\cos(12\lambda)=4\sin^2(6\lambda)$, which vanishes exactly at $\lambda=\pi j/6=2\pi j/12$ $(j\in\Z)$, the seasonal frequencies; as $1+2\theta\cos\lambda+\theta^2=\abs{1+\theta e^{-i\lambda}}^2$,
+the first factor vanishes only at $\lambda\in\pi+2\pi\Z$ if $\theta=1$ and $\lambda\in2\pi\Z$ if $\theta=-1$, points already in $(\pi/6)\Z$: $f_W$ vanishes exactly at the seasonal frequencies, whatever $\theta$. $\Theta=-1$ arises when a series without a
+seasonal unit root is differenced with $1-\Bop^{12}$: seasonal overdifferencing, as in Remark \emph{Overdifferencing}.
+\end{solution}
+
+\begin{exercise}\label{ex:10-ar}
+Let $0<d<\frac12$. Show that $\pi_j(d)<0$ for $j\ge1$ and $\sum_{j\ge1}\pi_j(d)=-1$, so that fractionally integrated noise satisfies
+$X_t=\sum_{j\ge1}w_jX_{t-j}+\varepsilon_t$ a.s., with weights $w_j>0$, $\sum_jw_j=1$ and $w_j\sim\frac d{\Gamma(1-d)}j^{-d-1}$. Find $\rho(1)$ and $\rho(2)$.
+\end{exercise}
+
+\begin{solution}
+In $\pi_j(d)=\prod_{i=1}^j\frac{i-1-d}i$ the factor $i=1$ is $-d<0$, and the factors $i\ge2$ are positive, as $i-1\ge1>d$. By Lemma~\ref{lem:binser}(c),
+$\sum_{j\ge0}\pi_j(d)=0$, so $\sum_{j\ge1}\pi_j(d)=-\pi_0(d)=-1$. By Theorem~\ref{thm:farima0}(b), $\varepsilon_t=X_t+\sum_{j\ge1}\pi_j(d)X_{t-j}$ a.s., so
+$X_t=\sum_{j\ge1}w_jX_{t-j}+\varepsilon_t$ with $w_j=-\pi_j(d)>0$ and $\sum_jw_j=1$. By Lemma~\ref{lem:binser}(b), $\pi_j(d)\sim j^{-d-1}/\Gamma(-d)$, and
+$\Gamma(1-d)=-d\,\Gamma(-d)$ (Prerequisites, Proposition \emph{Properties of $\Gamma$}(iii)), so $w_j\sim\frac d{\Gamma(1-d)}j^{-d-1}$. By
+Theorem~\ref{thm:farimaacf}, $\rho(1)=\frac d{1-d}$ and $\rho(2)=\frac d{1-d}\cdot\frac{1+d}{2-d}$.
+\end{solution}
+
+\begin{exercise}\label{ex:10-mean}
+For fractionally integrated noise with $0<d<\frac12$, show that $n^{1-2d}\var\bar x_n\to\gamma(0)\frac{\Gamma(1-d)}{\Gamma(d)}\frac1{d(2d+1)}$, where $\bar x_n=\frac1n\sum_{t=1}^nX_t$:
+the sample mean converges more slowly than $n^{-1/2}$.
+\end{exercise}
+
+\Needspace{0.25\textheight}
+\begin{solution}
+By Unit 5, Lemma \emph{Variance of sums}, $\var\bar x_n=\frac1{n^2}\sum_{\abs k<n}(n-\abs k)\gamma(k)$, so
+$n^{1-2d}\var\bar x_n=\gamma(0)n^{-2d}\bigl[1+2\sum_{k=1}^{n-1}(1-\frac kn)\rho(k)\bigr]$. By Theorem~\ref{thm:farimaacf}, $\rho(k)=ck^{2d-1}(1+e_k)$ with
+$c=\frac{\Gamma(1-d)}{\Gamma(d)}$ and $e_k\to0$. \emph{Main part.} As $n^{-2d}k^{2d-1}=\frac1n(\frac kn)^{2d-1}$,
+$n^{-2d}\sum_{k=1}^{n-1}(1-\frac kn)ck^{2d-1}=\frac cn\sum_{k=1}^{n-1}g(\frac kn)$ with $g(x)=(1-x)x^{2d-1}$, which is nonnegative, continuous and nonincreasing on
+$(0,1]$ (a product of two nonnegative nonincreasing functions), with $g(1)=0$ and $\int_0^1g=\frac1{2d}-\frac1{2d+1}=\frac1{2d(2d+1)}$ (Prerequisites,
+Remark \emph{Integrals over intervals}). By (Prerequisites, Lemma \emph{Sums and integrals of monotone functions}(ii)), the main part tends to
+$\frac c{2d(2d+1)}$. \emph{Remainder.} Given $\eta>0$, choose $K$ with $\abs{e_k}\le\eta$
+for $k>K$. Then $\abs{n^{-2d}\sum_{k<n}(1-\frac kn)ck^{2d-1}e_k}\le cn^{-2d}\sum_{k\le K}k^{2d-1}\abs{e_k}+c\eta n^{-2d}\sum_{k=1}^nk^{2d-1}$; the first term tends to $0$,
+and by (Prerequisites, Corollary \emph{Power sums}(ii)) with $\alpha=1-2d\in(0,1)$, $2d\,n^{-2d}\sum_{k\le n}k^{2d-1}\to1$, so the second is at most $c\eta/d$ for large $n$. As $\eta$ is
+arbitrary, the remainder tends to $0$, and so does $\gamma(0)n^{-2d}$. Hence $n^{1-2d}\var\bar x_n\to2\gamma(0)\frac c{2d(2d+1)}=\gamma(0)\frac c{d(2d+1)}$.
+\end{solution}
+
+\Needspace{0.3\textheight}
+\begin{exercise}\label{ex:10-spur}
+In the setting of Theorem~\ref{thm:spurious}, show that
+\[
+\expc\Bigl(n^{-2}\sum_{t=1}^nX_tY_t\Bigr)^2\to\frac{\sigma_\xi^2\sigma_\eta^2}6,\qquad\expc\Bigl(n^{-2}\sum_{t=1}^nX_t^2\Bigr)\to\frac{\sigma_\xi^2}2,
+\]
+so that cross products and sums of squares in $\hat\rho_n$ are of the same order.
+\end{exercise}
+
+\begin{solution}
+By (Prerequisites, Lemma \emph{Disjoint functions of independent variables}) with the independent vectors $(\xi_1,\ldots,\xi_n)$ and
+$(\eta_1,\ldots,\eta_n)$, $\expc(X_sX_tY_sY_t)=\expc(X_sX_t)\expc(Y_sY_t)=\sigma_\xi^2\sigma_\eta^2\min(s,t)^2$, so
+$\expc(\sum_tX_tY_t)^2=\sigma_\xi^2\sigma_\eta^2\sum_{s,t=1}^n\min(s,t)^2$. Exactly $2(n-k)+1$ pairs $(s,t)$ have $\min(s,t)=k$, so, with $\sum_{k\le n}k^2=\frac{n(n+1)(2n+1)}6$ and $\sum_{k\le n}k^3=\frac{n^2(n+1)^2}4$ (Prerequisites, Remark \emph{Elementary facts assumed}),
+\[
+\sum_{s,t=1}^n\min(s,t)^2=\sum_{k=1}^nk^2(2n+1-2k)=\frac{(2n+1)^2n(n+1)}6-\frac{n^2(n+1)^2}2=\frac{n(n+1)(n^2+n+1)}6,
+\]
+and $n^{-4}$ times this tends to $\frac16$. Also $\expc\sum_tX_t^2=\sigma_\xi^2\sum_{t=1}^nt=\sigma_\xi^2\frac{n(n+1)}2$, and $n^{-2}$ times this tends to $\frac{\sigma_\xi^2}2$.
+\end{solution}
+
+\Needspace{0.22\textheight}
+\begin{exercise}\label{ex:10-ecm}
+In Example~\ref{ex:coint} let $(u_t)\sim\mathrm{WN}(0,\sigma_u^2)$, $\sigma_u^2>0$. Show the \emph{error-correction form}
+$(1-\Bop)Y_t=-(Y_{t-1}-\beta X_{t-1})+\beta\xi_t+u_t$, and show that for $(a,b)\ne(0,0)$, $aY_t+bX_t$ is $I(0)$ if $(a,b)$ is a multiple of $(1,-\beta)$, and
+$I(1)$ otherwise.
+\end{exercise}
+
+\begin{solution}
+$(1-\Bop)Y_t=\beta X_t+u_t-Y_{t-1}=\beta X_{t-1}+\beta\xi_t+u_t-Y_{t-1}$. Next, $Z_t=aY_t+bX_t=cX_t+au_t$ with $c=a\beta+b$. If $c=0$, then $(a,b)=a(1,-\beta)$
+with $a\ne0$, and $Z_t=au_t$ is weakly stationary: $I(0)$. If $c\ne0$, then $\var Z_t=c^2\abs t\sigma_\xi^2+a^2\sigma_u^2$ depends on $t$, as $X_t$ and $u_t$ are
+uncorrelated, while $(1-\Bop)Z_t=c\xi_t+a(u_t-u_{t-1})$ is weakly stationary, its two parts being uncorrelated and weakly stationary: $Z\sim I(1)$.
+So the cointegrating vector is unique up to scale, and the deviation $Y_{t-1}-\beta X_{t-1}$ from the equilibrium enters the next
+change with coefficient $-1$.
+\end{solution}
+
+
+\needspace{0.12\textheight}
+\begin{exercise}\label{ex:10-reverse}
+(a) For real $X_t$, $Y_t$ $(t=1,\ldots,n)$, neither constant in $t$, let $\hat\beta_{Y|X}$ and $\hat\beta_{X|Y}$ be the least squares slopes
+of $Y_t$ on $1$ and $X_t$ and of $X_t$ on $1$ and $Y_t$, and $R^2=1-\mathrm{RSS}/\sum_t(Y_t-\bar y)^2$ for the first, with residual sum of squares
+$\mathrm{RSS}$. Show that $\hat\beta_{Y|X}\hat\beta_{X|Y}=R^2$, the same for both regressions. (b) Run the test of
+Theorem~\ref{thm:eg} with the regression of $r_{3,t}$ on $1$ and $r_{10,t}$, and compare with Application 4.
+\end{exercise}
+
+\needspace{0.35\textheight}
+\begin{solution}
+(a) With $a=\sum_t(X_t-\bar x)^2$, $b=\sum_t(Y_t-\bar y)^2$ and $h=\sum_t(X_t-\bar x)(Y_t-\bar y)$, $\hat\beta_{Y|X}=h/a$ and $\hat\beta_{X|Y}=h/b$ (proof of Corollary~\ref{cor:spurt}), so their
+product is $h^2/(ab)=\hat\rho^2$, the squared sample correlation. By the proof of Corollary~\ref{cor:spurt}, $\mathrm{RSS}=b(1-\hat\rho^2)$, so
+$R^2=\hat\rho^2$, which is symmetric in $X$ and $Y$. (b) In R:
+<<ex-reverse, results="hold">>=
+rv <- lm(r3 ~ r10); sl <- coef(rv)[[2]]; R2 <- summary(rv)$r.squared
+round(c(slope = sl, product = sl * coef(fs)[[2]], R2 = R2), 4)
+er <- ur.df(resid(rv), type = "none", lags = 6, selectlags = "AIC")
+round(er@teststat[1], 2)
+@
+\noindent The reverse slope is $0.92$ and the product $0.78=R^2$, as (a) states. The statistic, $-3.49$, is below the $5\%$ value $-3.37$:
+this normalisation rejects no cointegration, that of Application 4 ($-2.69$) not even at $10\%$. Under the null hypothesis both
+statistics have the limit law of Theorem~\ref{thm:eg}, whose assumptions treat $X_{t,1}$ and $X_{t,2}$ alike, but they are different
+functions of the data: a rejection under one normalisation only is weak evidence.
+\end{solution}
+
+\end{document}

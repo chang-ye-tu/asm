@@ -1,0 +1,1277 @@
+% Compile:  python build.py 01
+\documentclass[17pt]{extarticle}
+
+\input{tsa_preamble.tex}
+
+\fancyhead[L]{\small\color{hdrBG}\textbf{Unit\ 1\ \ Time Series Models and Stationarity}}
+
+\setcounter{theorem}{0}\setcounter{example}{0}
+\renewcommand\thedefinition{1.\arabic{theorem}}
+\renewcommand\thetheorem  {1.\arabic{theorem}}
+\renewcommand\thelemma    {1.\arabic{theorem}}
+\renewcommand\theproposition{1.\arabic{theorem}}
+\renewcommand\thecorollary{1.\arabic{theorem}}
+\renewcommand\theexample  {1.\arabic{example}}
+\renewcommand\theexercise {1.\arabic{exercise}}
+\renewcommand\thefigure   {1.\arabic{figure}}
+\renewcommand\thetable    {1.\arabic{table}}
+
+\title{\color{hdrBG}\bfseries\Huge Time Series Models and Stationarity}
+\author{}\date{}
+
+\makeatletter
+\newcommand{\keeplines}{\clubpenalty\@M \@clubpenalty\@M \widowpenalty\@M}
+\makeatother
+\AtBeginEnvironment{example}{\keeplines}
+\AtBeginEnvironment{solution}{\keeplines}
+\AtBeginEnvironment{theorem}{\keeplines}\AtBeginEnvironment{lemma}{\keeplines}
+\AtBeginEnvironment{proposition}{\keeplines}\AtBeginEnvironment{corollary}{\keeplines}
+\AtBeginEnvironment{definition}{\keeplines}\AtBeginEnvironment{remark}{\keeplines}
+\AtBeginEnvironment{proof}{\keeplines}\AtBeginEnvironment{exercise}{\keeplines}
+
+\begin{document}
+
+<<setup, include=FALSE>>=
+source("tsa_knitr_setup.R")
+knitr::opts_chunk$set(fig.path = "figs/unit01-")
+@
+
+\begin{titlepage}
+\thispagestyle{empty}
+\vspace*{\fill}
+\begin{center}
+{\color{hdrBG}\bfseries\fontsize{26}{32}\selectfont
+ Unit 1.\ Time Series Models and Stationarity}
+\end{center}
+\vspace*{\fill}
+\end{titlepage}
+
+\setcounter{page}{1}
+
+%==============================================================================
+\section{Probability background}\label{sec:1.1}
+%==============================================================================
+
+\begin{reading}
+Prerequisites, Parts I--III (analysis, linear algebra, measure-theoretic probability).
+\end{reading}
+
+\begin{remark}[Setting]\label{rem:setting}
+All random quantities live on a probability space $(\Omega,\calF,\prb)$. A complex random
+variable is $X=U+iV$ with $U,V$ real random variables; if $\expc\abs X<\infty$, then
+$\expc X=\expc U+i\expc V$, so that $\expc\overline X=\overline{\expc X}$. For $1\le p<\infty$,
+$L^p(\Omega)$ is the set of real or complex random variables with $\expc\abs{X}^p<\infty$,
+random variables equal almost surely (a.s.) being identified (Prerequisites, Definition
+\emph{$L^p$ norms}). For $X,Y\in L^2(\Omega)$,
+\[
+\cov(X,Y)=\expc\bigl[(X-\expc X)\overline{(Y-\expc Y)}\bigr],\qquad \var(X)=\cov(X,X)=\expc\abs{X-\expc X}^2 ;
+\]
+these expectations exist because $X-\expc X$ and $Y-\expc Y$ lie in $L^2(\Omega)$ (Prerequisites, Theorem \emph{Minkowski's inequality}(i); constants lie in $L^2(\Omega)$) and, for $Z,W\in L^2(\Omega)$, $\expc\abs{Z}\le(\expc\abs Z^2)^{1/2}$ and
+$\expc\abs{ZW}\le(\expc\abs Z^2\,\expc\abs W^2)^{1/2}$ (Prerequisites, Lemma
+\emph{Cauchy--Schwarz and Minkowski for integrals}, applied to $\abs Z$ and $1$, and to
+$\abs Z$ and $\abs W$). For real variables these are the usual covariance and variance.
+Results of the prerequisites are cited by type and title, as in (Prerequisites, Theorem
+\emph{Dominated convergence theorem}).
+\end{remark}
+
+\begin{definition}[Modes of convergence]\label{def:modes}
+Let $X,X_1,X_2,\ldots$ be random vectors in $\Real^d$; a complex random variable $X$ is
+treated as the vector $(\Ree X,\Imm X)\in\Real^2$. As in (Prerequisites, Definition
+\emph{Modes of convergence}), $X_n$ converges to $X$
+\begin{enumerate}[label=\textup{(\roman*)}]
+\item \emph{almost surely}, $X_n\convas X$, if $\prb(\lim_n X_n=X)=1$;
+\item \emph{in probability}, $X_n\convp X$, if $\prb(\abs{X_n-X}>\delta)\to0$ for every $\delta>0$;
+\item \emph{in distribution}, $X_n\convd X$, if $\expc f(X_n)\to\expc f(X)$ for every bounded
+continuous $f:\Real^d\to\Real$.
+\end{enumerate}
+For $p\ge1$, $X_n$ converges to $X$ \emph{in $L^p$} if $\expc\abs{X_n-X}^p\to0$; for $p=2$ we
+write $X_n\convL X$.
+\end{definition}
+
+\begin{remark}[Distribution functions]
+For random variables, $X_n\convd X$ if and only if $\prb(X_n\le x)\to\prb(X\le x)$ at every
+$x$ with $\prb(X=x)=0$. ``Only if'' is (Prerequisites, Theorem \emph{Portmanteau}(c)) applied
+to $f=\indc_{(-\infty,x]}$, which is bounded and Borel with the single discontinuity point $x$,
+a null set for the law of $X$; ``if'' is (Prerequisites, Proposition \emph{Weak convergence and
+distribution functions}).
+\end{remark}
+
+\begin{definition}[Total variation distance]\label{def:tv}
+For probability measures $P,Q$ on a measurable space $(E,\calA)$,
+$d_{TV}(P,Q)=\sup_{A\in\calA}\abs{P(A)-Q(A)}$.
+\end{definition}
+
+\begin{lemma}[Total variation by densities]\label{lem:tv}
+If $P$ and $Q$ have densities $p$ and $q$ with respect to a measure $\nu$, that is
+$P(A)=\int_Ap\,\dd\nu$ and $Q(A)=\int_Aq\,\dd\nu$ for $A\in\calA$, then
+$d_{TV}(P,Q)=\int_{\{p>q\}}(p-q)\,\dd\nu=\tfrac12\int\abs{p-q}\,\dd\nu$.
+\end{lemma}
+
+\begin{proof}
+Let $G=\{p>q\}$ and $G'=\{q>p\}$, measurable sets. For $A\in\calA$, linearity of the integral
+gives
+\[
+P(A)-Q(A)=\int_{A\cap G}(p-q)\,\dd\nu+\int_{A\setminus G}(p-q)\,\dd\nu\le\int_{A\cap G}(p-q)\,\dd\nu\le\int_G(p-q)\,\dd\nu ,
+\]
+because $p-q\le0$ off $G$ and $p-q>0$ on $G\setminus A$; both inequalities are equalities for
+$A=G$. Exchanging $P$ and $Q$, $Q(A)-P(A)\le\int_{G'}(q-p)\,\dd\nu$. Since $p-q=0$ off
+$G\cup G'$,
+$\int_{G'}(q-p)\,\dd\nu-\int_G(p-q)\,\dd\nu=\int(q-p)\,\dd\nu=Q(E)-P(E)=0$. Hence
+$\abs{P(A)-Q(A)}\le\int_G(p-q)\,\dd\nu$ for all $A$, with equality for $A=G$, and
+$\int\abs{p-q}\,\dd\nu=\int_G(p-q)\,\dd\nu+\int_{G'}(q-p)\,\dd\nu=2\int_G(p-q)\,\dd\nu$.
+\end{proof}
+
+%==============================================================================
+\section{Time series as stochastic processes}\label{sec:1.2}
+%==============================================================================
+
+\begin{reading}
+Beran (2017) §1.1, §3.1, Theorems 3.2--3.3.
+\end{reading}
+
+\begin{definition}[Observed time series]\label{def:obs}
+Let $k\in\N$ and $T\subseteq\Real$. A function $x:T\to\Real^k$, $t\mapsto x_t$, is an
+\emph{observed time series}, written $x_t$ $(t\in T)$ or $(x_t)_{t\in T}$.
+\end{definition}
+
+\begin{definition}[Time series model]\label{def:model}
+A \emph{time series} or \emph{time series model} is a family $(X_t)_{t\in T}$ of random
+vectors $X_t\in\Real^k$ defined on one probability space $(\Omega,\calF,\prb)$. For fixed
+$\omega\in\Omega$ the function $t\mapsto X_t(\omega)$ is a \emph{sample path}, and
+$(X_{t_1}(\omega),\ldots,X_{t_n}(\omega))$ a \emph{finite sample path}. The map
+$\omega\mapsto(X_t(\omega))_{t\in T}$ takes values in the \emph{path space} $(\Real^k)^T$, which
+carries the product $\sigma$-field generated by the coordinate maps; the image measure on the
+path space is the \emph{law} of the time series.
+\end{definition}
+
+\begin{remark}
+An observed series is regarded as one finite sample path of a model. Two models with the same
+law are not distinguished: every probability computed from the path is the same for both.
+Table~\ref{tab:types} lists the usual terms.
+\end{remark}
+
+\begin{table}[H]\centering
+\caption{Types of time series $X_t\in\Real^k$ $(t\in T)$.}\label{tab:types}
+\begin{tabular}{ll}
+\toprule
+Property & Terminology\\
+\midrule
+$k=1$ & univariate\\
+$k\ge2$ & multivariate\\
+$T\cap[a,b]$ finite for all $a<b$ & discrete time\\
+discrete with consecutive points $u>0$ apart & equidistant\\
+$T=[a,b]$, $T=[0,\infty)$ or $T=\Real$ & continuous time\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{remark}
+An equidistant series $X_{t_0+ju}$ is re-indexed as $X_j$, so that $T\subseteq\Z$. From now on
+$T=\Z$ (or $T=\N$), and $X_t$ is real unless stated otherwise.
+\end{remark}
+
+\begin{definition}[Finite-dimensional distributions]\label{def:fdd}
+For $m\in\N$ and distinct $t_1,\ldots,t_m\in\Z$, the law of $(X_{t_1},\ldots,X_{t_m})$ is a
+\emph{finite-dimensional distribution} (fdd), with distribution function
+$F_{t_1,\ldots,t_m}(x_1,\ldots,x_m)=\prb(X_{t_1}\le x_1,\ldots,X_{t_m}\le x_m)$.
+\end{definition}
+
+\begin{remark}[Consistency]\label{rem:consistency}
+A probability $\nu$ on $\Real^m$ is determined by its \emph{distribution function}
+$F(\bx)=\nu((-\infty,\bx])$, $(-\infty,\bx]=\prod_j(-\infty,x_j]$: these orthants form a
+$\pi$-system, which generates $\calB(\Real^m)$ since a half-open box $\prod_j(a_j,b_j]$ is
+$(-\infty,\mathbf b]$ minus the union of the $m$ orthants obtained by replacing one $b_j$ by $a_j$
+(Prerequisites, Lemma \emph{Generators of the Borel $\sigma$-field}(ii) and Corollary
+\emph{Uniqueness of measures}). The fdds of a process satisfy, for every permutation $\pi$ of
+$\{1,\ldots,m\}$,
+\[
+\text{(C1)}\quad F_{t_{\pi(1)},\ldots,t_{\pi(m)}}(x_{\pi(1)},\ldots,x_{\pi(m)})=F_{t_1,\ldots,t_m}(x_1,\ldots,x_m),
+\]
+\[
+\text{(C2)}\quad \lim_{x_m\to\infty}F_{t_1,\ldots,t_m}(x_1,\ldots,x_m)=F_{t_1,\ldots,t_{m-1}}(x_1,\ldots,x_{m-1})\quad(m\ge2).
+\]
+(C1) holds because both sides are the probability of the same intersection of the events
+$\{X_{t_j}\le x_j\}$. For (C2), the events
+$\{X_{t_1}\le x_1,\ldots,X_{t_{m-1}}\le x_{m-1},X_{t_m}\le n\}$ increase with $n\in\N$ to
+$\{X_{t_1}\le x_1,\ldots,X_{t_{m-1}}\le x_{m-1}\}$, so continuity from below (Prerequisites,
+Proposition \emph{Properties of measures}(iv)) gives (C2) along $x_m=n$; as
+$F_{t_1,\ldots,t_m}$ is nondecreasing in $x_m$, the limit over real $x_m\to\infty$ is the same.
+\end{remark}
+
+\begin{theorem}[Kolmogorov's extension theorem]\label{thm:kolmogorov}
+Let a distribution function $F_{t_1,\ldots,t_m}$ on $\Real^m$ be given for every $m\in\N$ and
+all distinct $t_1,\ldots,t_m\in\Z$, such that \textup{(C1)} holds and, for $m\ge2$, \textup{(C2)} holds. Then there
+is a unique probability measure on the path space $(\Real^\Z$, product $\sigma$-field$)$ under
+which the coordinate process $X_t(\omega)=\omega_t$ has these fdds. Equivalently, in terms of the
+characteristic functions $\chi_{t_1,\ldots,t_m}$, \textup{(C2)} reads
+$\chi_{t_1,\ldots,t_m}(u_1,\ldots,u_{m-1},0)=\chi_{t_1,\ldots,t_{m-1}}(u_1,\ldots,u_{m-1})$.
+\end{theorem}
+
+\begin{remark}
+The existence part is quoted (Rosenthal 2006, \emph{A First Look at Rigorous Probability
+Theory}, 2nd ed., Theorem 15.1.3, with the index set $\Z$, applied to the laws with distribution functions
+$F_{t_1,\ldots,t_m}$). \emph{Uniqueness}: the cylinder sets
+$\{\omega:\omega_{t_1}\le x_1,\ldots,\omega_{t_m}\le x_m\}$ form a $\pi$-system on which every
+law with the given fdds takes the prescribed values, and they generate the product
+$\sigma$-field (the sets $B$ with $\{\omega:\omega_t\in B\}$ in the generated $\sigma$-field form
+a $\sigma$-field containing every $(-\infty,x]$, hence every Borel set, Prerequisites, Lemma
+\emph{Generators of the Borel $\sigma$-field}(iii)); apply (Prerequisites, Corollary
+\emph{Uniqueness of measures}). \emph{The two forms of (C2)}: let $\nu_m,\nu_{m-1}$ be the laws
+with distribution functions $F_{t_1,\ldots,t_m}$, $F_{t_1,\ldots,t_{m-1}}$ and
+$\mathrm{pr}(\bx)=(x_1,\ldots,x_{m-1})$. By continuity from below, the left side of (C2) is the
+distribution function of $\nu_m\circ\mathrm{pr}^{-1}$, whose characteristic function is
+$\bu\mapsto\chi_{t_1,\ldots,t_m}(\bu,0)$ (Prerequisites, Theorem \emph{Change of variables}).
+A law is determined by its distribution function (Remark \emph{Consistency}) and by its
+characteristic function (Prerequisites, Corollary \emph{Uniqueness}), so both forms of (C2)
+say $\nu_m\circ\mathrm{pr}^{-1}=\nu_{m-1}$. Likewise (C1) says that the law with distribution
+function $F_{t_{\pi(1)},\ldots,t_{\pi(m)}}$ is the image of $\nu_m$ under
+$\bx\mapsto(x_{\pi(1)},\ldots,x_{\pi(m)})$; in these forms (C1) and (C2) are the consistency
+conditions of the quoted theorem. It allows any index set, such as $\N$, $[0,\infty)$ or
+$\Z\times\{1,\ldots,k\}$, the last one covering $\Real^k$-valued and complex processes.
+\end{remark}
+
+\begin{corollary}[Independent sequences exist]\label{cor:iid}
+For every distribution function $F$ on $\Real$ there is a process $(X_t)_{t\in\Z}$ of
+independent variables with $X_t\sim F$ for all $t$.
+\end{corollary}
+
+\begin{proof}
+Let $\nu$ be the law with distribution function $F$. For distinct $t_1,\ldots,t_m$ put
+$F_{t_1,\ldots,t_m}(\bx)=\prod_{j=1}^mF(x_j)$, the distribution function of the product
+$\nu^{\otimes m}$ (Prerequisites, Corollary \emph{Finite products}, with the sets
+$(-\infty,x_j]$). Permuting the pairs $(t_j,x_j)$ permutes the factors, which is (C1), and
+$F(n)=\nu((-\infty,n])\to1$ by continuity from below; as $F$ is nondecreasing, $F(x_m)\to1$ for real $x_m\to\infty$, so $\prod_{j\le m}F(x_j)\to\prod_{j<m}F(x_j)$, which is (C2).
+Theorem~\ref{thm:kolmogorov} gives a process with these fdds. The law of
+$(X_{t_1},\ldots,X_{t_m})$ has the distribution function of $\nu^{\otimes m}$, so it is
+$\nu^{\otimes m}$ (Remark \emph{Consistency}): the $X_{t_j}$ are independent with law $\nu$
+(Prerequisites, Definition \emph{Independence}).
+\end{proof}
+
+\begin{definition}[Positive semidefinite kernel; Gaussian process]\label{def:gauss}
+A function $K:\Z\times\Z\to\C$ is \emph{Hermitian} if $K(t,s)=\overline{K(s,t)}$ for all
+$s,t$ (\emph{symmetric} if $K$ is also real), and \emph{positive semidefinite} if for all
+$m\in\N$, $t_1,\ldots,t_m\in\Z$ and $a_1,\ldots,a_m\in\C$,
+\[
+\sum_{j=1}^m\sum_{l=1}^m a_j\bar a_l\,K(t_j,t_l)\ge0 .
+\]
+A real process $(X_t)$ is \emph{Gaussian} if all its fdds are multivariate normal
+(Prerequisites, Definition \emph{Multivariate normal}).
+\end{definition}
+
+\begin{corollary}[Gaussian processes exist]\label{cor:gauss}
+Let $\mu:\Z\to\Real$ and let $K:\Z\times\Z\to\Real$ be symmetric and positive semidefinite. Then
+there is a Gaussian process $(X_t)_{t\in\Z}$ with $\expc X_t=\mu(t)$ and $\cov(X_s,X_t)=K(s,t)$
+for all $s,t$; its law is unique.
+\end{corollary}
+
+\needspace{0.3\textheight}
+\begin{proof}
+\textbf{Step 1: the fdds.} For distinct $t_1,\ldots,t_m$ let $\bSig=[K(t_j,t_l)]_{j,l\le m}$ and
+$\bmu=(\mu(t_j))_{j\le m}$. $\bSig$ is symmetric, and positive semidefinite by
+Definition~\ref{def:gauss} with real $a_j$: $\ba'\bSig\ba=\sum_{j,l}a_ja_lK(t_j,t_l)\ge0$. Let
+$\bSig^{1/2}$ be its symmetric square root (Prerequisites, Theorem \emph{Symmetric square root})
+and $\bZ$ a vector with independent $N(0,1)$ coordinates (the identity map of $\Real^m$ under
+the product of $m$ standard normal laws, Prerequisites, Corollary \emph{Finite products}). Then
+$\bY=\bmu+\bSig^{1/2}\bZ\sim N(\bmu,\bSig)$ by (Prerequisites, Definition \emph{Multivariate
+normal}), as $\bSig^{1/2}(\bSig^{1/2})'=\bSig$; $\bY$ has mean $\bmu$ and covariance matrix
+$\bSig$. Every $N(\bmu,\bSig)$ vector has the characteristic function
+$\bu\mapsto\exp(i\bu'\bmu-\tfrac12\bu'\bSig\bu)$ (Prerequisites, Proposition \emph{The Gaussian
+characteristic function}), so its law depends only on $(\bmu,\bSig)$ (Prerequisites, Corollary
+\emph{Uniqueness}). Let $F_{t_1,\ldots,t_m}$ be its distribution function.
+
+\textbf{Step 2: (C1).} For a permutation $\pi$ let $\bP$ be the matrix with
+$(\bP\bx)_j=x_{\pi(j)}$. By (Prerequisites, Theorem \emph{Closure under affine maps}),
+$\bP\bY\sim N(\bP\bmu,\bP\bSig\bP')$, where $\bP\bmu=(\mu(t_{\pi(j)}))_j$ and
+$(\bP\bSig\bP')_{jl}=K(t_{\pi(j)},t_{\pi(l)})$. So $\bP\bY$ has the law of Step~1 for the times
+$t_{\pi(1)},\ldots,t_{\pi(m)}$, and
+$F_{t_{\pi(1)},\ldots,t_{\pi(m)}}(x_{\pi(1)},\ldots,x_{\pi(m)})=\prb(Y_{\pi(j)}\le x_{\pi(j)}\ \forall j)=F_{t_1,\ldots,t_m}(\bx)$.
+
+\textbf{Step 3: (C2).} With $\mathbf J=[\bI_{m-1}\ \bzero]$ the same theorem gives
+$(Y_1,\ldots,Y_{m-1})=\mathbf J\bY\sim N(\mathbf J\bmu,\mathbf J\bSig\mathbf J')$, the law of
+Step~1 for $t_1,\ldots,t_{m-1}$, and $\lim_{x_m\to\infty}F_{t_1,\ldots,t_m}(\bx)=
+\prb(Y_1\le x_1,\ldots,Y_{m-1}\le x_{m-1})$ by continuity from below, as in Remark
+\emph{Consistency}.
+
+\textbf{Step 4: conclusion.} Theorem~\ref{thm:kolmogorov} gives a process with these fdds. It
+is Gaussian, with $\expc X_t=\mu(t)$ and $\cov(X_s,X_t)=K(s,t)$ by Step~1. Any Gaussian process
+with this mean and covariance has the fdds $N(\bmu,\bSig)$ of Step~1, whose laws are unique;
+by the uniqueness in Theorem~\ref{thm:kolmogorov}, so is the law of the process.
+\end{proof}
+
+\begin{remark}
+The corollary holds with $\Z$ replaced by any countable index set $T$, such as $\N$ or
+$\Z\times\{1,\ldots,k\}$: for finite $T$ take the vector $\bY$ of Step~1; for infinite $T$ apply
+the corollary to $\mu\circ\iota$ and $K\circ(\iota\times\iota)$, for a bijection $\iota:\Z\to T$ ($K\circ(\iota\times\iota)$ is symmetric and positive semidefinite when $K$ is, these notions on $T\times T$ being those of Definition~\ref{def:gauss} with indices in $T$),
+which gives a process $(W_j)_{j\in\Z}$, and put $X_{\iota(j)}=W_j$.
+\end{remark}
+
+\needspace{0.3\textheight}
+\begin{proposition}[Covariance kernels]\label{prop:kernels}
+A function $K:\Z\times\Z\to\C$ satisfies $K(s,t)=\cov(X_s,X_t)$ $(s,t\in\Z)$ for a complex
+process $(X_t)$ with $\expc\abs{X_t}^2<\infty$ if and only if $K$ is Hermitian and positive
+semidefinite. If $K$ is real, symmetric and positive semidefinite, the process can be taken
+real and Gaussian.
+\end{proposition}
+
+\begin{proof}
+\emph{Necessity.} Let $Y_t=X_t-\expc X_t$. Conjugation commutes with expectation, so
+$\overline{K(s,t)}=\expc[\overline{Y_s}Y_t]=K(t,s)$. For $a_1,\ldots,a_m\in\C$ let
+$W=\sum_ja_jY_{t_j}$. Expanding $\abs W^2=W\overline W$ into the integrable terms
+$a_j\bar a_lY_{t_j}\overline{Y_{t_l}}$ (Remark \emph{Setting}) and using linearity,
+\[
+0\le\expc\abs W^2=\sum_{j,l}a_j\bar a_l\,\expc\bigl[Y_{t_j}\overline{Y_{t_l}}\bigr]=\sum_{j,l}a_j\bar a_lK(t_j,t_l).
+\]
+\emph{Sufficiency.} For real $K$ this is Corollary~\ref{cor:gauss} with $\mu=0$. In general let
+$K=A+iB$ with $A,B$ real; Hermitian symmetry gives $A(t,s)=A(s,t)$ and $B(t,s)=-B(s,t)$. Define
+a real kernel $\tilde K$ on $\Z\times\Z$, the index $2t$ standing for $\Ree X_t$ and $2t+1$ for
+$\Imm X_t$:
+\[
+\tilde K(2s,2t)=\tilde K(2s+1,2t+1)=\tfrac12A(s,t),\qquad \tilde K(2s+1,2t)=-\tilde K(2s,2t+1)=\tfrac12B(s,t).
+\]
+It is symmetric: $\tilde K(2t,2s+1)=-\tfrac12B(t,s)=\tfrac12B(s,t)=\tilde K(2s+1,2t)$, and
+$A$ is symmetric. It is positive semidefinite: given finitely many indices with real
+coefficients, let $x_s$ and $y_s$ be the sums of the coefficients at $2s$ and at $2s+1$, and
+$a_s=x_s-iy_s$. Then $a_s\bar a_t=x_sx_t+y_sy_t+i(x_sy_t-y_sx_t)$, and the real part of
+\[
+\sum_{s,t}a_s\bar a_tK(s,t)=\sum_{s,t}\bigl[(x_sx_t+y_sy_t)A(s,t)+(y_sx_t-x_sy_t)B(s,t)\bigr]+i(\cdots)
+\]
+is twice the quadratic form of $\tilde K$: by the definition of $\tilde K$, the index pairs $(2s,2t)$, $(2s+1,2t+1)$, $(2s+1,2t)$, $(2s,2t+1)$ contribute $\tfrac12x_sx_tA(s,t)$, $\tfrac12y_sy_tA(s,t)$, $\tfrac12y_sx_tB(s,t)$, $-\tfrac12x_sy_tB(s,t)$ to it. The left side is real and $\ge0$. Real coefficients
+suffice for Definition~\ref{def:gauss}: for indices $n_1,\ldots,n_m$, $\mathbf M=[\tilde
+K(n_j,n_l)]_{j,l\le m}$ and $a_j=b_j+ic_j$ ($b_j,c_j$ real),
+$\sum_{j,l}a_j\bar a_l\tilde K(n_j,n_l)=\mathbf b'\mathbf M\mathbf b+\mathbf c'\mathbf M\mathbf
+c+i(\mathbf c'\mathbf M\mathbf b-\mathbf b'\mathbf M\mathbf c)$, whose imaginary part vanishes
+as $\mathbf M$ is symmetric.
+Corollary~\ref{cor:gauss} gives a real process $(W_n)_{n\in\Z}$ with mean $0$ and covariance
+$\tilde K$. Put $X_t=W_{2t}+iW_{2t+1}$. Then $\expc X_t=0$ and
+\[
+\cov(X_s,X_t)=\expc[W_{2s}W_{2t}]+\expc[W_{2s+1}W_{2t+1}]+i\bigl(\expc[W_{2s+1}W_{2t}]-\expc[W_{2s}W_{2t+1}]\bigr)=A(s,t)+iB(s,t).
+\qedhere
+\]
+\end{proof}
+
+\needspace{0.55\textheight}
+%==============================================================================
+\section{What one sample path can tell}\label{sec:1.3}
+%==============================================================================
+
+\begin{reading}
+Beran (2017) §1.2, §3.3.
+\end{reading}
+
+\begin{remark}[The basic question]
+Classical statistics observes $n$ independent draws from one distribution. An observed time
+series $x_1,\ldots,x_n$ is a single draw $(X_1(\omega),\ldots,X_n(\omega))$ from an
+$n$-dimensional distribution, and $n$ grows by observing further coordinates of the same draw.
+Can the law of the process, or a feature of it, be estimated consistently from such data?
+\end{remark}
+
+\begin{definition}[Consistency]\label{def:consistent}
+Let $\{\prb_\theta:\theta\in\Theta\}$ be a family of laws of $(X_t)_{t\in\N}$ and
+$g:\Theta\to\Real$. Estimators $T_n=T_n(X_1,\ldots,X_n)$, with $T_n:\Real^n\to\Real$ Borel, are
+\emph{consistent} for $g(\theta)$ if $\prb_\theta(\abs{T_n-g(\theta)}>\delta)\to0$ for every
+$\delta>0$ and every $\theta\in\Theta$.
+\end{definition}
+
+\begin{theorem}[Glivenko--Cantelli]\label{thm:gc}
+Let $X_t$ $(t\in\N)$ be iid with distribution function $F$ and let
+$F_n(x)=n^{-1}\sum_{t=1}^n\indc\{X_t\le x\}$. Then $D_n=\sup_{x\in\Real}\abs{F_n(x)-F(x)}$ is a
+random variable and $D_n\convas0$.
+\end{theorem}
+
+\begin{proof}
+\textbf{Step 1: measurability.} $F$ is right-continuous, by continuity from above
+(Prerequisites, Proposition \emph{Properties of measures}(v)) for the events
+$\{X_1\le x+1/j\}\downarrow\{X_1\le x\}$, and so is $F_n$. Hence $F_n(x)-F(x)$ is the limit of
+$F_n(q)-F(q)$ as rational $q\downarrow x$, and $D_n=\sup_{q\in\Q}\abs{F_n(q)-F(q)}$, a countable
+supremum of random variables (Prerequisites, Proposition \emph{Operations preserving
+measurability}(ii)).
+
+\textbf{Step 2: a grid.} Write $G(x-)=\lim_{y\uparrow x}G(y)$; continuity from below gives
+$F(x-)=\prb(X_1<x)$, and $F_n(x-)=n^{-1}\sum_{t\le n}\indc\{X_t<x\}$. Fix $k\in\N$ and let
+$x_j=\inf\{x:F(x)\ge j/k\}$ for $0<j<k$, a real number as $F(x)\to0$ for $x\to-\infty$ and
+$F(x)\to1$ for $x\to\infty$. There are $y_i\downarrow x_j$ with $F(y_i)\ge j/k$, so
+$F(x_j)\ge j/k$ by right-continuity; and $F(y)<j/k$ for every $y<x_j$, so $F(x_j-)\le j/k$. Put
+$x_0=-\infty$, $x_k=+\infty$, with $F_n(x_0)=F(x_0)=0$ and $F_n(x_k-)=F(x_k-)=1$. Then
+$x_0<x_1\le\cdots\le x_{k-1}<x_k$ and $F(x_j-)-F(x_{j-1})\le j/k-(j-1)/k=1/k$ for $1\le j\le k$.
+
+\textbf{Step 3: the strong law at the grid.} For fixed $x$ the variables $\indc\{X_t\le x\}$
+$(t\in\N)$ are iid (Prerequisites, Definition \emph{Independence}), bounded, hence with finite
+fourth moment, and have mean $F(x)$; so $F_n(x)\convas F(x)$ by (Prerequisites, Theorem
+\emph{Strong law of large numbers under a fourth moment}). Likewise $F_n(x-)\convas F(x-)$, with
+the indicators $\indc\{X_t<x\}$. So there is a null set $N_k$ outside which
+\[
+R_{n,k}=\max_{0<j<k}\bigl(\abs{F_n(x_j)-F(x_j)}+\abs{F_n(x_j-)-F(x_j-)}\bigr)\to0 .
+\]
+\textbf{Step 4: between grid points.} Every $x\in\Real$ lies in some $[x_{j-1},x_j)$, and
+monotonicity of $F_n$ and $F$ gives
+\[
+F_n(x)-F(x)\le F_n(x_j-)-F(x_{j-1})\le F_n(x_j-)-F(x_j-)+\tfrac1k ,
+\]
+\[
+F_n(x)-F(x)\ge F_n(x_{j-1})-F(x_j-)\ge F_n(x_{j-1})-F(x_{j-1})-\tfrac1k ,
+\]
+so $D_n\le R_{n,k}+1/k$, and $\limsup_nD_n\le1/k$ outside $N_k$. Outside the null set
+$\bigcup_kN_k$ this holds for every $k$, so $D_n\to0$.
+\end{proof}
+
+\begin{remark}
+For an iid process the law is the product of copies of $F$ (Corollary~\ref{cor:iid} and the
+uniqueness in Theorem~\ref{thm:kolmogorov}), so under the iid assumption
+Theorem~\ref{thm:gc} estimates $F$, and with it the whole law, uniformly: $D_n\to0$ a.s., with
+no further assumption.
+\end{remark}
+
+\begin{lemma}[Two-point argument]\label{lem:twopoint}
+Let $\theta,\theta'\in\Theta$ with $g(\theta)\neq g(\theta')$, and let $P_n,P_n'$ be the laws
+of $(X_1,\ldots,X_n)$ under $\prb_\theta,\prb_{\theta'}$. If
+$\sup_n d_{TV}(P_n,P_n')<1$, no estimators are consistent for $g$ at both $\theta$ and $\theta'$.
+\end{lemma}
+
+\begin{proof}
+Let $\delta=\abs{g(\theta)-g(\theta')}/2$ and $B_n=\{\bx\in\Real^n:\abs{T_n(\bx)-g(\theta)}<\delta\}$.
+On $B_n$, $\abs{T_n-g(\theta')}\ge2\delta-\abs{T_n-g(\theta)}>\delta$. Consistency at $\theta$, with $\delta/2$ in place of $\delta$,
+gives $1-P_n(B_n)=\prb_\theta(\abs{T_n-g(\theta)}\ge\delta)\le\prb_\theta(\abs{T_n-g(\theta)}>\delta/2)\to0$, and consistency at $\theta'$ gives
+$P_n'(B_n)\le\prb_{\theta'}(\abs{T_n-g(\theta')}>\delta)\to0$. Then
+$d_{TV}(P_n,P_n')\ge P_n(B_n)-P_n'(B_n)\to1$, contradicting the hypothesis.
+\end{proof}
+
+\begin{lemma}[Normal location shifts]\label{lem:tvnormal}
+For $\mathbf{m},\mathbf{m}'\in\Real^n$,
+$d_{TV}\bigl(N(\mathbf{m},\bI_n),N(\mathbf{m}',\bI_n)\bigr)=2\Phi\bigl(\abs{\mathbf{m}-\mathbf{m}'}/2\bigr)-1$,
+where $\Phi$ is the standard normal distribution function.
+\end{lemma}
+
+\begin{proof}
+$N(\mathbf m,\bI_n)$ has the characteristic function $e^{i\bs'\mathbf m}e^{-\abs\bs^2/2}$
+(Prerequisites, Proposition \emph{The Gaussian characteristic function}), integrable over
+$\Real^n$ as a product of the integrable functions $e^{-s_j^2/2}$ (Prerequisites, Theorem
+\emph{Fubini--Tonelli theorem}). By (Prerequisites, Corollary \emph{Inversion for an integrable
+characteristic function}) and (Prerequisites, Lemma \emph{Gaussian Fourier inversion}) with
+$\sigma=1$, $\bz=\mathbf m-\by$, it has the density
+$f(\by)=(2\pi)^{-n/2}e^{-\abs{\by-\mathbf m}^2/2}$; likewise $f'$ with $\mathbf m'$. Let
+$\Delta=\abs{\mathbf{m}'-\mathbf{m}}>0$ (for $\Delta=0$ both sides vanish) and
+$\bu=(\mathbf{m}'-\mathbf{m})/\Delta$. Since
+$\abs{\by-\mathbf m'}^2=\abs{\by-\mathbf m}^2-2\Delta\bu'(\by-\mathbf m)+\Delta^2$,
+\[
+\log\frac{f(\by)}{f'(\by)}=-\Delta\,\bu'(\by-\mathbf{m})+\frac{\Delta^2}2 ,
+\]
+so $\{f>f'\}=\{W<\Delta/2\}$ with $W=\bu'(\by-\mathbf{m})$. By (Prerequisites, Theorem
+\emph{Closure under affine maps}), $W\sim N(0,1)$ under $N(\mathbf{m},\bI_n)$ and
+$W\sim N(\bu'(\mathbf m'-\mathbf m),1)=N(\Delta,1)$ under $N(\mathbf{m}',\bI_n)$, as $\bu'\bu=1$.
+By Lemma~\ref{lem:tv},
+$d_{TV}=\Phi(\Delta/2)-\Phi(\Delta/2-\Delta)=\Phi(\Delta/2)-\Phi(-\Delta/2)=2\Phi(\Delta/2)-1$, as $W$ has a density (Prerequisites, Proposition \emph{Density of a nonsingular normal vector}), so $\prb(W<x)=\prb(W\le x)$, and $-W\sim N(0,1)$ under $N(\mathbf m,\bI_n)$, so $\Phi(-x)=\prb(-W\ge x)=1-\Phi(x)$.
+\end{proof}
+
+\begin{example}[Unrestricted means]\label{ex:means}
+Let $X_t=\theta_t+Z_t$ with $Z_t$ iid $N(0,1)$ and an unknown sequence $(\theta_t)$. Fix $t_0$ and
+let $\theta'$ differ from $\theta$ only in the coordinate $t_0$, by $\Delta\neq0$. For $n\ge t_0$
+the mean vectors of $(X_1,\ldots,X_n)\sim N((\theta_t)_{t\le n},\bI_n)$ differ by $\Delta$ in one
+coordinate, so by Lemma~\ref{lem:tvnormal} the distance is $2\Phi(\abs\Delta/2)-1<1$ (for
+$n<t_0$ it is $0$), and by Lemma~\ref{lem:twopoint} $\theta_{t_0}$ cannot be estimated
+consistently: later observations carry no information about it.
+\end{example}
+
+\begin{example}[An absorbing coin]\label{ex:coin}
+Let $X_t=U$ for all $t$, with $\prb(U=1)=p=1-\prb(U=0)$ and unknown $p\in(0,1)$. Every path is
+constant, so the law $P_n$ of $(X_1,\ldots,X_n)$ has, with respect to counting measure on
+$\{0,1\}^n$, the density taking the value $p$ at $(1,\ldots,1)$, $1-p$ at $(0,\ldots,0)$ and $0$ elsewhere. For
+$p\neq p'$, Lemma~\ref{lem:tv} gives
+$d_{TV}(P_n,P_n')=\frac12\bigl(\abs{p-p'}+\abs{(1-p)-(1-p')}\bigr)=\abs{p-p'}<1$ for every $n$. By
+Lemma~\ref{lem:twopoint}, $p$ cannot be estimated consistently, although every $X_t$ has the
+same distribution.
+\end{example}
+
+\begin{proposition}[A decaying trend]\label{prop:decay}
+Let $X_t=\beta t^{-\alpha}+Z_t$ $(t\in\N)$ with $Z_t$ iid $N(0,1)$, $\alpha>0$ known and
+$\beta\in\Real$ unknown, and let $S_n=\sum_{t=1}^nt^{-2\alpha}$. The estimator
+$\hat\beta_n=S_n^{-1}\sum_{t=1}^nX_tt^{-\alpha}$ satisfies $\expc\hat\beta_n=\beta$ and
+$\var\hat\beta_n=1/S_n$. Consistent estimators of $\beta$ exist if and only if
+$\alpha\le\tfrac12$, and then $\hat\beta_n$ is one.
+\end{proposition}
+
+\begin{proof}
+\emph{Moments.} $\hat\beta_n-\beta=S_n^{-1}\sum_{t=1}^nt^{-\alpha}Z_t$ has mean $0$ and, the $Z_t$
+being uncorrelated with variance $1$, variance $S_n^{-2}\sum_tt^{-2\alpha}=1/S_n$.
+
+\emph{$\alpha\le\frac12$.} Then $t^{-2\alpha}\ge t^{-1}\ge\int_t^{t+1}x^{-1}\,\dd x$, so
+$S_n\ge\int_1^{n+1}x^{-1}\,\dd x=\log(n+1)\to\infty$, and Chebyshev's inequality
+(Prerequisites, Theorem \emph{Markov, Chebyshev}) gives
+$\prb(\abs{\hat\beta_n-\beta}\ge\delta)\le1/(\delta^2S_n)\to0$.
+
+\emph{$\alpha>\frac12$.} For $t\ge2$, $t^{-2\alpha}\le\int_{t-1}^tx^{-2\alpha}\,\dd x$, so
+$S_n\le1+\int_1^\infty x^{-2\alpha}\,\dd x=1+1/(2\alpha-1)$ and $S_n\uparrow S<\infty$. For
+$\beta\neq\beta'$ the laws of $(X_1,\ldots,X_n)$ are $N(\beta\ba_n,\bI_n)$ and
+$N(\beta'\ba_n,\bI_n)$ with $\ba_n=(t^{-\alpha})_{t\le n}$, $\abs{\ba_n}^2=S_n$. By
+Lemma~\ref{lem:tvnormal} their distance is
+$2\Phi(\abs{\beta-\beta'}S_n^{1/2}/2)-1\le2\Phi(\abs{\beta-\beta'}S^{1/2}/2)-1<1$ for every
+$n$, and Lemma~\ref{lem:twopoint} applies.
+\end{proof}
+
+\begin{remark}
+$\hat\beta_n$ has the least variance among the unbiased estimators of $\beta$ with finite
+variance: since $(X_1,\ldots,X_n)\sim N(\beta\ba_n,\bI_n)$ with $\abs{\ba_n}^2=S_n$, every such
+estimator has variance at least $1/S_n$ (Prerequisites, Theorem \emph{Chapman--Robbins
+bound}(ii)).
+\end{remark}
+
+\needspace{0.3\textheight}
+\begin{remark}
+Examples~\ref{ex:means}--\ref{ex:coin} and Proposition~\ref{prop:decay} show that without
+assumptions the law cannot be estimated from one path: $(x_1,\ldots,x_n)$ is a sample of size one
+from an $n$-dimensional distribution. Consistent estimation needs assumptions under which
+different stretches of the path are draws from the same mechanism and distant stretches are
+nearly independent.
+\end{remark}
+
+% \periodmark{End of period 1 of 3.}
+
+%==============================================================================
+\section{Stationarity}\label{sec:1.4}
+%==============================================================================
+
+\begin{reading}
+Beran (2017) §2.1.1--2.1.3.
+\end{reading}
+
+\begin{definition}[Ergodic property with a constant limit]\label{def:epcl}
+Let $\bar x_n=n^{-1}\sum_{t=1}^nX_t$. The process has the \emph{a.s.\ ergodic property with a
+constant limit} if $\bar x_n\convas\mu$ for a constant $\mu$, and the \emph{$L^2$-ergodic property
+with a constant limit} if $\expc(\bar x_n-\mu)^2\to0$ for a constant $\mu$.
+\end{definition}
+
+\begin{example}[Instability]\label{ex:e1}
+Let $\varepsilon_t$ be iid with mean $0$ and variance $\sigma^2<\infty$.
+(a) $X_t=\beta t+\varepsilon_t$ with $\beta\neq0$. Then $\bar x_n=\beta(n+1)/2+\bar\varepsilon_n$, as $\sum_{t=1}^nt=n(n+1)/2$ (Prerequisites, Remark \emph{Elementary facts assumed}), where $\expc\bar\varepsilon_n=0$ and, the $\varepsilon_t$ being uncorrelated (Prerequisites, Lemma \emph{Disjoint functions of independent variables}), $\var\bar\varepsilon_n=\sigma^2/n$ by bilinearity,
+and, for every constant $\mu$,
+$\expc(\bar x_n-\mu)^2=(\beta(n+1)/2-\mu)^2+\sigma^2/n\to\infty$. By Chebyshev's inequality
+(Prerequisites, Theorem \emph{Markov, Chebyshev}),
+$\prb(\abs{\bar\varepsilon_n}\ge\delta)\le\sigma^2/(n\delta^2)\to0$, so
+$\bar\varepsilon_{n_k}\convas0$ along a subsequence (Prerequisites, Lemma \emph{Almost sure
+subsequence}), and along it
+$\abs{\bar x_{n_k}}\ge\abs\beta(n_k+1)/2-\abs{\bar\varepsilon_{n_k}}\to\infty$ a.s. Neither
+ergodic property holds.
+(b) The random walk $X_t=\sum_{s=1}^t\varepsilon_s$ $(t\ge1)$ with $\sigma^2>0$. As
+$\varepsilon_s$ occurs in $X_s,\ldots,X_n$, $\bar x_n=n^{-1}\sum_{s=1}^n(n-s+1)\varepsilon_s$; the
+$\varepsilon_s$ are uncorrelated, so with $j=n-s+1$
+\[
+\var\bar x_n=\frac{\sigma^2}{n^2}\sum_{s=1}^n(n-s+1)^2=\frac{\sigma^2}{n^2}\sum_{j=1}^nj^2=\frac{\sigma^2(n+1)(2n+1)}{6n}\to\infty ,
+\]
+using $\sum_{j=1}^nj^2=n(n+1)(2n+1)/6$ (Prerequisites, Remark \emph{Elementary facts assumed}), and $\expc(\bar x_n-\mu)^2=\var\bar x_n+(\expc\bar x_n-\mu)^2\to\infty$ for every constant $\mu$.
+\end{example}
+
+\begin{lemma}[Cauchy characteristic function]\label{lem:cauchy}
+The standard Cauchy density $f(x)=1/(\pi(1+x^2))$ has the characteristic function
+$\int e^{iux}f(x)\,\dd x=e^{-\abs u}$ $(u\in\Real)$.
+\end{lemma}
+
+\needspace{0.35\textheight}
+\begin{proof}
+\textbf{Step 1: the Laplace density.} Let $f_0(x)=\frac12e^{-\abs x}$. For real $u$, the function
+$x\mapsto e^{(iu-1)x}$ has derivative $(iu-1)e^{(iu-1)x}$ and modulus $e^{-x}$ (Prerequisites,
+Proposition \emph{Exponential function}). The fundamental theorem of calculus for
+complex-valued functions (Prerequisites, Remark \emph{Elementary facts assumed}) on $[0,R]$, and
+dominated convergence (Prerequisites, Theorem \emph{Dominated convergence theorem}) as
+$R\to\infty$ with the dominating function $e^{-x}$, give
+\[
+\int_0^\infty e^{iux}e^{-x}\,\dd x=\lim_{R\to\infty}\frac{e^{(iu-1)R}-1}{iu-1}=\frac1{1-iu},
+\qquad\text{and likewise}\qquad\int_{-\infty}^0e^{iux}e^{x}\,\dd x=\frac1{1+iu}.
+\]
+With $u=0$, $\int f_0=1$; and $f_0$ has the characteristic function
+$\chi(u)=\frac12\bigl(\frac1{1-iu}+\frac1{1+iu}\bigr)=\frac1{1+u^2}$.
+
+\textbf{Step 2: inversion.} By monotone convergence (Prerequisites, Theorem \emph{Monotone
+convergence theorem}),
+$\int\chi(u)\,\dd u=\lim_{R\to\infty}2\arctan R=\pi$; in particular $\int f=1$. By
+(Prerequisites, Corollary \emph{Inversion for an integrable characteristic function}) the law
+with density $f_0$ also has the continuous density $h(x)=(2\pi)^{-1}\int e^{-iux}\chi(u)\,\dd u$.
+Two densities of one law agree a.e.: the integral of $f_0-h$ over $\{f_0>h\}$ is $0$, so this set is
+null (Prerequisites, Proposition \emph{Null sets and the integral}(iv)), and likewise $\{h>f_0\}$.
+As $f_0$ and $h$ are continuous, $\{f_0\neq h\}$ is an open null set, hence empty. So for every
+$x\in\Real$
+\[
+\tfrac12e^{-\abs x}=\frac1{2\pi}\int\frac{e^{-iux}}{1+u^2}\,\dd u,\qquad\text{that is}\qquad
+e^{-\abs{x}}=\int e^{-iux}f(u)\,\dd u .
+\]
+Replacing $x$ by $-x$ and exchanging the names $u$ and $x$ gives the claim.
+\end{proof}
+
+\begin{example}[Dispersion]\label{ex:e2}
+Let $X_t$ be iid standard Cauchy, so $\expc e^{iuX_t}=e^{-\abs u}$ (Lemma~\ref{lem:cauchy}). By
+(Prerequisites, Proposition \emph{Elementary properties}(iii)), applied $n-1$ times
+($X_1+\cdots+X_k$ is independent of $X_{k+1}$, Prerequisites, Lemma \emph{Disjoint functions of
+independent variables}), and (iv) with the factor $1/n$,
+\[
+\expc e^{iu\bar x_n}=\prod_{t=1}^n\expc e^{i(u/n)X_t}=\bigl(e^{-\abs u/n}\bigr)^n=e^{-\abs u},
+\]
+so $\bar x_n$ is standard Cauchy for every $n$ (Prerequisites, Corollary \emph{Uniqueness}): the
+mean of $n$ observations is no more concentrated than one observation. Hence, for every constant
+$\mu$ and $\delta>0$, $\prb(\abs{\bar x_n-\mu}>\delta)=\prb(\abs{X_1-\mu}>\delta)>0$ does not
+depend on $n$, so $\bar x_n$ converges to no constant in probability, nor almost surely
+(Prerequisites, Proposition \emph{The hierarchy}).
+\end{example}
+
+\begin{example}[Absorption]\label{ex:e3}
+For $X_t=U$ as in Example~\ref{ex:coin}, $\bar x_n=U$ for all $n$: the limit exists but is
+random. The path is trapped in the set $A=\{1\}$: $\prb(X_t\in A)=p\in(0,1)$, and $X_t\in A$
+implies $X_s\in A$ for all $s$.
+\end{example}
+
+\needspace{0.3\textheight}
+\begin{remark}[Three obstacles]\label{rem:obstacles}
+Examples~\ref{ex:e1}--\ref{ex:e3} show three reasons why $\bar x_n$ can fail to settle at a
+constant: \textbf{(E1)} the law of $(X_{t+1},\ldots,X_{t+n})$ changes too much with $t$;
+\textbf{(E2)} the marginal distributions are too dispersed; \textbf{(E3)} the path can be
+trapped: there are $t$ and a Borel set $A$ with $0<\prb(X_t\in A)<1$ and
+$\prb(X_s\in A\text{ for all }s>t\mid X_t\in A)=1$, an \emph{absorbing set}.
+\end{remark}
+
+\begin{definition}[Strict stationarity]\label{def:strict}
+$(X_t)_{t\in\Z}$ is \emph{strictly stationary} if for all $m\in\N$, $t_1,\ldots,t_m\in\Z$ and
+$k\in\Z$,
+\[
+(X_{t_1+k},\ldots,X_{t_m+k})\eqd(X_{t_1},\ldots,X_{t_m}),
+\]
+where $\eqd$ denotes equality in distribution. By the uniqueness in
+Theorem~\ref{thm:kolmogorov} this says that the shifted process $(X_{t+k})_{t\in\Z}$ has the same
+law as $(X_t)_{t\in\Z}$.
+\end{definition}
+
+\begin{proposition}[Functions of a stationary sequence]\label{prop:bernoulli}
+Let $(\varepsilon_t)_{t\in\Z}$ be strictly stationary (for instance iid) and let
+$g:\Real^{\Z}\to\Real$ be measurable for the product $\sigma$-field. Then
+$X_t=g\bigl((\varepsilon_{t+s})_{s\in\Z}\bigr)$ is strictly stationary. In particular, for iid
+$\varepsilon_t$ and constants $\psi_0,\ldots,\psi_q$, the \emph{moving average}
+$X_t=\sum_{j=0}^q\psi_j\varepsilon_{t-j}$ is strictly stationary.
+\end{proposition}
+
+\begin{proof}
+\emph{iid sequences.} For distinct $t_1,\ldots,t_m$, the law of
+$(\varepsilon_{t_1+k},\ldots,\varepsilon_{t_m+k})$ is $\nu^{\otimes m}$, $\nu$ the common law
+(Prerequisites, Definition \emph{Independence}), whatever $k$; repeated indices duplicate
+coordinates, a Borel map applied to both vectors; so iid sequences are strictly stationary.
+
+\emph{The claim.} A map into $\Real^\Z$ is measurable if and only if each coordinate is
+(Prerequisites, Lemma \emph{Criteria for measurability}(i), the sets $\{\omega:\omega_s\in B\}$
+generating the product $\sigma$-field). So the shift $\theta_k:(\omega_s)_s\mapsto(\omega_{s+k})_s$
+and $\boldsymbol\varepsilon=(\varepsilon_s)_s:\Omega\to\Real^\Z$ are measurable, and so is
+$G(\omega)=\bigl(g(\theta_{t_1}\omega),\ldots,g(\theta_{t_m}\omega)\bigr)$ for fixed
+$t_1,\ldots,t_m$. Now $(X_{t_1+k},\ldots,X_{t_m+k})=G(\theta_k\boldsymbol\varepsilon)$ and
+$(X_{t_1},\ldots,X_{t_m})=G(\boldsymbol\varepsilon)$. By strict stationarity
+$\theta_k\boldsymbol\varepsilon\eqd\boldsymbol\varepsilon$, so for Borel $B$,
+$\prb(G(\theta_k\boldsymbol\varepsilon)\in B)=\prb(\theta_k\boldsymbol\varepsilon\in G^{-1}(B))
+=\prb(\boldsymbol\varepsilon\in G^{-1}(B))=\prb(G(\boldsymbol\varepsilon)\in B)$. The moving
+average is the case $g(\omega)=\sum_{j=0}^q\psi_j\omega_{-j}$.
+\end{proof}
+
+\begin{definition}[Mean and autocovariance functions]\label{def:acvf}
+If $\expc\abs{X_t}<\infty$ for all $t$, $\mu_t=\expc X_t$ is the \emph{mean function}. If
+$\expc\abs{X_t}^2<\infty$ for all $t$, the \emph{autocovariance function} is
+$\gamma(s,t)=\cov(X_s,X_t)$, and when $\gamma(t,t)>0$ for all $t$ the \emph{autocorrelation
+function} is $\rho(s,t)=\gamma(s,t)/\sqrt{\gamma(s,s)\gamma(t,t)}$.
+\end{definition}
+
+\begin{lemma}[Hermitian symmetry]\label{lem:herm}
+$\gamma(t,s)=\overline{\gamma(s,t)}$; for real processes $\gamma$ is symmetric.
+\end{lemma}
+
+\begin{proof}
+Conjugation commutes with expectation (Remark \emph{Setting}):
+$\overline{\gamma(s,t)}=\expc\bigl[\overline{(X_s-\mu_s)}(X_t-\mu_t)\bigr]=\gamma(t,s)$.
+\end{proof}
+
+\needspace{0.3\textheight}
+\begin{definition}[Weak stationarity]\label{def:weak}
+$(X_t)_{t\in\Z}$ is \emph{weakly} (or \emph{second-order}) \emph{stationary} if
+$\expc\abs{X_t}^2<\infty$, $\expc X_t=\mu$ for all $t$, and $\cov(X_{t+k},X_t)$ does not depend
+on $t$. Its \emph{autocovariance function} (acvf) is then
+\[
+\gamma(k)=\cov(X_{t+k},X_t)\qquad(k\in\Z),
+\]
+and $\rho(k)=\gamma(k)/\gamma(0)$ is its \emph{autocorrelation function} (acf), if $\gamma(0)>0$.
+\end{definition}
+
+\begin{lemma}[Strict and weak stationarity]\label{lem:strictweak}
+A strictly stationary process with $\expc\abs{X_t}^2<\infty$ is weakly stationary.
+\end{lemma}
+
+\begin{proof}
+$\expc\abs{X_t}<\infty$ (Remark \emph{Setting}), and $X_t\eqd X_0$ gives $\expc X_t=\expc X_0=\mu$,
+since an expectation is an integral against the law (Prerequisites, Theorem \emph{Change of
+variables}). Likewise $\expc\abs{X_{t+k}X_t}<\infty$, and $(X_{t+k},X_t)\eqd(X_k,X_0)$ gives
+$\expc[X_{t+k}X_t]=\expc[X_kX_0]$ (change of variables with $h(x,y)=xy$), so
+$\cov(X_{t+k},X_t)=\expc[X_kX_0]-\mu^2$ does not depend on $t$.
+\end{proof}
+
+\needspace{0.3\textheight}
+\begin{proposition}[Strict and weak stationarity differ]\label{prop:notequiv}
+Neither notion of stationarity implies the other. For Gaussian processes they coincide.
+\end{proposition}
+
+\begin{proof}
+\emph{Weak, not strict.} Let $Z_t$ be iid $N(0,1)$ and put $X_{2j}=Z_{2j}$,
+$X_{2j+1}=(Z_{2j+1}^2-1)/\sqrt2$. Since $\expc Z^2=1$ and $\expc Z^4=3$ (Prerequisites, Lemma
+\emph{Fourth moment of the normal}), every $X_t$ has mean $0$ and variance $1$
+($\var Z^2=3-1=2$). For $s\neq t$, $X_s$ and $X_t$ are functions of different $Z$'s, so
+$\expc[X_sX_t]=\expc X_s\,\expc X_t=0$ (Prerequisites, Lemma \emph{Disjoint functions of
+independent variables}). So the process is weakly stationary with $\gamma(k)=\indc\{k=0\}$. It is
+not strictly stationary: $X_1\ge-1/\sqrt2$, while $\prb(X_0<-1/\sqrt2)=\Phi(-1/\sqrt2)>0$.
+
+\emph{Strict, not weak.} iid standard Cauchy variables are strictly stationary
+(Proposition~\ref{prop:bernoulli}), but
+$\expc\abs{X_t}=\int\abs x\,\pi^{-1}(1+x^2)^{-1}\,\dd x=\infty$, since
+$\abs x/(1+x^2)\ge1/(2\abs x)$ for $\abs x\ge1$ and $\int_1^\infty x^{-1}\,\dd x=\infty$; hence $\expc\abs{X_t}^2=\infty$, as $\expc\abs{X_t}\le(\expc\abs{X_t}^2)^{1/2}$ (Remark \emph{Setting}), and the process is not weakly stationary.
+
+\emph{Gaussian processes.} Strict stationarity implies weak stationarity by
+Lemma~\ref{lem:strictweak}, normal vectors having finite second moments. Conversely, if a
+Gaussian process is weakly stationary, then for distinct $t_1,\ldots,t_m$ and every $k$ the
+normal vectors $(X_{t_j+k})_j$ and $(X_{t_j})_j$ have the same mean $(\mu,\ldots,\mu)$ and the
+same covariance matrix $[\gamma(t_j-t_l)]_{j,l}$, hence the same law (Step~1 of the proof of
+Corollary~\ref{cor:gauss}); repeated indices duplicate coordinates, a Borel map applied to both
+vectors.
+\end{proof}
+
+\begin{proposition}[Properties of an acvf]\label{prop:acvfprop}
+The acvf of a weakly stationary process satisfies
+\begin{enumerate}[label=\textup{(\roman*)}]
+\item $\gamma(0)=\var X_t\ge0$ and $\gamma(-k)=\overline{\gamma(k)}$;
+\item $\abs{\gamma(k)}\le\gamma(0)$;
+\item $\gamma$ is positive semidefinite: $\sum_{j,l=1}^m a_j\bar a_l\,\gamma(t_j-t_l)\ge0$ for all
+$m$, $t_j\in\Z$, $a_j\in\C$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+(i) Lemma~\ref{lem:herm} with $s=t+k$: $\gamma(-k)=\cov(X_t,X_{t+k})=\overline{\gamma(k)}$.
+(ii) For $U=X_{t+k}-\mu$ and $V=X_t-\mu$,
+$\abs{\expc U\overline V}\le\expc\abs U\abs V\le(\expc\abs U^2\,\expc\abs V^2)^{1/2}$
+(Prerequisites, Theorem \emph{Properties of the integral}(iii), then Lemma \emph{Cauchy--Schwarz
+and Minkowski for integrals} applied to $\abs U,\abs V$), that is
+$\abs{\gamma(k)}\le(\gamma(0)\gamma(0))^{1/2}$. (iii) is Proposition~\ref{prop:kernels} applied
+to $K(s,t)=\cov(X_s,X_t)=\gamma(s-t)$.
+\end{proof}
+
+\begin{definition}[White noise]\label{def:wn}
+$(\varepsilon_t)$ is \emph{white noise}, $\varepsilon_t\sim\mathrm{WN}(0,\sigma^2)$, if it is
+weakly stationary with mean $0$ and $\gamma(k)=\sigma^2\indc\{k=0\}$. If in addition the
+$\varepsilon_t$ are iid, we write $\varepsilon_t\sim\mathrm{IID}(0,\sigma^2)$.
+\end{definition}
+
+\begin{example}[Moving average of order $q$]\label{ex:maq}
+Let $\varepsilon_t\sim\mathrm{WN}(0,\sigma^2)$ and $X_t=\sum_{j=0}^q\psi_j\varepsilon_{t-j}$ with
+real $\psi_j$. Then $X_t\in L^2(\Omega)$ by Minkowski's inequality (Prerequisites, Theorem \emph{Minkowski's inequality}(i)), $\expc X_t=0$ and, for $0\le k\le q$, by bilinearity of the covariance and
+$\cov(\varepsilon_{t+k-j},\varepsilon_{t-l})=\sigma^2\indc\{j=l+k\}$,
+\[
+\gamma(k)=\sum_{j=0}^q\sum_{l=0}^q\psi_j\psi_l\,\cov(\varepsilon_{t+k-j},\varepsilon_{t-l})
+=\sigma^2\sum_{l=0}^{q-k}\psi_l\psi_{l+k};
+\]
+$\gamma(k)=0$ for $k>q$, as then $j=l+k>q$, and $\gamma(-k)=\gamma(k)$. So the MA($q$) process
+is weakly stationary; with iid noise it is also strictly stationary
+(Proposition~\ref{prop:bernoulli}). For $q=1$ and $\psi_0=1$:
+$\gamma(0)=\sigma^2(1+\psi_1^2)$, $\gamma(\pm1)=\sigma^2\psi_1$ and $\rho(1)=\psi_1/(1+\psi_1^2)$,
+which lies in $[-\tfrac12,\tfrac12]$ because $1+\psi_1^2-2\abs{\psi_1}=(1-\abs{\psi_1})^2\ge0$.
+\end{example}
+
+\begin{example}[Harmonic process]\label{ex:harmonic}
+Let $0\le\lambda_1<\cdots<\lambda_J\le\pi$ and let $A_1,B_1,\ldots,A_J,B_J$ be uncorrelated with
+mean $0$ and $\var A_j=\var B_j=\sigma_j^2$. Then
+$X_t=\sum_{j=1}^J(A_j\cos\lambda_jt+B_j\sin\lambda_jt)$ lies in $L^2(\Omega)$ by Minkowski's inequality, has mean $0$ and, by bilinearity, the cross terms vanishing as the $A_j,B_j$ are uncorrelated,
+\[
+\cov(X_{t+k},X_t)=\sum_{j=1}^J\sigma_j^2\bigl[\cos\lambda_j(t+k)\cos\lambda_jt+\sin\lambda_j(t+k)\sin\lambda_jt\bigr]
+=\sum_{j=1}^J\sigma_j^2\cos(\lambda_jk)=\gamma(k),
+\]
+by the addition formula for the cosine: it is weakly stationary, and $\gamma(k)$ need not tend
+to $0$: for $J=1$, $\sigma_1^2>0$ and $\lambda_1\in\{0,\pi\}$, $\abs{\gamma(k)}=\sigma_1^2$ for all $k$.
+For $J=1$, the identities $\cos(a+b)+\cos(a-b)=2\cos a\cos b$ and
+$\sin(a+b)+\sin(a-b)=2\sin a\cos b$ with $a=\lambda_1(t-1)$, $b=\lambda_1$ give
+$X_t=2\cos(\lambda_1)X_{t-1}-X_{t-2}$ for every $t$ and $\omega$: each value is a fixed linear
+combination of the two before it.
+\end{example}
+
+\begin{remark}
+Strict stationarity excludes obstacle (E1), and weak stationarity limits (E2) by requiring
+finite variances. Neither excludes (E3): $X_t=U$ is strictly stationary (each fdd is the law of
+$(U,\ldots,U)$) and weakly stationary ($\gamma(k)=\var U=p(1-p)$), with the absorbing set
+$\{1\}$.
+\end{remark}
+
+% \periodmark{End of period 2 of 3.}
+
+%==============================================================================
+\section{Constructing stationary processes}\label{sec:1.5}
+%==============================================================================
+
+\begin{reading}
+Beran (2017) §3.2--3.3.
+\end{reading}
+
+\begin{remark}[How models are defined]
+A model is specified by its fdds, whose existence Theorem~\ref{thm:kolmogorov} settles, or
+constructively: as a measurable transformation of a known process (moving averages,
+Proposition~\ref{prop:bernoulli}; the random walk $X_t=X_{t-1}+\varepsilon_t$, $X_0=0$), or as
+the solution of an equation such as $X_t=\varphi X_{t-1}+\varepsilon_t$, whose existence and
+uniqueness must be proved.
+\end{remark}
+
+\begin{proposition}[The AR(1) equation]\label{prop:ar1}
+Let $\varepsilon_t\sim\mathrm{IID}(0,\sigma^2)$ and $\abs{\varphi}<1$. For every $t$ the series
+$\sum_{j=0}^\infty\varphi^j\varepsilon_{t-j}$ converges absolutely a.s.\ and in $L^2$, to the
+same limit $X_t$. $(X_t)$, the (stationary) \emph{AR(1) process}, is strictly and weakly
+stationary, satisfies a.s.
+\[
+X_t=\varphi X_{t-1}+\varepsilon_t\qquad(t\in\Z),
+\]
+and has $\expc X_t=0$ and $\gamma(k)=\sigma^2\varphi^{\abs k}/(1-\varphi^2)$. Every process
+$(Y_t)$ with $\sup_t\expc Y_t^2<\infty$ and $Y_t=\varphi Y_{t-1}+\varepsilon_t$ a.s.\ for every
+$t$ satisfies $Y_t=X_t$ a.s.\ for every $t$.
+\end{proposition}
+
+\begin{proof}
+\emph{Convergence.} The terms have $L^2$ norms
+$\nrm{\varphi^j\varepsilon_{t-j}}_2=\abs\varphi^j\sigma$, with $\sum_j\abs\varphi^j\sigma=\sigma/(1-\abs\varphi)<\infty$. By
+(Prerequisites, Theorem \emph{Minkowski's inequality}(ii)) with $p=2$,
+$\sum_j\abs\varphi^j\abs{\varepsilon_{t-j}}<\infty$ outside a null set, and the sum $X_t$ of the
+series there satisfies $\nrm{X_t-X_{t,n}}_2\to0$ for the partial sums
+$X_{t,n}=\sum_{j=0}^n\varphi^j\varepsilon_{t-j}$.
+
+\emph{A version defined everywhere.} Let $g(\omega)=\sum_{j\ge0}\varphi^j\omega_{-j}$ on the set
+$C$ where $\sum_j\abs\varphi^j\abs{\omega_{-j}}<\infty$, and $g=0$ off $C$. The series of
+nonnegative terms is the supremum of its partial sums, a measurable function with values in
+$[0,\infty]$, so $C$ is measurable; and $g=\lim_n\indc_C\sum_{j\le n}\varphi^j\omega_{-j}$ is a
+pointwise limit of measurable functions, hence measurable (Prerequisites, Proposition
+\emph{Operations preserving measurability}(ii), and Lemma \emph{Criteria for measurability}(ii)).
+From now on $X_t=g\bigl((\varepsilon_{t+s})_s\bigr)$, which equals the sum of the series a.s.
+
+\emph{Equation.} The partial sums telescope:
+\[
+\sum_{j=0}^n\varphi^j\varepsilon_{t-j}-\varphi\sum_{j=0}^n\varphi^j\varepsilon_{t-1-j}
+=\sum_{j=0}^n\varphi^j\varepsilon_{t-j}-\sum_{j=1}^{n+1}\varphi^j\varepsilon_{t-j}
+=\varepsilon_t-\varphi^{n+1}\varepsilon_{t-n-1}.
+\]
+Outside a null set both series converge absolutely, and the terms $\varphi^{n+1}\varepsilon_{t-n-1}$
+of a convergent series tend to $0$; letting $n\to\infty$ gives $X_t-\varphi X_{t-1}=\varepsilon_t$.
+The countably many null sets, one for each $t$, have a null union.
+
+\emph{Stationarity.} Proposition~\ref{prop:bernoulli} applies to $X_t=g((\varepsilon_{t+s})_s)$:
+$(X_t)$ is strictly stationary, and weakly stationary by Lemma~\ref{lem:strictweak}, as
+$X_t\in L^2(\Omega)$.
+
+\emph{Moments.} If $U_n\to U$ and $V_n\to V$ in $L^2$, then by Cauchy--Schwarz (Prerequisites,
+Lemma \emph{Cauchy--Schwarz and Minkowski for integrals})
+\[
+\abs{\expc[UV]-\expc[U_nV_n]}\le\abs{\expc[(U-U_n)V]}+\abs{\expc[U_n(V-V_n)]}
+\le\nrm{U-U_n}_2\nrm V_2+\nrm{U_n}_2\nrm{V-V_n}_2\to0,
+\]
+as $\nrm{U_n}_2\le\nrm U_2+\nrm{U-U_n}_2$ is bounded; with $V_n=V=1$, $\expc U_n\to\expc U$.
+Hence $\expc X_t=\lim_n\expc X_{t,n}=0$ and, for $k\ge0$, with the partial sums of $X_{t+k}$ and
+$X_t$ and $\expc[\varepsilon_{t+k-j}\varepsilon_{t-l}]=\sigma^2\indc\{j=l+k\}$,
+\[
+\gamma(k)=\lim_n\sum_{j=0}^n\sum_{l=0}^n\varphi^{j+l}\expc[\varepsilon_{t+k-j}\varepsilon_{t-l}]
+=\lim_n\sigma^2\sum_{l=0}^{n-k}\varphi^{2l+k}=\frac{\sigma^2\varphi^k}{1-\varphi^2};
+\]
+$\gamma(-k)=\gamma(k)$ by Proposition~\ref{prop:acvfprop}(i).
+
+\emph{Uniqueness.} Substituting $Y_{t-n}=\varphi Y_{t-n-1}+\varepsilon_{t-n}$ repeatedly gives,
+by induction on $n$, $Y_t=\varphi^nY_{t-n}+X_{t,n-1}$ a.s., with the partial sums $X_{t,n-1}$ of
+$X_t$. By Minkowski's inequality (Prerequisites, Theorem \emph{Minkowski's inequality}(i)),
+\[
+\nrm{Y_t-X_t}_2\le\abs\varphi^n\nrm{Y_{t-n}}_2+\nrm{X_{t,n-1}-X_t}_2
+\le\abs\varphi^n\sup_s\nrm{Y_s}_2+\nrm{X_{t,n-1}-X_t}_2\to0 ,
+\]
+so $\expc\abs{Y_t-X_t}^2=0$ and $Y_t=X_t$ a.s.\ (Prerequisites, Proposition \emph{Null sets and
+the integral}(iv)).
+\end{proof}
+
+\begin{example}[A GARCH recursion]\label{ex:garch}
+Let $\varepsilon_t$ be iid with $\expc\varepsilon_t^2=1$, and $\alpha_0>0$,
+$\alpha_1,\ldots,\alpha_p,\allowbreak\beta_1,\ldots,\beta_q\ge0$. A \emph{GARCH($p,q$) process} solves
+\[
+X_t=\sigma_t\varepsilon_t,\qquad
+\sigma_t^2=\alpha_0+\sum_{j=1}^p\alpha_jX_{t-j}^2+\sum_{j=1}^q\beta_j\sigma_{t-j}^2\qquad(t\in\Z),
+\]
+with $\sigma_t\ge0$ independent of $\varepsilon_t$. If $c=\sum_j\alpha_j+\sum_j\beta_j\ge1$, no
+solution has $\expc X_t^2=s$ finite and the same for all $t$. Indeed, the joint law of
+$(\sigma_t^2,\varepsilon_t^2)$ is a product measure (Prerequisites, Definition
+\emph{Independence}), so (Prerequisites, Theorem \emph{Change of variables} and Theorem
+\emph{Fubini--Tonelli theorem}) $s=\expc[\sigma_t^2\varepsilon_t^2]=\expc\sigma_t^2\,\expc\varepsilon_t^2=\expc\sigma_t^2$
+for every $t$, and the expectation of the second equation gives the contradiction
+$s=\alpha_0+cs\ge\alpha_0+s>s$.
+\end{example}
+
+\begin{remark}[Mean functions]
+Every $\mu:\Z\to\Real$ is the mean function of a process, for instance $X_t=\mu(t)$. Estimating
+$\mu$ consistently needs restrictions on $\mu$ (Example~\ref{ex:means},
+Proposition~\ref{prop:decay}) and on $X_t-\mu(t)$ (Example~\ref{ex:coin}). If
+$X_t=\mu+\varepsilon_t$ with
+$\varepsilon_t\sim\mathrm{IID}(0,\sigma^2)$, then
+$\var\bar x_n=\sigma^2/n$ (the $\varepsilon_t$ being uncorrelated) and $\prb(\abs{\bar x_n-\mu}\ge\delta)\le\sigma^2/(n\delta^2)\to0$ by Chebyshev's inequality
+(Prerequisites, Theorem \emph{Markov, Chebyshev}): $\bar x_n$ is consistent.
+\end{remark}
+
+%==============================================================================
+\section{Computation in R}\label{sec:1.6}
+%==============================================================================
+
+\begin{remark}
+\texttt{rnorm}, \texttt{rcauchy} and \texttt{cumsum} simulate; \texttt{rbinom(1, 1, p)} draws
+one variable $U$ with $\prb(U=1)=p=1-\prb(U=0)$; \texttt{arima.sim(list(ar = phi), n)} runs the
+recursion $X_t=\varphi X_{t-1}+\varepsilon_t$ through a start-up stretch that it discards, so
+that its output is close to a path of the stationary solution of Proposition~\ref{prop:ar1}; the call
+\texttt{stats::filter(eps, phi, method = "recursive")} runs the recursion
+$X_t=\varphi X_{t-1}+\varepsilon_t$ from $X_0=0$; \texttt{acf} computes the sample autocorrelations $\hat\gamma(k)/\hat\gamma(0)$ of
+$x_1,\ldots,x_n$, where $\hat\gamma(k)=n^{-1}\sum_{t=1}^{n-k}(x_{t+k}-\bar x_n)(x_t-\bar x_n)$,
+and \texttt{ARMAacf} the autocorrelations $\rho(k)$ of the model.
+\end{remark}
+
+<<sim-paths>>=
+set.seed(1); n <- 300
+eps <- rnorm(n)
+ar1 <- stats::filter(eps, 0.8, method = "recursive")   # X_t = 0.8 X_{t-1} + eps_t
+rw  <- cumsum(eps)                                       # random walk
+cau <- rcauchy(n)                                        # iid Cauchy
+@
+
+\begin{figure}[H]\centering
+<<fig-paths, echo=FALSE, fig.width=6.4, fig.height=2.1, out.width="0.8\\linewidth">>=
+op <- par(mfrow = c(1, 3), mar = c(3, 3, 1.6, 0.6), mgp = c(1.8, 0.5, 0), cex = 0.75)
+plot.ts(ar1, main = "AR(1), phi = 0.8", ylab = "", col = "#1E3A8A")
+plot.ts(rw, main = "random walk", ylab = "", col = "#B45309")
+plot.ts(cau, main = "iid Cauchy", ylab = "", col = "#15803D")
+par(op)
+@
+\caption{Simulated paths: an AR(1) started at $X_0=0$, which differs from the stationary
+solution of Proposition~\ref{prop:ar1} with the same $\varepsilon_t$ by $0.8^t$ times that solution's value at $t=0$; a random walk, which wanders (obstacle E1); iid
+Cauchy variables, dominated by a few huge values (obstacle E2).}\label{fig:paths}
+\end{figure}
+
+\needspace{0.4\textheight}
+\begin{keepends}
+<<running-means>>=
+set.seed(2); N <- 5000
+runmean <- function(x) cumsum(x) / seq_along(x)
+M <- cbind(normal = runmean(rnorm(N)), cauchy = runmean(rcauchy(N)),
+           walk = runmean(cumsum(rnorm(N))), coin = runmean(rep(rbinom(1, 1, 0.5), N)))
+round(M[c(10, 100, 1000, 5000), ], 3)
+@
+\end{keepends}
+
+\begin{remark}
+The running mean of the normal sample settles at $0$; the Cauchy running mean keeps jumping
+(Example~\ref{ex:e2}); that of the random walk drifts, with variance growing like $n$
+(Example~\ref{ex:e1}); that of the coin is $0$ or $1$ forever (Example~\ref{ex:e3}).
+\end{remark}
+
+\needspace{0.3\textheight}
+\begin{keepends}
+<<ar1-acf>>=
+set.seed(3); x <- arima.sim(list(ar = 0.8), n = 5000)
+rbind(sample = acf(x, lag.max = 6, plot = FALSE)$acf[2:7],
+      theory = ARMAacf(ar = 0.8, lag.max = 6)[-1])
+@
+\end{keepends}
+
+\begin{remark}
+The theoretical acf of the AR(1) is $\rho(k)=\varphi^{\abs k}$
+(Proposition~\ref{prop:ar1}), which \texttt{ARMAacf} reproduces; the sample values from one path
+of length $5000$ are close to it.
+\end{remark}
+
+% \periodmark{End of period 3 of 3.}
+
+\needspace{0.5\textheight}
+%==============================================================================
+\section{Applications: US real GDP}\label{sec:1.app}
+%==============================================================================
+
+\begin{reading}
+Hanck, Arnold, Gerber and Schmelzer (2024), \emph{Introduction to Econometrics with R}, online
+edition, §14.2.
+\end{reading}
+
+\emph{Question.} Can log real GDP, or its growth rate, be regarded as a path of a weakly
+stationary process (Definition~\ref{def:weak})?
+
+\emph{Data.} US real GDP $Y_t$, quarterly, 1947:Q1--2004:Q4, in billions of chained 2000 dollars,
+seasonally adjusted, at an annual rate: the series \texttt{gdp} of the data set
+\texttt{USMacroSWQ} in the R package \texttt{AER}; Hanck et al.\ (2024, §14.2) analyse a later
+vintage over 1960--2013. We study $100\log Y_t$ and the \emph{annualised growth rate}
+$g_t=400(\log Y_t-\log Y_{t-1})$, in percent per year, 1947:Q2--2004:Q4 ($n=231$): $g_t$ is
+$100$ times the log of the factor $(Y_t/Y_{t-1})^4$ by which $Y$ would grow in a year at this
+quarter's rate. An R object of class \texttt{ts} stores a series with its start, end and
+frequency; \texttt{time} returns the dates ($1947.25$ for 1947:Q2) and \texttt{window} a
+subperiod.
+
+\emph{Method.} A weakly stationary model has a constant mean and variance; neither the trend nor
+the random walk of Example~\ref{ex:e1} has both: the trend's mean and the random walk's variance
+change with $t$. If $Y_t=Y_0e^{bt}$, then $100\log Y_t$ is linear in
+$t$, while $g_t=400b$ is constant. We use two descriptive checks: (i) means and standard
+deviations over three subsamples of about $19$ years; (ii) the \emph{correlogram}, the sample
+autocorrelations $\hat\rho(k)=\hat\gamma(k)/\hat\gamma(0)$ of Section~\ref{sec:1.6} plotted
+against $k$. The correlogram is a statistic of the path, defined whether or not a stationary
+model is assumed. We compare it with $\rho(k)=\varphi^{\abs k}$ of the AR(1) process
+(Proposition~\ref{prop:ar1}). The plot draws no bands: the bands that \texttt{acf} draws by
+default rest on a sampling theory of $\hat\rho(k)$ that this unit does not develop.
+
+\begin{keepends}
+<<gdp-data>>=
+data("USMacroSWQ", package = "AER")      # quarterly ts: gdp, tbill; 1947 Q1 - 2004 Q4
+gdp  <- USMacroSWQ[, "gdp"]              # billions of chained 2000 dollars
+lgdp <- 100 * log(gdp)
+g    <- 400 * diff(log(gdp))             # annualised growth, percent per year
+print(tsp(g), digits = 7)                # start (1947 Q2), end (2004 Q4), frequency
+window(cbind(gdp, lgdp, g), start = c(2004, 3))
+@
+\end{keepends}
+
+\needspace{0.3\textheight}
+\begin{keepends}
+<<gdp-subsamples>>=
+per <- cut(as.numeric(time(g)), c(1947, 1966, 1985, 2005), right = FALSE,
+           labels = c("1947-65", "1966-84", "1985-2004"))
+lg1 <- window(lgdp, start = c(1947, 2))  # the quarters of g
+rbind(mean_lgdp = tapply(lg1, per, mean), sd_lgdp = tapply(lg1, per, sd),
+      mean_g = tapply(g, per, mean), sd_g = tapply(g, per, sd))
+rho <- function(x, K) acf(as.numeric(x), lag.max = K, plot = FALSE)$acf[-1]
+round(rbind(g = rho(g, 8), lgdp = rho(lgdp, 8)), 2)   # lags 1, ..., 8
+@
+\end{keepends}
+
+\begin{figure}[H]\centering
+<<fig-gdp, echo=FALSE, fig.width=6.4, fig.height=2.1, out.width="0.8\\linewidth">>=
+op <- par(mfrow = c(1, 3), mar = c(3, 3, 1.6, 0.6), mgp = c(1.8, 0.5, 0), cex = 0.75)
+plot(lgdp, main = "100 log real GDP", xlab = "", ylab = "", col = "#1E3A8A")
+plot(g, main = "growth, % per year", xlab = "", ylab = "", col = "#B45309")
+abline(h = mean(g), lty = 2)
+rg <- c(1, rho(g, 20)); rl <- c(1, rho(lgdp, 20))
+plot(0:20, rg, type = "h", lwd = 2, ylim = c(-0.2, 1), col = "#1E3A8A",
+     main = "correlograms", xlab = "lag k", ylab = "")
+abline(h = 0); lines(0:20, rl, col = "#B45309", lwd = 1.5)
+points(0:20, rg[2]^(0:20), pch = 16, cex = 0.6, col = "#15803D")
+par(op)
+@
+\caption{US real GDP, 1947--2004: $100\log Y_t$ (left); $g_t$ and its mean, dashed (middle);
+$\hat\rho(k)$ of $g_t$ (bars) and of $100\log Y_t$ (orange line), and $\rho(k)=\hat\rho(1)^k$ of
+an AR(1) process for $g_t$ (green points), lags in quarters (right).}\label{fig:gdp}
+\end{figure}
+
+\emph{Interpretation.} The mean of $100\log Y_t$ rises by $69$ and then by $60$ from one
+subsample to the next: the geometric mean of real GDP roughly doubled ($e^{0.69}=1.99$) between
+the first two subsamples, and the standard deviation of $16$ to $20$ within each mostly reflects
+the trend inside it. Its correlogram falls slowly and almost linearly, from $0.99$ at lag $1$ to
+$0.89$ at lag $8$. A stationary AR(1) process with $\varphi=0.986$ has $\rho(1)=0.99$ and
+$\rho(8)=0.89$ as well, so the correlogram alone does not rule out a persistent stationary model;
+what speaks against a constant mean is the steady rise of the subsample means, which the trend
+$\beta t+\varepsilon_t$ of Example~\ref{ex:e1}(a) with $\beta>0$ produces, and a random walk with
+drift, $\beta t+\sum_{s=1}^t\varepsilon_s$, as well. Growth has
+subsample means $3.9$, $3.1$ and $3.1$ percent per year, close compared with its standard
+deviations $5.0$, $4.4$ and $2.0$; its variance in 1985--2004 is $0.16$ times that in 1947--65.
+Its correlogram is short: $\hat\rho(1)=0.33$ and $\hat\rho(2)=0.18$, then values between
+$-0.16$ and $-0.02$ at lags $3$ to $8$, where the AR(1) process with $\varphi=0.33$ has
+$\rho(2)=0.11$ and positive values that vanish fast. Growth looks stationary in mean, with a
+short correlogram, but not in variance.
+
+\emph{Caveats.} The subsample statistics describe one path; stationarity is a property of a
+model, and a mean that differs from the others in a single quarter cannot even be estimated
+consistently (Example~\ref{ex:means}). By bilinearity, the mean of $n$ consecutive values of a
+weakly stationary series has variance $n^{-2}\sum_{s,t=1}^n\gamma(t-s)$, which depends on the
+whole acvf: with $\gamma$ unknown, nothing here says whether the differences between the
+subsample means of growth, or $\hat\rho(5)=-0.16$, exceed what chance produces. The data are
+seasonally adjusted, so $Y_t$ is itself the output of a smoothing procedure.
+
+%==============================================================================
+\section{Exercises}\label{sec:1.7}
+%==============================================================================
+
+\begin{exercise}\label{ex:1-wn}
+Let $\varepsilon_t\sim\mathrm{IID}(0,\sigma^2)$ with $\expc\varepsilon_t^4=m_4<\infty$, and
+$X_t=\varepsilon_t\varepsilon_{t-1}$. Show that $(X_t)$ is strictly stationary white noise, but
+that $X_t^2$ and $X_{t-1}^2$ are correlated unless $\varepsilon_t^2$ is a.s.\ constant. So white
+noise need not be independent.
+\end{exercise}
+
+\begin{solution}
+$X_t=g((\varepsilon_{t+s})_s)$ with $g(\omega)=\omega_0\omega_{-1}$, so
+Proposition~\ref{prop:bernoulli} gives strict stationarity. By (Prerequisites, Lemma
+\emph{Disjoint functions of independent variables}), applied to functions of disjoint groups of
+the $\varepsilon$'s: $\expc X_t=\expc\varepsilon_t\,\expc\varepsilon_{t-1}=0$;
+$\expc X_t^2=\expc\varepsilon_t^2\,\expc\varepsilon_{t-1}^2=\sigma^4$; and for $k\ge1$,
+$\expc[X_tX_{t-k}]=\expc[\varepsilon_t]\,\expc[\varepsilon_{t-1}\varepsilon_{t-k}\varepsilon_{t-k-1}]=0$,
+since $\varepsilon_t$ is independent of the other three factors, whose product is integrable
+(for $k=1$ it is $\varepsilon_{t-1}^2\varepsilon_{t-2}$, for $k\ge2$ a product of three
+independent integrable variables). Hence $X_t\sim\mathrm{WN}(0,\sigma^4)$. Next,
+$\expc[X_t^2X_{t-1}^2]=\expc[\varepsilon_t^2\varepsilon_{t-1}^4\varepsilon_{t-2}^2]=\sigma^2m_4\sigma^2$,
+so
+\[
+\cov(X_t^2,X_{t-1}^2)=\sigma^4m_4-\sigma^4\sigma^4=\sigma^4\var(\varepsilon_t^2),
+\]
+which vanishes only if $\sigma=0$ or $\var(\varepsilon_t^2)=0$, that is, only if $\varepsilon_t^2$
+is a.s.\ constant (Prerequisites, Proposition \emph{Null sets and the integral}(iv)). If $X_t$
+and $X_{t-1}$ were independent, then $X_t^2$ and $X_{t-1}^2$, integrable functions of them with
+$\expc X_t^4=m_4^2<\infty$, would be uncorrelated (Prerequisites, Lemma \emph{Disjoint functions
+of independent variables}, with $N=2$). So when $\varepsilon_t^2$ is not a.s.\ constant, for instance for $\varepsilon_t\sim N(0,1)$, where $\var(\varepsilon_t^2)=3-1=2$ (Prerequisites, Lemma \emph{Fourth moment of the normal}), $X_t$ and $X_{t-1}$ are dependent: this white noise is not independent.
+\end{solution}
+
+\begin{exercise}\label{ex:1-harm}
+Let $X_t=A\cos(\lambda t)+B\sin(\lambda t)$ with $\lambda=\pi/4$. (a) If $(A,B)\sim N(\bzero,\bI_2)$,
+show that $(X_t)$ is strictly stationary. (b) If $A,B$ are independent with
+$\prb(A=\pm1)=\prb(B=\pm1)=\frac12$, show that $(X_t)$ is weakly but not strictly stationary.
+\end{exercise}
+
+\begin{solution}
+In both cases $A,B$ are uncorrelated with mean $0$ and variance $1$, so by
+Example~\ref{ex:harmonic} $(X_t)$ is weakly stationary with $\gamma(k)=\cos(\lambda k)$.
+(a) For $t_1,\ldots,t_m$, $(X_{t_j})_j=\bM(A,B)'$ with the rows $(\cos\lambda t_j,\sin\lambda t_j)$
+of $\bM$; by (Prerequisites, Theorem \emph{Closure under affine maps}) it is normal, so the
+process is Gaussian and Proposition~\ref{prop:notequiv} gives strict stationarity.
+(b) $X_0=A\in\{-1,1\}$, while $X_1=(A+B)/\sqrt2$ and $\prb(X_1=0)=\prb(B=-A)=\frac12$: $X_0$
+and $X_1$ have different laws.
+\end{solution}
+
+\needspace{0.6\textheight}
+\begin{exercise}\label{ex:1-rw}
+For the random walk $X_t=\sum_{s=1}^t\varepsilon_s$ $(t\ge1)$ with
+$\varepsilon_s\sim\mathrm{WN}(0,\sigma^2)$, $\sigma^2>0$, show that
+$\cov(X_s,X_t)=\sigma^2\min(s,t)$, that $(X_t)$ is not weakly stationary, and that the correlation
+of $X_t$ and $X_{t+k}$ tends to $1$ as $t\to\infty$, for every fixed $k\ge0$.
+\end{exercise}
+
+\begin{solution}
+For $s\le t$, by bilinearity, $\cov(X_s,X_t)=\sum_{i\le s}\sum_{j\le t}\cov(\varepsilon_i,\varepsilon_j)$,
+and only the $s$ terms with $i=j\le s$ contribute, $\sigma^2$ each: $\cov(X_s,X_t)=s\sigma^2$. So
+$\var X_t=\sigma^2t$ depends on $t$, and the process is not weakly stationary. The correlation of
+$X_t$ and $X_{t+k}$ is $\sigma^2t/\sqrt{\sigma^2t\cdot\sigma^2(t+k)}=\sqrt{t/(t+k)}\to1$ as
+$t\to\infty$.
+\end{solution}
+
+\needspace{0.65\textheight}
+\begin{exercise}\label{ex:1-shift}
+Let $X_t=\mu+U$ with $\prb(U=-1)=p=1-\prb(U=1)$, $p\in(0,1)$ known and $\mu\in\Real$ unknown.
+Show that no estimators of $\mu$ are consistent.
+\end{exercise}
+
+\begin{solution}
+Under $\mu$ the path is constant, equal to $\mu-1$ with probability $p$ and to $\mu+1$ with
+probability $1-p$; under $\mu'=\mu+2$ it equals $\mu+1$ with probability $p$ and $\mu+3$ with
+probability $1-p$. So the laws $P_n,P_n'$ of $(X_1,\ldots,X_n)$ are concentrated on the three
+constant vectors with values $\mu-1,\mu+1,\mu+3$, with densities $(p,1-p,0)$ and $(0,p,1-p)$ with
+respect to counting measure on these three points, and Lemma~\ref{lem:tv} gives
+\[
+d_{TV}(P_n,P_n')=\tfrac12\bigl(p+\abs{(1-p)-p}+(1-p)\bigr)=\tfrac12\bigl(1+\abs{1-2p}\bigr)<1
+\]
+for every $n$, as $0<p<1$. By Lemma~\ref{lem:twopoint} with $g(\mu)=\mu$, no estimators are
+consistent at both $\mu$ and $\mu+2$, while consistency requires it at every $\mu\in\Real$.
+\end{solution}
+
+\needspace{0.5\textheight}
+\begin{exercise}\label{ex:1-filter}
+Let $(X_t)$ be weakly stationary with mean $\mu$ and acvf $\gamma_X$, and
+$Y_t=\sum_{j=-q}^qc_jX_{t-j}$ with real $c_j$. Show that $(Y_t)$ is weakly stationary and find its
+mean and acvf. Apply this to the difference $Y_t=X_t-X_{t-1}$.
+\end{exercise}
+
+\begin{solution}
+$Y_t\in L^2(\Omega)$ by Minkowski's inequality (Prerequisites, Theorem \emph{Minkowski's
+inequality}(i)), $\expc Y_t=\mu\sum_jc_j$, and by bilinearity
+\[
+\cov(Y_{t+k},Y_t)=\sum_{j,l}c_jc_l\cov(X_{t+k-j},X_{t-l})=\sum_{j,l}c_jc_l\gamma_X(k-j+l),
+\]
+which does not depend on $t$. For the difference, $c_0=1$, $c_1=-1$, and the four pairs
+$(j,l)$ give $\expc Y_t=0$ and $\gamma_Y(k)=2\gamma_X(k)-\gamma_X(k+1)-\gamma_X(k-1)$.
+\end{solution}
+
+\needspace{0.6\textheight}
+\begin{exercise}\label{ex:1-ar1lin}
+In Proposition~\ref{prop:ar1}, let $\varphi=0.8$ and $\sigma^2=1$. Compute $\var X_t$ and
+$\rho(k)$, and check $\gamma$ numerically against a truncated sum $\sum_{j\le200}\varphi^j\varphi^{j+k}$.
+\end{exercise}
+
+\begin{solution}
+$\var X_t=\gamma(0)=1/(1-0.64)=2.778$ and $\rho(k)=\gamma(k)/\gamma(0)=0.8^{\abs k}$. The
+truncation error is $\sum_{j>200}\varphi^{2j+k}=0.8^{402+k}/0.36\le0.8^{402}/0.36$, far below the printed digits.
+<<ex-ar1lin>>=
+phi <- 0.8; k <- 0:4
+cbind(k, formula = phi^k / (1 - phi^2),
+      truncated = sapply(k, function(h) sum(phi^(0:200) * phi^((0:200) + h))))
+@
+\end{solution}
+
+\begin{exercise}\label{ex:1-cauchy}
+Show that for iid $X_t$ with $\expc X_t^2<\infty$ the process has the $L^2$-ergodic property with
+the constant limit $\mu=\expc X_t$, and explain why Example~\ref{ex:e2} does not contradict the
+strong law of large numbers.
+\end{exercise}
+
+\begin{solution}
+The $X_t$ are uncorrelated (Prerequisites, Lemma \emph{Disjoint functions of independent
+variables}), so $\expc(\bar x_n-\mu)^2=\var\bar x_n=n^{-2}\sum_{t=1}^n\var X_t=\var(X_1)/n\to0$.
+The strong law (Prerequisites, Theorem \emph{Strong law of large numbers under a fourth moment})
+assumes $\expc X_1^4<\infty$, in particular $\expc\abs{X_1}<\infty$, as $\abs x\le1+x^4$. A Cauchy variable has
+$\expc\abs{X_1}=\infty$ (Proposition~\ref{prop:notequiv}), so the strong law does not apply, and
+its conclusion indeed fails: $\bar x_n$ converges to no constant, in probability or almost surely
+(Example~\ref{ex:e2}).
+\end{solution}
+
+\needspace{0.4\textheight}
+\begin{exercise}\label{ex:1-tbill}
+Let $i_t$ be the 3-month US Treasury bill rate (\texttt{USMacroSWQ}, variable \texttt{tbill}:
+quarterly averages, percent per year, 1947:Q1--2004:Q4) and $\Delta i_t=i_t-i_{t-1}$. Compute
+the means and standard deviations of $i_t$ and $\Delta i_t$ over the three subsamples of
+Section~\ref{sec:1.app}, and their sample autocorrelations at lags $1,\ldots,8$. Which of the
+two series looks more like a path of a weakly stationary process?
+\end{exercise}
+
+\begin{solution}
+The level is restricted to the quarters of $\Delta i_t$, so that both use the subsamples
+\texttt{per} of Section~\ref{sec:1.app}.
+<<ex-tbill>>=
+tb <- USMacroSWQ[, "tbill"]; dtb <- diff(tb)
+tb1 <- window(tb, start = c(1947, 2))
+round(rbind(mean_level = tapply(tb1, per, mean), sd_level = tapply(tb1, per, sd),
+            mean_diff = tapply(dtb, per, mean), sd_diff = tapply(dtb, per, sd)), 2)
+round(rbind(level = rho(tb, 8), diff = rho(dtb, 8)), 2)   # lags 1, ..., 8
+@
+The mean of the level moves from $2.20$ to $7.28$ and back to $4.79$ percent, shifts of $5.1$ and
+$2.5$ percentage points against within-subsample standard deviations of $1.0$ to $2.9$, and its
+correlogram decays slowly, from $0.96$ at lag $1$ to $0.66$ at lag $8$: no constant mean is
+visible. The changes have means between $-0.08$ and $0.06$ percentage points per quarter in all
+three subsamples, and their correlogram has no slow decay; but their standard deviation is $1.12$
+in 1966--84 against $0.34$ and $0.44$ in the other subsamples. The changes are closer to a
+stationary path in mean and in autocorrelation; neither series shows a constant variance.
+\end{solution}
+
+\needspace{0.5\textheight}
+\begin{exercise}\label{ex:1-growth}
+Let $d_t=\log Y_t-\log Y_{t-1}$, so that $g_t=400d_t$, and let $p_t=100(Y_t/Y_{t-1}-1)$ be the
+quarterly percentage change and $a_t=100\bigl((Y_t/Y_{t-1})^4-1\bigr)$ the compounded annual
+rate. (a) Show that $g_t\le4p_t\le a_t$. (b) Show that
+$a_t-g_t\le g_t^2e^{\abs{g_t}/100}/200$. (c) Compute $\max_t(4p_t-g_t)$ and $\max_t(a_t-g_t)$
+for US real GDP, 1947:Q2--2004:Q4, and compare them with the bound in (b).
+\end{exercise}
+
+\begin{solution}
+(a) $Y_t/Y_{t-1}=e^{d_t}$, so $4p_t-g_t=400(e^{d_t}-1-d_t)$. By (Prerequisites, Theorem
+\emph{Taylor with Lagrange remainder}) with $m=1$ for $f=\exp$, whose derivatives are $\exp$
+(Prerequisites, Proposition \emph{Exponential function}(i)), $e^x=1+x+e^\xi x^2/2$ for some
+$\xi$ between $0$ and $x$; hence $e^x-1-x\ge0$ for real $x$, and $4p_t\ge g_t$. With $u=e^{d_t}>0$,
+$a_t-4p_t=100(u^4-4u+3)$, and expanding shows $u^4-4u+3=(u-1)^2(u^2+2u+3)\ge0$, as
+$u^2+2u+3=(u+1)^2+2>0$.
+
+(b) $a_t-g_t=100(e^{x}-1-x)$ with $x=4d_t=g_t/100$. By the Taylor formula of (a),
+$e^x-1-x=e^\xi x^2/2$ with $\abs\xi\le\abs x$, so
+$a_t-g_t\le50x^2e^{\abs x}=g_t^2e^{\abs{g_t}/100}/200$.
+
+(c)
+<<ex-growth>>=
+d <- diff(log(gdp))                    # quarterly log growth, d_t = g_t / 400
+p <- 100 * (exp(d) - 1)                # quarterly percentage change
+a <- 100 * (exp(4 * d) - 1)            # compounded annual rate
+m <- which.max(a - g); gm <- g[m]      # the quarter with the largest gap a - g
+c(max_4p_g = max(4 * p - g), max_a_g = max(a - g), g_m = gm,
+  bound_m = gm^2 * exp(abs(gm) / 100) / 200, med_a_g = median(a - g), sd_g = sd(g))
+@
+The largest gap between the compounded annual rate and $g_t$, $1.37$ percentage points, occurs in
+a quarter with $g_t=16.1$, where the bound of (b) is $1.52$; the gap $4p_t-g_t$ never exceeds
+$0.33$. The median gap $a_t-g_t$ is $0.07$ percentage points, small against the standard
+deviation $4.0$ of $g_t$: for most purposes $g_t$, $4p_t$ and $a_t$ are interchangeable.
+\end{solution}
+
+\end{document}

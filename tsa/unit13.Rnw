@@ -1,0 +1,1357 @@
+% Compile:  python build.py 13
+\documentclass[17pt]{extarticle}
+
+\input{tsa_preamble.tex}
+
+\fancyhead[L]{\small\color{hdrBG}\textbf{Unit\ 13\ \ Means, Trends and Correlograms}}
+
+\setcounter{theorem}{0}\setcounter{example}{0}
+\renewcommand\thedefinition{13.\arabic{theorem}}
+\renewcommand\thetheorem  {13.\arabic{theorem}}
+\renewcommand\thelemma    {13.\arabic{theorem}}
+\renewcommand\theproposition{13.\arabic{theorem}}
+\renewcommand\thecorollary{13.\arabic{theorem}}
+\renewcommand\theexample  {13.\arabic{example}}
+\renewcommand\theexercise {13.\arabic{exercise}}
+\renewcommand\thefigure   {13.\arabic{figure}}
+\renewcommand\theequation {13.\arabic{equation}}
+
+\title{\color{hdrBG}\bfseries\Huge Means, Trends and Correlograms}
+\author{}\date{}
+
+\makeatletter
+\newcommand{\keeplines}{\clubpenalty\@M \@clubpenalty\@M \widowpenalty\@M}
+\makeatother
+\AtBeginEnvironment{example}{\keeplines}
+\AtBeginEnvironment{solution}{\keeplines}
+\AtBeginEnvironment{theorem}{\keeplines}\AtBeginEnvironment{lemma}{\keeplines}
+\AtBeginEnvironment{proposition}{\keeplines}\AtBeginEnvironment{corollary}{\keeplines}
+\AtBeginEnvironment{definition}{\keeplines}\AtBeginEnvironment{remark}{\keeplines}
+\AtBeginEnvironment{proof}{\keeplines}\AtBeginEnvironment{exercise}{\keeplines}
+
+\newcommand{\LS}{\mathrm{LS}}
+\newcommand{\rpar}{\rho_{\mathrm{par}}}
+\newcommand{\BL}{\mathrm{BLUE}}
+\providecommand{\bDelta}{\boldsymbol{\Delta}}
+
+\begin{document}
+
+<<setup, include=FALSE>>=
+source("tsa_knitr_setup.R")
+knitr::opts_chunk$set(fig.path = "figs/unit13-")
+@
+
+\begin{titlepage}
+\thispagestyle{empty}
+\vspace*{\fill}
+\begin{center}
+{\color{hdrBG}\bfseries\fontsize{26}{32}\selectfont
+ Unit 13.\ Means, Trends and Correlograms:\\[2mm] the Sample Mean, Regression and Bartlett's Formula}
+\end{center}
+\vspace*{\fill}
+\end{titlepage}
+
+\setcounter{page}{1}
+
+%==============================================================================
+\section{The sample mean}\label{sec:13.1}
+%==============================================================================
+
+\begin{reading}
+Beran (2017) §9.1. Background: Brockwell and Davis (1991), \emph{Time Series: Theory and Methods}, 2nd ed., §7.1; Beran et al.\ (2013), \emph{Long-Memory Processes}, Chapter 4; Ibragimov and
+Linnik (1971), \emph{Independent and Stationary Sequences of Random Variables}, §18.6.
+\end{reading}
+
+\begin{proposition}[The sample mean under short memory]\label{prop:smmean}
+Let $(X_t)$ be real and weakly stationary with mean $\mu$ and acvf $\gamma$, $\bar x_n=n^{-1}\sum_{t=1}^nX_t$ and
+$S_m=\sum_{\abs k<m}\gamma(k)$.\\
+(a) $\var\bar x_n=\frac1n\sum_{\abs k<n}\bigl(1-\frac{\abs k}n\bigr)\gamma(k)=\frac1{n^2}\sum_{m=1}^nS_m$.\\
+(b) If $\sum_k\abs{\gamma(k)}<\infty$, then $f(\lambda)=\frac1{2\pi}\sum_k\gamma(k)e^{-ik\lambda}$ is the continuous spectral density of $(X_t)$, and
+$n\var\bar x_n\to\sum_k\gamma(k)=2\pi f(0)$; so $\var\bar x_n\sim2\pi f(0)/n$ if $f(0)>0$ (Beran, Theorem 9.1).\\
+(c) If $X_t=\mu+\sum_ja_j\varepsilon_{t-j}$ with $\varepsilon_t\sim\mathrm{IID}(0,\sigma^2)$ and $\sum_j\abs{a_j}<\infty$, then
+$\sqrt n(\bar x_n-\mu)\convd N(0,2\pi f(0))$.
+\end{proposition}
+
+\needspace{0.3\textheight}
+\begin{proof}
+(a) is Unit 5, Lemma \emph{Variance of sums}, divided by $n^2$. (b) $f$ is the continuous spectral density by Unit 6, Theorem
+\emph{Absolutely summable acvf}; $n\var\bar x_n\to\sum_k\gamma(k)$ by Unit 5, Proposition \emph{Growth of $v_n$}(i); and $\sum_k\gamma(k)=2\pi f(0)$ is
+the series for $f$ at $\lambda=0$. (c) By Unit 5, Corollary \emph{CLT for linear processes}, $\sum_k\abs{\gamma(k)}<\infty$ and
+$\sqrt n(\bar x_n-\mu)\convd N(0,\sigma^2(\sum_ja_j)^2)$, with $\sigma^2(\sum_ja_j)^2=\sum_k\gamma(k)$, which is $2\pi f(0)$ by (b).
+\end{proof}
+
+\needspace{0.3\textheight}
+\begin{theorem}[The sample mean under long memory and antipersistence]\label{thm:lmmean}
+Let $(X_t)$ be real and weakly stationary with $\gamma(k)\sim c_\gamma k^{2d-1}$ as $k\to\infty$, where $c_\gamma\ne0$ and either (a) $0<d<\frac12$,
+or (b) $-\frac12<d<0$ and $\sum_{k\in\Z}\gamma(k)=0$. Then
+\[
+\var\bar x_n\sim\frac{c_\gamma}{d(2d+1)}\,n^{2d-1}\qquad(n\to\infty).
+\]
+The constant is positive: $c_\gamma>0$ in case (a), where $(X_t)$ has long memory, and $c_\gamma<0$ in case (b), where it is
+antipersistent (Unit 5, Definition \emph{Memory}).
+\end{theorem}
+
+\needspace{0.35\textheight}
+\begin{proof}
+Write $\gamma(k)=c_\gamma k^{2d-1}(1+e_k)$ for $k\ge1$, with $e_k\to0$.
+
+\textbf{Step 1: power sums.} For $-1<a\le0$, $x\mapsto x^a$ is non-increasing on $(0,1]$ with $\int_0^1x^a\dd x=\frac1{a+1}$, so
+(Prerequisites, Lemma \emph{Sums and integrals of monotone functions}(ii))
+\begin{equation}\label{eq:13-powsum}
+n^{-a-1}\sum_{k=1}^nk^a=\frac1n\sum_{k=1}^n\Bigl(\frac kn\Bigr)^a\to\frac1{a+1} .
+\end{equation}
+For $a<-1$ and $n\ge2$, part (i) of that lemma gives $\frac{n^{a+1}}{-a-1}=\int_n^\infty x^a\dd x\le\sum_{k\ge n}k^a\le\int_{n-1}^\infty x^a\dd x=
+\frac{(n-1)^{a+1}}{-a-1}$, so
+\begin{equation}\label{eq:13-powtail}
+\sum_{k\ge n}k^a\sim\frac{n^{a+1}}{-a-1}\qquad(a<-1).
+\end{equation}
+
+\textbf{Step 2: case (a).} By Proposition~\ref{prop:smmean}(a), as $\gamma(-k)=\gamma(k)$,
+\[
+n\var\bar x_n=\gamma(0)+2c_\gamma\sum_{k=1}^{n-1}\Bigl(1-\frac kn\Bigr)k^{2d-1}+2c_\gamma\sum_{k=1}^{n-1}\Bigl(1-\frac kn\Bigr)k^{2d-1}e_k .
+\]
+$h(x)=(1-x)x^{2d-1}$ is non-negative and non-increasing on $(0,1]$, a product of two such functions, with $\int_0^1h=\frac1{2d}-\frac1{2d+1}=
+\frac1{2d(2d+1)}$. As $h(1)=0$, part (ii) of the lemma gives
+\[
+n^{-2d}\sum_{k=1}^{n-1}\Bigl(1-\frac kn\Bigr)k^{2d-1}=\frac1n\sum_{k=1}^nh\Bigl(\frac kn\Bigr)\to\frac1{2d(2d+1)} .
+\]
+The last sum is at most $\sum_{k=1}^nb_k\abs{e_k}$ in absolute value, $b_k=k^{2d-1}$. Since $B_n=\sum_{k\le n}b_k\sim n^{2d}/(2d)\to\infty$
+by~\eqref{eq:13-powsum} with $a=2d-1$, and $\abs{e_k}\to0$, $B_n^{-1}\sum_{k\le n}b_k\abs{e_k}\to0$ (Prerequisites, Lemma \emph{Weighted Ces\`aro
+means}): the last sum is $o(n^{2d})$, and so is $\gamma(0)$. Hence $n\var\bar x_n=2c_\gamma n^{2d}/(2d(2d+1))+o(n^{2d})$.
+
+\textbf{Step 3: case (b).} Now $2d-1<-1$. As $\abs{\gamma(k)}\le2\abs{c_\gamma}k^{2d-1}$ for large $k$, \eqref{eq:13-powtail} gives
+$\sum_k\abs{\gamma(k)}<\infty$; with $\sum_k\gamma(k)=0$ and $\gamma$ even, $\sum_{\abs k<n}\gamma(k)=-2\sum_{k\ge n}\gamma(k)$, and
+Proposition~\ref{prop:smmean}(a) gives
+\[
+n\var\bar x_n=\sum_{\abs k<n}\gamma(k)-\frac1n\sum_{\abs k<n}\abs k\gamma(k)=-2\sum_{k\ge n}\gamma(k)-\frac2n\sum_{k=1}^{n-1}k\gamma(k).
+\]
+Given $\eta>0$, $\abs{e_k}\le\eta$ for $k\ge K_\eta$, so for $n\ge K_\eta$ the sum $\sum_{k\ge n}\gamma(k)$ differs from $c_\gamma\sum_{k\ge n}k^{2d-1}$ by at
+most $\eta\abs{c_\gamma}\sum_{k\ge n}k^{2d-1}$; by~\eqref{eq:13-powtail}, $\sum_{k\ge n}\gamma(k)=\frac{c_\gamma n^{2d}}{-2d}(1+o(1))$. And
+$\sum_{k=1}^{n-1}k\gamma(k)=c_\gamma\sum_{k<n}k^{2d}(1+e_k)=\frac{c_\gamma n^{2d+1}}{2d+1}(1+o(1))$, by~\eqref{eq:13-powsum} with $a=2d\in(-1,0)$ and
+Prerequisites, Lemma \emph{Weighted Ces\`aro means}, with $b_k=k^{2d}$. Therefore
+\[
+n\var\bar x_n=c_\gamma n^{2d}\Bigl(\frac1d-\frac2{2d+1}\Bigr)+o(n^{2d})=\frac{c_\gamma n^{2d}}{d(2d+1)}+o(n^{2d}) .
+\]
+\textbf{Step 4: signs.} $\var\bar x_n\ge0$ and $\var\bar x_n/n^{2d-1}\to c_\gamma/(d(2d+1))\ne0$, so this limit is positive: $c_\gamma>0$ in
+case (a), $c_\gamma<0$ in case (b). In case (a), $\gamma(k)\ge\frac{c_\gamma}2k^{2d-1}$ for large $k$, and $\sum_kk^{2d-1}=\infty$
+by~\eqref{eq:13-powsum}, so $S_m\to\infty$. In case (b), $\sum_k\abs{\gamma(k)}<\infty$ and $\sum_k\gamma(k)=0$.
+\end{proof}
+
+\needspace{0.45\textheight}
+\begin{remark}[The spectral form, and what it means for inference]
+If $0<d<\frac12$, $f(\lambda)\sim c_f\abs\lambda^{-2d}$ as $\lambda\to0$, and $L_f(\lambda)=f(\lambda)\abs\lambda^{2d}$ is slowly varying at $0$ in Zygmund's sense and
+of bounded variation on every $[\epsilon,\pi]$, then $c_\gamma=2c_f\Gamma(1-2d)\sin(\pi d)$ (Unit 10, Remark
+\emph{Spectral and covariance definitions}; quoted), and Theorem~\ref{thm:lmmean} reads
+\[
+\var\bar x_n\sim\nu(d)\,c_f\,n^{2d-1},\qquad\nu(d)=\frac{2\Gamma(1-2d)\sin(\pi d)}{d(2d+1)} ,
+\]
+which is Beran's Theorem 9.2, where $\abs\lambda^{-d}$ should read $\abs\lambda^{-2d}$. As $d\downarrow0$, $\Gamma(1-2d)\to\Gamma(1)=1$ ($\Gamma$ is differentiable: Prerequisites, Proposition \emph{Properties of $\Gamma$}(ii)) and $\sin(\pi d)/d\to\pi$, so $\nu(d)\to2\pi$: the case $d=0$ is
+$n\var\bar x_n\to2\pi f(0)$. For Gaussian $(X_t)$, $\bar x_n-\mu\sim N(0,\var\bar x_n)$, so for $0<d<\frac12$ and every $c>0$, with $Z\sim N(0,1)$ and
+$c_n=c/(n\var\bar x_n)^{1/2}\to0$ (as $n\var\bar x_n\sim\frac{c_\gamma}{d(2d+1)}n^{2d}\to\infty$ by Theorem~\ref{thm:lmmean}), $\prb\{\abs{\bar x_n-\mu}\le c/\sqrt n\}=\prb\{\abs Z\le c_n\}\le2c_n/\sqrt{2\pi}\to0$: an interval of the short-memory width $c/\sqrt n$ misses $\mu$ with probability tending to
+$1$. For a linear process with iid noise and square summable coefficients,
+$\sum_{t\le n}(X_t-\mu)/(\var\sum_{t\le n}X_t)^{1/2}\convd N(0,1)$ whenever $\var\sum_{t\le n}X_t\to\infty$ (Ibragimov and Linnik 1971,
+Theorem~18.6.5; quoted); with Theorem~\ref{thm:lmmean}(a), $\var\sum_{t\le n}X_t=n^2\var\bar x_n\to\infty$, and $n^{1/2-d}(\bar x_n-\mu)=n^{1/2-d}(\var\bar x_n)^{1/2}\cdot\sum_{t\le n}(X_t-\mu)/(\var\sum_{t\le n}X_t)^{1/2}$ with first factor tending to $(c_\gamma/(d(2d+1)))^{1/2}$, so Prerequisites, Theorem \emph{Slutsky}(iii), gives $n^{1/2-d}(\bar x_n-\mu)\convd N(0,c_\gamma/(d(2d+1)))$.
+\end{remark}
+
+%==============================================================================
+\section{Regression with stationary errors}\label{sec:13.2}
+%==============================================================================
+
+\begin{reading}
+Beran (2017) §9.2. Background: Grenander (1954); Grenander and Rosenblatt (1957); Anderson (1971), Chapter 10.
+\end{reading}
+
+\begin{definition}[Regression with stationary errors]\label{def:reg}
+Let $(X_t)$ be real and weakly stationary with mean $0$, acvf $\gamma$ and nonsingular $\bSig_n=[\gamma(i-j)]_{i,j=1}^n$ for every $n$ (for
+instance if $\gamma(0)>0$ and $\gamma(k)\to0$; Unit 12, Proposition \emph{Nonsingular covariance matrices}). Let $u_0,\ldots,u_p:\N\to\Real$ be
+known \emph{regressors}, and let the $n\times(p+1)$ matrix $\bU_n$ with columns $\bu_{j,n}=(u_j(1),\ldots,u_j(n))'$ have rank $p+1$. The
+observations are
+\[
+Y_t=\sum_{j=0}^p\beta_ju_j(t)+X_t\quad(t=1,\ldots,n),\qquad\text{i.e.}\qquad\bY_n=\bU_n\bbeta+\bX_n .
+\]
+An estimator $\bA\bY_n$, $\bA$ a constant $(p+1)\times n$ matrix, is \emph{linear unbiased} if $\expc\bA\bY_n=\bbeta$ for all $\bbeta$, i.e.\
+$\bA\bU_n=\bI$; it is a \emph{best linear unbiased estimator} (BLUE) if $\var\tilde\bbeta-\var\bA\bY_n$ is positive semidefinite for every
+linear unbiased $\tilde\bbeta$ (Beran, Definition 9.1, for $p=0$). The least squares and generalised least squares estimators are (Beran,
+Definition 9.2)
+\[
+\hat\bbeta_\LS=\arg\min_{\mathbf b}\nrm{\bY_n-\bU_n\mathbf b}^2,\qquad
+\hat\bbeta_{\mathrm G}=\arg\min_{\mathbf b}\,(\bY_n-\bU_n\mathbf b)'\bSig_n^{-1}(\bY_n-\bU_n\mathbf b).
+\]
+\end{definition}
+
+\begin{theorem}[Least squares and the BLUE]\label{thm:aitken}
+(a) $\hat\bbeta_\LS=(\bU_n'\bU_n)^{-1}\bU_n'\bY_n$ is unbiased, with $\bV_{n,\LS}:=\var\hat\bbeta_\LS=(\bU_n'\bU_n)^{-1}\bU_n'\bSig_n\bU_n(\bU_n'\bU_n)^{-1}$.
+(b) $\hat\bbeta_{\mathrm G}=(\bU_n'\bSig_n^{-1}\bU_n)^{-1}\bU_n'\bSig_n^{-1}\bY_n$ is unbiased, with $\bV_{n,\BL}:=\var\hat\bbeta_{\mathrm G}=(\bU_n'\bSig_n^{-1}\bU_n)^{-1}$.
+(c) (Aitken) For every linear unbiased $\tilde\bbeta$, $\var\tilde\bbeta-\bV_{n,\BL}$ is positive semidefinite, and it is $\bzero$ only if
+$\tilde\bbeta=\hat\bbeta_{\mathrm G}$: $\hat\bbeta_{\mathrm G}$ is the unique BLUE (Beran, Lemmas 9.1--9.2).
+\end{theorem}
+
+\begin{proof}
+(a) $\bU_n'\bU_n$ is invertible as $\bU_n$ has full column rank (Prerequisites, Proposition \emph{Gram matrices}). With
+$\hat\bbeta=(\bU_n'\bU_n)^{-1}\bU_n'\bY_n$, $\bU_n'(\bY_n-\bU_n\hat\bbeta)=\bzero$, so $\bY_n-\bU_n\hat\bbeta\perp\bU_n(\hat\bbeta-\mathbf b)$ for every $\mathbf b$,
+and Pythagoras (Prerequisites, Theorem \emph{Pythagoras}) gives $\nrm{\bY_n-\bU_n\mathbf b}^2=\nrm{\bY_n-\bU_n\hat\bbeta}^2+\nrm{\bU_n(\hat\bbeta-\mathbf b)}^2$,
+minimal exactly at $\mathbf b=\hat\bbeta$, as $\bU_n\mathbf c=\bzero$ only for $\mathbf c=\bzero$. Since $\hat\bbeta=\bbeta+\bC\bX_n$ with
+$\bC=(\bU_n'\bU_n)^{-1}\bU_n'$, $\expc\hat\bbeta=\bbeta$ and $\var\hat\bbeta=\bC\bSig_n\bC'$ (Prerequisites, Proposition \emph{Variance under a linear map}).
+(b) $\ba'\bSig_n\ba=\var(\ba'\bX_n)\ge0$, so $\bSig_n$ is positive semidefinite, with a positive semidefinite square root $\bSig_n^{1/2}$ (Prerequisites, Theorem
+\emph{Symmetric square root}). If $\ba'\bSig_n\ba=\nrm{\bSig_n^{1/2}\ba}^2=0$, then $\bSig_n\ba=\bSig_n^{1/2}(\bSig_n^{1/2}\ba)=\bzero$, so $\ba=\bzero$ as
+$\bSig_n$ is nonsingular: $\bSig_n$ is positive definite, and by the same theorem $\bSig_n^{-1/2}\bSig_n\bSig_n^{-1/2}=\bI$. The criterion of $\hat\bbeta_{\mathrm G}$ is $\nrm{\tilde\bY_n-\tilde\bU_n\mathbf b}^2$ with $\tilde\bY_n=\bSig_n^{-1/2}\bY_n=\tilde\bU_n\bbeta+\tilde\bX_n$,
+where $\tilde\bU_n=\bSig_n^{-1/2}\bU_n$ has rank $p+1$ and $\var\tilde\bX_n=\bI$. By (a) for this model the minimiser is
+$(\tilde\bU_n'\tilde\bU_n)^{-1}\tilde\bU_n'\tilde\bY_n=(\bU_n'\bSig_n^{-1}\bU_n)^{-1}\bU_n'\bSig_n^{-1}\bY_n$, unbiased, with covariance matrix
+$(\tilde\bU_n'\tilde\bU_n)^{-1}\tilde\bU_n'\bI\tilde\bU_n(\tilde\bU_n'\tilde\bU_n)^{-1}=(\bU_n'\bSig_n^{-1}\bU_n)^{-1}$.
+(c) Let $\tilde\bbeta=\bA\bY_n$ and $\bB=(\bU_n'\bSig_n^{-1}\bU_n)^{-1}\bU_n'\bSig_n^{-1}$, so $\bA\bU_n=\bB\bU_n=\bI$. Then
+$\cov((\bA-\bB)\bY_n,\bB\bY_n)=(\bA-\bB)\bSig_n\bB'=(\bA-\bB)\bU_n(\bU_n'\bSig_n^{-1}\bU_n)^{-1}=\bzero$, hence, expanding the covariance
+matrix of $\bB\bY_n+(\bA-\bB)\bY_n$,
+\[
+\var\tilde\bbeta=\var\bB\bY_n+\var(\bA-\bB)\bY_n=\bV_{n,\BL}+(\bA-\bB)\bSig_n(\bA-\bB)' .
+\]
+The last matrix is positive semidefinite, and if it is $\bzero$, every row $\mathbf r$ of $\bA-\bB$ has $\mathbf r\bSig_n\mathbf r'=0$, so
+$\mathbf r=\bzero$ as $\bSig_n$ is positive definite: $\bA=\bB$. If $\tilde\bbeta$ is a BLUE, then $\bV_{n,\BL}-\var\tilde\bbeta=-(\bA-\bB)\bSig_n(\bA-\bB)'$
+is positive semidefinite as well, so each diagonal entry $\mathbf r\bSig_n\mathbf r'$ of $(\bA-\bB)\bSig_n(\bA-\bB)'$ is both $\ge0$ and $\le0$, and
+$\bA=\bB$ as before.
+\end{proof}
+
+\begin{corollary}[The best linear unbiased estimator of $\mu$]\label{cor:bluemean}
+Let $Y_t=\mu+X_t$ ($p=0$, $u_0\equiv1$) and $\bar y_n=n^{-1}\sum_{t=1}^nY_t$. Among the estimators $\bw'\bY_n$ with $\bw'\bone=1$, the variance
+is smallest for $\bw=\bSig_n^{-1}\bone/(\bone'\bSig_n^{-1}\bone)$; with $\hat\mu_\BL=\bw'\bY_n$ for this $\bw$,
+$\var\hat\mu_\BL=(\bone'\bSig_n^{-1}\bone)^{-1}\le\var\bar y_n=n^{-2}\bone'\bSig_n\bone$ (Beran, Theorem 9.3).
+\end{corollary}
+
+\begin{proof}
+With $\bU_n=\bone$, the linear unbiased estimators are the $\bw'\bY_n$ with $\bw'\bone=1$; Theorem~\ref{thm:aitken}(b),(c) gives the
+minimiser $\bw'=(\bone'\bSig_n^{-1}\bone)^{-1}\bone'\bSig_n^{-1}$ and its variance. $\bar y_n=n^{-1}\bone'\bY_n$ is one of them, with variance
+$n^{-2}\bone'\bSig_n\bone$ (Prerequisites, Proposition \emph{Variance under a linear map}).
+\end{proof}
+
+\begin{example}[The BLUE of the mean of an AR(1)]\label{ex:ar1blue}
+Let $Y_t=\mu+X_t$, $X_t=\varphi X_{t-1}+\varepsilon_t$, $\abs\varphi<1$, $\varepsilon_t\sim\mathrm{WN}(0,\sigma^2)$, $(X_t)$ the causal solution, and $n\ge2$.
+Let $\bL$ be lower bidiagonal with diagonal $(\sqrt{1-\varphi^2},1,\ldots,1)$ and $-\varphi$ below it, so that
+$\mathbf e=\bL\bX_n=(\sqrt{1-\varphi^2}\,X_1,\,X_2-\varphi X_1,\ldots,X_n-\varphi X_{n-1})'$. The $\varepsilon_t=X_t-\varphi X_{t-1}$ are the
+innovations, uncorrelated with $X_s$ for $s<t$ (Unit 9, Corollary \emph{Innovations and one-step prediction}), and
+$\var X_1=\sigma^2/(1-\varphi^2)$. So $\bL\bSig_n\bL'=\var\mathbf e=\sigma^2\bI$, and as $\det\bL=\sqrt{1-\varphi^2}\ne0$,
+$\bSig_n^{-1}=\sigma^{-2}\bL'\bL$. With $\bv=\bL\bone=(\sqrt{1-\varphi^2},1-\varphi,\ldots,1-\varphi)'$, $(\bL'\bv)_t=L_{tt}v_t-\varphi v_{t+1}$ for $t<n$
+and $(\bL'\bv)_n=v_n$; as $(1-\varphi^2)-\varphi(1-\varphi)=1-\varphi$ and $(1-\varphi)-\varphi(1-\varphi)=(1-\varphi)^2$,
+\[
+\bSig_n^{-1}\bone=\frac{1-\varphi}{\sigma^2}(1,1-\varphi,\ldots,1-\varphi,1)',\qquad\bone'\bSig_n^{-1}\bone=\frac{(1-\varphi)\bigl(2+(n-2)(1-\varphi)\bigr)}{\sigma^2}.
+\]
+By Corollary~\ref{cor:bluemean},
+\[
+\hat\mu_\BL=\frac{Y_1+Y_n+(1-\varphi)\sum_{t=2}^{n-1}Y_t}{2+(n-2)(1-\varphi)},\qquad\var\hat\mu_\BL=\frac{\sigma^2}{(1-\varphi)\bigl(2+(n-2)(1-\varphi)\bigr)} .
+\]
+The BLUE reweights only the two end points, and $n\var\hat\mu_\BL\to\sigma^2/(1-\varphi)^2=\sum_k\gamma(k)$ (Unit 5, Example \emph{The three classes}), the limit of $n\var\bar y_n$ (Proposition~\ref{prop:smmean}(b), applied to $(Y_t)$).
+\end{example}
+
+\begin{example}[An overdifferenced series]\label{ex:ma1blue}
+Let $Y_t=\mu+X_t$ with $X_t=\varepsilon_t-\varepsilon_{t-1}$, $\varepsilon_t\sim\mathrm{WN}(0,\sigma^2)$, white noise differenced once too often (Unit 10, Remark
+\emph{Overdifferencing}). As $\sum_{t=1}^nX_t=\varepsilon_n-\varepsilon_0$, $\var\bar y_n=2\sigma^2/n^2$. Here $\bSig_n=\sigma^2\bT$, $\bT$ tridiagonal
+with $2$ on and $-1$ beside the diagonal, and $\ba'\bT\ba=a_1^2+\sum_{t<n}(a_{t+1}-a_t)^2+a_n^2>0$ for $\ba\ne\bzero$. For $c_t=t(n+1-t)/2$
+$(0\le t\le n+1)$, $c_0=c_{n+1}=0$ and $(\bT\mathbf c)_t=-(c_{t+1}-2c_t+c_{t-1})=1$, as $c_t=-\frac{t^2}2+\frac{(n+1)t}2$ has second difference $-1$. So
+$\bSig_n^{-1}\bone=\sigma^{-2}\mathbf c$, and $\sum_{t=1}^nt(n+1-t)=\frac{n(n+1)^2}2-\frac{n(n+1)(2n+1)}6=\frac{n(n+1)(3n+3-2n-1)}6=\frac{n(n+1)(n+2)}6$ by the power sums (Prerequisites, Remark \emph{Elementary facts assumed}), so $\bone'\bSig_n^{-1}\bone=\sigma^{-2}\sum_tc_t=\frac{n(n+1)(n+2)}{12\sigma^2}$. Corollary~\ref{cor:bluemean} gives
+\begin{gather*}
+\hat\mu_\BL=\frac{\sum_tt(n+1-t)Y_t}{\sum_tt(n+1-t)},\qquad\var\hat\mu_\BL=\frac{12\sigma^2}{n(n+1)(n+2)},\\
+\frac{\var\hat\mu_\BL}{\var\bar y_n}=\frac{6n}{(n+1)(n+2)}\to0 .
+\end{gather*}
+Here $f(\lambda)=\frac{\sigma^2}{2\pi}\abs{1-e^{-i\lambda}}^2$ (Unit 6, Theorem \emph{Linear processes have spectral densities}) vanishes at $0$:
+the process is antipersistent, $\bar y_n$ has variance of order $n^{-2}$, the BLUE of order $n^{-3}$ (Beran, Problem 9.1).
+\end{example}
+
+\needspace{0.45\textheight}
+\begin{definition}[Grenander's conditions]\label{def:grenander}
+For $0\le j\le p$ let $\nrm{\bu_{j,n}}^2=\sum_{t=1}^nu_j(t)^2$, and let $\bD_n=\diag(\nrm{\bu_{0,n}},\ldots,\nrm{\bu_{p,n}})$. The regressors satisfy \emph{Grenander's
+conditions} (Grenander 1954; Beran, (R1)--(R4); Beran et al.\ 2013, §7.1.2) if
+\begin{enumerate}[label=(G\arabic*),leftmargin=3.2em]
+\item $\nrm{\bu_{j,n}}\to\infty$ for every $j$;
+\item $u_j(n+1)^2/\nrm{\bu_{j,n}}^2\to0$ for every $j$, i.e.\ $\nrm{\bu_{j,n+1}}/\nrm{\bu_{j,n}}\to1$;
+\item for all $j,l$ and $k\ge0$, $\rho_{jl}(k)=\lim_n\sum_{t=1}^{n-k}u_j(t+k)u_l(t)/(\nrm{\bu_{j,n}}\nrm{\bu_{l,n}})$ exists; put $\rho_{jl}(-k)=\rho_{lj}(k)$
+and $\bR(k)=[\rho_{jl}(k)]_{j,l=0}^p$, so $\bR(-k)=\bR(k)'$ and $\bR(0)$ is symmetric (Beran, Remark 9.1; Beran's (R3) lets $t$ run to $n$, a
+misprint);
+\item $\bR(0)$ is nonsingular.
+\end{enumerate}
+\end{definition}
+
+\begin{lemma}[The spectral measure of the regressors]\label{lem:regspec}
+Assume (G1)--(G3). Here a \emph{complex measure} on $(-\pi,\pi]$ is a set function $\nu=\sum_{r=1}^Rc_r\mu_r$ on the Borel sets, with
+$c_r\in\C$ and finite measures $\mu_r$, and $\int h\dd\nu=\sum_rc_r\int h\dd\mu_r$ for bounded Borel $h$.\\
+(a) $\sum_{s,r=1}^N\ba_s^*\bR(s-r)\ba_r\ge0$ for all $N$ and $\ba_1,\ldots,\ba_N\in\C^{p+1}$.\\
+(b) There is a unique matrix $\bG=(G_{jl})_{j,l=0}^p$ of complex measures on $(-\pi,\pi]$ with
+\[
+\bR(k)=\int_{(-\pi,\pi]}e^{ik\lambda}\dd\bG(\lambda)\qquad(k\in\Z).
+\]
+(c) $\bG(A)$ is Hermitian positive semidefinite for every Borel set $A$, and $\bG((-\pi,\pi])=\bR(0)$.\\
+$\bG$ is the \emph{spectral measure of the regressors}. The \emph{regression spectrum} is the support of $\tr\bG$: the $\lambda$ such that
+$\tr\bG(J)>0$ for every open interval $J\ni\lambda$ ($-\pi$ and $\pi$ identified); the regressors live at these frequencies (Beran,
+Lemma 9.3 and Definitions 9.3--9.4; Beran takes only the jumps of $\bG$ in $[0,\pi]$).
+\end{lemma}
+
+\begin{proof}
+\textbf{Step 1: (a).} Let $\bv_t=\bD_n^{-1}(u_0(t),\ldots,u_p(t))'$ (it depends on $n$). Fix $N$ and $1\le s,r\le N$, and let
+$\bM_n(s,r)=\sum_{\tau=1}^{n-N}\bv_{\tau+s}\bv_{\tau+r}'$. For $s\ge r$ and $k=s-r$, the substitution $t=\tau+r$ shows that $\bM_n(s,r)$ differs from
+$\sum_{t=1}^{n-k}\bv_{t+k}\bv_t'$ by at most $2N$ terms $\bv_{t+k}\bv_t'$ with $t\le N$ or $t>n-N$. Their entries
+$u_j(t+k)u_l(t)/(\nrm{\bu_{j,n}}\nrm{\bu_{l,n}})$ tend to $0$: the first factor is at most $1$ in absolute value, and $u_l(t)^2/\nrm{\bu_{l,n}}^2\to0$,
+by (G1) for fixed $t$, and for $t=n-i$ with fixed $i$ by $u_l(n-i)^2/\nrm{\bu_{l,n}}^2\le u_l(n-i)^2/\nrm{\bu_{l,n-i-1}}^2$ and (G2). So by (G3)
+$\bM_n(s,r)\to\bR(s-r)$; for $s<r$, $\bM_n(s,r)=\bM_n(r,s)'\to\bR(r-s)'=\bR(s-r)$. As the $\bv_t$ are real,
+\[
+\sum_{s,r=1}^N\ba_s^*\bM_n(s,r)\ba_r=\sum_{\tau=1}^{n-N}\Bigl\lvert\sum_{r=1}^N\bv_{\tau+r}'\ba_r\Bigr\rvert^2\ge0 ,
+\]
+and $n\to\infty$ gives (a).
+
+\textbf{Step 2: scalar measures.} For $\ba\in\C^{p+1}$ and $c_1,\ldots,c_N\in\C$, (a) with $\ba_s=\bar c_s\ba$ gives
+$\sum_{s,r}c_s\bar c_r\,\ba^*\bR(s-r)\ba\ge0$. Finitely many times can be shifted into $\{1,\ldots,N\}$, coefficients at equal times being
+added, so $k\mapsto\ba^*\bR(k)\ba$ is positive semidefinite, and Unit 6, Theorem \emph{Herglotz}, gives a finite measure $G_\ba$ on $(-\pi,\pi]$
+with $\ba^*\bR(k)\ba=\int e^{ik\lambda}\dd G_\ba(\lambda)$ for all $k$.
+
+\textbf{Step 3: complex measures.} (i) $\int h\dd\nu$ does not depend on the representation of $\nu$: two representations give the same
+integral for indicators, hence by linearity for simple $h$, hence for bounded Borel $h$, a pointwise limit of simple $h_m$ with
+$\abs{h_m}\le\abs h$ (Prerequisites, Theorem \emph{Approximation by simple functions}, applied to the positive and negative parts of $\Ree h$
+and $\Imm h$), by dominated convergence under each finite measure (Prerequisites, Theorem \emph{Dominated convergence theorem}).
+(ii) If $\int e^{ik\lambda}\dd\nu=0$ for all $k\in\Z$, then $\nu=0$: grouping the $c_r$ by the signs of their real and imaginary parts,
+$\nu=(P_1-N_1)+i(P_2-N_2)$ with finite measures $P_1,N_1,P_2,N_2$. The Fourier coefficients $\phi(k)$, $\psi(k)$ of $P_1-N_1$ and $P_2-N_2$ satisfy
+$\phi(k)+i\psi(k)=0$ and, these measures being real, $\phi(-k)=\overline{\phi(k)}$, $\psi(-k)=\overline{\psi(k)}$; conjugating the equation at
+$-k$ gives $\phi(k)-i\psi(k)=0$. So $\phi=\psi=0$, $P_1$ and $N_1$ have the same Fourier coefficients and are equal by Unit 6, Corollary
+\emph{Uniqueness}(a), and likewise $P_2=N_2$.
+
+\textbf{Step 4: (b).} For a matrix $\bM$ and $\bx,\by\in\C^{p+1}$, $\bx^*\bM\by=\frac14\sum_{m=0}^3i^{-m}(\bx+i^m\by)^*\bM(\bx+i^m\by)$: expanding,
+$\bx^*\bM\bx$ and $\by^*\bM\by$ carry the factor $\sum_mi^{-m}=0$, $\by^*\bM\bx$ the factor $\sum_mi^{-m}\overline{i^m}=\sum_m(-1)^m=0$, and $\bx^*\bM\by$ the
+factor $4$. So, with the unit vectors $\mathbf e_j$, $G_{jl}:=\frac14\sum_mi^{-m}G_{\mathbf e_j+i^m\mathbf e_l}$ has
+$\int e^{ik\lambda}\dd G_{jl}=\frac14\sum_mi^{-m}(\mathbf e_j+i^m\mathbf e_l)^*\bR(k)(\mathbf e_j+i^m\mathbf e_l)=\rho_{jl}(k)$. If $\bG'$ also represents
+$\bR$, each $G'_{jl}-G_{jl}$ has zero Fourier coefficients and vanishes by Step 3(ii).
+
+\textbf{Step 5: (c).} For $\ba\in\C^{p+1}$, the complex measure $\ba^*\bG\ba=\sum_{j,l}\bar a_ja_lG_{jl}$ and $G_\ba$ both have the Fourier
+coefficients $\ba^*\bR(k)\ba$, so $\ba^*\bG(A)\ba=G_\ba(A)\ge0$ by Step 3(ii). A matrix $\bM$ with $\ba^*\bM\ba$ real for all $\ba$ is Hermitian:
+$\ba=\mathbf e_j$, $\mathbf e_j+\mathbf e_l$, $\mathbf e_j+i\mathbf e_l$ show that $M_{jj}$, $M_{jl}+M_{lj}$ and $i(M_{jl}-M_{lj})$ are real, so
+$M_{lj}=\overline{M_{jl}}$. Finally $k=0$ gives $\bG((-\pi,\pi])=\bR(0)$.
+\end{proof}
+
+\begin{theorem}[Asymptotic covariance of least squares]\label{thm:lsecov}
+Assume (G1)--(G4) and $\sum_k\abs{\gamma(k)}<\infty$, and let $f$ be the (continuous) spectral density of $(X_t)$. Then
+\[
+\bD_n\bV_{n,\LS}\bD_n\to\bV_\LS:=\bR(0)^{-1}\Bigl(2\pi\int f\dd\bG\Bigr)\bR(0)^{-1}\qquad(\text{Beran, Lemma 9.4}).
+\]
+\end{theorem}
+
+\begin{proof}
+By Theorem~\ref{thm:aitken}(a), $\bD_n\bV_{n,\LS}\bD_n=\bQ_n^{-1}\bW_n\bQ_n^{-1}$ with $\bQ_n=\bD_n^{-1}\bU_n'\bU_n\bD_n^{-1}$ and
+$\bW_n=\bD_n^{-1}\bU_n'\bSig_n\bU_n\bD_n^{-1}$, as $\bD_n(\bU_n'\bU_n)^{-1}\bD_n=\bQ_n^{-1}$. By (G3) with $k=0$, $\bQ_n\to\bR(0)$, which is positive semidefinite (Lemma~\ref{lem:regspec}(c)) and
+nonsingular (G4), hence positive definite (as for $\bSig_n$ in the proof of Theorem~\ref{thm:aitken}(b)); so $\bQ_n^{-1}\to\bR(0)^{-1}$ (Prerequisites, Lemma \emph{Inverses of convergent positive definite
+matrices}). Grouping the double sum by $k=t-s$,
+\[
+(\bW_n)_{jl}=\sum_{s,t=1}^n\frac{u_j(t)\gamma(t-s)u_l(s)}{\nrm{\bu_{j,n}}\nrm{\bu_{l,n}}}=\sum_{\abs k<n}\gamma(k)c^{(n)}_{jl}(k),\qquad
+c^{(n)}_{jl}(k)=\frac{\sum_su_j(s+k)u_l(s)}{\nrm{\bu_{j,n}}\nrm{\bu_{l,n}}},
+\]
+the sum over $s$ with $1\le s,s+k\le n$. By Cauchy--Schwarz (Prerequisites, Theorem \emph{Cauchy--Schwarz}) $\abs{c^{(n)}_{jl}(k)}\le1$, and
+$c^{(n)}_{jl}(k)\to\rho_{jl}(k)$ by (G3) (for $k<0$ substitute $t=s+k$). Dominated convergence for counting measure on $\Z$, with dominating
+function $\abs{\gamma(k)}$ (Prerequisites, Theorem \emph{Dominated convergence theorem}), gives $(\bW_n)_{jl}\to\sum_k\gamma(k)\rho_{jl}(k)$. For the finite measures $G_\ba$ of Lemma~\ref{lem:regspec},
+$\sum_k\int\abs{\gamma(k)}\dd G_\ba<\infty$, so by Fubini (Prerequisites, Theorem \emph{Fubini--Tonelli theorem})
+\[
+\sum_k\gamma(k)\int e^{ik\lambda}\dd G_\ba(\lambda)=\int\sum_k\gamma(k)e^{ik\lambda}\dd G_\ba(\lambda)=2\pi\int f\dd G_\ba ,
+\]
+since $\sum_k\gamma(k)e^{ik\lambda}=2\pi f(-\lambda)=2\pi f(\lambda)$ ($\gamma$ is even). Combining these identities with the coefficients
+$\frac14i^{-m}$ that define $G_{jl}$ gives $\sum_k\gamma(k)\rho_{jl}(k)=2\pi\int f\dd G_{jl}$. So $\bW_n\to2\pi\int f\dd\bG$, and $\bD_n\bV_{n,\LS}\bD_n=\bQ_n^{-1}\bW_n\bQ_n^{-1}\to\bV_\LS$, each entry being a finite sum of products of convergent entries.
+\end{proof}
+
+% \periodmark{End of period 1 of 3.}
+
+\begin{theorem}[Asymptotic covariance of the BLUE; quoted]\label{thm:bluecov}
+If, in addition, $f>0$ on $[-\pi,\pi]$, then
+\[
+\bD_n\bV_{n,\BL}\bD_n\to\bV_\BL:=\Bigl(\frac1{2\pi}\int f^{-1}\dd\bG\Bigr)^{-1}
+\]
+(Grenander 1954, \emph{Ann.\ Math.\ Statist.}\ 25, 252--272; Beran et al.\ 2013, Theorem~7.2; Beran, Lemma 9.5 and Problem 9.2, whose proof sketch replaces $\bSig_n^{-1}$ by
+$[g(i-j)]_{i,j=1}^n$ with $g(k)=\int_{-\pi}^\pi e^{ik\lambda}(2\pi)^{-2}f(\lambda)^{-1}\dd\lambda$). The inverse exists: for $\ba\ne\bzero$, $\ba^*(\int f^{-1}\dd\bG)\ba=\int f^{-1}\dd G_\ba\ge(\max f)^{-1}G_\ba((-\pi,\pi])=(\max f)^{-1}\ba^*\bR(0)\ba>0$: $\ba^*\bG\ba=G_\ba$ (proof of Lemma~\ref{lem:regspec}, Step 5), the continuous $f>0$ has a finite maximum (Prerequisites, Theorem \emph{Uniform continuity on compacts}), and for $\ba=\bx+i\by$ with real $\bx,\by$, $\ba^*\bR(0)\ba=\bx'\bR(0)\bx+\by'\bR(0)\by$ with $\bR(0)$ positive definite (proof of Theorem~\ref{thm:lsecov}).
+$\bV_\LS-\bV_\BL$ is positive semidefinite, as a limit of the positive semidefinite $\bD_n(\bV_{n,\LS}-\bV_{n,\BL})\bD_n$
+(Theorem~\ref{thm:aitken}(c)).
+\end{theorem}
+
+\begin{theorem}[When least squares is efficient]\label{thm:lseeff}
+Under the assumptions of Theorem~\ref{thm:bluecov}, let $S_0,\ldots,S_m\subseteq(-\pi,\pi]$ be disjoint Borel sets with
+\[
+\bG(S_0\cup\cdots\cup S_m)=\bR(0),\qquad\bG(S_j)\bR(0)^{-1}\bG(S_l)=\bzero\quad(j\ne l),
+\]
+and let $f\equiv c_j$ on $S_j$. Then $\bV_\LS=\bV_\BL$: least squares is asymptotically as efficient as the BLUE. Conversely, among the families of such
+sets with every $\bG(S_j)\ne\bzero$ there is one with $m$ largest, and $m+1\le p+1$; its sets are the \emph{elements} of the regression spectrum,
+and $\bV_\LS=\bV_\BL$ only if, for a Borel set $N$ with $\bG(N)=\bzero$, $f$ is constant on $S_j\setminus N$ for every element $S_j$
+(quoted from Grenander and Rosenblatt 1957; Beran et al.\ 2013, Lemma~7.1, Definition~7.2 and Theorem~7.8; Beran, Theorem 9.4, Definition 9.5 and Corollary 9.1).
+\end{theorem}
+
+\begin{proof}
+Let $S=S_0\cup\cdots\cup S_m$. Then $\bG(S^c)=\bR(0)-\bG(S)=\bzero$, and for Borel $B\subseteq S^c$, $\bG(B)$ and $\bG(S^c\setminus B)$ are positive
+semidefinite with sum $\bzero$, so $\bx^*\bG(B)\bx=0$ for every $\bx\in\C^{p+1}$, and $\bG(B)=\bzero$ by the polarisation identity in Lemma~\ref{lem:regspec}, Step 4: every $G_{jl}$ vanishes on the subsets of $S^c$, and $\int h\dd\bG=\int_Sh\dd\bG$ for bounded
+Borel $h$ (from indicators to bounded $h$ as in Lemma~\ref{lem:regspec}, Step 3(i)). Hence $\int f\dd\bG=\sum_jc_j\bG(S_j)$ and $\int f^{-1}\dd\bG=\sum_jc_j^{-1}\bG(S_j)$, with $c_j>0$ as $f>0$. Moreover
+$\bG(S_j)=\bG(S_j)\bR(0)^{-1}\sum_l\bG(S_l)=\bG(S_j)\bR(0)^{-1}\bG(S_j)$. Therefore
+\begin{align*}
+\bV_\LS\bV_\BL^{-1}&=\bR(0)^{-1}\Bigl(\sum_jc_j\bG(S_j)\Bigr)\bR(0)^{-1}\Bigl(\sum_lc_l^{-1}\bG(S_l)\Bigr)\\
+&=\bR(0)^{-1}\sum_j\bG(S_j)\bR(0)^{-1}\bG(S_j)=\bR(0)^{-1}\sum_j\bG(S_j)=\bI .
+\end{align*}
+\end{proof}
+
+\needspace{0.3\textheight}
+\begin{remark}[Complex regressors]
+Let $u_j:\N\to\C$ (Beran, Remark 9.2). Put $\nrm{\bu_{j,n}}^2=\sum_t\abs{u_j(t)}^2$, let $\bbeta\in\C^{p+1}$, replace every transpose by the
+conjugate transpose ($\bU_n^*$ for $\bU_n'$, $\var\bZ=\expc(\bZ-\expc\bZ)(\bZ-\expc\bZ)^*$), and in (G3) let
+\[
+\rho_{jl}(k)=\lim_n\frac{\sum_{t=1}^{n-k}\overline{u_j(t+k)}\,u_l(t)}{\nrm{\bu_{j,n}}\nrm{\bu_{l,n}}}\quad(k\ge0),\qquad\rho_{jl}(-k)=\overline{\rho_{lj}(k)},
+\]
+so that $\bR(-k)=\bR(k)^*$. Theorems~\ref{thm:aitken}, \ref{thm:lsecov}, \ref{thm:lseeff} and Lemma~\ref{lem:regspec} hold, with these changes in the
+proofs: $\bU_n^*\bU_n\mathbf b=\bzero$ gives $\abs{\bU_n\mathbf b}^2=\mathbf b^*\bU_n^*\bU_n\mathbf b=0$, so $\bU_n^*\bU_n$ is invertible; Pythagoras holds for
+$\bx^*\by=0$, as $\abs{\bx+\by}^2=\abs\bx^2+2\Ree(\bx^*\by)+\abs\by^2$; in Lemma~\ref{lem:regspec}, $\bv_t=\bD_n^{-1}\overline{(u_0(t),\ldots,u_p(t))'}$ and
+$\bM_n(s,r)=\sum_\tau\bv_{\tau+s}\bv_{\tau+r}^*$; in Theorem~\ref{thm:lsecov}, $\bQ_n^{-1}\to\bR(0)^{-1}$ by the real case applied to $\iota(\bQ_n)\to\iota(\bR(0))$, where
+$\iota(\mathbf A+i\mathbf B)=\bigl(\begin{smallmatrix}\mathbf A&-\mathbf B\\\mathbf B&\mathbf A\end{smallmatrix}\bigr)$ for real $\mathbf A,\mathbf B$: $\iota$ is multiplicative, $\iota(\bI)=\bI$,
+$\iota(\bH)$ is symmetric for Hermitian $\bH$, and $(\bx',\by')\iota(\bH)(\bx',\by')'=\bz^*\bH\bz$ for $\bz=\bx+i\by$; so $\iota(\bR(0))$ is positive
+semidefinite with inverse $\iota(\bR(0)^{-1})$, and $\iota(\bQ_n)^{-1}=\iota(\bQ_n^{-1})$. Theorem~\ref{thm:bluecov}
+holds as well (Grenander 1954).
+\end{remark}
+
+\begin{example}[Polynomial trends]\label{ex:poly}
+Let $u_j(t)=t^j$ $(j=0,\ldots,p)$. As $x\mapsto x^{i}$ is non-decreasing on $[0,\infty)$,
+$\int_0^nx^i\dd x\le\sum_{t=1}^nt^i\le\int_1^{n+1}x^i\dd x$ (Prerequisites, Lemma \emph{Sums and integrals of monotone functions}(i)), so
+$\sum_{t\le n}t^i\sim n^{i+1}/(i+1)$; with $i=2j$, $\nrm{\bu_{j,n}}^2\sim n^{2j+1}/(2j+1)$, and (G1), (G2) hold. For fixed $k$ and $t\le n-k$,
+$\abs{((t+k)/n)^j-(t/n)^j}\le jk/n$ (Prerequisites, Corollary \emph{Mean value theorem}), and the terms with $n-k<t\le n$ are at most $1$, so
+$\bigl\lvert n^{-j-l-1}\sum_{t=1}^{n-k}(t+k)^jt^l-n^{-j-l-1}\sum_{t=1}^nt^{j+l}\bigr\rvert\le\frac1n\bigl((n-k)\frac{jk}n+k\bigr)\le\frac{(j+1)k}n$; with $i=j+l$
+\[
+\frac1{n^{j+l+1}}\sum_{t=1}^{n-k}(t+k)^jt^l\to\int_0^1x^{j+l}\dd x=\frac1{j+l+1},\qquad\rho_{jl}(k)=\frac{\sqrt{(2j+1)(2l+1)}}{j+l+1}\quad\text{for every }k.
+\]
+$\bR(0)$ is the Gram matrix of $\phi_j(x)=\sqrt{2j+1}\,x^j$ in $L^2(0,1)$: $\ba'\bR(0)\ba=\int_0^1(\sum_ja_j\phi_j)^2>0$ for $\ba\ne\bzero$, the
+polynomial $\sum_ja_j\phi_j$ having finitely many zeros (Prerequisites, Corollary \emph{Liouville; fundamental theorem of algebra}(ii)); so (G4) holds. As $\bR(k)=\bR(0)$ for all $k$, the uniqueness in
+Lemma~\ref{lem:regspec} gives $\bG=\bR(0)\delta_0$: the regression spectrum is $\{0\}$. If $\sum_k\abs{\gamma(k)}<\infty$ and $f>0$,
+Theorem~\ref{thm:lseeff} with $m=0$, $S_0=\{0\}$ applies, and $\bV_\LS=\bV_\BL=2\pi f(0)\bR(0)^{-1}$ (Beran, Example 9.1): polynomial trends are estimated efficiently by least squares.
+\end{example}
+
+\begin{example}[Harmonic regression]\label{ex:harm}
+Let $0<\lambda<\pi$, $u_0(t)=\cos(t\lambda)$, $u_1(t)=\sin(t\lambda)$. For $\theta\notin2\pi\Z$ the geometric sum
+$\sum_{t=a}^be^{it\theta}=e^{ia\theta}(e^{i(b-a+1)\theta}-1)/(e^{i\theta}-1)$, $\abs{e^{i(b-a+1)\theta}-1}\le2$ and $\abs{e^{i\theta}-1}=2\abs{\sin(\theta/2)}$ give
+$\abs{\sum_{t=a}^be^{it\theta}}\le1/\abs{\sin(\theta/2)}$. So $\nrm{\bu_{j,n}}^2=\frac n2\pm\frac12\sum_{t\le n}\cos(2t\lambda)=\frac n2+O(1)$, whence (G1) and, as
+$\abs{u_j(t)}\le1$, (G2); and $2\cos a\cos b=\cos(a+b)+\cos(a-b)$,
+$2\cos a\sin b=\sin(a+b)-\sin(a-b)$, $2\sin a\sin b=\cos(a-b)-\cos(a+b)$ with $a=(t+k)\lambda$, $b=t\lambda$ write each $\sum_{t=1}^{n-k}u_j(t+k)u_l(t)$ as $\frac{n-k}2$ times $\cos k\lambda$ or $\pm\sin k\lambda$ plus $\pm\frac12$ times a sum of $\cos((2t+k)\lambda)$ or $\sin((2t+k)\lambda)$, which is $O(1)$ by the bound with $\theta=2\lambda$; dividing by $\nrm{\bu_{j,n}}\nrm{\bu_{l,n}}=\frac n2+O(1)$ gives
+\[
+\bR(k)=\begin{pmatrix}\cos k\lambda&-\sin k\lambda\\ \sin k\lambda&\cos k\lambda\end{pmatrix}=e^{ik\lambda}\bM+e^{-ik\lambda}\bar\bM,\qquad
+\bM=\frac12\begin{pmatrix}1&i\\-i&1\end{pmatrix}.
+\]
+So $\bG=\bM\delta_\lambda+\bar\bM\delta_{-\lambda}$, $\bR(0)=\bI$, and if $\sum_k\abs{\gamma(k)}<\infty$ and $f>0$ (assumed in the rest of this
+example), Theorem~\ref{thm:lseeff} applies with $S_0=\{-\lambda,\lambda\}$, on which the even $f$ is
+constant: $\bV_\LS=\bV_\BL=2\pi f(\lambda)\bI$. For distinct $\lambda_1,\ldots,\lambda_m\in(0,\pi)$ the same identities make the cross terms between
+frequencies vanish in the limit, $\bR(0)=\bI$, and $S_j=\{\pm\lambda_j\}$ satisfy Theorem~\ref{thm:lseeff}, $\bG(S_j)$ being the identity on the
+$j$th pair of coordinates and $\bzero$ elsewhere: least squares is efficient although the $f(\lambda_j)$ differ. With complex regressors $u_j(t)=e^{it\lambda_j}$, $\lambda_0,\ldots,\lambda_p\in(-\pi,\pi]$ distinct (Beran, Example
+9.2), $\nrm{\bu_{j,n}}^2=n$ and $\rho_{jl}(k)=\lim_nn^{-1}e^{-ik\lambda_j}\sum_{t=1}^{n-k}e^{it(\lambda_l-\lambda_j)}=e^{-ik\lambda_j}\indc\{j=l\}$, so
+$\bG=\diag(\delta_{-\lambda_0},\ldots,\delta_{-\lambda_p})$ ($-\lambda_j$ read in $(-\pi,\pi]$), $S_j=\{-\lambda_j\}$, and
+$\bV_\LS=\bV_\BL=2\pi\diag(f(\lambda_0),\ldots,f(\lambda_p))$. Beran places the jumps at $\lambda_j$; as $f$ is even, the conclusion is the same.
+\end{example}
+
+\begin{corollary}[Efficiency of the sample mean]\label{cor:xbareff}
+In Corollary~\ref{cor:bluemean} let $\sum_k\abs{\gamma(k)}<\infty$ and $f>0$. Then $n\var\bar y_n\to2\pi f(0)$, $n\var\hat\mu_\BL\to2\pi f(0)$, and $\var\hat\mu_\BL/\var\bar y_n\to1$
+(Beran, Corollary 9.2, which omits the hypotheses of Theorem~\ref{thm:bluecov}). Example~\ref{ex:ma1blue} shows that $f>0$ cannot be
+dropped.
+\end{corollary}
+
+\begin{proof}
+Example~\ref{ex:poly} with $p=0$: $\bD_n=\sqrt n$, $\bR(0)=1$, $\bG=\delta_0$, and Theorems~\ref{thm:lsecov} and~\ref{thm:bluecov} give
+$n\var\bar y_n\to\bV_\LS=2\pi f(0)$ and $n\var\hat\mu_\BL\to\bV_\BL=2\pi f(0)>0$.
+\end{proof}
+
+\begin{remark}[Beyond the corollary]
+Under long memory the rates change, but the efficiency of $\bar y_n$ stays close to $1$ for $0<d<\frac12$ (Adenstedt 1974; Samarov and Taqqu
+1988; Beran et al.\ 2013, §5.2.2), while it drops under antipersistence (Beran, Remark 9.3). A trend that is not a finite combination of known functions is modelled as
+$Y_t=m(t/n)+X_t$ with a smooth $m$ and estimated by kernel or local polynomial smoothing (Beran, Remark 9.4; Ghosh 2017).
+\end{remark}
+
+%==============================================================================
+\section{Sample autocovariances and the correlogram}\label{sec:13.3}
+%==============================================================================
+
+\begin{reading}
+Beran (2017) §9.3. Background: Brockwell and Davis (1991), §7.2--7.3 and §8.1--8.2; Mikosch and Stărică (2000).
+\end{reading}
+
+\begin{definition}[Sample autocovariances; periodogram]\label{def:sacvf}
+For observations $X_1,\ldots,X_n$ let, for $0\le k<n$,
+\[
+\hat\gamma(k)=\frac1n\sum_{t=1}^{n-k}(X_t-\bar x_n)(X_{t+k}-\bar x_n),\qquad\hat\gamma(-k)=\hat\gamma(k),
+\]
+$\hat\gamma(k)=0$ for $\abs k\ge n$, and $\hat\rho(k)=\hat\gamma(k)/\hat\gamma(0)$ ($:=0$ if $\hat\gamma(0)=0$): the \emph{sample autocovariances} and
+\emph{autocorrelations}; the plot of $k\mapsto\hat\rho(k)$ is the \emph{correlogram}, and $\hat\bGam_m=[\hat\gamma(i-j)]_{i,j=1}^m$. The
+\emph{(mean-adjusted) periodogram} is
+\[
+I^0(\lambda)=\frac1{2\pi n}\Bigl\lvert\sum_{t=1}^n(X_t-\bar x_n)e^{-it\lambda}\Bigr\rvert^2\qquad(\lambda\in\Real)
+\]
+(Beran, Definitions 9.6--9.7).
+\end{definition}
+
+\begin{lemma}[Sample autocovariances and the periodogram]\label{lem:gamI}
+$I^0(\lambda)=\frac1{2\pi}\sum_{\abs k<n}\hat\gamma(k)e^{-ik\lambda}$, and $\hat\gamma(k)=\int_{-\pi}^{\pi}e^{ik\lambda}I^0(\lambda)\dd\lambda$ for every $k\in\Z$ (Beran, Lemma 9.8).
+\end{lemma}
+
+\begin{proof}
+With $z_t=X_t-\bar x_n$, $2\pi nI^0(\lambda)=\sum_{s,t=1}^nz_sz_te^{-i(s-t)\lambda}$. For $\abs k<n$ the pairs with $s-t=k$ contribute
+$e^{-ik\lambda}\sum_tz_{t+k}z_t$, the sum over $1\le t,t+k\le n$, which is $n\hat\gamma(k)$ (for $k<0$ substitute $t=u+\abs k$). The second
+formula follows from $\int_{-\pi}^\pi e^{i(k-j)\lambda}\dd\lambda=2\pi\indc\{k=j\}$, the sum having no terms with $\abs j\ge n$.
+\end{proof}
+
+\begin{corollary}[The sample acvf is positive semidefinite]\label{cor:gampsd}
+(a) $\hat\gamma$ is positive semidefinite, hence the acvf of a weakly stationary process, with spectral density $I^0$ (Beran,
+Corollary 9.3 and Problem 9.3).
+(b) If $\hat\gamma(0)>0$, i.e.\ the $X_t$ are not all equal, every $\hat\bGam_m$ $(m\ge1)$ is positive definite.
+(c) $I^0(0)=0$ and $\sum_{k=1}^{n-1}\hat\rho(k)=-\frac12$ if $\hat\gamma(0)>0$ (Beran, Lemma 9.7 and Remark 9.11).
+\end{corollary}
+
+\begin{proof}
+(a) By Lemma~\ref{lem:gamI}, for $c_1,\ldots,c_m\in\C$ and $t_1,\ldots,t_m\in\Z$,
+$\sum_{j,l}c_j\bar c_l\hat\gamma(t_j-t_l)=\int_{-\pi}^\pi\abs{\sum_jc_je^{it_j\lambda}}^2I^0(\lambda)\dd\lambda\ge0$; $\hat\gamma$ is real and even, and Unit 6,
+Corollary \emph{Acvfs are exactly the psd functions}, applies. The second formula of Lemma~\ref{lem:gamI} says that the continuous
+function $I^0\ge0$ is a spectral density of $\hat\gamma$. (b) Let $\bu\in\Real^m\setminus\{\bzero\}$. As in (a),
+$\bu'\hat\bGam_m\bu=\int_{-\pi}^\pi\abs{Q(e^{i\lambda})}^2I^0(\lambda)\dd\lambda$ with the nonzero polynomial $Q(z)=\sum_ju_jz^j$, and
+$2\pi nI^0(\lambda)=\abs{P(e^{-i\lambda})}^2$ with $P(z)=\sum_t(X_t-\bar x_n)z^t$, nonzero as the $X_t$ are not all equal. A nonzero polynomial has
+finitely many zeros (Prerequisites, Corollary \emph{Liouville; fundamental theorem of algebra}(ii)), so the continuous integrand is non-negative and vanishes at finitely many $\lambda\in(-\pi,\pi]$ only; it is
+positive on an interval, and the integral is positive. (c) $I^0(0)=\frac1{2\pi n}(\sum_t(X_t-\bar x_n))^2=0$, and by~Lemma~\ref{lem:gamI} $\hat\gamma(0)+2\sum_{k=1}^{n-1}\hat\gamma(k)=2\pi I^0(0)=0$;
+divide by $2\hat\gamma(0)$.
+\end{proof}
+
+\begin{example}[Dividing by $n-k$]\label{ex:ntilde}
+Let $\tilde\gamma(k)=\frac1{n-k}\sum_{t=1}^{n-k}(X_t-\bar x_n)(X_{t+k}-\bar x_n)=\frac n{n-k}\hat\gamma(k)$ for $0\le k<n$, $\tilde\gamma(-k)=\tilde\gamma(k)$ and
+$\tilde\gamma(k)=0$ for $\abs k\ge n$; it is proposed to reduce the bias (Beran, Remark 9.6). Let $(X_t)$ be weakly stationary with mean
+$\mu$. \emph{Known mean.} With $\mu$ in place of $\bar x_n$, each of the $n-k$ terms has mean $\expc(X_t-\mu)(X_{t+k}-\mu)=\gamma(k)$, so the sum has mean
+$(n-k)\gamma(k)$: divided by $n-k$ it is unbiased, divided by $n$ its mean is $(1-\frac kn)\gamma(k)$. \emph{Estimated mean.} Then neither is unbiased,
+and the divisor $n-k$ can give the larger bias. Let the $X_t$ be iid with variance $\sigma^2$, so $\gamma(k)=0$ for $k\ne0$, let $1\le k<n$, and put
+$Y_t=X_t-\mu$, $\bar y=\bar x_n-\mu$. By independence $\expc Y_tY_s=\sigma^2\indc\{s=t\}$, so $\expc Y_t\bar y=\frac1n\sum_s\expc Y_tY_s=\frac{\sigma^2}n$ and
+$\expc\bar y^2=\frac1n\sum_t\expc Y_t\bar y=\frac{\sigma^2}n$; for $s\ne t$,
+\[
+\expc(X_t-\bar x_n)(X_s-\bar x_n)=\expc(Y_t-\bar y)(Y_s-\bar y)=0-\frac{\sigma^2}n-\frac{\sigma^2}n+\frac{\sigma^2}n=-\frac{\sigma^2}n .
+\]
+Summing over the $n-k$ pairs $(t,t+k)$: $\expc\tilde\gamma(k)=-\frac{\sigma^2}n$ and $\expc\hat\gamma(k)=-(1-\frac kn)\frac{\sigma^2}n$, so the bias of $\tilde\gamma(k)$ is
+larger by the factor $n/(n-k)$ at every lag $1\le k<n$. Moreover $\tilde\gamma$ need not be positive semidefinite (Beran, Example 9.3). For $n=2$, $X_1=-1$, $X_2=1$: $\tilde\gamma(0)=1$, $\tilde\gamma(\pm1)=-1$ and $\tilde\gamma(k)=0$ for $\abs k\ge2$. The $2\times2$ matrix
+$\bigl(\begin{smallmatrix}1&-1\\-1&1\end{smallmatrix}\bigr)$ is still positive semidefinite, but $\bu=(1,\sqrt2,1)'$ gives $\bu'[\tilde\gamma(i-j)]_{i,j=1}^3\bu=
+4-4\sqrt2<0$. So $\tilde\gamma$ is not an acvf (Unit 6, Corollary \emph{Acvfs are exactly the psd functions}).
+\end{example}
+
+\begin{proposition}[Bias of the sample autocovariances]\label{prop:bias}
+Let $(X_t)$ be weakly stationary and $c_t=\cov(X_t,\bar x_n)$. For $0\le k<n$,
+\[
+\expc\hat\gamma(k)=\Bigl(1-\frac kn\Bigr)\gamma(k)-\Bigl(1+\frac kn\Bigr)\var\bar x_n+\frac1n\Bigl(\sum_{t=n-k+1}^nc_t+\sum_{t=1}^kc_t\Bigr).
+\]
+(a) $\expc\hat\gamma(0)=\gamma(0)-\var\bar x_n$, and $\abs{\expc\hat\gamma(k)-\gamma(k)+\var\bar x_n}\le4k\gamma(0)/n$.\\
+(b) If $C=\sum_h\abs{\gamma(h)}<\infty$, then $\abs{\expc\hat\gamma(k)-(1-\frac kn)\gamma(k)}\le4C/n$. So $\expc\hat\gamma(k)=\gamma(k)+O(n^{-1})$ for fixed $k$ (Beran,
+Theorem 9.5), while for $k_n/n\to\eta\in(0,1)$, $\expc\hat\gamma(k_n)=(1-\eta+o(1))\gamma(k_n)+O(n^{-1})$ (Beran, Remark 9.5).
+\end{proposition}
+
+\begin{proof}
+Let $Y_t=X_t-\mu$ and $\bar y=\bar x_n-\mu$, so $c_t=\expc Y_t\bar y$ and $\sum_{t=1}^nc_t=n\expc\bar y^2=n\var\bar x_n$. Expanding
+$(Y_t-\bar y)(Y_{t+k}-\bar y)$,
+\[
+n\expc\hat\gamma(k)=\sum_{t=1}^{n-k}\bigl(\gamma(k)-c_t-c_{t+k}+\var\bar x_n\bigr)=(n-k)\gamma(k)-(n+k)\var\bar x_n+\sum_{t>n-k}c_t+\sum_{t\le k}c_t ,
+\]
+since $\sum_{t\le n-k}c_t=n\var\bar x_n-\sum_{t>n-k}c_t$ and $\sum_{t\le n-k}c_{t+k}=n\var\bar x_n-\sum_{t\le k}c_t$. (a) $\abs{\gamma(h)}\le\gamma(0)$ (Unit 1, Proposition \emph{Properties of an acvf}(ii)), so
+$\var\bar x_n\le\frac{\gamma(0)}n\sum_{\abs k<n}(1-\frac{\abs k}n)=\gamma(0)$ by Proposition~\ref{prop:smmean}(a), the $n-\abs k$ pairs $(s,t)$ with $s-t=k$ adding up to $n^2$, and $\abs{c_t}\le(\gamma(0)\var\bar x_n)^{1/2}\le\gamma(0)$ (Prerequisites, Lemma
+\emph{Cauchy--Schwarz and Minkowski for integrals}); the terms other than $\gamma(k)-\var\bar x_n$ are at most $(2k+2k)\gamma(0)/n$.
+(b) $\var\bar x_n\le C/n$ by Proposition~\ref{prop:smmean}(a), and $\abs{c_t}=\abs{\frac1n\sum_s\gamma(s-t)}\le C/n$; so
+$(1+\frac kn)\var\bar x_n\le2C/n$ and the last term is at most $\frac1n\cdot2k\cdot\frac Cn\le2C/n$.
+\end{proof}
+
+\begin{remark}[Consistency; long memory]\label{rem:consistlm}
+For strictly stationary ergodic processes with $\expc X_t^2<\infty$, $\hat\gamma(k)\convas\gamma(k)$ (Unit 2, Example \emph{Moments and autocovariances}). Under long memory (Theorem~\ref{thm:lmmean}(a)), $\var\bar x_n\sim Cn^{2d-1}$ with $C>0$, so $\var\bar x_n\gg n^{-1}$ and, by
+Proposition~\ref{prop:bias}(a), $\expc\hat\gamma(k)-\gamma(k)\sim-\var\bar x_n$ for fixed $k$: all sample autocovariances are biased downwards
+by about the same amount, because $\mu$ is estimated badly (Beran, Remark 9.8; limit theorems for $\hat\gamma(k)$ under long memory: Beran et al.\ 2013, §4.4).
+\end{remark}
+
+\needspace{0.35\textheight}
+\begin{lemma}[Fourth moments of linear processes]\label{lem:fourth}
+Let $(\varepsilon_i)_{i\in\Z}$ be iid with $\expc\varepsilon_0=0$, $\expc\varepsilon_0^2=\sigma^2$ and $\expc\varepsilon_0^4=\kappa\sigma^4<\infty$, and for $r=1,\ldots,4$ let
+$W_r=\sum_i\beta^{(r)}_i\varepsilon_i$ with $\sum_i\abs{\beta^{(r)}_i}<\infty$.\\
+(a) The series converge absolutely a.s.\ and in $L^4$, $\expc W_r=0$ and $\expc W_rW_s=c_{rs}:=\sigma^2\sum_i\beta^{(r)}_i\beta^{(s)}_i$.\\
+(b) $\expc W_1W_2W_3W_4=c_{12}c_{34}+c_{13}c_{24}+c_{14}c_{23}+(\kappa-3)\sigma^4\sum_i\beta^{(1)}_i\beta^{(2)}_i\beta^{(3)}_i\beta^{(4)}_i$.\\
+(c) If $W=\sum_i\beta_i\varepsilon_i$ with $\abs{\beta_i}\le b$ for all $i$ and $\sum_i\abs{\beta_i}\le mb$, $m\ge1$, then $\expc W^4\le(3+\abs{\kappa-3})\sigma^4b^4m^2$.\\
+(d) If $A_t=\sum_ig_{t-i}\varepsilon_i$ and $B_t=\sum_ih_{t-i}\varepsilon_i$ with $G=\sum_i\abs{g_i}<\infty$ and $H=\sum_i\abs{h_i}<\infty$, then for all
+$p\in\Z$ and $n\ge1$
+\[
+\var\Bigl(\sum_{t=1}^nA_tB_{t+p}\Bigr)\le(2+\abs{\kappa-3})\,\sigma^4G^2H^2\,n .
+\]
+\end{lemma}
+
+\begin{proof}
+\textbf{Step 1: convergence.} $\nrm{\beta_i\varepsilon_i}_{L^4}=\abs{\beta_i}(\kappa\sigma^4)^{1/4}$ is summable over $i$, so by Prerequisites, Theorem
+\emph{Minkowski's inequality}(ii) with exponent $4$, $V_r=\sum_i\abs{\beta^{(r)}_i\varepsilon_i}$ is finite a.s.\ with $\nrm{V_r}_{L^4}\le(\kappa\sigma^4)^{1/4}\sum_i\abs{\beta^{(r)}_i}$,
+and the partial sums converge to $W_r$ in $L^4$. Hölder's inequality (Prerequisites, Theorem \emph{H\"older's inequality}(i), with both exponents $2$),
+applied twice, gives $\expc V_1V_2V_3V_4\le(\expc V_1^2V_2^2)^{1/2}(\expc V_3^2V_4^2)^{1/2}\le\prod_r\nrm{V_r}_{L^4}<\infty$, and likewise
+$\expc\abs{\varepsilon_i\varepsilon_j\varepsilon_k\varepsilon_l}\le\kappa\sigma^4$. Where all $V_r$ are finite, the family
+$\beta^{(1)}_i\beta^{(2)}_j\beta^{(3)}_k\beta^{(4)}_l\varepsilon_i\varepsilon_j\varepsilon_k\varepsilon_l$, $(i,j,k,l)\in\Z^4$, is absolutely summable with sum $W_1W_2W_3W_4$ (iterate
+the sums: Prerequisites, Theorem \emph{Fubini--Tonelli theorem}, for counting measure), and
+$\sum_{i,j,k,l}\abs{\beta^{(1)}_i\beta^{(2)}_j\beta^{(3)}_k\beta^{(4)}_l}\,\expc\abs{\varepsilon_i\varepsilon_j\varepsilon_k\varepsilon_l}<\infty$; so the same theorem for counting measure and $\prb$
+gives
+$\expc W_1W_2W_3W_4=\sum_{i,j,k,l}\beta^{(1)}_i\beta^{(2)}_j\beta^{(3)}_k\beta^{(4)}_l\,\expc\varepsilon_i\varepsilon_j\varepsilon_k\varepsilon_l$. With two factors, and one, the same
+argument gives $\expc W_rW_s=\sum_{i,j}\beta^{(r)}_i\beta^{(s)}_j\expc\varepsilon_i\varepsilon_j=\sigma^2\sum_i\beta^{(r)}_i\beta^{(s)}_i$ and $\expc W_r=0$: this is (a).
+
+\textbf{Step 2: moments of the noise.} With $\delta_{ijkl}=\indc\{i=j=k=l\}$,
+\[
+\expc\varepsilon_i\varepsilon_j\varepsilon_k\varepsilon_l=\sigma^4(\delta_{ij}\delta_{kl}+\delta_{ik}\delta_{jl}+\delta_{il}\delta_{jk})+(\kappa-3)\sigma^4\delta_{ijkl}.
+\]
+If one index differs from the other three, the left side is the mean of that $\varepsilon$ times the mean of a function of the others, $0$
+(Prerequisites, Lemma \emph{Disjoint functions of independent variables}), and every term on the right vanishes. If the indices form two
+different pairs, say $i=j\ne k=l$, both sides equal $\sigma^4$ by the same lemma; if all are equal, both sides equal $\kappa\sigma^4$.
+
+\textbf{Step 3: (b).} Inserting Step 2 into Step 1, the term $\sigma^4\delta_{ij}\delta_{kl}$ gives
+$\sigma^4(\sum_i\beta^{(1)}_i\beta^{(2)}_i)(\sum_k\beta^{(3)}_k\beta^{(4)}_k)=c_{12}c_{34}$, the other two pairings give $c_{13}c_{24}$ and $c_{14}c_{23}$, and
+$\delta_{ijkl}$ gives the last term.
+
+\textbf{Step 4: (c).} By (b) with all $W_r=W$, $\expc W^4=3c^2+(\kappa-3)\sigma^4\sum_i\beta_i^4$, with $c=\sigma^2\sum_i\beta_i^2\le\sigma^2b\cdot mb$ and
+$\sum_i\beta_i^4\le b^3\cdot mb\le m^2b^4$.
+
+\textbf{Step 5: (d).} For $s,t\in\{1,\ldots,n\}$, (a) and (b) with $W_1=A_s$, $W_2=B_{s+p}$, $W_3=A_t$, $W_4=B_{t+p}$ give
+\[
+\cov(A_sB_{s+p},A_tB_{t+p})=c_{13}c_{24}+c_{14}c_{23}+(\kappa-3)\sigma^4\sum_ig_{s-i}h_{s+p-i}g_{t-i}h_{t+p-i}.
+\]
+Here $\abs{c_{13}}\le\sigma^2u(s-t)$ with $u(v)=\sum_i\abs{g_{i+v}g_i}$, $\sum_vu(v)=G^2$, and $\abs{c_{24}}\le\sigma^2H^2$; $\abs{c_{14}}\le\sigma^2w(s-t-p)$ with
+$w(v)=\sum_i\abs{g_{i+v}h_i}$, $\sum_vw(v)=GH$, and $\abs{c_{23}}\le\sigma^2GH$; and $\sum_t\abs{g_{t-i}h_{t+p-i}}\le GH$ for every $i$, while
+$\sum_{s=1}^n\sum_i\abs{g_{s-i}h_{s+p-i}}\le nGH$. Summing over $s,t$, $\var(\sum_tA_tB_{t+p})=\sum_{s,t}\cov(A_sB_{s+p},A_tB_{t+p})$ is at most
+$\sigma^4H^2\cdot nG^2+\sigma^4GH\cdot nGH+\abs{\kappa-3}\sigma^4\cdot nGH\cdot GH$.
+\end{proof}
+
+\needspace{0.35\textheight}
+\begin{theorem}[Bartlett's formula for the sample autocovariances]\label{thm:bartlettg}
+Let $X_t=\mu+\sum_{j\in\Z}a_j\varepsilon_{t-j}$ with $\alpha=\sum_j\abs{a_j}<\infty$ and $\varepsilon_t$ iid, $\expc\varepsilon_t=0$, $\expc\varepsilon_t^2=\sigma^2$,
+$\expc\varepsilon_t^4=\kappa\sigma^4<\infty$, and let $\gamma^*(p)=\frac1n\sum_{t=1}^n(X_t-\mu)(X_{t+p}-\mu)$ (not computable: it uses $\mu$ and
+$X_{n+1},\ldots,X_{n+p}$). For $p,q\ge0$:\\
+(a) $\expc\gamma^*(p)=\gamma(p)$ and, the series converging absolutely,
+\[
+n\cov(\gamma^*(p),\gamma^*(q))\to V_{pq}:=(\kappa-3)\gamma(p)\gamma(q)+\sum_{h\in\Z}\bigl[\gamma(h)\gamma(h+p-q)+\gamma(h+p)\gamma(h-q)\bigr];
+\]
+(b) $\expc(\hat\gamma(p)-\gamma^*(p))^2\le(p+3)^2K^4/n^2$ for $n>p$, with $K^4=(3+\abs{\kappa-3})\sigma^4\alpha^4$; hence $n\cov(\hat\gamma(p),\hat\gamma(q))\to V_{pq}$ (Beran,
+Theorem 9.6);\\
+(c) $\sqrt n\bigl(\hat\gamma(0)-\gamma(0),\ldots,\hat\gamma(m)-\gamma(m)\bigr)'\convd N(\bzero,\bV)$, $\bV=[V_{pq}]_{p,q=0}^m$, for every $m\ge0$.
+\end{theorem}
+
+\begin{proof}
+Let $Y_t=X_t-\mu=\sum_ia_{t-i}\varepsilon_i$. By Lemma~\ref{lem:fourth}(a), $\gamma(h)=\expc Y_{t+h}Y_t=\sigma^2\sum_ia_{i+h}a_i$, so $\abs{\gamma(h)}\le\sigma^2b(h)$ with
+$b(h)=\sum_i\abs{a_{i+h}a_i}\le\alpha^2$ and $\sum_hb(h)=\alpha^2$.
+
+(a) $\expc\gamma^*(p)=\gamma(p)$. By Lemma~\ref{lem:fourth}(b), $\cov(Y_sY_{s+p},Y_tY_{t+q})=T(s-t)$ with
+\[
+T(h)=\gamma(h)\gamma(h+p-q)+\gamma(h-q)\gamma(h+p)+(\kappa-3)\sigma^4\sum_ia_{h-i}a_{h+p-i}a_{-i}a_{q-i}
+\]
+(substitute $i\mapsto i+t$ in the last sum). Counting the pairs $(s,t)$ with $s-t=h$ as in Proposition~\ref{prop:smmean}(a),
+$n\cov(\gamma^*(p),\gamma^*(q))=\frac1n\sum_{s,t=1}^nT(s-t)=\sum_{\abs h<n}(1-\frac{\abs h}n)T(h)$. As
+$\abs{T(h)}\le\sigma^4\alpha^2(b(h)+b(h+p))+\abs{\kappa-3}\sigma^4\alpha\sum_i\abs{a_{-i}a_{q-i}}\abs{a_{h-i}}$ is summable over $h$, dominated convergence
+(Prerequisites, Theorem \emph{Dominated convergence theorem}) gives $n\cov\to\sum_hT(h)$; and by Prerequisites, Theorem \emph{Fubini--Tonelli theorem}, for counting measure,
+$\sum_h\sum_ia_{h-i}a_{h+p-i}a_{-i}a_{q-i}=\sum_ia_{-i}a_{q-i}\sum_ma_ma_{m+p}=\gamma(q)\gamma(p)/\sigma^4$.
+
+(b) Let $\bar y=\bar x_n-\mu$. Expanding $n\hat\gamma(p)=\sum_{t=1}^{n-p}(Y_t-\bar y)(Y_{t+p}-\bar y)$,
+\[
+\hat\gamma(p)-\gamma^*(p)=-\frac1n\sum_{t=n-p+1}^nY_tY_{t+p}-\bar yA_n+\Bigl(1-\frac pn\Bigr)\bar y^2,\qquad A_n=\frac1n\sum_{t=1}^{n-p}(Y_t+Y_{t+p}).
+\]
+A sum of $l$ consecutive $Y_t$ is $\sum_i\beta_i\varepsilon_i$ with $\abs{\beta_i}\le\alpha$ and $\sum_i\abs{\beta_i}\le l\alpha$, so its $L^4$ norm is at most $Kl^{1/2}$
+(Lemma~\ref{lem:fourth}(c)). Hence $\nrm{\bar y}_{L^4}\le Kn^{-1/2}$, $\nrm{A_n}_{L^4}\le2Kn^{-1/2}$ (Prerequisites, Theorem \emph{Minkowski's
+inequality}(i)). As $\nrm{UV}_{L^2}\le\nrm U_{L^4}\nrm V_{L^4}$ (Prerequisites, Theorem \emph{H\"older's inequality}(i), with both exponents $2$,
+applied to $U^2,V^2$), $\nrm{Y_tY_{t+p}}_{L^2}\le K^2$, $\nrm{\bar yA_n}_{L^2}\le2K^2/n$ and $\nrm{\bar y^2}_{L^2}\le K^2/n$; Prerequisites, Theorem
+\emph{Minkowski's inequality}(i), in $L^2$, gives $\nrm{\hat\gamma(p)-\gamma^*(p)}_{L^2}\le(p+3)K^2/n$. Writing $\hat\gamma=\gamma^*+\delta$, Prerequisites,
+Lemma \emph{Cauchy--Schwarz and Minkowski for integrals}, gives
+$\abs{n\cov(\delta(p),\gamma^*(q))}\le\sqrt n\nrm{\delta(p)}_{L^2}(n\var\gamma^*(q))^{1/2}\to0$ and $n\abs{\cov(\delta(p),\delta(q))}\to0$, so (a) carries over.
+
+(c) \textbf{Step 1: reduction.} $\bV$ is a limit of covariance matrices, hence symmetric positive semidefinite. By (b) and Chebyshev's
+inequality (Prerequisites, Theorem \emph{Markov, Chebyshev}), $\sqrt n(\hat\gamma(p)-\gamma^*(p))\convp0$; by Prerequisites, Theorem
+\emph{Slutsky}(iii), it suffices to prove $\sqrt n(\gamma^*(p)-\gamma(p))_{p=0}^m\convd N(\bzero,\bV)$, and by Prerequisites, Corollary
+\emph{Cram\'er--Wold}, and Prerequisites, Theorem \emph{Closure under affine maps}, that for every $\mathbf c\in\Real^{m+1}$
+\[
+S_n:=\sum_{p=0}^mc_p\sqrt n(\gamma^*(p)-\gamma(p))=\frac1{\sqrt n}\sum_{t=1}^nZ_t\convd N(0,\mathbf c'\bV\mathbf c),\qquad
+Z_t=\sum_{p=0}^mc_p\bigl(Y_tY_{t+p}-\gamma(p)\bigr).
+\]
+\textbf{Step 2: an $M$-dependent approximation.} For $r\ge1$ let $Y^{(r)}_t=\sum_{\abs j\le r}a_j\varepsilon_{t-j}$, with acvf $\gamma_r$, and define $Z^{(r)}_t$
+and $S^{(r)}_n$ as $Z_t$ and $S_n$ with $Y^{(r)}$, $\gamma_r$ in place of $Y$, $\gamma$. $Z^{(r)}_t$ is one measurable function of
+$(\varepsilon_{t-r},\ldots,\varepsilon_{t+m+r})=(\varepsilon'_{t-M},\ldots,\varepsilon'_t)$, where $\varepsilon'_s=\varepsilon_{s+m+r}$ are iid and $M=m+2r$; so $(Z^{(r)}_t)$ is
+strictly stationary and $M$-dependent (Prerequisites, Lemma \emph{Shift functions of an independent sequence}), with mean $0$ and finite
+variance (Lemma~\ref{lem:fourth}). By Prerequisites, Theorem \emph{Central limit theorem for $m$-dependent sequences},
+$S_n^{(r)}\convd N(0,\sigma_r^2)$, $\sigma_r^2=\sum_{\abs k\le M}\expc Z_0^{(r)}Z_k^{(r)}$. By Prerequisites, Lemma \emph{Variance of a stationary
+average}, $\var S_n^{(r)}=\sum_{\abs k<n}(1-\frac{\abs k}n)\expc Z_0^{(r)}Z_k^{(r)}\to\sigma_r^2$, while $\var S_n^{(r)}\to\mathbf c'\bV^{(r)}\mathbf c$ by (a) for
+the linear process $Y^{(r)}$, $\bV^{(r)}$ being $\bV$ with $\gamma_r$ in place of $\gamma$. So $\sigma_r^2=\mathbf c'\bV^{(r)}\mathbf c$.
+
+\textbf{Step 3: $\bV^{(r)}\to\bV$.} $\gamma_r(h)=\sigma^2\sum_{\abs i,\abs{i+h}\le r}a_{i+h}a_i\to\gamma(h)$ (Prerequisites, Theorem \emph{Dominated convergence theorem}, for
+counting measure, with dominating function $\abs{a_{i+h}a_i}$), and $\abs{\gamma_r(h)}\le\sigma^2b(h)\le\sigma^2\alpha^2$; so the terms of the series
+defining $V^{(r)}_{pq}$ are bounded by $\sigma^4\alpha^2(b(h)+b(h+p))$, summable over $h$, and the same theorem gives $\bV^{(r)}\to\bV$. Hence the characteristic functions $e^{-\sigma_r^2\theta^2/2}$ of $N(0,\sigma_r^2)$ converge to that of
+$N(0,\mathbf c'\bV\mathbf c)$ (Prerequisites, Proposition \emph{The Gaussian characteristic function}), and $N(0,\sigma_r^2)\convd N(0,\mathbf c'\bV\mathbf c)$
+(Prerequisites, Theorem \emph{L\'evy's continuity theorem}).
+
+\textbf{Step 4: the error.} With $U_t=Y_t-Y^{(r)}_t=\sum_{\abs j>r}a_j\varepsilon_{t-j}$, $Y_tY_{t+p}-Y^{(r)}_tY^{(r)}_{t+p}=Y_tU_{t+p}+U_tY^{(r)}_{t+p}$, whose
+mean is $\gamma(p)-\gamma_r(p)$. So $S_n-S_n^{(r)}$ is $n^{-1/2}\sum_pc_p$ times the sum of the centred sums $\sum_tY_tU_{t+p}$ and
+$\sum_tU_tY^{(r)}_{t+p}$. Lemma~\ref{lem:fourth}(d) with $(G,H)=(\alpha,\alpha_r)$ and $(\alpha_r,\alpha)$, $\alpha_r=\sum_{\abs j>r}\abs{a_j}$, bounds their variances
+by $(2+\abs{\kappa-3})\sigma^4\alpha^2\alpha_r^2n$, and Prerequisites, Theorem \emph{Minkowski's inequality}(i), in $L^2$, gives $\nrm{S_n-S_n^{(r)}}_{L^2}\le D_r:=2(2+\abs{\kappa-3})^{1/2}\sigma^2\alpha\alpha_r\sum_p\abs{c_p}$,
+free of $n$. By Prerequisites, Theorem \emph{Markov, Chebyshev}, $\prb\{\abs{S_n-S_n^{(r)}}>\eta\}\le D_r^2/\eta^2$, which tends to $0$ as $r\to\infty$, since $\alpha_r\to0$.
+
+\textbf{Step 5.} Steps 2--4 are the hypotheses of Prerequisites, Lemma \emph{Approximation}: $S_n\convd N(0,\mathbf c'\bV\mathbf c)$.
+\end{proof}
+
+% \periodmark{End of period 2 of 3.}
+
+\begin{corollary}[Independent observations]\label{cor:iidg}
+If the $X_t$ are iid with $\var X_t=\sigma^2$ and $\expc(X_t-\mu)^4=\kappa\sigma^4<\infty$, then $n\cov(\hat\gamma(p),\hat\gamma(q))\to V_{pq}$ with $V_{00}=(\kappa-1)\sigma^4$,
+$V_{pp}=\sigma^4$ for $p\ge1$, and $V_{pq}=0$ for $p\ne q$ (Beran, Corollary 9.4, where $\sigma_\varepsilon^4$ should read $\sigma^4$).
+\end{corollary}
+
+\begin{proof}
+Theorem~\ref{thm:bartlettg}(b) with $\varepsilon_t=X_t-\mu$, $a_j=\indc\{j=0\}$ and $\gamma(h)=\sigma^2\indc\{h=0\}$. In the sum over $h$, the first product is
+nonzero only if $h=0=q-p$, the second only if $h=-p=q$, i.e.\ $p=q=0$; and $(\kappa-3)\gamma(p)\gamma(q)\ne0$ only for $p=q=0$. Each nonzero product is $\sigma^4$, so $V_{00}=(\kappa-3+1+1)\sigma^4=(\kappa-1)\sigma^4$, $V_{pp}=\sigma^4$ for $p\ge1$ and $V_{pq}=0$ for $p\ne q$.
+\end{proof}
+
+\begin{theorem}[Bartlett's formula for the sample autocorrelations]\label{thm:bartlett}
+Under the assumptions of Theorem~\ref{thm:bartlettg} with $\gamma(0)>0$, for $m\ge1$,
+$\sqrt n\bigl(\hat\rho(1)-\rho(1),\ldots,\hat\rho(m)-\rho(m)\bigr)'\convd N(\bzero,\bW)$ with
+\[
+w_{ij}=\sum_{k=1}^\infty a_k(i)a_k(j),\qquad a_k(i)=\rho(k+i)+\rho(k-i)-2\rho(i)\rho(k).
+\]
+$\bW$ does not involve $\kappa$ (Beran, Theorem 9.7 and Remark 9.9).
+\end{theorem}
+
+\begin{proof}
+Let $g(y_0,\ldots,y_m)=(y_1/y_0,\ldots,y_m/y_0)$ for $y_0\ne0$ and $g=\bzero$ for $y_0=0$, a measurable map with $g(\hat\gamma(0),\ldots,\hat\gamma(m))=
+(\hat\rho(1),\ldots,\hat\rho(m))$ (Definition~\ref{def:sacvf}). Near $(\gamma(0),\ldots,\gamma(m))$ it is a quotient of polynomials, with Jacobian
+$\gamma(0)^{-1}[-\boldsymbol\rho\,|\,\bI]$, $\boldsymbol\rho=(\rho(1),\ldots,\rho(m))'$. Theorem~\ref{thm:bartlettg}(c) and the delta method
+(Prerequisites, Theorem \emph{Delta method}) give the normal limit with $w_{ij}=(V_{ij}-\rho_iV_{0j}-\rho_jV_{i0}+\rho_i\rho_jV_{00})/\gamma(0)^2$,
+$\rho_i=\rho(i)$. The $\kappa$-terms contribute $(\kappa-3)(\rho_i\rho_j-\rho_i\rho_j-\rho_j\rho_i+\rho_i\rho_j)=0$. For the rest, shift $h$ and use
+$\rho(-h)=\rho(h)$: $V_{ij}/\gamma(0)^2$ contributes $\sum_h[\rho(h+i)\rho(h+j)+\rho(h+i)\rho(h-j)]$, and $V_{0j}/\gamma(0)^2$, $V_{i0}/\gamma(0)^2$,
+$V_{00}/\gamma(0)^2$ contribute $2\sum_h\rho(h)\rho(h+j)$, $2\sum_h\rho(h)\rho(h+i)$, $2\sum_h\rho(h)^2$. So
+\[
+w_{ij}=\sum_{h\in\Z}\bigl[\rho(h+i)\rho(h+j)+\rho(h+i)\rho(h-j)-2\rho_i\rho(h)\rho(h+j)-2\rho_j\rho(h)\rho(h+i)+2\rho_i\rho_j\rho(h)^2\bigr],
+\]
+Beran's form (Notation 25, where $\beta_{ik}$ should read $\beta_{ij}$, and $v_{ij}$ does not depend on $k$). Finally $a_{-k}(i)=a_k(i)$ and
+$a_0(i)=0$, so $\sum_{k\ge1}a_k(i)a_k(j)=\frac12\sum_{k\in\Z}a_k(i)a_k(j)$. All series converge absolutely, as $\sum_h\abs{\gamma(h)}\le\sigma^2\alpha^2$.
+Expanding the product into nine sums and using $k\mapsto-k$ to pair $\sum_k\rho(k-i)\rho(k-j)$ with $\sum_k\rho(k+i)\rho(k+j)$, $\sum_k\rho(k-i)\rho(k+j)$
+with $\sum_k\rho(k+i)\rho(k-j)$, and $\sum_k\rho(k)\rho(k-l)$ with $\sum_k\rho(k)\rho(k+l)$ for $l=i,j$ gives $2w_{ij}$.
+\end{proof}
+
+\begin{corollary}[Two special cases]\label{cor:bartlettcases}
+(a) iid observations with $\expc X_t^4<\infty$ and $\var X_t>0$: $\bW=\bI$ (Beran, Corollary 9.5).
+(b) MA$(q)$: for $i>q$, $w_{ii}=1+2\sum_{m=1}^q\rho(m)^2$.
+\end{corollary}
+
+\begin{proof}
+(a) $\rho(k)=\indc\{k=0\}$ gives $a_k(i)=\indc\{k=i\}$ for $k,i\ge1$. (b) $\rho(i)=0$ and $\rho(k+i)=0$ for $k\ge1$, so $a_k(i)=\rho(k-i)$ and
+$w_{ii}=\sum_{k\ge1}\rho(k-i)^2=\sum_{\abs m\le q}\rho(m)^2$, as $1-i\le-q$.
+\end{proof}
+
+\begin{remark}[Reading a correlogram]
+For iid data with $\expc X_t^4<\infty$ and $\var X_t>0$, and fixed $k\ge1$, $\prb\{\abs{\hat\rho(k)}>1.96/\sqrt n\}\to\prb\{\abs Z>1.96\}\approx0.05$, $Z$ standard normal, by
+Corollary~\ref{cor:bartlettcases}(a) and Prerequisites,
+Theorem \emph{Portmanteau}(c) (the indicator of $\{\abs x>1.96\}$ is discontinuous only at $\pm1.96$): a test of independence at one
+fixed lag (Beran, Remark 9.10). Among $20$ lags about one exceedance is expected. The $\hat\rho(k)$ are linearly dependent,
+$\sum_{k=1}^{n-1}\hat\rho(k)=-\frac12$ (Corollary~\ref{cor:gampsd}(c)), and for dependent data correlated even in the limit: for an AR(1),
+$\rho(k)=\varphi^{\abs k}$, $a_k(1)=(1-\varphi^2)\varphi^{k-1}$, $a_1(2)=\varphi(1-\varphi^2)$, $a_k(2)=(1-\varphi^4)\varphi^{k-2}$ $(k\ge2)$, and, as $\sum_{k\ge2}\varphi^{k-1}\varphi^{k-2}=\varphi\sum_{m\ge0}\varphi^{2m}=\varphi/(1-\varphi^2)$, $w_{12}=\varphi(1-\varphi^2)^2+
+\varphi(1-\varphi^4)=\varphi(1-\varphi^2)\bigl((1-\varphi^2)+(1+\varphi^2)\bigr)=2\varphi(1-\varphi^2)$ (Beran, Remark 9.12). So only $m_n=o(n)$ lags should be read, with the multiple testing in mind (Beran,
+Conclusion 10). If an MA$(q)$ is suspected, the bands for lags beyond $q$ are $\pm1.96\{(1+2\sum_{m\le q}\hat\rho(m)^2)/n\}^{1/2}$
+(Corollary~\ref{cor:bartlettcases}(b); R's \texttt{acf(\ldots, ci.type = "ma")} uses $q=k-1$ at lag $k$).
+\end{remark}
+
+\needspace{0.3\textheight}
+\begin{proposition}[Sample autocorrelations of martingale differences]\label{prop:mdsacf}
+Let $(X_t)$ be strictly stationary and ergodic, adapted to a filtration $(\calG_t)$, with $\expc(X_t\mid\calG_{t-1})=0$, $\expc X_t^4<\infty$ and
+$\sigma^2=\expc X_t^2>0$. For $k\ge1$, with $\tau_k^2=\expc X_0^2X_k^2$,
+\[
+\sqrt n\,\hat\gamma(k)\convd N(0,\tau_k^2),\qquad\sqrt n\,\hat\rho(k)\convd N(0,\tau_k^2/\sigma^4).
+\]
+\end{proposition}
+
+\begin{proof}
+\textbf{Step 1: martingale differences.} Let $Z_t=X_{t-k}X_t$, integrable by Prerequisites, Lemma \emph{Cauchy--Schwarz and
+Minkowski for integrals}, and let $W$ be bounded and $\calG_{t-1}$-measurable. For $N\ge1$, $WX_{t-k}\indc\{\abs{X_{t-k}}\le N\}$ is bounded and
+$\calG_{t-1}$-measurable, so $\expc[X_tWX_{t-k}\indc\{\abs{X_{t-k}}\le N\}]=0$ (Prerequisites, Lemma \emph{Conditional expectation in $L^1$}); as $N\to\infty$,
+$\expc[WZ_t]=0$ (Prerequisites, Theorem \emph{Dominated convergence theorem}, with dominating function $\sup\abs W\abs{Z_t}$). Bounded
+$\sigma(Z_s:s<t)$-measurable $W$ are $\calG_{t-1}$-measurable, so $0$ satisfies the defining identity of $\expc(Z_t\mid Z_s,s<t)$: $(Z_t)$ is an MDS
+(Unit 5, Definition \emph{Martingale; martingale difference sequence}). The same argument with $X_t$ in place of $Z_t$, and $W=1$, shows
+that $(X_t)$ is an MDS and $\expc X_t=0$.
+
+\textbf{Step 2: the uncentred estimator.} $(Z_t)$ is strictly stationary and ergodic (Unit 2, Theorem \emph{Functions of an ergodic process}), with $\expc Z_t^2=\tau_k^2\le\expc X_0^4$ (Prerequisites, Lemma \emph{Cauchy--Schwarz and Minkowski for integrals}). By Unit 5, Theorem
+\emph{Martingale central limit theorem}, and stationarity, $(n-k)^{-1/2}\sum_{t=1}^{n-k}X_tX_{t+k}\convd N(0,\tau_k^2)$, so $\gamma^\circ(k)=\frac1n\sum_{t=1}^{n-k}X_tX_{t+k}$
+satisfies $\sqrt n\gamma^\circ(k)\convd N(0,\tau_k^2)$ (Prerequisites, Theorem \emph{Slutsky}(iii)).
+
+\textbf{Step 3: centring.} Expanding, $\sqrt n(\hat\gamma(k)-\gamma^\circ(k))=-(\sqrt n\bar x_n)A_n+(1-\frac kn)(\sqrt n\bar x_n)\bar x_n$ with
+$A_n=\frac1n\sum_{t=1}^{n-k}(X_t+X_{t+k})$. By the martingale CLT for $(X_t)$, $\sqrt n\bar x_n\convd N(0,\sigma^2)$. By Unit 2, Theorem
+\emph{Birkhoff's ergodic theorem}, $\bar x_n\convas0$, hence $X_n/n=\bar x_n-\frac{n-1}n\bar x_{n-1}\convas0$ and
+$A_n=2\bar x_n-\frac1n\sum_{t=1}^kX_t-\sum_{j=0}^{k-1}\frac{n-j}n\frac{X_{n-j}}{n-j}\convas0$; and $\hat\gamma(0)\convas\sigma^2$ (Unit 2, Example \emph{Moments and autocovariances}). These limits hold in probability too (Prerequisites, Proposition \emph{The hierarchy}). By Prerequisites, Theorem
+\emph{Slutsky}(iii), both products tend to $0$ in distribution, hence in probability (Prerequisites, Proposition \emph{Convergence to a constant});
+applied twice more, Prerequisites, Theorem \emph{Slutsky}(iii), gives $\sqrt n\hat\gamma(k)\convd N(0,\tau_k^2)$ and
+$\sqrt n\hat\rho(k)=\sqrt n\hat\gamma(k)/\hat\gamma(0)\convd N(0,\tau_k^2/\sigma^4)$.
+\end{proof}
+
+\begin{example}[GARCH: uncorrelated is not independent]\label{ex:garchacf}
+Let $X$ be GARCH(1,1) with $\alpha_1>0$, $\expc X_t^4<\infty$ and $\varepsilon_0^2$ not a.s.\ constant; $a=\alpha_1+\beta_1$, $\mu_4=\expc\varepsilon_0^4$,
+$A_t=\alpha_1\varepsilon_{t-1}^2+\beta_1$, $\sigma^2=\expc X_t^2$. $X_t=\sigma_t\varepsilon_t$ with $\sigma_t$ a function of $\varepsilon_{t-1},\varepsilon_{t-2},\ldots$ (Unit 11,
+Theorem \emph{Strictly stationary GARCH(1,1)}), so $X$ is strictly stationary and ergodic (Unit 2, Theorem \emph{Functions of an ergodic process}), and, as $\expc X_t^2<\infty$, an MDS for $\calF_t=\sigma(X_s,\sigma_s:s\le t)$ (Unit 11, Remark \emph{Conditional variance}; Unit 11,
+Corollary \emph{Moments of GARCH(1,1)}): Proposition~\ref{prop:mdsacf} applies with $\calG_t=\calF_t$, and
+\[
+\frac{\tau_k^2}{\sigma^4}=1+\frac{\cov(X_0^2,X_k^2)}{\sigma^4}=1+\rho_{X^2}(k)\Bigl(\frac{\expc X_0^4}{\sigma^4}-1\Bigr),\qquad\rho_{X^2}(k)=a^{k-1}\rho_{X^2}(1)>0
+\]
+(Unit 11, Proposition \emph{Squares of a GARCH(1,1) process}). Squaring $\sigma_t^2=\alpha_0+A_t\sigma_{t-1}^2$, with $A_t$ independent of $\sigma_{t-1}^2$,
+$\expc\sigma_t^2=\alpha_0/(1-a)$ and $s_4=\expc\sigma_t^4$ finite as $\expc X_t^4=\mu_4s_4$, gives $s_4=\alpha_0^2+2\alpha_0a\expc\sigma_t^2+\expc A_0^2\,s_4$,
+i.e.\ $(1-\expc A_0^2)s_4=\alpha_0^2(1+\frac{2a}{1-a})=\alpha_0^2\frac{1+a}{1-a}$; as $s_4\ge\alpha_0^2>0$, $1-\expc A_0^2>0$ and
+$s_4=\alpha_0^2(1+a)/\{(1-a)(1-\expc A_0^2)\}$. Dividing $\expc X_0^4=\mu_4s_4$ by $\sigma^4=(\expc\sigma_0^2)^2=\alpha_0^2/(1-a)^2$ gives
+\[
+\frac{\expc X_0^4}{\sigma^4}=\frac{\mu_4(1-a^2)}{1-\expc A_0^2}>1 ,
+\]
+as $\expc X_0^4-\sigma^4=\mu_4s_4-(\expc\sigma_0^2)^2\ge(\mu_4-1)s_4>0$ (Prerequisites, Lemma \emph{Cauchy--Schwarz and Minkowski for integrals};
+$\mu_4-1=\var(\varepsilon_0^2)>0$). So $\tau_k^2>\sigma^4$: the iid bands are too narrow
+(Beran, Remark 9.7; Mikosch and Stărică 2000). For Gaussian ARCH(1)
+($\beta_1=0$, $\mu_4=3$) with $\alpha_1=0.3$: $a=\rho_{X^2}(1)=0.3$, $\expc A_0^2=0.27$, $\expc X_0^4/\sigma^4=3.74$ and
+$\tau_1^2/\sigma^4=1.82$: the lag-$1$ band is $\pm1.96\cdot1.35/\sqrt n$.
+\end{example}
+
+\begin{remark}[Sample partial autocorrelations]\label{rem:samplepacf}
+The sample PACF $\hat\rho_{\mathrm{par}}(k)$ is the Durbin--Levinson recursion (Unit 12, Theorem \emph{Durbin--Levinson algorithm}) on $\hat\gamma$,
+well defined if $\hat\gamma(0)>0$, as all $\hat\bGam_k$ are then nonsingular (Corollary~\ref{cor:gampsd}(b)). For a causal AR$(p)$ with iid
+noise, $\sqrt n\,\hat\rho_{\mathrm{par}}(k)\convd N(0,1)$ for $k>p$ (Quenouille 1949; quoted: Brockwell and Davis 1991, Theorem~8.1.2). With
+Corollary~\ref{cor:bartlettcases}(b): an ACF cut off after lag $q$ suggests an MA$(q)$, a PACF cut off after lag $p$ an AR$(p)$.
+\end{remark}
+
+\needspace{0.35\textheight}
+\begin{proposition}[No cut-off]\label{prop:nocutoff}
+Let $(X_t)$ be an ARMA$(p,q)$ process (Unit 9, Definition \emph{ARMA process}) whose polynomials $\varphi$ and $\psi$ have no zeros in
+$\{\abs z\le1\}$ and no common zero. (a) If $p\ge1$, then $\rho(k)\ne0$ for infinitely many $k$. (b) There are $C<\infty$ and $r\in(0,1)$ with
+$\abs{\rpar(n)}\le Cr^n$ for all $n\ge1$. (c) If $q\ge1$, then $\rpar(n)\ne0$ for infinitely many $n$.
+\end{proposition}
+
+\begin{proof}
+\emph{Setting.} By Unit 9, Theorems \emph{Existence and uniqueness} and \emph{Causality}, $X_t=\sum_{j\ge0}a_j\varepsilon_{t-j}$ with real $a_j$ and $a_0=1$, so $(X_t)$
+is real with mean $0$ and $\gamma(0)=\sigma^2\sum_ja_j^2\ge\sigma^2>0$ (Unit 4, Lemma \emph{Convergence and autocovariances}(ii)), and it has the spectral density
+$f(\lambda)=\frac{\sigma^2}{2\pi}\abs{\psi(e^{-i\lambda})}^2/\abs{\varphi(e^{-i\lambda})}^2$. By Unit 9, Theorem \emph{Invertibility}, $\varepsilon_t=\sum_{j\ge0}b_jX_{t-j}$, where
+$\sum_{j\ge0}b_jz^j=\varphi(z)/\psi(z)$ converges absolutely for $\abs z<R_\psi$, $R_\psi>1$; so $b_0=1$, and for fixed $s\in(1,R_\psi)$, $K_b=\sum_j\abs{b_j}s^j<\infty$
+and $\abs{b_j}\le K_bs^{-j}$. As $\gamma(k)\to0$ (Unit 9, Theorem \emph{Exponential decay}), every $\bSig_n$ is nonsingular (Unit 12, Proposition
+\emph{Nonsingular covariance matrices}); let $\calH_{1,n}$, $\varphi_{nj}$, $v_n$ and $\tilde X_{n+1}$ be as in Unit 12, Definition \emph{Finite-past predictors}, so that
+$\rpar(n)=\varphi_{nn}$ (Unit 12, Theorem \emph{Durbin--Levinson algorithm}). For a polynomial $P$ with real coefficients and $\abs z=1$,
+$\abs{P(z)}^2=P(z)\overline{P(z)}=P(z)P(\bar z)=P(z)P(1/z)$.
+
+\emph{(a)} Suppose that, for some $K$, $\rho(k)=0$ for all $k>K$; then $\gamma(k)=0$ for $\abs k>K$. By Unit 6, Theorem \emph{Absolutely summable acvf},
+$g(\lambda)=\frac1{2\pi}\sum_{\abs k\le K}\gamma(k)e^{-ik\lambda}$ satisfies $\int_{-\pi}^{\pi}e^{ik\lambda}g(\lambda)\dd\lambda=\gamma(k)=\int_{-\pi}^{\pi}e^{ik\lambda}f(\lambda)\dd\lambda$ for all $k$, so
+$f=g$ a.e.\ (Unit 6, Corollary \emph{Uniqueness}(b), applied to $f-g$). With $z=e^{-i\lambda}$, this gives
+$\sigma^2\psi(z)\psi(1/z)=\varphi(z)\varphi(1/z)\sum_{\abs k\le K}\gamma(k)z^k$ on an infinite subset of the unit circle. Multiplied by $z^{p+q+K}$, both sides are
+polynomials, so they agree for all $z\ne0$ (Prerequisites, Corollary \emph{Liouville; fundamental theorem of algebra}(ii)). As $p\ge1$ and $\varphi_p\ne0$, $\varphi$
+has a zero $z_0$ (ibid.), and $\abs{z_0}>1$. At $z=z_0$ the right side vanishes, so $\psi(z_0)=0$, a common zero, or $\psi(1/z_0)=0$ with
+$\abs{1/z_0}<1$; both are excluded.
+
+\emph{(b)} Let $n\ge0$ and $Y_n=-\sum_{j=1}^nb_jX_{n+1-j}\in\calH_{1,n}$. As $b_0=1$, $X_{n+1}-Y_n=\varepsilon_{n+1}-R_n$ with $R_n=\sum_{j>n}b_jX_{n+1-j}$, a series that
+converges in $L^2$, with $\nrm{R_n}\le\gamma(0)^{1/2}\sum_{j>n}\abs{b_j}\le\gamma(0)^{1/2}K_b\sum_{j>n}s^{-j}=\gamma(0)^{1/2}K_bs^{-n}/(s-1)$ (Prerequisites, Theorem \emph{Minkowski's inequality}(ii)).
+Here $R_n\in\calH_n$ ($\calH_n$ as in Unit 3, Definition \emph{Linear past and linear prediction}), while $\varepsilon_{n+1}=X_{n+1}-P_{\calH_n}X_{n+1}$ (Unit 9, Corollary \emph{Innovations and one-step prediction}) is orthogonal to $\calH_n$
+(Unit 3, Theorem \emph{Characterisation of the projection}); so $\nrm{X_{n+1}-Y_n}^2=\sigma^2+\nrm{R_n}^2$. As $\tilde X_{n+1}$ and $P_{\calH_n}X_{n+1}$ are the
+nearest points to $X_{n+1}$ in $\calH_{1,n}$ and in $\calH_n\supseteq\calH_{1,n}$ (Unit 3, Theorem \emph{Projection theorem}),
+\[
+\sigma^2\le v_n\le\sigma^2+\gamma(0)K_b^2s^{-2n}/(s-1)^2\qquad(n\ge0).
+\]
+By Unit 12, Theorem \emph{Durbin--Levinson algorithm}, $\rpar(n)^2=\varphi_{nn}^2=(v_{n-1}-v_n)/v_{n-1}\le(v_{n-1}-\sigma^2)/\sigma^2$ for $n\ge1$; with the bound on $v_{n-1}$, $\abs{\rpar(n)}\le\gamma(0)^{1/2}K_bs^{-(n-1)}/((s-1)\sigma)$, which gives (b) with
+$r=1/s$ and $C=\gamma(0)^{1/2}K_bs/((s-1)\sigma)$.
+
+\emph{(c)} Suppose that $\rpar(n)=\varphi_{nn}=0$ for all $n>K$. By the recursions of Unit 12, Theorem \emph{Durbin--Levinson algorithm}, and induction on $n$,
+for $n\ge K$: $\varphi_{nj}=c_j:=\varphi_{Kj}$ $(1\le j\le K)$, $\varphi_{nj}=0$ $(K<j\le n)$ and $v_n=v_K$. Let $e_t=X_t-\sum_{j=1}^Kc_jX_{t-j}$. For $n\ge K$,
+$e_{n+1}=X_{n+1}-\tilde X_{n+1}$ is orthogonal to $X_1,\ldots,X_n$ (Unit 3, Theorem \emph{Characterisation of the projection}). As
+$\ip{e_t}{X_u}=\gamma(t-u)-\sum_jc_j\gamma(t-u-j)$ depends only on $t-u$, taking $n\ge\max(K,t-u)$ gives $\ip{e_t}{X_u}=0$ for all $u<t$; hence $\ip{e_t}{e_u}=0$ for
+$u<t$, as $e_u$ is a combination of $X_u,\ldots,X_{u-K}$. Also $\expc e_t=0$, and $\nrm{e_t}^2$, a quadratic form in $\gamma(0),\ldots,\gamma(K)$, equals
+$\nrm{e_{K+1}}^2=v_K$. So $(e_t)\sim\mathrm{WN}(0,v_K)$ has the spectral density $v_K/(2\pi)$ (Unit 6, Theorem \emph{Absolutely summable acvf}) and, with
+$c(z)=1-\sum_{j=1}^Kc_jz^j$, also $\abs{c(e^{-i\lambda})}^2f(\lambda)$ (Unit 6, Theorem \emph{Filtering multiplies the spectrum}). As in (a), the two agree a.e., and
+$v_K\varphi(z)\varphi(1/z)=\sigma^2c(z)c(1/z)\psi(z)\psi(1/z)$ for all $z\ne0$. As $q\ge1$ and $\psi_q\ne0$, $\psi$ has a zero $z_0$, with $\abs{z_0}>1$; the right side
+vanishes there, and $v_K\ge\sigma^2>0$ (proof of (b)), so $\varphi(z_0)=0$, a common zero, or $\varphi(1/z_0)=0$ with $\abs{1/z_0}<1$; both are excluded.
+\end{proof}
+
+\begin{ctab}[\footnotesize]
+\begin{tabular}{lll}
+\toprule
+& ACF $\rho(k)$ & PACF $\rpar(k)$\\
+\midrule
+causal AR$(p)$, $p\ge1$ & geometric decay, no cut-off (c) & $0$ for $k>p$ (a)\\
+invertible MA$(q)$, $q\ge1$ & $0$ for $k>q$ (b) & geometric decay, no cut-off (c)\\
+causal invertible ARMA$(p,q)$, $p,q\ge1$, no common zero & geometric decay, no cut-off (c) & geometric decay, no cut-off (c)\\
+\bottomrule
+\end{tabular}
+\end{ctab}
+
+\noindent{\footnotesize (a) Unit 12, Corollary \emph{Partial autocorrelations of an autoregression}; (b) Unit 1, Example \emph{Moving average of order $q$}; (c) Proposition~\ref{prop:nocutoff}: its part (a) for the ACF, with Unit 9, Theorem \emph{Exponential decay}, for the decay; its parts (b) and (c) for the PACF.\par}
+
+\needspace{0.6\textheight}
+%==============================================================================
+\section{Computation in R}\label{sec:13.4}
+%==============================================================================
+
+\noindent The efficiency $\var\hat\mu_\BL/\var\bar y_n$ for $n=400$, from the exact matrices $\bSig_n$: an AR(1) with $\varphi=0.7$, FARIMA$(0,\pm0.3,0)$
+(Unit 10, Theorem \emph{Autocorrelations of fractionally integrated noise}), and $X_t=\varepsilon_t-\varepsilon_{t-1}$ (Example~\ref{ex:ma1blue}):
+
+\begin{keepends}
+<<effmean, results="hold">>=
+eff <- function(g, n) {          # g = gamma(0), gamma(1), ...
+  S <- toeplitz(g[1:n])
+  n^2 / (sum(solve(S, rep(1, n))) * sum(S))
+}
+rfar <- function(d, K)       # FARIMA(0,d,0) acf rho(0:K), Unit 10
+  c(1, cumprod(((1:K) - 1 + d) / ((1:K) - d)))
+n <- 400
+round(c(ar1 = eff(0.7^(0:n), n), d.pos = eff(rfar(0.3, n), n),
+  d.neg = eff(rfar(-0.3, n), n),
+  ma1 = eff(c(2, -1, rep(0, n)), n)), 4)
+@
+\end{keepends}
+
+\noindent Close to $1$ under short memory (Corollary~\ref{cor:xbareff}) and still $0.98$ for $d=0.3$; $0.86$ for $d=-0.3$, and
+$6n/((n+1)(n+2))\approx0.015$ when $f(0)=0$ (Example~\ref{ex:ma1blue}).
+
+\needspace{0.75\textheight}
+\noindent Bartlett's formula for an AR(1) with $\varphi=0.6$: $w_{ii}$ from Theorem~\ref{thm:bartlett} against the variances of $\sqrt n\hat\rho(i)$ in
+$2000$ simulated series of length $500$:
+
+\begin{keepends}
+<<bartlett, results="hold">>=
+w <- function(i, j, rho, K = 500) {        # Bartlett's w_ij
+  k <- 1:K
+  a <- function(i) rho(k + i) + rho(k - i) - 2 * rho(i) * rho(k)
+  sum(a(i) * a(j))
+}
+rho <- function(k) 0.6^abs(k)                    # AR(1)
+set.seed(5); n <- 500
+r <- replicate(2000, acf(arima.sim(list(ar = 0.6), n),
+  lag.max = 3, plot = FALSE)$acf[2:4])
+round(rbind(Bartlett = sapply(1:3, function(i) w(i, i, rho)),
+  simulated = apply(sqrt(n) * r, 1, var)), 3)
+@
+\end{keepends}
+
+\noindent The differences are within the Monte Carlo error of a variance from $2000$ draws, about $\sqrt{2/2000}\approx3\%$.
+Figure~\ref{fig:acf} shows Corollary~\ref{cor:bartlettcases}(b) and Example~\ref{ex:garchacf} on simulated series.
+
+
+\begin{figure}[H]
+\centering
+<<fig-acf, echo=FALSE, fig.width=6.4, fig.height=2.0, out.width="0.70\\linewidth">>=
+op <- par(mfrow = c(1, 2), mar = c(3, 3, 1.6, 0.6), mgp = c(1.8, 0.5, 0), cex = 0.75)
+set.seed(3); n <- 200; x <- arima.sim(list(ma = 0.6), n)
+r <- acf(x, lag.max = 20, plot = FALSE)$acf[-1]
+plot(1:20, r, type = "h", lwd = 2, col = "#1E3A8A", ylim = c(-0.3, 0.6), xlab = "lag k", ylab = "",
+     main = "MA(1), n = 200: correlogram")
+abline(h = 0); abline(h = c(-1, 1) * 1.96 / sqrt(n), lty = 2, col = "grey40")
+b <- 1.96 * sqrt((1 + 2 * r[1]^2) / n)
+segments(1.5, c(-b, b), 20.5, c(-b, b), lty = 3, lwd = 2, col = "#B45309")
+a1 <- 0.3; n <- 1000; R <- 1000; K <- 10; B <- 100
+x <- matrix(0, n + B, R); xp <- numeric(R)
+for (t in 1:(n + B)) { xp <- sqrt(1 + a1 * xp^2) * rnorm(R); x[t, ] <- xp }
+rh <- apply(x[-(1:B), ], 2, function(z) acf(z, lag.max = K, plot = FALSE)$acf[-1])
+kx <- 3 * (1 - a1^2) / (1 - 3 * a1^2)
+plot(1:K, apply(sqrt(n) * rh, 1, sd), pch = 16, col = "#1E3A8A", ylim = c(0.9, 1.45), xlab = "lag k", ylab = "",
+     main = expression(bold(paste("ARCH(1): sd of ", sqrt(n) * hat(rho)(k)))))
+lines(1:K, sqrt(1 + a1^(1:K) * (kx - 1)), lwd = 2, col = "#B45309")
+abline(h = 1, lty = 2, col = "grey40")
+par(op)
+@
+\caption{Left: correlogram of a simulated MA(1), $\theta=0.6$, with the iid bands $\pm1.96/\sqrt n$ (grey) and the MA(1) bands of
+Corollary~\ref{cor:bartlettcases}(b) for lags $\ge2$ (orange). Right: Gaussian ARCH(1), $\alpha_1=0.3$, $n=1000$: standard deviation of $\sqrt n\hat\rho(k)$ over
+$1000$ series (points), $\tau_k/\sigma^2$ from Example~\ref{ex:garchacf} (line), and the iid value $1$ (dashed).}\label{fig:acf}
+\end{figure}
+
+\needspace{0.3\textheight}
+\noindent R's \texttt{pacf} runs the Durbin--Levinson recursion on $\hat\gamma$. For the AR(2) with $\varphi=(0.5,0.3)$: $\rpar(1)=0.714$, $\rpar(2)=0.3$ and $\rpar(k)=0$
+for $k>2$; the bands are $\pm1.96/\sqrt{400}=\pm0.098$:
+
+\begin{keepends}
+<<spacf, results="hold">>=
+set.seed(6); x <- arima.sim(list(ar = c(0.5, 0.3)), 400)
+round(drop(pacf(x, lag.max = 6, plot = FALSE)$acf), 3)
+@
+\end{keepends}
+
+\noindent Lags $3$--$6$ lie well inside the bands. At lag 1 the sample PACF is $\hat\rho(1)$, with standard error $\sqrt{w_{11}/400}=0.048$
+by Theorem~\ref{thm:bartlett} ($w_{11}=0.91$ here); so $0.639$ is $1.6$ standard errors below $0.714$.
+
+% \periodmark{End of period 3 of 3.}
+
+\needspace{0.5\textheight}
+%==============================================================================
+\section{Applications: return correlograms and distributed lags}\label{sec:13.app}
+%==============================================================================
+
+\begin{reading}
+Hanck, Arnold, Gerber and Schmelzer (2024), \emph{Introduction to Econometrics with R}, online edition, §14.2, §15.1--15.3 and
+§15.5; Fuller (1996), \emph{Introduction to Statistical Time Series}, 2nd ed., §9.1 and §9.7.
+\end{reading}
+
+\noindent{\large\bfseries\color{hdrBG}1. Do past returns predict today's return?}\par\nobreak\smallskip
+
+\noindent\emph{Question.} Hanck et al.\ (2024, §14.2) read the correlogram of daily stock-index returns with the bands $\pm1.96/\sqrt n$ of
+R's \texttt{acf} plot. These bands test independence (Remark \emph{Reading a correlogram}), which returns with changing volatility
+violate. Can today's return be predicted linearly from past returns?
+
+\noindent\emph{Data.} \texttt{DJIA8012} (R package \texttt{AER}; source: Franses, van Dijk and Opschoor 2014): daily closes $P_t$ of the Dow
+Jones Industrial Average, 1980--2012, one per weekday, a market holiday repeating the previous close. We use the returns
+$X_t=100(\log P_t-\log P_{t-1})$, in percent, drop the zero returns (almost all of them holidays) and keep 1990--2012.
+
+\noindent\emph{Method.} If $(X_t-\mu)$, $\mu=\expc X_t$, satisfies the assumptions of Proposition~\ref{prop:mdsacf}, that proposition applies to
+$\hat\rho(k)$, which does not change when a constant is added to every $X_t$: $\sqrt n\hat\rho(k)\convd N(0,\tau_k^2/\sigma^4)$ with
+$\tau_k^2/\sigma^4=\expc(X_0-\mu)^2(X_k-\mu)^2/\sigma^4=1+\cov\bigl((X_0-\mu)^2,(X_k-\mu)^2\bigr)/\sigma^4$: correlated squares widen the band. Its width is estimated from the data.
+
+\needspace{0.35\textheight}
+\begin{corollary}[Studentised autocorrelations of martingale differences]\label{cor:mdsband}
+Let $(X_t)$ satisfy the assumptions of Proposition~\ref{prop:mdsacf}, let $k\ge1$ with $\tau_k>0$, and let
+\[
+\hat\tau_k^2=\frac1n\sum_{t=1}^{n-k}(X_t-\bar x_n)^2(X_{t+k}-\bar x_n)^2,\qquad
+b_{n,k}=\frac{1.96\,\hat\tau_k}{\hat\gamma(0)\sqrt n}\quad(b_{n,k}=0\text{ if }\hat\gamma(0)=0).
+\]
+Then $\hat\tau_k^2\convas\tau_k^2$ and $\prb\{\abs{\hat\rho(k)}>b_{n,k}\}\to\prb\{\abs Z>1.96\}\approx0.05$, $Z$ standard normal.
+\end{corollary}
+
+\begin{proof}
+\textbf{Step 1: $\hat\tau_k^2\convas\tau_k^2$.} Let $m=\bar x_n$ and $A_n(p,q)=n^{-1}\sum_{t=1}^{n-k}X_t^pX_{t+k}^q$. Expanding
+$(X_t^2-2mX_t+m^2)(X_{t+k}^2-2mX_{t+k}+m^2)$, $\hat\tau_k^2$ is $A_n(2,2)$ plus eight terms $c\,m^jA_n(p,q)$, with constants $c$, $p,q\in\{0,1,2\}$
+and $j=4-p-q\ge1$. For real $a,b$ and $p+q\le4$, $\abs a^p\abs b^q\le\max(1,\abs a,\abs b)^4\le1+a^4+b^4$, so $\expc\abs{X_0^pX_k^q}<\infty$, and Unit 2,
+Corollary \emph{Ergodic averages of functions}, with $h(x_1,\ldots,x_{k+1})=x_1^px_{k+1}^q$ and the factor $(n-k)/n\to1$, gives
+$A_n(p,q)\convas\expc X_0^pX_k^q$. As $\expc X_t=0$ (Step 1 of the proof of Proposition~\ref{prop:mdsacf}), $m\convas0$ (Unit 2, Theorem
+\emph{Birkhoff's ergodic theorem}), and $\hat\tau_k^2\convas\expc X_0^2X_k^2=\tau_k^2$.
+
+\textbf{Step 2: the band.} $\hat\gamma(0)\convas\sigma^2$ (Unit 2, Example \emph{Moments and autocovariances}), so $R_n=\hat\tau_k/\hat\gamma(0)$
+($:=0$ if $\hat\gamma(0)=0$) tends to $c=\tau_k/\sigma^2>0$ a.s., hence in probability (Prerequisites, Proposition \emph{The hierarchy}). With
+Proposition~\ref{prop:mdsacf}, Prerequisites, Theorem \emph{Slutsky}(iii), gives $T_n=\sqrt n\hat\rho(k)/R_n\convd N(0,1)$ ($T_n:=0$ where $R_n=0$), and
+Prerequisites, Theorem \emph{Portmanteau}(c), the indicator of $\{\abs x>1.96\}$ being discontinuous only at $\pm1.96$, gives
+$\prb\{\abs{T_n}>1.96\}\to\prb\{\abs Z>1.96\}$. Where $R_n>0$, $\{\abs{\hat\rho(k)}>b_{n,k}\}=\{\abs{T_n}>1.96\}$, and
+$\prb\{R_n=0\}\le\prb\{\abs{R_n-c}\ge c\}\to0$.
+\end{proof}
+
+\noindent\emph{Computation.} \texttt{bands} returns $\hat\rho(k)$, $1.96/\sqrt n$, $b_{n,k}$, the kurtosis $\hat\gamma(0)^{-2}n^{-1}\sum_t(X_t-\bar x_n)^4$ and $\hat\tau_k^2$,
+all unchanged when a constant is added to every $X_t$, so Corollary~\ref{cor:mdsband} applies to $X_t-\mu$;
+\texttt{rho2} is the acf of the squared returns:
+
+\begin{keepends}
+<<djia, results="hold">>=
+library(zoo); data("DJIA8012", package = "AER")        # daily closes, 1980-2012
+r <- 100 * diff(log(DJIA8012)); r <- r[r != 0]         # percent; holidays dropped
+bands <- function(x, K = 20) {
+  n <- length(x); y <- x - mean(x); g0 <- mean(y^2)
+  tau2 <- sapply(1:K, function(k) sum(y[1:(n - k)]^2 * y[(1 + k):n]^2) / n)
+  list(rho = setNames(acf(x, K, plot = FALSE)$acf[-1], 1:K), iid = 1.96 / sqrt(n),
+       rob = setNames(1.96 * sqrt(tau2) / (g0 * sqrt(n)), 1:K),
+       kurt = mean(y^4) / g0^2, tau2 = tau2)
+}
+x <- as.numeric(window(r, start = as.Date("1990-01-01"))); b <- bands(x)
+round(c(n = length(x), sd = sd(x), kurtosis = b$kurt, iid = b$iid), 3)
+rho2 <- acf(x^2, 20, plot = FALSE)$acf[-1]                 # acf of squared returns
+round(rbind(rho = b$rho, rob = b$rob, rho2 = rho2)[, 1:6], 3)
+cat("outside iid:", which(abs(b$rho) > b$iid), "\n")
+cat("outside robust:", which(abs(b$rho) > b$rob))
+@
+\end{keepends}
+
+\begin{figure}[H]\centering
+<<fig-djia, echo=FALSE, fig.width=6.4, fig.height=2.0, out.width="0.70\\linewidth">>=
+op <- par(mfrow = c(1, 2), mar = c(3, 3, 1.6, 0.6), mgp = c(1.8, 0.5, 0), cex = 0.75)
+plot(1:20, b$rho, type = "h", lwd = 2, col = "#1E3A8A", ylim = c(-0.07, 0.07),
+     xlab = "lag k", ylab = "", main = "returns")
+abline(h = 0); abline(h = c(-1, 1) * b$iid, lty = 2, col = "grey40")
+segments((1:20) - 0.4, b$rob, (1:20) + 0.4, b$rob, lwd = 2, col = "#B45309")
+segments((1:20) - 0.4, -b$rob, (1:20) + 0.4, -b$rob, lwd = 2, col = "#B45309")
+r2 <- acf(x^2, 20, plot = FALSE)$acf[-1]
+plot(1:20, r2, type = "h", lwd = 2, col = "#1E3A8A", ylim = c(0, 1.1 * max(r2)),
+     xlab = "lag k", ylab = "", main = "squared returns")
+abline(h = 0); abline(h = b$iid, lty = 2, col = "grey40")
+par(op)
+@
+\caption{Daily returns of the Dow Jones Industrial Average, 1990--2012. Left: $\hat\rho(k)$ with the iid bands $\pm1.96/\sqrt n$
+(grey) and the robust bands $\pm b_{n,k}$ of Corollary~\ref{cor:mdsband} (orange). Right: the sample acf of the squared returns.}\label{fig:djia}
+\end{figure}
+
+\noindent\emph{Interpretation.} Figure~\ref{fig:djia} shows the output. $n=5786$ returns, with standard deviation $1.12\%$ a day and kurtosis $10.9$. Nine of
+the twenty $\hat\rho(k)$ lie outside the iid band $\pm0.026$, where about one is expected. The robust half-widths at lags $1$--$6$ are $0.043$ to
+$0.054$, and only lag $1$ lies outside its band: $\hat\rho(1)=-0.048$ against $b_{n,1}=0.043$. The squared returns have
+autocorrelations $0.19$ to $0.35$ at lags $1$--$6$: volatility clusters, and that, not predictability of the returns, is what the iid bands
+pick up. Even at face value $\hat\rho(1)$ is small: the best linear predictor of $X_{t+1}$ from $X_t$ has mean squared error
+$\gamma(0)(1-\rho(1)^2)$ (Unit 12, Theorem \emph{Durbin--Levinson algorithm}, with $\varphi_{11}=\rho(1)$), a reduction by $\hat\rho(1)^2\approx0.2\%$.
+
+\noindent\emph{Caveats.} (i) Each band refers to one lag fixed in advance; among twenty lags about one exceedance is expected
+even for martingale differences. (ii) Corollary~\ref{cor:mdsband} needs strict stationarity, ergodicity and $\expc X_t^4<\infty$, all doubtful
+over 23 years; $\hat\tau_k^2$ is a fourth moment, sensitive to the largest returns, one reason to start after the crash of October
+1987. (iii) The bands concern linear predictability only; a predictable nonlinear component would go unnoticed.
+
+\needspace{0.4\textheight}
+\noindent{\large\bfseries\color{hdrBG}2. Distributed lags: least squares, GLS and the sandwich}\par\nobreak\smallskip
+
+\noindent\emph{Question.} In a distributed-lag regression $Y_t=\beta_0+\sum_{j=0}^r\beta_{j+1}x_{t-j}+X_t$, the coefficient $\beta_{j+1}$ is the
+\emph{dynamic multiplier} at lag $j$: the change of the mean of $Y_{t+j}$ per unit increase of $x_t$. With autocorrelated errors, how far
+off are the usual least-squares standard errors, and how much does GLS gain (Hanck et al.\ 2024, §15.3 and §15.5)?
+Section~\ref{sec:13.2} takes the regressors as known constants; here they are random, but independent of the errors.
+
+\needspace{0.5\textheight}
+\begin{proposition}[Regressors independent of the errors]\label{prop:indreg}
+Let $(x_t)_{t\in\Z}$ be real, strictly stationary and ergodic, $h:\Real^{r+1}\to\Real^{p+1}$ Borel, $\bz_t=(z_{t,0},\ldots,z_{t,p})'=h(x_t,\ldots,x_{t-r})$
+with $\expc\nrm{\bz_0}^2<\infty$, $\bQ(k)=\expc\bz_k\bz_0'$ $(k\in\Z)$, $\bQ=\bQ(0)$ nonsingular with diagonal entries $q_{jj}$, and
+$\bDelta=\diag(q_{00}^{1/2},\ldots,q_{pp}^{1/2})$. Let $(X_t)$ be as in Definition~\ref{def:reg}, with $\sum_k\abs{\gamma(k)}<\infty$, independent of $(x_t)$
+(every vector $(X_{t_1},\ldots,X_{t_m})$ independent of every vector $(x_{s_1},\ldots,x_{s_l})$), and $Y_t=\bz_t'\bbeta+X_t$.
+\begin{enumerate}[label=(\alph*),leftmargin=2.2em]
+\item $\bv_t=\bz_tX_t$ is weakly stationary with mean $\bzero$ and acvf $\gamma(k)\bQ(k)$, and, with $\bar\bv_n=n^{-1}\sum_{t=1}^n\bv_t$,
+$\bS:=\sum_{k\in\Z}\gamma(k)\bQ(k)=2\pi\bff_v(0)=\lim_nn\var\bar\bv_n$.
+\item For almost every path of $(x_t)$ the regressors $u_j(t)=z_{t,j}$, held fixed, satisfy: $\bU_n$ has rank $p+1$ for large $n$, (G1)--(G4)
+hold, $\nrm{\bu_{j,n}}^2/n\to q_{jj}$ and $\bR(k)=\bDelta^{-1}\bQ(k)\bDelta^{-1}$.
+\item For these paths $n\bV_{n,\LS}\to\bQ^{-1}\bS\bQ^{-1}$, and for $\bc\in\Real^{p+1}$ and $w_t=\bc'\bQ^{-1}\bz_t$,
+$\bc'\bQ^{-1}\bS\bQ^{-1}\bc=\sum_k\gamma(k)\expc w_kw_0$.
+\end{enumerate}
+\end{proposition}
+
+\noindent With the regressors held at their observed values, Section~\ref{sec:13.2} applies: $\bV_{n,\LS}$ and $\bV_{n,\BL}$ are the covariance
+matrices of $\hat\bbeta_\LS$ and $\hat\bbeta_{\mathrm G}$ given the regressors (Theorem~\ref{thm:aitken}). As the joint law of the regressors and
+$(X_1,\ldots,X_n)$ is the product of their laws (Prerequisites, Definition \emph{Independence}), integrating such conditional
+probabilities over the regressors gives the unconditional ones (Prerequisites, Theorem \emph{Fubini--Tonelli theorem}).
+
+\begin{proof}
+\textbf{Step 1: averages.} For $k\ge0$, each entry of $\bz_{t+k}\bz_t'$ is $g(x_{t-r},\ldots,x_{t+k})$ for a Borel $g$, integrable at $t=0$ as
+$\abs{z_{k,j}z_{0,l}}\le\frac12(z_{k,j}^2+z_{0,l}^2)$. As $(x_{t-r})_{t\in\Z}$ has the law of $(x_t)$, Unit 2, Corollary \emph{Ergodic averages of functions},
+with the factor $(n-k)/n\to1$, gives
+\begin{equation}\label{eq:13-avg}
+\frac1n\sum_{t=1}^{n-k}\bz_{t+k}\bz_t'\convas\bQ(k)\qquad(k\ge0),
+\end{equation}
+and we fix a path outside the union of these countably many null sets.
+
+\textbf{Step 2: (b).} $\bc'\bQ\bc=\expc(\bc'\bz_0)^2\ge0$, so the nonsingular $\bQ$ is positive definite (as for $\bSig_n$ in the proof of Theorem~\ref{thm:aitken}(b)) and $q_{jj}>0$. By~\eqref{eq:13-avg} with $k=0$,
+$\bU_n'\bU_n/n\to\bQ$, so $\bU_n'\bU_n$ is positive definite for large $n$ (Prerequisites, Lemma \emph{Inverses of convergent positive definite
+matrices}) and $\bU_n$ has rank $p+1$. Further $a_n=\nrm{\bu_{j,n}}^2/n\to q_{jj}$, which gives (G1), and $u_j(n+1)^2/n=\frac{n+1}na_{n+1}-a_n\to0$, so
+$u_j(n+1)^2/\nrm{\bu_{j,n}}^2\to0$: (G2). Dividing~\eqref{eq:13-avg} by $(\nrm{\bu_{j,n}}^2\nrm{\bu_{l,n}}^2)^{1/2}/n$ gives (G3) with
+$\rho_{jl}(k)=\bQ(k)_{jl}/(q_{jj}q_{ll})^{1/2}$, i.e.\ $\bR(k)=\bDelta^{-1}\bQ(k)\bDelta^{-1}$, for $k\ge0$, and for $k<0$ as $\bQ(-k)=\bQ(k)'$ by stationarity.
+(G4): $\bR(0)=\bDelta^{-1}\bQ\bDelta^{-1}$ is nonsingular.
+
+\textbf{Step 3: (c).} By Theorem~\ref{thm:lsecov} and its proof, $\bD_n\bV_{n,\LS}\bD_n\to\bR(0)^{-1}\bB\bR(0)^{-1}$ with
+$\bB=\sum_k\gamma(k)\bR(k)=\bDelta^{-1}\bS\bDelta^{-1}$, the series converging absolutely as $\abs{\rho_{jl}(k)}\le1$. As $\bD_n/\sqrt n\to\bDelta$ and
+$\bR(0)^{-1}=\bDelta\bQ^{-1}\bDelta$,
+\begin{align*}
+n\bV_{n,\LS}&=(\sqrt n\bD_n^{-1})(\bD_n\bV_{n,\LS}\bD_n)(\sqrt n\bD_n^{-1})\\
+&\to\bDelta^{-1}(\bDelta\bQ^{-1}\bDelta)(\bDelta^{-1}\bS\bDelta^{-1})(\bDelta\bQ^{-1}\bDelta)\bDelta^{-1}=\bQ^{-1}\bS\bQ^{-1} ,
+\end{align*}
+and $\bc'\bQ^{-1}\bQ(k)\bQ^{-1}\bc=\expc(\bc'\bQ^{-1}\bz_k)(\bz_0'\bQ^{-1}\bc)=\expc w_kw_0$.
+
+\textbf{Step 4: (a).} For $t,k\in\Z$ the vectors $(x_s)_{\min(t,t+k)-r\le s\le\max(t,t+k)}$ and $(X_t,X_{t+k})$ are independent, so Prerequisites, Lemma
+\emph{Disjoint functions of independent variables}, and stationarity give $\expc z_{t+k,j}z_{t,l}X_{t+k}X_t=\bQ(k)_{jl}\gamma(k)$, and likewise
+$\expc v_{t,j}=\expc z_{t,j}\,\expc X_t=0$. So $(\bv_t)$ is weakly stationary (Unit 8, Definition \emph{Vector process; cross-covariances}) with acvf
+$\bGam_v(k)=\gamma(k)\bQ(k)$, absolutely summable as $\abs{\bQ(k)_{jl}}\le(q_{jj}q_{ll})^{1/2}$ (Prerequisites, Lemma \emph{Cauchy--Schwarz and
+Minkowski for integrals}); Unit 8, Proposition \emph{Absolutely summable cross-covariances}, at $\lambda=0$, gives $\bS=2\pi\bff_v(0)$. Counting
+the pairs $(s,t)$ with $s-t=k$, $n\var\bar\bv_n=\sum_{\abs k<n}(1-\frac{\abs k}n)\bGam_v(k)\to\bS$ (Prerequisites, Theorem \emph{Dominated convergence
+theorem}, for counting measure, dominated by $\abs{\bGam_v(k)_{jl}}$).
+\end{proof}
+
+\noindent\emph{The sandwich.} As $\hat\bbeta_\LS-\bbeta=(\bU_n'\bU_n/n)^{-1}\bar\bv_n$, (a) and (c) say that $n$ times the covariance matrix of
+$\hat\bbeta_\LS$ given the regressors tends to the \emph{sandwich} $\bQ^{-1}\bS\bQ^{-1}$: the long-run covariance matrix $\bS=2\pi\bff_v(0)$ of $\bv_t=\bz_tX_t$ between
+two slices $\bQ^{-1}$; Theorem~\ref{thm:lsecov} is its fixed-regressor form. Estimators of $\bS$ that remain consistent when $(\bv_t)$ is
+heteroskedastic and autocorrelated are called \emph{HAC}. The usual formula $s^2(\bU_n'\bU_n)^{-1}$, $s^2$ the residual mean square, is
+Theorem~\ref{thm:aitken}(a) with $\bSig_n=s^2\bI$; with $s^2=\gamma(0)$, $n$ times it tends to $\gamma(0)\bQ^{-1}$, and $\gamma(0)\bc'\bQ^{-1}\bc=\gamma(0)\expc w_0^2$. By
+(c) it is right for $\bc'\hat\bbeta_\LS$ in the limit exactly when $\sum_{k\ne0}\gamma(k)\expc w_kw_0=0$, for instance when $(w_t)$ is uncorrelated
+with mean $0$. If $z_{t,0}=1$, then $\expc\bz_t=\bQ\mathbf e_0$ and $\expc w_t=c_0$: this covers the slope coefficients ($c_0=0$), not the
+intercept (for $\bz_t=1$, $w_t=1$ and the limit is $\sum_k\gamma(k)$, Proposition~\ref{prop:smmean}(b)).
+
+\noindent\emph{Feasible GLS.} For AR(1) errors, $\bSig_n^{-1}=\sigma^{-2}\bL'\bL$ with $\bL$ of Example~\ref{ex:ar1blue}, so $\hat\bbeta_{\mathrm G}$ of Theorem~\ref{thm:aitken}(b) is the least-squares
+coefficient of $\bL\bY_n$ on $\bL\bU_n$; it needs $\varphi$. Let $\hat X_t=Y_t-\bz_t'\hat\bbeta_\LS$,
+\[
+\hat\varphi=\sum_{t=2}^n\hat X_t\hat X_{t-1}\Big/\sum_{t=2}^n\hat X_{t-1}^2,
+\]
+$\hat\bL$ the matrix $\bL$ with $\hat\varphi$ for $\varphi$ (defined when $\abs{\hat\varphi}<1$), and $\hat\bbeta_{\mathrm{FG}}$, the \emph{feasible GLS} estimator, the least-squares coefficient of
+$\hat\bL\bY_n$ on $\hat\bL\bU_n$. Without the first row of $\hat\bL$ it is the estimator of Cochrane and Orcutt (1949, \emph{J.\ Amer.\ Statist.\
+Assoc.}\ 44, 32--61).
+
+\begin{theorem}[Feasible GLS; quoted]\label{thm:fgls}
+Let the regressors be fixed and satisfy (G1)--(G4), and let $(X_t)$ be the causal solution of $X_t=\varphi X_{t-1}+\varepsilon_t$, $\abs\varphi<1$, with
+independent $\varepsilon_t$, $\expc\varepsilon_t=0$, $\expc\varepsilon_t^2=\sigma^2>0$ and $\expc\varepsilon_t^4=\kappa\sigma^4<\infty$. Then $\sqrt n\,\bD_n(\hat\bbeta_{\mathrm{FG}}-\hat\bbeta_{\mathrm G})$ is
+bounded in probability: for every $\epsilon>0$ there is $K$ with $\prb\{\nrm{\sqrt n\bD_n(\hat\bbeta_{\mathrm{FG}}-\hat\bbeta_{\mathrm G})}>K\}<\epsilon$ for all large
+$n$. The residual mean square of the regression of $\hat\bL\bY_n$ on $\hat\bL\bU_n$ tends to $\sigma^2$ in probability (Fuller 1996, Theorem
+9.7.1, for AR($p$) errors, and the remark after its proof, p.~522).
+\end{theorem}
+
+\noindent Under these assumptions $\sqrt n(\hat\varphi-\varphi)$ is bounded in probability (Fuller 1996, proof of Theorem 9.7.1), so
+$\abs{\hat\varphi}<1$ with probability tending to $1$. Fuller's remark concludes that the ordinary regression statistics of the transformed regression can be used
+for approximate tests and intervals; that needs, besides Theorem~\ref{thm:fgls}, a normal limit for $\bD_n(\hat\bbeta_{\mathrm G}-\bbeta)$, which
+this unit neither proves nor quotes, and this unit bases no test or interval on it.
+
+\noindent Fuller's conditions (9.1.7)--(9.1.9) hold under (G1)--(G4) and $\sum_k\abs{\gamma(k)}<\infty$: (9.1.9) is (G3) with (G4), (9.1.7) the
+convergence of $\bW_n$ in the proof of Theorem~\ref{thm:lsecov}, and (9.1.8), $\max_{t\le n}u_j(t)^2/\nrm{\bu_{j,n}}^2\to0$, holds as for $\epsilon>0$ (G2)
+gives $N$ with $u_j(t)^2\le\epsilon\nrm{\bu_{j,t-1}}^2\le\epsilon\nrm{\bu_{j,n}}^2$ for $N<t\le n$, and $u_j(t)^2/\nrm{\bu_{j,n}}^2\to0$ for $t\le N$ by (G1). By
+Proposition~\ref{prop:indreg}(b), Theorem~\ref{thm:fgls} applies, given the regressors, for almost every path of stationary ergodic
+regressors independent of the errors.
+
+\noindent\emph{Simulated data.} $(x_t)$ a Gaussian AR(1) with coefficient $0.7$, $\bz_t=(1,x_t,x_{t-1})'$, $Y_t=x_t+0.5x_{t-1}+X_t$, and $(X_t)$ a Gaussian
+AR(1) with $\varphi=0.7$ and $\sigma^2=1$, independent of $(x_t)$; $n=200$. $\bQ$ has the blocks $1$ and
+$\gamma_x(0)\bigl(\begin{smallmatrix}1&0.7\\0.7&1\end{smallmatrix}\bigr)$, nonsingular. One path of $(x_t)$ is held fixed and $2000$ error series are drawn. For the
+impact multiplier $\beta_1=1$ (\texttt{imp}) and the long-run multiplier $\beta_1+\beta_2=1.5$ (\texttt{lr}), the effect of a permanent unit increase of
+$x$, the chunk reports the Monte Carlo standard deviations of LS, GLS and FGLS, the exact ones of Theorem~\ref{thm:aitken}(a),(b), and the
+average usual standard error of LS:
+
+\begin{keepends}
+<<dlsim, results="hold">>=
+pw <- function(v, f) {                         # the rows of L v, with phi = f
+  v <- as.matrix(v); m <- nrow(v)
+  rbind(sqrt(1 - f^2) * v[1, ], v[-1, , drop = FALSE] - f * v[-m, , drop = FALSE])
+}
+set.seed(13); n <- 200; phi <- 0.7; x <- arima.sim(list(ar = 0.7), n + 1)
+U <- cbind(1, x[-1], x[-(n + 1)]); B <- solve(crossprod(U))     # rows z_t', fixed
+cc <- cbind(c(0, 1, 0), c(0, 1, 1))            # impact and long-run multipliers
+Sig <- toeplitz(phi^(0:(n - 1))) / (1 - phi^2)                   # Sigma_n
+sim <- replicate(2000, {
+  y <- U %*% c(0, 1, 0.5) + arima.sim(list(ar = phi), n); b <- B %*% crossprod(U, y)
+  e <- y - U %*% b; ph <- sum(e[-1] * e[-n]) / sum(e[-n]^2)     # phi-hat
+  g <- function(f) qr.solve(pw(U, f), pw(y, f))                 # GLS with phi = f
+  c(t(cc) %*% cbind(b, g(phi), g(ph)),
+    sqrt(diag(t(cc) %*% B %*% cc) * sum(e^2) / (n - 3)))         # usual se of LS
+})
+ex <- c(sqrt(diag(t(cc) %*% B %*% t(U) %*% Sig %*% U %*% B %*% cc)),   # Theorem (a)
+        sqrt(diag(t(cc) %*% solve(t(U) %*% solve(Sig, U)) %*% cc)))     # Theorem (b)
+tab <- rbind(sd = apply(sim[1:6, ], 1, sd), exact = c(ex, NA, NA),
+             se.usual = c(rowMeans(sim[7:8, ]), rep(NA, 4)))
+colnames(tab) <- paste0(rep(c("LS", "GLS", "FGLS"), each = 2), c(".imp", ".lr"))
+print(round(tab, 3), na.print = "")
+round((ex[3:4] / ex[1:2])^2, 3)                          # GLS/LS variance, exact
+@
+\end{keepends}
+
+\noindent\emph{Interpretation.} The exact values of Theorem~\ref{thm:aitken} match the Monte Carlo standard deviations. The usual
+least-squares standard error is right on average for the impact multiplier ($0.094$ against $0.096$) and about half the truth for the
+long-run multiplier ($0.068$ against $0.127$). Proposition~\ref{prop:indreg}(c) explains the difference: for $\bc=(0,1,0)'$, $w_t$ is proportional to
+$x_t-0.7x_{t-1}$, the innovation of the regressor, which is uncorrelated; for $\bc=(0,1,1)'$, $w_t$ is proportional to $x_t+x_{t-1}$, positively
+autocorrelated like the errors. GLS has $50.6\%$ and $57.6\%$ of the least-squares variance (last line). Least squares cannot be efficient here:
+by Proposition~\ref{prop:indreg}(b) and the uniqueness in Lemma~\ref{lem:regspec}, the diagonal entries of $\bG$ for $x_t$ and $x_{t-1}$ have the
+density $f_x/\gamma_x(0)>0$ of the regressor (Unit 6, Theorem \emph{Linear processes have spectral densities}), so a Borel set $N$ with
+$\bG(N)=\bzero$ is Lebesgue-null. The at most $p+1=3$ elements $S_j$ satisfy $\bG((\bigcup_jS_j)^c)=\bzero$, so $\bigcup_j(S_j\setminus N)$ has a Lebesgue-null
+complement; the AR(1) density $f(\lambda)=\sigma^2/\{2\pi(1+\varphi^2-2\varphi\cos\lambda)\}$ (Unit 6, Proposition \emph{Spectral density of an autoregression}), even and, as $\varphi=0.7>0$, strictly decreasing on $[0,\pi]$, takes each value at most twice, so if $f$ were constant on every $S_j\setminus N$, that union would have at most six
+points. Theorem~\ref{thm:lseeff} gives $\bV_\LS\ne\bV_\BL$. FGLS is as precise as GLS ($0.070$ and $0.098$), as Theorem~\ref{thm:fgls}
+predicts.
+
+\noindent\emph{Real data.} \texttt{FrozenJuice} (\texttt{AER}), monthly, 1950--2000: \texttt{price}, the producer price index of frozen orange-juice
+concentrate; \texttt{ppi}, that of all finished goods; \texttt{fdd}, the freezing degree days at Orlando airport, Florida: the sum of
+$\max(0,32-m_d)$ over the days $d$ from the 11th of the previous month to the 10th of the month, $m_d$ the minimum temperature in
+degrees Fahrenheit. $Y_t=100(\log P_t-\log P_{t-1})$ is the percentage change of the real price $P_t=\texttt{price}_t/\texttt{ppi}_t$, and
+$\bz_t=(1,\texttt{fdd}_t,\ldots,\texttt{fdd}_{t-6})'$, July 1950 to December 2000 (Hanck et al.\ 2024, §15.1). Write $a_j$ for the multiplier of
+$\texttt{fdd}_{t-j}$, in percent per degree day. The weather is not driven by the orange-juice market, which makes the errors plausibly
+uncorrelated with past and future \texttt{fdd}; independence requires more, an error variance that does not depend on the weather.
+\texttt{nlme::gls} with \texttt{correlation = corAR1()} estimates $\varphi$ by restricted maximum likelihood, its default, and computes
+$\hat\bbeta_{\mathrm G}$ for that value:
+
+\begin{keepends}
+<<oj13, results="hold">>=
+data("FrozenJuice", package = "AER")             # monthly, 1950:1-2000:12
+dp <- 100 * diff(log(FrozenJuice[, "price"] / FrozenJuice[, "ppi"]))  # from 1950:2
+Z <- embed(as.numeric(FrozenJuice[, "fdd"]), 7)  # fdd_t, ..., fdd_{t-6}
+y <- as.numeric(dp)[6:length(dp)]                # t = 1950:7, ..., 2000:12
+fit <- lm(y ~ Z); U <- model.matrix(fit); e <- resid(fit); n <- length(y)
+ph <- sum(e[-1] * e[-n]) / sum(e[-n]^2)          # residual AR(1) coefficient
+fg <- lm.fit(pw(U, ph), pw(y, ph))               # feasible GLS
+cm <- cbind(diag(8)[, 2:8], c(0, rep(1, 7)))     # c for a_0, ..., a_6 and the sum
+tab <- rbind(LS = drop(coef(fit) %*% cm), FGLS = drop(fg$coefficients %*% cm),
+  se.LS = sqrt(diag(t(cm) %*% vcov(fit) %*% cm)),
+  se.FGLS = sqrt(diag(t(cm) %*% solve(crossprod(pw(U, ph))) %*% cm) *
+                 sum(fg$residuals^2) / (n - 8)))
+colnames(tab) <- c(paste0("a", 0:6), "sum"); round(tab, 3)
+g <- nlme::gls(y ~ Z, correlation = nlme::corAR1())
+round(c(phi = ph, phi.gls = unname(coef(g$modelStruct$corStruct, FALSE)),
+  sum.gls = sum(coef(g)[-1]), rho12 = acf(e, 12, plot = FALSE)$acf[13]), 3)
+round(acf(Z[, 1], 6, plot = FALSE)$acf[-1], 3)  # acf of fdd, lags 1-6
+rbind(mean.e2 = round(tapply(e^2, Z[, 1] > 0, mean), 1), months = table(Z[, 1] > 0))
+@
+\end{keepends}
+
+\noindent\emph{Interpretation.} One more freezing degree day raises the real price by $0.47\%$ in the same month ($a_0$) and by
+$0.88\%$ in total over the seven months $t,\ldots,t+6$ (the sum). FGLS hardly differs: $\hat\varphi=0.10$, and restricted maximum likelihood gives
+$0.104$ and the same sum, $0.879$. The usual and FGLS standard errors agree for the single multipliers ($0.057$--$0.058$) and differ
+for the sum ($0.157$ against $0.170$). Were Proposition~\ref{prop:indreg} applicable, its part (c) would explain why (with $\hat\varphi=0.10$,
+the FGLS standard error is close to the true least-squares one under the AR(1) model): \texttt{fdd} is nearly uncorrelated with its lags $1$--$6$
+(autocorrelations $-0.035$ to $0.027$), so $w_t$ is nearly uncorrelated for a single multiplier, while for the sum $w_t$ is nearly
+proportional to the centred $\texttt{fdd}_t+\cdots+\texttt{fdd}_{t-6}$, with lag-one autocorrelation near $6/7$. But the mean squared residual is
+$56$ in the $51$ months with frost ($\texttt{fdd}_t>0$) and $19$ in the other $555$: the error variance depends on the weather.
+
+\noindent\emph{Caveats.} (i) So the errors are not independent of the regressors: Proposition~\ref{prop:indreg} and
+Theorem~\ref{thm:fgls} do not apply, neither the usual nor the FGLS standard errors allow for the larger variance in freeze months, and
+the tools of this unit cannot say how precise the multipliers are. Moreover \texttt{fdd} is positive only from December to March:
+it is seasonal, not stationary, and the frost months are winter months. (ii) The AR(1) error model is itself doubtful: the residual
+autocorrelation at lag $12$ is $-0.10$, while an AR(1) with $\varphi=0.10$ implies $0.10^{12}\approx0$. (iii) Seven lags say
+nothing about effects after six months.
+
+%==============================================================================
+\section{Exercises}\label{sec:13.5}
+%==============================================================================
+
+\begin{exercise}\label{ex:13-trend}
+Let $Y_t=\beta_0+\beta_1t+X_t$ with $\sum_k\abs{\gamma(k)}<\infty$ and $f>0$. (a) Verify (G1)--(G4), with $\bR(k)=\bigl(\begin{smallmatrix}1&\sqrt3/2\\\sqrt3/2&1\end{smallmatrix}\bigr)$
+for all $k$. (b) Show that $n^3\var\hat\beta_{1,\LS}$ and $n^3\var\hat\beta_{1,\mathrm G}$ both tend to $12\cdot2\pi f(0)$. (c) Compare with iid errors.
+\end{exercise}
+
+\begin{solution}
+(a) Example~\ref{ex:poly} with $p=1$: $\rho_{00}=\rho_{11}=1$, $\rho_{01}=\rho_{10}=\sqrt{1\cdot3}/2$, and $\det\bR(0)=\frac14\ne0$. (b) By Example~\ref{ex:poly},
+$\bV_\LS=\bV_\BL=2\pi f(0)\bR(0)^{-1}$ with $\bR(0)^{-1}=4\bigl(\begin{smallmatrix}1&-\sqrt3/2\\-\sqrt3/2&1\end{smallmatrix}\bigr)$. The variance of the
+second coordinate is $(\bV_{n})_{11}=\nrm{\bu_{1,n}}^{-2}(\bD_n\bV_n\bD_n)_{11}$ (index $1$ for $\beta_1$), and $\nrm{\bu_{1,n}}^2=\sum_tt^2\sim n^3/3$; by
+Theorems~\ref{thm:lsecov} and~\ref{thm:bluecov}, $n^3\var\hat\beta_1\to3\cdot4\cdot2\pi f(0)$ for both estimators. (c) For iid errors $2\pi f(0)=\sigma^2$,
+and $12\sigma^2/n^3$ is the familiar $\sigma^2/\sum_t(t-\bar t)^2$ asymptotically ($\sum_t(t-\bar t)^2=\sum_tt^2-n\bar t^2=\frac{n(n+1)(2n+1)}6-\frac{n(n+1)^2}4=\frac{n(n^2-1)}{12}$ by the power sums, Prerequisites, Remark \emph{Elementary facts assumed}). Dependence enters only through
+$2\pi f(0)=\sum_k\gamma(k)$.
+\end{solution}
+
+\needspace{0.3\textheight}
+\begin{exercise}\label{ex:13-lmbias}
+Let $X$ be fractionally integrated noise (Unit 10, Theorem \emph{Fractionally integrated noise}) with $0<d<\frac12$. (a) Show
+$\expc\hat\gamma(0)/\gamma(0)-1=-\var\bar x_n/\gamma(0)\sim-\frac{\Gamma(1-d)}{\Gamma(d)}\frac{n^{2d-1}}{d(2d+1)}$. (b) Evaluate for $d=0.4$, $n=100$, and compare with an AR(1)
+with $\varphi=0.5$. (c) For iid innovations, is $\hat\gamma(0)$ consistent? How fast does the bias disappear?
+\end{exercise}
+
+\begin{solution}
+(a) Proposition~\ref{prop:bias}(a) with $k=0$ gives the identity. By Unit 10, Theorem \emph{Autocorrelations of fractionally integrated noise},
+$\gamma(k)\sim c_\gamma k^{2d-1}$ with $c_\gamma=\gamma(0)\Gamma(1-d)/\Gamma(d)$, and Theorem~\ref{thm:lmmean}(a) gives the asymptotics. (b)
+$\Gamma(0.6)/\Gamma(0.4)=1.4892/2.2182=0.671$, divided by $0.4\cdot1.8$ and multiplied by $100^{-0.2}=0.398$: $-0.371$; the exact
+$\var\bar x_n/\gamma(0)=\frac1n\bigl[1+2\sum_{k<n}(1-\frac kn)\rho(k)\bigr]$ is $0.3712$. For the AR(1), $n\var\bar x_n/\gamma(0)\to\sum_k\gamma(k)/\gamma(0)=\frac{\sigma^2}{(1-\varphi)^2}\cdot\frac{1-\varphi^2}{\sigma^2}=\frac{1+\varphi}{1-\varphi}=3$
+(Proposition~\ref{prop:smmean}(b); Unit 5, Example \emph{The three classes}(a); Unit 1, Proposition \emph{The AR(1) equation}), so the bias is about $-3/n=-3\%$. (c) Yes: $X$ is a linear process in iid noise, hence strictly stationary and
+ergodic (Unit 4, Corollary \emph{Linear processes are ergodic}), and $\hat\gamma(0)\convas\gamma(0)$ (Unit 2, Example \emph{Moments and autocovariances}). But the bias decays like $n^{2d-1}=n^{-0.2}$: halving it needs $2^5=32$ times as many observations.
+\end{solution}
+
+\begin{exercise}\label{ex:13-garch}
+Let $X$ be Gaussian GARCH(1,1) with $\alpha_1=0.1$ and $\beta_1=0.85$. (a) Show that $\expc X_t^4<\infty$. (b) Compute $\tau_k^2/\sigma^4$ of
+Example~\ref{ex:garchacf} for $k=1$ and $k=10$. (c) How much wider than $\pm1.96/\sqrt n$ is the 95\% band at lag $10$?
+\end{exercise}
+
+\begin{solution}
+(a) $a=0.95<1$ and $\expc A_0^2=\alpha_1^2\mu_4+2\alpha_1\beta_1+\beta_1^2=a^2+\alpha_1^2(\mu_4-1)=0.9025+0.01\cdot2=0.9225<1$ ($\mu_4=3$: Prerequisites, Lemma \emph{Fourth moment of the normal}), so $\expc X_t^4<\infty$ (Unit 11, Corollary \emph{Moments of GARCH(1,1)}(b)).
+(b) By Example~\ref{ex:garchacf}, $\expc X_0^4/\sigma^4=3(1-0.9025)/(1-0.9225)=3.774$, and by Unit 11, Proposition \emph{Squares of a GARCH(1,1) process},
+$\rho_{X^2}(1)=\alpha_1(1-a\beta_1)/(1-2a\beta_1+\beta_1^2)=0.01925/0.1075=0.179$. So $\tau_1^2/\sigma^4=1+0.179\cdot2.774=1.497$ and
+$\tau_{10}^2/\sigma^4=1+0.95^9\cdot0.179\cdot2.774=1.313$. (c) The band is $\pm1.96\sqrt{1.313}/\sqrt n=\pm1.96\cdot1.146/\sqrt n$, about $15\%$ wider: with
+$a$ close to $1$ the correction decays slowly over the lags.
+\end{solution}
+
+\begin{exercise}\label{ex:13-bartlettar1}
+For a causal AR(1) with iid noise of finite fourth moment, show $w_{11}=1-\varphi^2$ and
+$w_{ii}=\frac{(1-\varphi^{2i})(1+\varphi^2)}{1-\varphi^2}-2i\varphi^{2i}$, so $w_{ii}\to\frac{1+\varphi^2}{1-\varphi^2}$. What does this say about $\hat\rho(1)$ as an estimator of $\varphi$, and about the
+bands $\pm1.96/\sqrt n$ at large lags?
+\end{exercise}
+
+\begin{solution}
+$X_t=\sum_{j\ge0}\varphi^j\varepsilon_{t-j}$ satisfies the assumptions of Theorem~\ref{thm:bartlett}, and $\rho(k)=\varphi^{\abs k}$ (Unit 1, Proposition \emph{The AR(1) equation}). For $k\ge i$, $a_k(i)=\varphi^{k-i}-\varphi^{k+i}$; for $1\le k<i$, $a_k(i)=\varphi^{i-k}-\varphi^{i+k}$. So $w_{11}=\sum_{k\ge1}\varphi^{2k-2}(1-\varphi^2)^2=\frac{(1-\varphi^2)^2}{1-\varphi^2}=1-\varphi^2$, and in
+general, with $\sum_{k=1}^{i-1}\varphi^{2(i-k)}=\sum_{m=1}^{i-1}\varphi^{2m}=\frac{\varphi^2-\varphi^{2i}}{1-\varphi^2}$ and
+$\sum_{k=1}^{i-1}\varphi^{2(i+k)}=\frac{\varphi^{2i+2}-\varphi^{4i}}{1-\varphi^2}$, the $i-1$ cross terms $-2\varphi^{i-k}\varphi^{i+k}=-2\varphi^{2i}$, and $\sum_{k\ge i}(\varphi^{k-i}-\varphi^{k+i})^2=(1-\varphi^{2i})^2\sum_{m\ge0}\varphi^{2m}$,
+\[
+w_{ii}=\sum_{k=1}^{i-1}(\varphi^{i-k}-\varphi^{i+k})^2+\frac{(1-\varphi^{2i})^2}{1-\varphi^2}
+=\frac{1+\varphi^2-3\varphi^{2i}+\varphi^{2i+2}}{1-\varphi^2}-2(i-1)\varphi^{2i},
+\]
+which equals the stated form (add $2\varphi^{2i}=2\varphi^{2i}(1-\varphi^2)/(1-\varphi^2)$ to the fraction). Thus $\sqrt n(\hat\rho(1)-\varphi)\convd N(0,1-\varphi^2)$: $\hat\rho(1)$ is a
+consistent estimator of $\varphi$ with standard error about $\sqrt{(1-\varphi^2)/n}$. At large lags $\rho(i)\approx0$, but the standard deviation of
+$\hat\rho(i)$ is about $\sqrt{(1+\varphi^2)/(1-\varphi^2)}/\sqrt n$, $1.46/\sqrt n$ for $\varphi=0.6$: the iid bands are too narrow for an autocorrelated
+series.
+\end{solution}
+
+\needspace{0.6\textheight}
+\begin{exercise}\label{ex:13-djia}
+Repeat the first application of Section~\ref{sec:13.app} for all returns 1980--2012, with and without 19 October 1987, when
+$X_t=-25.6$. (a) How many lags $k\le20$ lie outside each band? How do the kurtosis and $b_{n,k}$, $k=1,2,5$, change? (b) What share of
+$\hat\tau_k^2$ comes from the two terms that contain the crash? (c) What does this say about the use of Corollary~\ref{cor:mdsband} here?
+\end{exercise}
+
+\begin{solution}
+(a) With \texttt{r} and \texttt{bands} from the application, and \texttt{cr} the position of the crash:
+
+\begin{keepends}
+<<ex-djia, results="hold">>=
+x <- as.numeric(r); cr <- which(time(r) == as.Date("1987-10-19"))   # 1980-2012
+tab <- sapply(list(all = x, no.crash = x[-cr]), function(v) { b <- bands(v)
+  c(n = length(v), kurt = b$kurt, out.iid = sum(abs(b$rho) > b$iid),
+    out.rob = sum(abs(b$rho) > b$rob), b$rob[c(1, 2, 5)]) })
+round(t(tab), 3)
+@
+\end{keepends}
+
+The kurtosis is $41.82$ with the crash and $10.99$ without; seven and eight lags lie outside the iid band, none outside the robust
+bands; but $b_{n,k}$ at $k=1,2,5$ falls from $0.049$, $0.062$, $0.055$ to $0.037$, $0.043$, $0.040$.
+
+(b) The terms $(X_t-\bar x_n)^2(X_{t+k}-\bar x_n)^2$ of $n\hat\tau_k^2$ with $t$ or $t+k$ the crash:
+
+\begin{keepends}
+<<ex-djia2, results="hold">>=
+b <- bands(x); y <- x - mean(x); n <- length(x)
+share <- sapply(c(1, 2, 5), function(k)                 # crash terms' share
+  y[cr]^2 * (y[cr + k]^2 + y[cr - k]^2) / n / b$tau2[k])
+round(rbind(x.after = setNames(x[cr + c(1, 2, 5)], c(1, 2, 5)), share = share), 3)
+@
+\end{keepends}
+
+The crash was followed, $1$, $2$ and $5$ trading days later, by returns of $5.7$, $9.7$ and $-8.4$; the two terms containing the crash
+make up $51\%$, $59\%$ and $53\%$ of $\hat\tau_k^2$.
+(c) One day in $8307$ makes up half of $\hat\tau_k^2$: this fourth-moment estimate is dominated by a single observation, and the asymptotics of
+Corollary~\ref{cor:mdsband} are a poor guide here, whether or not $\expc X_t^4<\infty$. The conclusion, no lag outside the robust bands, does
+not depend on the crash; the width of the bands does.
+\end{solution}
+
+\end{document}

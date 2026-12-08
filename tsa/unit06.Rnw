@@ -1,0 +1,1109 @@
+% Compile:  python build.py 06
+\documentclass[17pt]{extarticle}
+
+\input{tsa_preamble.tex}
+
+\fancyhead[L]{\small\color{hdrBG}\textbf{Unit\ 6\ \ The Spectral Distribution}}
+
+\setcounter{theorem}{0}\setcounter{example}{0}
+\renewcommand\thedefinition{6.\arabic{theorem}}
+\renewcommand\thetheorem  {6.\arabic{theorem}}
+\renewcommand\thelemma    {6.\arabic{theorem}}
+\renewcommand\theproposition{6.\arabic{theorem}}
+\renewcommand\thecorollary{6.\arabic{theorem}}
+\renewcommand\theexample  {6.\arabic{example}}
+\renewcommand\theexercise {6.\arabic{exercise}}
+\renewcommand\thefigure   {6.\arabic{figure}}
+
+\title{\color{hdrBG}\bfseries\Huge Positive Semidefinite Functions and the Spectral Distribution}
+\author{}\date{}
+
+\makeatletter
+\newcommand{\keeplines}{\clubpenalty\@M \@clubpenalty\@M \widowpenalty\@M}
+\makeatother
+\AtBeginEnvironment{example}{\keeplines}
+\AtBeginEnvironment{solution}{\keeplines}
+\AtBeginEnvironment{theorem}{\keeplines}\AtBeginEnvironment{lemma}{\keeplines}
+\AtBeginEnvironment{proposition}{\keeplines}\AtBeginEnvironment{corollary}{\keeplines}
+\AtBeginEnvironment{definition}{\keeplines}\AtBeginEnvironment{remark}{\keeplines}
+\AtBeginEnvironment{proof}{\keeplines}\AtBeginEnvironment{exercise}{\keeplines}
+
+\begin{document}
+
+<<setup, include=FALSE>>=
+source("tsa_knitr_setup.R")
+knitr::opts_chunk$set(fig.path = "figs/unit06-")
+@
+
+\begin{titlepage}
+\thispagestyle{empty}
+\vspace*{\fill}
+\begin{center}
+{\color{hdrBG}\bfseries\fontsize{26}{32}\selectfont
+ Unit 6.\ Positive Semidefinite Functions\\[2mm] and the Spectral Distribution}
+\end{center}
+\vspace*{\fill}
+\end{titlepage}
+
+\setcounter{page}{1}
+
+%==============================================================================
+\section{Positive semidefinite functions and Fejér's theorem}\label{sec:6.1}
+%==============================================================================
+
+\begin{reading}
+Beran (2017) §3.4.1--3.4.2. Background: Brockwell and Davis (1991), \emph{Time Series: Theory and Methods}, 2nd ed., §2.11 and §4.1--4.3; Katznelson
+(2004), \emph{An Introduction to Harmonic Analysis}, Ch.~I.
+\end{reading}
+
+\noindent\emph{Notation.} Measures on an interval $I$ are defined on its Borel sets $B\cap I$,
+$B\in\calB(\Real)$; $\nu$ is an \emph{atom} of $F$ if $F(\{\nu\})>0$, and $\delta_\nu(A)=\indc\{\nu\in A\}$.
+Finite sums $\sum_ic_iF_i$ ($c_i\ge0$) of finite measures are measures, $\int g\dd(\sum_ic_iF_i)=\sum_ic_i\int g\dd F_i$
+and $\int g\dd\delta_\nu=g(\nu)$ for bounded Borel $g$ (Prerequisites, Lemma \emph{Linear combinations of
+measures}). $\int_a^bg(\lambda)\dd\lambda=\int_{(a,b]}g\dd\lambda$, which for continuous $g$ is a Riemann integral
+(Prerequisites, Remark \emph{Assumed facts}(c); points are Lebesgue null); the \emph{orthogonality relation}
+$\int_{-\pi}^{\pi}e^{ij\lambda}\dd\lambda=2\pi\indc\{j=0\}$, $j\in\Z$, holds as $e^{ij\lambda}/(ij)$ takes equal values at
+$\pm\pi$ (Prerequisites, Remark \emph{Elementary facts assumed}). A function $h$ on $\Real$ is
+\emph{$2\pi$-periodic} if $h(\lambda+2\pi)=h(\lambda)$ for all $\lambda$, and then \emph{integrable} if it is Borel with
+$\int_{-\pi}^{\pi}\abs h<\infty$; functions on $(-\pi,\pi]$ are identified with their $2\pi$-periodic
+extensions. For integrable $2\pi$-periodic $h$ and $c\in\Real$ the \emph{substitution rule}
+\[
+\int_{-\pi}^{\pi}h(c+u)\dd u=\int_{-\pi}^{\pi}h(c-u)\dd u=\int_{-\pi}^{\pi}h(u)\dd u
+\]
+holds (Prerequisites, Lemma \emph{Translation invariance of Lebesgue measure}(ii), with period $2\pi$ and
+$a=-\pi$, and with $c=0$ for $\int_{(0,2\pi]}h=\int_{-\pi}^{\pi}h$; its hypothesis $\int_{(0,2\pi]}\abs h<\infty$ holds, as part (i) applied to $\indc_{(\pi,2\pi]}\abs h$ with $c=2\pi$
+gives $\int_{(\pi,2\pi]}\abs h=\int_{(-\pi,0]}\abs h$, so $\int_{(0,2\pi]}\abs h=\int_{-\pi}^{\pi}\abs h$). For Borel $f\ge0$ with $\int_{-\pi}^{\pi}f<\infty$, $F(A)=\int_Af(\lambda)\dd\lambda$ is a finite measure
+(Prerequisites, Corollary \emph{Integral of a series}(ii)), written $F(\dd\lambda)=f(\lambda)\dd\lambda$; $f$ is a
+\emph{density} of $F$, and the \emph{density rule} $\int g\dd F=\int_{-\pi}^{\pi}g(\lambda)f(\lambda)\dd\lambda$ holds for
+bounded Borel $g$ (Prerequisites, Lemma \emph{Measures with a density}, with Lebesgue measure on $(-\pi,\pi]$;
+$gf$ is integrable as $\abs{gf}\le(\sup\abs g)f$). The same holds on $[-\pi,\pi]$.
+
+\begin{definition}[Positive semidefinite functions]\label{def:psd}
+A function $\gamma:\Z\to\C$ is \emph{Hermitian} if $\gamma(-k)=\overline{\gamma(k)}$ for all $k\in\Z$, and
+\emph{positive semidefinite} (psd) if
+\[
+\sum_{j,l=1}^na_j\bar a_l\,\gamma(t_j-t_l)\ge0\qquad(n\in\N,\ t_1,\ldots,t_n\in\Z,\ a_1,\ldots,a_n\in\C),
+\]
+that is, if the kernel $K(s,t)=\gamma(s-t)$ is positive semidefinite (Unit 1, Definition
+\emph{Positive semidefinite kernel; Gaussian process}). It is \emph{positive definite} if the sum is
+$>0$ whenever $t_1,\ldots,t_n$ are distinct and $(a_1,\ldots,a_n)\ne0$.
+\end{definition}
+
+\begin{remark}
+By Unit 1, Proposition \emph{Properties of an acvf}(i),(iii), every acvf is Hermitian and psd; Unit 1,
+Proposition \emph{Covariance kernels}, characterises covariance kernels $K(s,t)$ in the same way.
+\end{remark}
+
+\begin{lemma}[Elementary properties]\label{lem:psdbasic}
+A positive semidefinite $\gamma$ is Hermitian, $\gamma(0)\ge0$, and $\abs{\gamma(k)}\le\gamma(0)$ for all
+$k$. A function $\gamma:\Z\to\C$ is positive semidefinite if and only if for every $n\in\N$ the matrix
+$\bGam_n=[\gamma(j-l)]_{j,l=1}^n$ is Hermitian ($\bGam_n^*=\bGam_n$) and positive semidefinite
+($\bu^*\bGam_n\bu\ge0$ for all $\bu\in\C^n$).
+\end{lemma}
+
+\begin{proof}
+Let $\gamma$ be psd. With $n=1$, $t_1=0$, $a_1=1$: $\gamma(0)\ge0$. With $n=2$, $t_1=k$, $t_2=0$ the sum is
+\[
+Q(\ba)=(\abs{a_1}^2+\abs{a_2}^2)\gamma(0)+a_1\bar a_2\gamma(k)+a_2\bar a_1\gamma(-k)\ge0 .
+\]
+$\ba=(1,1)$ and $\ba=(1,i)$ give the real numbers $Q(1,1)=2\gamma(0)+\gamma(k)+\gamma(-k)$ and $Q(1,i)=2\gamma(0)+i(\gamma(-k)-\gamma(k))$; as $\gamma(0)$ is real, $\gamma(k)+\gamma(-k)$ and $i(\gamma(-k)-\gamma(k))$ are real, that is,
+$\Imm\gamma(-k)=-\Imm\gamma(k)$ and $\Ree\gamma(-k)=\Ree\gamma(k)$: $\gamma(-k)=\overline{\gamma(k)}$. So
+$Q(\ba)=(\abs{a_1}^2+\abs{a_2}^2)\gamma(0)+2\Ree(a_1\bar a_2\gamma(k))$, and for $\gamma(k)=\abs{\gamma(k)}e^{i\theta}$ the
+choice $\ba=(1,-e^{i\theta})$ gives $0\le2\gamma(0)-2\abs{\gamma(k)}$.
+
+\emph{Matrices.} If $\gamma$ is psd, $\overline{(\bGam_n)_{lj}}=\overline{\gamma(l-j)}=\gamma(j-l)=(\bGam_n)_{jl}$, and
+$\bu^*\bGam_n\bu=\sum_{j,l}\bar u_j\gamma(j-l)u_l\ge0$ is the sum of Definition~\ref{def:psd} with $t_j=j$,
+$a_j=\bar u_j$. Conversely, given $t_1,\ldots,t_n\in\Z$ (possibly repeated) and $a_j\in\C$, put
+$s_j=t_j-\min_it_i+1\in\{1,\ldots,N\}$, $N=\max_it_i-\min_it_i+1$, and $b_s=\sum_{j:s_j=s}a_j$. As
+$t_j-t_l=s_j-s_l$, grouping the pairs $(j,l)$ according to $(s_j,s_l)$ gives, with $u_s=\bar b_s$,
+\[
+\sum_{j,l=1}^na_j\bar a_l\,\gamma(t_j-t_l)=\sum_{s,r=1}^Nb_s\bar b_r\,\gamma(s-r)=\bu^*\bGam_N\bu\ge0 .
+\]
+\end{proof}
+
+\begin{definition}[Fourier coefficients; Fejér kernel]\label{def:fejer}
+Let $h$ be integrable and $2\pi$-periodic. Its \emph{Fourier coefficients}, \emph{partial Fourier sums} and
+\emph{Fejér means} are, for $k\in\Z$, integers $m\ge0$, $n\ge1$ and $\lambda\in\Real$,
+\[
+\hat h(k)=\frac1{2\pi}\int_{-\pi}^{\pi}h(x)e^{-ikx}\dd x,\qquad
+S_mh(\lambda)=\sum_{\abs k\le m}\hat h(k)e^{ik\lambda},\qquad
+\sigma_nh(\lambda)=\frac1n\sum_{m=0}^{n-1}S_mh(\lambda).
+\]
+The \emph{Dirichlet kernel} is $D_m(u)=\frac1{2\pi}\sum_{\abs k\le m}e^{iku}$ (Beran's $D_m$, his
+Definition 3.7, is $2\pi$ times ours), and the \emph{Fejér kernel} is
+\[
+K_n(u)=\frac1n\sum_{m=0}^{n-1}D_m(u)=\frac1{2\pi}\sum_{\abs k<n}\Bigl(1-\frac{\abs k}n\Bigr)e^{iku}
+=\frac1{2\pi n}\Bigl|\sum_{j=0}^{n-1}e^{iju}\Bigr|^2\qquad(u\in\Real);
+\]
+in the same way $\sigma_nh(\lambda)=\sum_{\abs k<n}(1-\frac{\abs k}n)\hat h(k)e^{ik\lambda}$. Indeed $e^{iku}$
+occurs in $D_m$ for the $n-\abs k$ values $m=\abs k,\ldots,n-1$, and in
+$\abs{\sum_{j<n}e^{iju}}^2=\sum_{j,l=0}^{n-1}e^{i(j-l)u}$ for the $n-\abs k$ pairs with $j-l=k$. A
+\emph{trigonometric polynomial} is a finite sum $\sum_{\abs k\le N}c_ke^{ik\lambda}$ with $c_k\in\C$.
+\end{definition}
+
+\needspace{0.3\textheight}
+\begin{lemma}[Properties of the Fejér kernel]\label{lem:fejerkernel}
+Let $m\ge0$ and $n\ge1$ be integers.
+\begin{enumerate}[label=\textup{(\roman*)}]
+\item $D_m$ and $K_n$ are real, even and $2\pi$-periodic; for $u\notin2\pi\Z$
+\[
+D_m(u)=\frac{\sin((m+\frac12)u)}{2\pi\sin(u/2)},\qquad K_n(u)=\frac{\sin^2(nu/2)}{2\pi n\sin^2(u/2)},
+\]
+and $D_m(u)=(2m+1)/(2\pi)$, $K_n(u)=n/(2\pi)$ for $u\in2\pi\Z$.
+\item $0\le K_n\le n/(2\pi)$ and $\int_{-\pi}^{\pi}K_n(u)\dd u=\int_{-\pi}^{\pi}D_m(u)\dd u=1$.
+\item $K_n(u)\le\bigl(2\pi n\sin^2(\delta/2)\bigr)^{-1}$ for $0<\delta\le\abs u\le\pi$.
+\item For integrable $2\pi$-periodic $h$ and $\lambda\in\Real$, $S_mh(\lambda)=\int_{-\pi}^{\pi}h(\lambda-u)D_m(u)\dd u$
+and $\sigma_nh(\lambda)=\int_{-\pi}^{\pi}h(\lambda-u)K_n(u)\dd u$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(i) The coefficients of $e^{iku}$ and $e^{-iku}$ are real and equal, so $D_m$ and $K_n$ are real
+($e^{iku}+e^{-iku}=2\cos ku$), even and $2\pi$-periodic. For $u\notin2\pi\Z$, $w=e^{iu}\ne1$; summing geometric
+series, multiplying numerator and denominator by $e^{-iu/2}$, and using $e^{ix}-e^{-ix}=2i\sin x$ and $\abs{e^{ix}-1}=\abs{e^{ix/2}-e^{-ix/2}}=2\abs{\sin(x/2)}$,
+\[
+\sum_{\abs k\le m}w^k=w^{-m}\,\frac{w^{2m+1}-1}{w-1}=\frac{e^{i(m+\frac12)u}-e^{-i(m+\frac12)u}}{e^{iu/2}-e^{-iu/2}}
+=\frac{\sin((m+\frac12)u)}{\sin(u/2)},
+\]
+and $\abs{\sum_{j=0}^{n-1}w^j}=\abs{w^n-1}/\abs{w-1}=\abs{\sin(nu/2)}/\abs{\sin(u/2)}$.
+For $u\in2\pi\Z$ every $e^{iku}$ equals $1$. (ii) $K_n\ge0$ by its last form; as $\abs{e^{iku}}=1$, the triangle inequality and $\sum_{k=1}^{n-1}k=\frac{n(n-1)}2$ (Prerequisites, Remark \emph{Elementary facts assumed}) give
+$K_n\le\frac1{2\pi}\sum_{\abs k<n}(1-\frac{\abs k}n)=\frac1{2\pi}\bigl(1+2\sum_{k=1}^{n-1}(1-\frac kn)\bigr)=\frac1{2\pi}\bigl(1+2(n-1)-(n-1)\bigr)=\frac n{2\pi}$. By the
+orthogonality relation only the term $k=0$, with coefficient $\frac1{2\pi}$, contributes to the integrals.
+(iii) For $\delta\le\abs u\le\pi$, $\abs u/2\in[\delta/2,\pi/2]$, where $\sin$ increases, so
+$\sin^2(u/2)\ge\sin^2(\delta/2)>0$; and $\sin^2(nu/2)\le1$. (iv) By linearity of the integral
+(Prerequisites, Theorem \emph{Properties of the integral}(i)),
+\[
+\sigma_nh(\lambda)=\sum_{\abs k<n}\Bigl(1-\frac{\abs k}n\Bigr)\frac1{2\pi}\int_{-\pi}^{\pi}h(x)e^{ik(\lambda-x)}\dd x
+=\int_{-\pi}^{\pi}h(x)K_n(\lambda-x)\dd x ,
+\]
+and the substitution rule with $c=\lambda$, applied to the $2\pi$-periodic $x\mapsto h(x)K_n(\lambda-x)$,
+integrable as it is bounded by $\frac n{2\pi}\abs h$, gives $\int_{-\pi}^{\pi}h(\lambda-u)K_n(u)\dd u$. The same
+computation with $D_m$ gives $S_mh$.
+\end{proof}
+
+\needspace{0.25\textheight}
+\begin{theorem}[Fejér]\label{thm:fejer}
+Let $h$ be integrable and $2\pi$-periodic.
+\begin{enumerate}[label=\textup{(\roman*)}]
+\item If $h$ is continuous at $\lambda$, then $\sigma_nh(\lambda)\to h(\lambda)$.
+\item If $h$ is continuous on $\Real$, then $\sup_{\lambda\in\Real}\abs{\sigma_nh(\lambda)-h(\lambda)}\to0$.
+\item If $\abs{h(x)}\le M$ for all $x$, then $\abs{\sigma_nh(\lambda)}\le M$ for all $\lambda$ and $n$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+By Lemma~\ref{lem:fejerkernel}(iv),(ii), $\sigma_nh(\lambda)=\int_{-\pi}^{\pi}h(\lambda-u)K_n(u)\dd u$ and $h(\lambda)=\int_{-\pi}^{\pi}h(\lambda)K_n(u)\dd u$, so
+$\sigma_nh(\lambda)-h(\lambda)=\int_{-\pi}^{\pi}(h(\lambda-u)-h(\lambda))K_n(u)\dd u$ (Prerequisites, Theorem \emph{Properties of the integral}(i)); as $K_n\ge0$, part (iii) there gives
+\[
+\abs{\sigma_nh(\lambda)-h(\lambda)}\le\int_{-\pi}^{\pi}\abs{h(\lambda-u)-h(\lambda)}K_n(u)\dd u .
+\]
+(i) Let $\varepsilon>0$ and $\delta\in(0,\pi)$ with $\abs{h(\lambda-u)-h(\lambda)}\le\varepsilon$ for $\abs u<\delta$. The part
+of the integral over $\abs u<\delta$ is at most $\varepsilon\int K_n=\varepsilon$. On $\delta\le\abs u\le\pi$,
+$\abs{h(\lambda-u)-h(\lambda)}\le\abs{h(\lambda-u)}+\abs{h(\lambda)}$, Lemma~\ref{lem:fejerkernel}(iii) and $\int_{-\pi}^{\pi}\abs{h(\lambda-u)}\dd u=\int_{-\pi}^{\pi}\abs h$ (substitution rule)
+bound the rest by
+\[
+\frac{\int_{-\pi}^{\pi}\abs{h(x)}\dd x+2\pi\abs{h(\lambda)}}{2\pi n\sin^2(\delta/2)}\to0\qquad(n\to\infty).
+\]
+So $\limsup_n\abs{\sigma_nh(\lambda)-h(\lambda)}\le\varepsilon$ for every $\varepsilon>0$. (ii) By (Prerequisites, Theorem
+\emph{Uniform continuity on compacts}), applied to $\operatorname{Re}h$ and $\operatorname{Im}h$, with $\abs z\le\abs{\Ree z}+\abs{\Imm z}$ for $z=h(x)$ and $z=h(x)-h(y)$, $h$ is bounded, by $M$ say, and uniformly continuous on
+$[-2\pi,2\pi]$; by periodicity $\abs h\le M$ on $\Real$. Take $\delta\in(0,\pi)$ with $\abs{h(x)-h(y)}\le\varepsilon$ for
+$x,y\in[-2\pi,2\pi]$, $\abs{x-y}<\delta$. For $\lambda\in\Real$ and $\lambda'=\lambda-2\pi j\in(-\pi,\pi]$ ($j\in\Z$),
+$\lambda',\lambda'-u\in[-2\pi,2\pi]$ for $\abs u<\delta$, so $\abs{h(\lambda-u)-h(\lambda)}=\abs{h(\lambda'-u)-h(\lambda')}\le\varepsilon$:
+in (i) $\delta$ does not depend on $\lambda$, and the second bound is at most $4\pi M/(2\pi n\sin^2(\delta/2))$. So $\sup_\lambda\abs{\sigma_nh(\lambda)-h(\lambda)}\le\varepsilon+2M/(n\sin^2(\delta/2))$, and $\limsup_n\sup_\lambda\abs{\sigma_nh(\lambda)-h(\lambda)}\le\varepsilon$ for every $\varepsilon>0$.
+(iii) $\abs{\sigma_nh(\lambda)}\le\int_{-\pi}^{\pi}\abs{h(\lambda-u)}K_n(u)\dd u\le M\int_{-\pi}^{\pi}K_n=M$.
+\end{proof}
+
+\needspace{0.3\textheight}
+\begin{corollary}[Uniqueness]\label{cor:unique}
+The \emph{Fourier coefficients} of a finite measure $\mu$ on $(-\pi,\pi]$ are the numbers $\int e^{ik\lambda}\mu(\dd\lambda)$,
+$k\in\Z$ (for $\mu(\dd\lambda)=h(\lambda)\dd\lambda$ they are $2\pi\hat h(-k)$, by the density rule).
+\begin{enumerate}[label=\textup{(\alph*)}]
+\item Two finite measures $\mu_1,\mu_2$ on $(-\pi,\pi]$ with $\int e^{ik\lambda}\mu_1(\dd\lambda)=\int e^{ik\lambda}\mu_2(\dd\lambda)$
+for all $k\in\Z$ are equal.
+\item An integrable $2\pi$-periodic $h$ with $\hat h(k)=0$ for all $k\in\Z$ vanishes a.e.\ on $(-\pi,\pi]$.
+\end{enumerate}
+\end{corollary}
+
+\begin{proof}
+(a) \emph{Step 1: continuous functions.} Let $g$ be continuous and $2\pi$-periodic. By linearity,
+$\int\sigma_ng\dd\mu_1=\sum_{\abs k<n}(1-\frac{\abs k}n)\hat g(k)\int e^{ik\lambda}\mu_1(\dd\lambda)=\int\sigma_ng\dd\mu_2$, and
+$\abs{\int g\dd\mu_1-\int\sigma_ng\dd\mu_1}\le\varepsilon_n\mu_1((-\pi,\pi])$ with $\varepsilon_n=\sup_\lambda\abs{\sigma_ng(\lambda)-g(\lambda)}\to0$
+(Theorem~\ref{thm:fejer}(ii); Prerequisites, Theorem \emph{Properties of the integral}(iii)); likewise for $\mu_2$. So, by the triangle inequality,
+$\abs{\int g\dd\mu_1-\int g\dd\mu_2}\le\varepsilon_n(\mu_1((-\pi,\pi])+\mu_2((-\pi,\pi]))$ for every $n$; letting $n\to\infty$, $\int g\dd\mu_1=\int g\dd\mu_2$.
+
+\emph{Step 2: intervals.} For $-\pi<c<d<\pi$ and large $m$ let $g_m$ be $1$ on $[c+\frac1m,d]$, $0$ on
+$(-\pi,c]\cup[d+\frac1m,\pi]$, and linear in between; it is continuous with $g_m(\pi)=0=g_m(-\pi+)$, so its
+periodic extension is continuous, and $g_m\to\indc_{(c,d]}$ pointwise on $(-\pi,\pi]$. As $\abs{g_m}\le1$ and
+constants are integrable for finite measures, dominated convergence (Prerequisites, Theorem
+\emph{Dominated convergence theorem}) and Step 1 give
+$\mu_1((c,d])=\lim_m\int g_m\dd\mu_1=\lim_m\int g_m\dd\mu_2=\mu_2((c,d])$. With $k=0$, $\mu_1((-\pi,\pi])=\mu_2((-\pi,\pi])$.
+For $-\pi<d<\pi$, continuity from below along $(-\pi+\frac1j,d]\uparrow(-\pi,d]$ (Prerequisites, Proposition
+\emph{Properties of measures}(iv)) gives $\mu_1((-\pi,d])=\mu_2((-\pi,d])$, and for $-\pi<c<\pi$, $(c,\pi]=(-\pi,\pi]\setminus(-\pi,c]$ (ibid.\ (ii)) gives $\mu_1((c,\pi])=\mu_2((c,\pi])$. So the equality holds for all intervals $(c,d]\subseteq(-\pi,\pi]$.
+
+\emph{Step 3: Borel sets.} These intervals and $\emptyset$ form a $\pi$-system $\mathcal P$ containing $(-\pi,\pi]$.
+The $B\in\calB(\Real)$ with $B\cap(-\pi,\pi]\in\sigma(\mathcal P)$ form a $\sigma$-field containing all intervals
+$(c,d]$, hence equal to $\calB(\Real)$ (Prerequisites, Lemma \emph{Generators of the Borel
+$\sigma$-field}(ii)); so $\sigma(\mathcal P)$ is the Borel $\sigma$-field of $(-\pi,\pi]$, and (Prerequisites,
+Corollary \emph{Uniqueness of measures}) gives $\mu_1=\mu_2$.
+
+(b) The coefficients of $\bar h$ are $\overline{\hat h(-k)}=0$, so $\Ree h=(h+\bar h)/2$ and $\Imm h=(h-\bar h)/(2i)$ also
+have zero coefficients; let $h$ be real. The measures $\mu_1(\dd\lambda)=h^+(\lambda)\dd\lambda$ and
+$\mu_2(\dd\lambda)=h^-(\lambda)\dd\lambda$ satisfy $\int e^{ik\lambda}\dd\mu_1-\int e^{ik\lambda}\dd\mu_2=\int_{-\pi}^{\pi}e^{ik\lambda}h(\lambda)\dd\lambda=2\pi\hat h(-k)=0$
+(density rule), so $\mu_1=\mu_2$ by (a). For $A=\{h>0\}\cap(-\pi,\pi]$, $\int_{-\pi}^{\pi}h^+=\mu_1(A)=\mu_2(A)=0$, so $h^+=0$
+a.e.\ (Prerequisites, Proposition \emph{Null sets and the integral}(iv)); likewise $h^-=0$ a.e.
+\end{proof}
+
+%==============================================================================
+\section{Herglotz's theorem}\label{sec:6.2}
+%==============================================================================
+
+\begin{theorem}[Herglotz]\label{thm:herglotz}
+A function $\gamma:\Z\to\C$ is positive semidefinite if and only if there is a finite measure $F$ on
+$(-\pi,\pi]$ with
+\[
+\gamma(k)=\int_{(-\pi,\pi]}e^{ik\lambda}F(\dd\lambda)\qquad(k\in\Z).
+\]
+This $F$ is unique, and $F((-\pi,\pi])=\gamma(0)$.
+\end{theorem}
+
+\begin{proof}
+($\Leftarrow$) By linearity and $e^{i(t_j-t_l)\lambda}=e^{it_j\lambda}\,\overline{e^{it_l\lambda}}$,
+\[
+\sum_{j,l=1}^na_j\bar a_l\gamma(t_j-t_l)=\int\sum_{j,l=1}^na_je^{it_j\lambda}\,\overline{a_le^{it_l\lambda}}\,F(\dd\lambda)
+=\int\Bigl|\sum_{j=1}^na_je^{it_j\lambda}\Bigr|^2F(\dd\lambda)\ge0 .
+\]
+($\Rightarrow$) \emph{Step 1: Fejér densities.} By Lemma~\ref{lem:psdbasic}, $\gamma(0)\ge0$ and
+$\abs{\gamma(k)}\le\gamma(0)$; if $\gamma(0)=0$, then $\gamma=0$ and $F=0$ works. Let $\gamma(0)>0$, and for $n\in\N$,
+$\lambda\in\Real$,
+\[
+f_n(\lambda)=\frac1{2\pi n}\sum_{j,l=1}^ne^{-ij\lambda}\gamma(j-l)e^{il\lambda}
+=\frac1{2\pi}\sum_{\abs k<n}\Bigl(1-\frac{\abs k}n\Bigr)\gamma(k)e^{-ik\lambda},
+\]
+grouping the $n-\abs k$ pairs $(j,l)$ with $j-l=k$. Definition~\ref{def:psd} with $t_j=j$, $a_j=e^{-ij\lambda}$
+gives $f_n\ge0$; $f_n$ is continuous, and by the orthogonality relation
+\[
+\int_{-\pi}^{\pi}e^{ik\lambda}f_n(\lambda)\dd\lambda=\Bigl(1-\frac{\abs k}n\Bigr)\gamma(k)\quad(\abs k<n),
+\qquad\text{in particular}\quad\int_{-\pi}^{\pi}f_n=\gamma(0).
+\]
+\emph{Step 2: a weakly convergent subsequence.} By Step 1, $P_n(\dd\lambda)=f_n(\lambda)\dd\lambda/\gamma(0)$ are
+probability measures on $[-\pi,\pi]$. By (Prerequisites, Theorem \emph{Helly's selection theorem on an
+interval}) on $[a,b]=[-\pi,\pi]$ (Beran's Lemmas 3.9--3.10), there are $n_1<n_2<\cdots$ and a probability
+measure $P$ on $[-\pi,\pi]$ with $\int h\dd P_{n_r}\to\int h\dd P$ for every continuous $h:[-\pi,\pi]\to\C$. For
+$h(\lambda)=e^{ik\lambda}$, the density rule and Step 1 give $\int e^{ik\lambda}P_{n_r}(\dd\lambda)=(1-\abs k/n_r)\gamma(k)/\gamma(0)$
+once $n_r>\abs k$, which tends to $\gamma(k)/\gamma(0)$. So $\int_{[-\pi,\pi]}e^{ik\lambda}P(\dd\lambda)=\gamma(k)/\gamma(0)$ for all
+$k\in\Z$.
+
+\emph{Step 3: from $[-\pi,\pi]$ to $(-\pi,\pi]$.} Let $T(-\pi)=\pi$ and $T(\lambda)=\lambda$ for $\lambda\in(-\pi,\pi]$. $T$ is
+Borel ($T^{-1}(B)$ is $B\cap(-\pi,\pi]$, with $-\pi$ added if $\pi\in B$), and $e^{ikT(\lambda)}=e^{ik\lambda}$ on $[-\pi,\pi]$
+as $e^{ik\pi}=e^{-ik\pi}$. So $F=\gamma(0)\,PT^{-1}$ is a finite measure on $(-\pi,\pi]$, and by (Prerequisites, Theorem
+\emph{Change of variables}) and Step 2,
+$\int e^{ik\lambda}F(\dd\lambda)=\gamma(0)\int e^{ikT(\lambda)}P(\dd\lambda)=\gamma(0)\int e^{ik\lambda}P(\dd\lambda)=\gamma(k)$. Uniqueness is
+Corollary~\ref{cor:unique}(a), and $k=0$ gives $F((-\pi,\pi])=\gamma(0)$.
+\end{proof}
+
+\begin{definition}[Spectral measure and density]\label{def:spectral}
+Let $(X_t)$ be weakly stationary with acvf $\gamma$, which is positive semidefinite (Unit 1, Proposition
+\emph{Properties of an acvf}(iii)). The measure $F$ of Theorem~\ref{thm:herglotz} is the \emph{spectral
+measure} of $(X_t)$, or of $\gamma$, and $F(\lambda)=F((-\pi,\lambda])$, $\lambda\in[-\pi,\pi]$, its \emph{spectral
+distribution function}. A Borel $f\ge0$ with $F(\dd\lambda)=f(\lambda)\dd\lambda$ is a \emph{spectral density};
+then $\gamma(k)=\int_{-\pi}^{\pi}e^{ik\lambda}f(\lambda)\dd\lambda$ (density rule).
+\end{definition}
+
+\begin{remark}[Distribution function]\label{rem:distfn}
+$F(\lambda)$ is nondecreasing and right-continuous, $F(-\pi)=0$, $F(\pi)=\gamma(0)$, with left limits
+$F(\lambda-)=F((-\pi,\lambda))$ (Prerequisites, Proposition \emph{Properties of measures}(ii),(v),(iv)); so it
+jumps by $F(\{\lambda\})$ at the atoms and is continuous elsewhere. By finite additivity at most
+$jF((-\pi,\pi])$ atoms have mass $\ge1/j$, so there are countably many (the atoms form the union over $j\in\N$ of these finite sets). $F(\lambda)$ determines
+$F((c,d])=F(d)-F(c)$, hence the measure (Step 3 of the proof of Corollary~\ref{cor:unique}). Beran works
+with such generalised distribution functions and Riemann--Stieltjes integrals (his Definition 3.3 and
+Lemmas 3.3--3.7); these notes integrate with respect to the measure $F$ instead, and
+Corollary~\ref{cor:unique}(a) is his Lemma 3.16. Two spectral densities
+agree a.e.: their difference is integrable with Fourier coefficients $0$ (Corollary~\ref{cor:unique}(b)).
+\end{remark}
+
+\needspace{0.3\textheight}
+\begin{corollary}[Acvfs are exactly the psd functions]\label{cor:acvf}
+For $\gamma:\Z\to\C$ the following are equivalent: (i) $\gamma$ is the acvf of a weakly stationary process;
+(ii) $\gamma$ is positive semidefinite; (iii) $\gamma(k)=\int e^{ik\lambda}F(\dd\lambda)$, $k\in\Z$, for a finite
+measure $F$ on $(-\pi,\pi]$. If $\gamma$ is real, the process in (i) can be taken real and Gaussian.
+\end{corollary}
+
+\begin{proof}
+(i)$\Rightarrow$(ii) is Unit 1, Proposition \emph{Properties of an acvf}(iii), and (ii)$\Leftrightarrow$(iii) is
+Theorem~\ref{thm:herglotz}. (iii)$\Rightarrow$(i): if $c=F((-\pi,\pi])=0$, $X_t=0$ works. Let $c>0$, and let
+$\Lambda$ and $\Phi$ be the coordinates of the product of the probability spaces $((-\pi,\pi],F/c)$ and
+$((-\pi,\pi],\dd\lambda/(2\pi))$ (the measures extended by $0$ off $(-\pi,\pi]$; Prerequisites, Corollary \emph{Finite products}): independent, with laws $F/c$
+and uniform. For $X_t=\sqrt c\,e^{i(t\Lambda+\Phi)}$, $\expc\abs{X_t}^2=c$, and by (Prerequisites, Lemma
+\emph{Disjoint functions of independent variables}), (Prerequisites, Theorem \emph{Change of variables})
+and the orthogonality relation,
+\[
+\expc X_t=\sqrt c\,\expc e^{it\Lambda}\,\frac1{2\pi}\int_{-\pi}^{\pi}e^{i\varphi}\dd\varphi=0,
+\qquad
+\expc X_{t+k}\overline{X_t}=c\,\expc e^{ik\Lambda}=\int e^{ik\lambda}F(\dd\lambda)=\gamma(k).
+\]
+If $\gamma$ is real, then $K(s,t)=\gamma(s-t)$ is real, symmetric (Lemma~\ref{lem:psdbasic}) and positive
+semidefinite, and Unit 1, Corollary \emph{Gaussian processes exist}, gives a real Gaussian process with
+mean $0$ and $\cov(X_s,X_t)=\gamma(s-t)$.
+\end{proof}
+
+\begin{remark}
+This is Beran's Theorem 3.4 with his Corollaries 3.2--3.3. The paths of $X_t=\sqrt c\,e^{i(t\Lambda+\Phi)}$ are
+single sinusoids with a random frequency: the acvf alone says nothing about the shape of the paths.
+\end{remark}
+
+\needspace{0.3\textheight}
+\begin{proposition}[Real processes]\label{prop:symm}
+Let $\gamma$ be positive semidefinite with spectral measure $F$. The following are equivalent: (i)
+$\gamma$ is real; (ii) $\gamma(-k)=\gamma(k)$ for all $k$; (iii) $F(-A)=F(A)$ for every Borel
+$A\subseteq(-\pi,\pi)$. Then $F(\lambda)=F((-\pi,\pi))-F((-\pi,-\lambda))$ for $\lambda\in(0,\pi)$; and if $F$ has a
+density $f$, then $f(-\lambda)=f(\lambda)$ for almost every $\lambda\in(-\pi,\pi]$, and $(f(\lambda)+f(-\lambda))/2$ is an even
+density of $F$.
+\end{proposition}
+
+\begin{proof}
+(i)$\Leftrightarrow$(ii) as $\gamma(-k)=\overline{\gamma(k)}$ (Lemma~\ref{lem:psdbasic}). (ii)$\Leftrightarrow$(iii): let
+$R(\lambda)=-\lambda$ for $\lambda\in(-\pi,\pi)$ and $R(\pi)=\pi$, a Borel bijection of $(-\pi,\pi]$ with $R^{-1}(A)=-A$
+for $A\subseteq(-\pi,\pi)$ and $e^{ikR(\lambda)}=e^{-ik\lambda}$. By (Prerequisites, Theorem \emph{Change of variables}),
+$FR^{-1}$ has the Fourier coefficients $\int e^{-ik\lambda}F(\dd\lambda)=\gamma(-k)$; so (ii) holds if and only if
+$FR^{-1}=F$ (Corollary~\ref{cor:unique}(a)), which is (iii), as $R$ fixes $\pi$: $FR^{-1}(A)=F(-(A\setminus\{\pi\}))+F(A\cap\{\pi\})$ for Borel $A\subseteq(-\pi,\pi]$. For $\lambda\in(0,\pi)$, (iii) with
+$A=(-\pi,\lambda]$ and (Prerequisites, Proposition \emph{Properties of measures}(ii)) give
+$F(\lambda)=F([-\lambda,\pi))=F((-\pi,\pi))-F((-\pi,-\lambda))$. If $F$ has a density $f$ and $A\subseteq(-\pi,\pi]$ is Borel,
+let $g(u)=\indc_A(u)f(-u)$ on $(-\pi,\pi]$, extended periodically; then $g(-\lambda)=\indc_A(R(\lambda))f(\lambda)$ (at
+$\lambda=\pi$ by periodicity), and $g$ is integrable, as $0\le g(u)\le f(-u)$ and $\int_{-\pi}^{\pi}f(-u)\dd u=\int_{-\pi}^{\pi}f$ by the substitution rule, which also gives
+$FR^{-1}(A)=\int_{-\pi}^{\pi}g(-\lambda)\dd\lambda=\int_{-\pi}^{\pi}\indc_A(u)f(-u)\dd u$. So $u\mapsto f(-u)$ is a density of
+$FR^{-1}=F$, equal to $f$ a.e.\ (Remark \emph{Distribution function}), and the average of the two is a density.
+\end{proof}
+
+\begin{remark}
+These are Beran's Corollaries 3.8 and 3.9; he writes $F(\pi-)$ for $F((-\pi,\pi))$ and $F(-\lambda-)$ for
+$F((-\pi,-\lambda))$.
+\end{remark}
+
+% \periodmark{End of period 1 of 3.}
+
+%==============================================================================
+\section{Spectral densities and the inversion formula}\label{sec:6.3}
+%==============================================================================
+
+\begin{reading}
+Beran (2017) §3.4.3. Background: Brockwell and Davis (1991), §4.3 and §4.9.
+\end{reading}
+
+\begin{theorem}[Absolutely summable acvf]\label{thm:abssum}
+Let $\gamma:\Z\to\C$ be Hermitian with $\sum_k\abs{\gamma(k)}<\infty$, and let
+\[
+f(\lambda)=\frac1{2\pi}\sum_{k\in\Z}\gamma(k)e^{-ik\lambda}\qquad(\lambda\in\Real),
+\]
+the \emph{discrete Fourier transform} of $\gamma$ (Beran's Definition 3.8). Then $f$ is real, continuous and $2\pi$-periodic, and
+$\int_{-\pi}^{\pi}e^{ik\lambda}f(\lambda)\dd\lambda=\gamma(k)$ for all $k$. Moreover $\gamma$ is positive semidefinite
+(equivalently, an acvf, Corollary~\ref{cor:acvf}) if and only if $f(\lambda)\ge0$ for all $\lambda$, and then $f$ is a spectral density
+of $\gamma$ (Beran's Corollary 3.10).
+\end{theorem}
+
+\begin{proof}
+By (Prerequisites, Lemma \emph{Absolutely summable families}(i)), with the enumeration $0,1,-1,2,-2,\ldots$,
+$2\pi f(\lambda)=\gamma(0)+\sum_{k\ge1}(\gamma(k)e^{-ik\lambda}+\gamma(-k)e^{ik\lambda})$. The terms are continuous, real
+($\gamma(0)=\overline{\gamma(0)}$, $\gamma(-k)e^{ik\lambda}=\overline{\gamma(k)e^{-ik\lambda}}$) and bounded by the summable
+$\abs{\gamma(k)}+\abs{\gamma(-k)}$; so the partial sums $f^\circ_N(\lambda)=\frac1{2\pi}\sum_{\abs j\le N}\gamma(j)e^{-ij\lambda}$ converge to $f$
+uniformly on $\Real$, and $f$ is continuous (Prerequisites, Theorem \emph{Uniform convergence}(i),(ii)), real
+and $2\pi$-periodic. By the orthogonality relation $\int_{-\pi}^{\pi}e^{ik\lambda}f^\circ_N=\gamma(k)$ for $N\ge\abs k$, and
+$e^{ik\lambda}f^\circ_N\to e^{ik\lambda}f$ uniformly; so $\int_{-\pi}^{\pi}e^{ik\lambda}f=\gamma(k)$ (ibid.\ (iii)).
+
+If $f\ge0$, the finite measure $f(\lambda)\dd\lambda$ has the Fourier coefficients $\gamma(k)$ (density rule), so
+$\gamma$ is psd by Theorem~\ref{thm:herglotz}($\Leftarrow$), with spectral measure $f(\lambda)\dd\lambda$ by the
+uniqueness there. Conversely, let $\gamma$ be psd and $f_n\ge0$ as in Step 1 of the proof of
+Theorem~\ref{thm:herglotz}. The coefficient of $e^{-ik\lambda}/(2\pi)$ in
+$f-f_n$ is $\frac{\abs k}n\gamma(k)$ for $\abs k<n$ and $\gamma(k)$ for $\abs k\ge n$, and $\abs{e^{-ik\lambda}}=1$; so (Prerequisites, Lemma \emph{Absolutely summable families}(i))
+\[
+\abs{f(\lambda)-f_n(\lambda)}\le\frac1{2\pi}\sum_{\abs k<n}\frac{\abs k}n\abs{\gamma(k)}+\frac1{2\pi}\sum_{\abs k\ge n}\abs{\gamma(k)} .
+\]
+Given $\varepsilon>0$ take $N$ with $\sum_{\abs k>N}\abs{\gamma(k)}<\varepsilon$; for $n>N$, splitting the first sum at $\abs k=N$ ($\frac{\abs k}n\le\frac Nn$ for $\abs k\le N$, $\frac{\abs k}n<1$ otherwise), the right side is at most
+$\frac1{2\pi}\bigl(\frac Nn\sum_k\abs{\gamma(k)}+2\varepsilon\bigr)$. So $\limsup_n\abs{f(\lambda)-f_n(\lambda)}\le\varepsilon/\pi$ for every $\varepsilon>0$: $f_n(\lambda)\to f(\lambda)$, and $f(\lambda)\ge0$ as $f_n\ge0$.
+\end{proof}
+
+\needspace{0.35\textheight}
+\begin{example}[White noise, MA(1), AR(1)]\label{ex:densities}
+Let $\sigma^2>0$.
+(a) For white noise, $\gamma(k)=\sigma^2\indc\{k=0\}$, $f=\sigma^2/(2\pi)$ is constant: all frequencies contribute
+equally (``white'').
+
+(b) Let $\rho\in\Real$, $\gamma(0)=\sigma^2$, $\gamma(\pm1)=\rho\sigma^2$ and $\gamma(k)=0$ for $\abs k\ge2$. Then
+$f(\lambda)=\frac{\sigma^2}{2\pi}(\rho e^{i\lambda}+1+\rho e^{-i\lambda})=\frac{\sigma^2}{2\pi}(1+2\rho\cos\lambda)$, with minimum
+$\frac{\sigma^2}{2\pi}(1-2\abs\rho)$ (at $\lambda=\pi$ if $\rho\ge0$, at $\lambda=0$ if $\rho<0$). By
+Theorem~\ref{thm:abssum}, $\gamma$ is an acvf if and only if $\abs\rho\le\frac12$. The MA(1) process
+$\varepsilon_t+\theta\varepsilon_{t-1}$ has $\rho=\theta/(1+\theta^2)\in[-\frac12,\frac12]$ (Unit 1, Example \emph{Moving
+average of order $q$}).
+
+(c) Let $\varphi\in\Real$, $\abs\varphi<1$, and $\gamma(k)=\sigma^2\varphi^{\abs k}/(1-\varphi^2)$, the acvf of the AR(1) process (Unit 1,
+Proposition \emph{The AR(1) equation}). With $z=\varphi e^{-i\lambda}$, $\abs z<1$, the terms with $k\ge1$ and $k\le-1$ are $z^k$ and $\bar z^{\abs k}$, and the geometric series give
+\[
+\sum_{k\in\Z}\varphi^{\abs k}e^{-ik\lambda}=1+\frac z{1-z}+\frac{\bar z}{1-\bar z}
+=\frac{(1-z)(1-\bar z)+z(1-\bar z)+\bar z(1-z)}{\abs{1-z}^2}=\frac{1-\abs z^2}{\abs{1-z}^2},
+\]
+so, as $\abs z^2=\varphi^2$ and $\abs{1-z}^2=1-2\Ree z+\abs z^2=1-2\varphi\cos\lambda+\varphi^2$,
+\[
+f(\lambda)=\frac{\sigma^2}{2\pi\abs{1-\varphi e^{-i\lambda}}^2}=\frac{\sigma^2}{2\pi(1-2\varphi\cos\lambda+\varphi^2)}>0 .
+\]
+For $\varphi>0$, $f$ decreases on $[0,\pi]$ and low frequencies dominate (slowly varying paths); for
+$\varphi<0$ it increases and high frequencies dominate (oscillating paths).
+\end{example}
+
+\begin{example}[Harmonic processes have discrete spectra]\label{ex:harmspec}
+For the harmonic process $X_t=\sum_{j=1}^J(A_j\cos\lambda_jt+B_j\sin\lambda_jt)$ of Unit 1, Example
+\emph{Harmonic process} ($0\le\lambda_1<\cdots<\lambda_J\le\pi$, $\var A_j=\var B_j=\sigma_j^2$),
+$\gamma(k)=\sum_j\sigma_j^2\cos\lambda_jk=\sum_j\frac{\sigma_j^2}2(e^{i\lambda_jk}+e^{-i\lambda_jk})$. By the uniqueness in
+Theorem~\ref{thm:herglotz} the spectral measure is $F=\sum_j\frac{\sigma_j^2}2(\delta_{\lambda_j}+\delta_{-\lambda_j})$, with
+$\delta_{-\pi}$ read as $\delta_\pi$ (as $e^{-i\pi k}=e^{i\pi k}$): finitely many atoms; each pair $\pm\lambda_j$ with $0<\lambda_j<\pi$ (a single atom
+if $\lambda_j\in\{0,\pi\}$) carries the variance $\sigma_j^2$ of one sinusoidal component.
+\end{example}
+
+\needspace{0.35\textheight}
+\begin{proposition}[Atoms and the inversion formula]\label{prop:inversion}
+Let $F$ be a finite measure on $(-\pi,\pi]$ and $\gamma(k)=\int e^{ik\lambda}F(\dd\lambda)$.
+\begin{enumerate}[label=\textup{(\roman*)}]
+\item For $\lambda_0\in(-\pi,\pi]$, $F(\{\lambda_0\})=\lim_{n\to\infty}\frac1n\sum_{k=0}^{n-1}\gamma(k)e^{-ik\lambda_0}$.
+\item Let $-\pi<a<b<\pi$ with $F(\{a\})=F(\{b\})=0$, and $h=\indc_{(a,b]}$ on $(-\pi,\pi]$, so that
+$\hat h(0)=\frac{b-a}{2\pi}$ and $\hat h(k)=\frac{e^{-ika}-e^{-ikb}}{2\pi ik}$ for $k\ne0$. Then
+\[
+F((a,b])=\lim_{n\to\infty}\sum_{\abs k<n}\Bigl(1-\frac{\abs k}n\Bigr)\hat h(k)\gamma(k).
+\]
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+(i) By linearity, $\frac1n\sum_{k<n}\gamma(k)e^{-ik\lambda_0}=\int g_n\dd F$ with
+$g_n(\lambda)=\frac1n\sum_{k=0}^{n-1}e^{ik(\lambda-\lambda_0)}$. Here $g_n(\lambda_0)=1$, $\abs{g_n}\le1$ (triangle inequality, $\abs{e^{ix}}=1$), and for
+$\lambda\in(-\pi,\pi]\setminus\{\lambda_0\}$, $w=e^{i(\lambda-\lambda_0)}\ne1$ (as $0<\abs{\lambda-\lambda_0}<2\pi$) and
+$\abs{g_n(\lambda)}=\abs{w^n-1}/(n\abs{w-1})\le2/(n\abs{w-1})\to0$. Dominated convergence (the constant $1$ is
+$F$-integrable) gives $\int g_n\dd F\to F(\{\lambda_0\})$.
+(ii) The coefficients follow from the antiderivative $e^{-ik\lambda}/(-ik)$. $\abs h\le1$, and $h$ is continuous at
+every point of $(-\pi,\pi]$ except $a$ and $b$: near $\pi$ it vanishes on both sides, being $0$ on $(b,\pi]$ and on
+$(-\pi,a]$, hence on $(b,a+2\pi]$. By linearity, $\sum_{\abs k<n}(1-\frac{\abs k}n)\hat h(k)\gamma(k)=\int\sigma_nh\dd F$. By
+Theorem~\ref{thm:fejer}(i),(iii), $\sigma_nh\to h$ off $\{a,b\}$, hence $F$-a.e., and $\abs{\sigma_nh}\le1$; dominated
+convergence gives $\int\sigma_nh\dd F\to\int h\dd F=F((a,b])$.
+\end{proof}
+
+\needspace{0.25\textheight}
+\begin{remark}[Unweighted partial sums]\label{rem:unweighted}
+Beran's Corollary 3.7 states (ii) with $S_nh$ for $\sigma_nh$: $F((a,b])=\lim_n\sum_{\abs k\le n}\hat h(k)\gamma(k)$. This
+uses two facts on $2\pi$-periodic $h$ of \emph{bounded variation} on $[-\pi,\pi]$ (the sums
+$\sum_r\abs{h(\lambda_r)-h(\lambda_{r-1})}$ over partitions $-\pi=\lambda_0<\cdots<\lambda_m=\pi$ are bounded), quoted from Grafakos (2014),
+\emph{Classical Fourier Analysis}, 3rd ed., Theorems 3.5.4 and 3.5.5 (period $1$ there; substitute
+$\lambda=2\pi t$): $S_nh(\lambda)\to\frac12(h(\lambda+)+h(\lambda-))$ for every $\lambda$ (Dirichlet--Jordan), and
+$\sup_{n,\lambda}\abs{S_nh(\lambda)}<\infty$ (Beran treats them in his Lemmas 3.13--3.15 and Theorem 3.5).
+Then, $h$ having variation at most $2$, $S_nh\to h$ off the $F$-null set $\{a,b\}$, boundedly, and dominated convergence applied to
+$\int S_nh\dd F=\sum_{\abs k\le n}\hat h(k)\gamma(k)$ gives the formula. (Beran passes through $\int\abs{S_nh-h}^2\dd F\to0$,
+his Corollary 3.6, and the Cauchy--Schwarz inequality in $L^2(F)$ (Prerequisites, Lemma
+\emph{Cauchy--Schwarz and Minkowski for integrals}; his Definition 3.4, Lemmas 3.8, 3.11--3.12 and
+Corollary 3.5).) With the Fejér weights the bound $\abs{\sigma_nh}\le1$ is automatic.
+\end{remark}
+
+\needspace{0.15\textheight}
+\begin{corollary}[Mean ergodicity, revisited]\label{cor:meanerg}
+Let $(X_t)$ be weakly stationary with mean $\mu$, acvf $\gamma$ and spectral measure $F$, and
+$\bar x_n=\frac1n\sum_{t=1}^nX_t$. Then $\expc\abs{\bar x_n-\mu}^2\to F(\{0\})$; in particular $\bar x_n\convL\mu$ if
+and only if $F$ has no atom at $0$.
+\end{corollary}
+
+\begin{proof}
+By bilinearity of the covariance and Theorem~\ref{thm:herglotz},
+\[
+\expc\abs{\bar x_n-\mu}^2=\frac1{n^2}\sum_{s,t=1}^n\gamma(t-s)=\int\frac1{n^2}\sum_{s,t=1}^ne^{i(t-s)\lambda}F(\dd\lambda)
+=\int\Bigl|\frac1n\sum_{t=1}^ne^{it\lambda}\Bigr|^2F(\dd\lambda).
+\]
+The integrand is at most $1$ (triangle inequality, $\abs{e^{it\lambda}}=1$), equals $1$ at $\lambda=0$, and for $\lambda\in(-\pi,\pi]\setminus\{0\}$ is at most
+$4/(n^2\abs{e^{i\lambda}-1}^2)\to0$ (geometric sum). Dominated convergence gives the limit $F(\{0\})$. With
+Proposition~\ref{prop:inversion}(i) at $\lambda_0=0$, $\frac1n\sum_{k=0}^{n-1}\gamma(k)\to F(\{0\})$, this recovers Unit 2,
+Theorem \emph{Mean ergodic theorem}.
+\end{proof}
+
+\needspace{0.15\textheight}
+\begin{lemma}[Riemann--Lebesgue]\label{lem:rl}
+If $h$ is integrable and $2\pi$-periodic, then $\hat h(k)\to0$ as $\abs k\to\infty$. In particular, if $F$ has a
+density, then $\gamma(k)=\int e^{ik\lambda}F(\dd\lambda)\to0$ as $\abs k\to\infty$.
+\end{lemma}
+
+\begin{proof}
+Let $\varepsilon>0$. By (Prerequisites, Proposition \emph{Dense classes}(ii)), with $G$ Lebesgue measure on the
+Borel sets of $(-\pi,\pi]$ and $p=1$, there is a step function $g=\sum_{r=1}^mc_r\indc_{(\lambda_{r-1},\lambda_r]}$,
+$-\pi=\lambda_0<\cdots<\lambda_m=\pi$, with $\int_{-\pi}^{\pi}\abs{h-g}\dd\lambda<\varepsilon$. As $\abs{e^{-ik\lambda}}=1$, (Prerequisites,
+Theorem \emph{Properties of the integral}(i),(iii)) gives $\abs{\hat h(k)-\hat g(k)}\le\frac1{2\pi}\int_{-\pi}^{\pi}\abs{h-g}<\varepsilon$,
+and for $k\ne0$, by the antiderivative $e^{-ik\lambda}/(-ik)$ and $\abs{e^{-ik\lambda_{r-1}}-e^{-ik\lambda_r}}\le2$ (triangle inequality),
+\[
+\abs{\hat g(k)}=\frac1{2\pi}\Bigl|\sum_{r=1}^mc_r\,\frac{e^{-ik\lambda_{r-1}}-e^{-ik\lambda_r}}{ik}\Bigr|
+\le\frac1{\pi\abs k}\sum_{r=1}^m\abs{c_r}\to0\qquad(\abs k\to\infty).
+\]
+So $\abs{\hat h(k)}\le\abs{\hat h(k)-\hat g(k)}+\abs{\hat g(k)}<\varepsilon+\frac1{\pi\abs k}\sum_r\abs{c_r}$, and $\limsup_{\abs k\to\infty}\abs{\hat h(k)}\le\varepsilon$ for every $\varepsilon>0$. If $F(\dd\lambda)=f(\lambda)\dd\lambda$, then
+$\gamma(k)=2\pi\hat f(-k)$ by the density rule.
+\end{proof}
+
+\begin{remark}
+If $\gamma(k)\to0$, $F$ has no atoms: by Proposition~\ref{prop:inversion}(i), $F(\{\lambda_0\})$ is the limit of the
+averages of $a_k=\gamma(k)e^{-ik\lambda_0}$ over $0\le k<n$, which tend to $0$ (Prerequisites, Lemma \emph{Ces\`aro
+means; summation by parts}(i); the index shift changes the averages by $(a_0-a_n)/n\to0$). Atoms are
+periodic components that never die out (Example~\ref{ex:harmspec}).
+\end{remark}
+
+\needspace{0.15\textheight}
+\begin{corollary}[Long-run variance]\label{cor:lrv}
+Let $(X_t)$ be weakly stationary with acvf $\gamma$ and spectral measure $F$. Then $n\var\bar x_n=2\pi\int K_n\dd F$. If $F$ has a
+density $f$ continuous at $0$, then $n\var\bar x_n\to2\pi f(0)$. If $\sum_k\abs{\gamma(k)}<\infty$, then
+$n\var\bar x_n\to\sum_k\gamma(k)=2\pi f(0)$ for the density $f$ of Theorem~\ref{thm:abssum}.
+\end{corollary}
+
+\begin{proof}
+As in the proof of Corollary~\ref{cor:meanerg}, $n\var\bar x_n=\int\frac1n\abs{\sum_{t=1}^ne^{it\lambda}}^2F(\dd\lambda)$, and
+$\abs{\sum_{t=1}^ne^{it\lambda}}=\abs{\sum_{j=0}^{n-1}e^{ij\lambda}}$, so the integrand is $2\pi K_n$
+(Definition~\ref{def:fejer}). With a density, the density rule, the substitution rule ($x=-u$), the
+evenness of $K_n$ and Lemma~\ref{lem:fejerkernel}(iv) give
+\[
+\int K_n\dd F=\int_{-\pi}^{\pi}K_n(x)f(x)\dd x=\int_{-\pi}^{\pi}K_n(-u)f(-u)\dd u=\int_{-\pi}^{\pi}f(0-u)K_n(u)\dd u=\sigma_nf(0),
+\]
+which tends to $f(0)$ by Theorem~\ref{thm:fejer}(i). If $\sum_k\abs{\gamma(k)}<\infty$, $\gamma$ is Hermitian and positive semidefinite (Unit 1, Proposition \emph{Properties of an acvf}(i),(iii)), so the continuous $f$ of
+Theorem~\ref{thm:abssum} is a spectral density, and the case just proved gives $n\var\bar x_n\to2\pi f(0)=\sum_k\gamma(k)$.
+\end{proof}
+
+\begin{remark}
+So, when $\sum_k\abs{\gamma(k)}<\infty$, the process has short memory in the sense of Unit 5, Definition
+\emph{Memory}, if $f(0)>0$, and is antipersistent if $f(0)=0$.
+\end{remark}
+
+\begin{remark}[Lebesgue decomposition]
+By the Lebesgue decomposition (quoted: Knapp 2016, \emph{Basic Real Analysis}, digital 2nd ed.,
+Corollary 7.10, applied to $F$ extended by $0$ off $(-\pi,\pi]$), a finite measure $F$ on $(-\pi,\pi]$ is, in
+exactly one way, $F=F_{\mathrm{ac}}+F_{\mathrm{cs}}+F_{\mathrm d}$ with $F_{\mathrm{ac}}(\dd\lambda)=f(\lambda)\dd\lambda$ for a Borel $f\ge0$,
+$F_{\mathrm{cs}}$ without atoms and concentrated on a Lebesgue null set, and $F_{\mathrm d}$ a countable sum of point
+masses, which is $\sum_\nu F(\{\nu\})\delta_\nu$ over the atoms of $F$, the other parts having none. So $F$ has a
+density if and only if $F_{\mathrm{cs}}=F_{\mathrm d}=0$; $F_{\mathrm d}$ carries the harmonic components
+(Example~\ref{ex:harmspec}). The distribution function has $F'=f$ a.e.\ (Knapp 2016, Theorem 7.9). For
+$F(\lambda)=\int_{-\pi}^\lambda f$ with a real integrable $f$ this is his Corollary 7.4 (Beran's Corollary 3.4), and as $F$ is
+nondecreasing it also gives $f\ge0$ a.e. So $F'$, Beran's definition of the spectral density (his
+Definition 3.6), is a density of $F$ only when $F_{\mathrm{cs}}=F_{\mathrm d}=0$.
+\end{remark}
+
+% \periodmark{End of period 2 of 3.}
+
+%==============================================================================
+\section{Spectral densities of linear processes and filters}\label{sec:6.4}
+%==============================================================================
+
+\begin{reading}
+Beran (2017) §3.4.3, Examples 3.9--3.11. Background: Brockwell and Davis (1991), §4.4 and §4.10.
+\end{reading}
+
+\begin{theorem}[Linear processes have spectral densities]\label{thm:linspec}
+Let $(\varepsilon_t)\sim\mathrm{WN}(0,\sigma^2)$, real or complex, $\mu\in\C$, $a=(a_j)_{j\in\Z}\in\ell^2$, and
+$X_t=\mu+\sum_ja_j\varepsilon_{t-j}$, the $L^2$ sums of Unit 4, Lemma \emph{Convergence and autocovariances}.
+The functions $A_N(\lambda)=\sum_{\abs j\le N}a_je^{-ij\lambda}$ converge in $L^2$ on $(-\pi,\pi]$,
+$\int_{-\pi}^{\pi}\abs{A_N-A}^2\dd\lambda\to0$, to a Borel function $A$, and
+\[
+f(\lambda)=\frac{\sigma^2}{2\pi}\abs{A(\lambda)}^2
+\]
+is a spectral density of $(X_t)$. If $\sum_j\abs{a_j}<\infty$, the series $A(\lambda)=\sum_ja_je^{-ij\lambda}=a(e^{-i\lambda})$,
+$a(z)=\sum_ja_jz^j$, converges absolutely and uniformly, and $f$ is continuous.
+\end{theorem}
+
+\begin{proof}
+\emph{The limit $A$.} Let $\Omega=(-\pi,\pi]$ with its Borel sets and the probability $\dd\lambda/(2\pi)$. By Unit 3,
+Theorem \emph{$L^2(\Omega)$ is a Hilbert space}, $\Ltwo$ is a Hilbert space with
+$\ip gh=\frac1{2\pi}\int_{-\pi}^{\pi}g\bar h\dd\lambda$, in which $e_j(\lambda)=e^{-ij\lambda}$ satisfy $\ip{e_j}{e_l}=\indc\{j=l\}$
+(orthogonality relation). The $a_je_j$ are pairwise orthogonal with $\sum_j\nrm{a_je_j}^2=\sum_j\abs{a_j}^2<\infty$;
+by Unit 3, Lemma \emph{Orthogonal series}(ii), $\sum_{j\in\Z}a_je_j$ converges in $\Ltwo$, along every
+enumeration of $\Z$, to one sum $A$. The enumeration $0,1,-1,2,-2,\ldots$ has the $A_N$ among its partial
+sums, so $\nrm{A_N-A}\to0$.
+
+\emph{Its Fourier coefficients.} Fix $k\in\Z$. Multiplication by $e^{ik\lambda}$ preserves norms, so
+$e^{ik\lambda}A_N\to e^{ik\lambda}A$, and Unit 3, Lemma \emph{Continuity of the inner product}, gives
+\[
+\frac1{2\pi}\int_{-\pi}^{\pi}e^{ik\lambda}\abs{A(\lambda)}^2\dd\lambda=\ip{e^{ik\cdot}A}{A}=\lim_N\ip{e^{ik\cdot}A_N}{A_N}
+=\lim_N\sum_{m\in M_N}a_{m+k}\bar a_m ,
+\]
+by orthonormality, as $e^{ik\lambda}A_N(\lambda)=\sum_{\abs{m+k}\le N}a_{m+k}e_m(\lambda)$; here
+$M_N=\{m:\abs m\le N,\abs{m+k}\le N\}\supseteq\{\abs m\le N-\abs k\}$. By (Prerequisites, Theorem
+\emph{Cauchy--Schwarz}) for $(\abs{a_{m+k}})_{\abs m\le L}$ and $(\abs{a_m})_{\abs m\le L}$,
+$\sum_{\abs m\le L}\abs{a_{m+k}a_m}\le\sum_j\abs{a_j}^2$ for all $L$, so the family $(a_{m+k}\bar a_m)_m$ is absolutely
+summable and the sums over $M_N$ differ from $\sum_{m\in\Z}a_{m+k}\bar a_m$ by at most
+$\sum_{\abs m>N-\abs k}\abs{a_{m+k}a_m}\to0$. By Unit 4, Lemma \emph{Convergence and autocovariances}(ii), therefore,
+$\int_{-\pi}^{\pi}e^{ik\lambda}f(\lambda)\dd\lambda=\sigma^2\sum_ma_{m+k}\bar a_m=\gamma(k)$.
+
+\emph{Conclusion.} $f\ge0$ is Borel with $\int_{-\pi}^{\pi}f=\gamma(0)$, and the finite measure $f(\lambda)\dd\lambda$ has the
+Fourier coefficients $\gamma(k)$ (density rule); it is the spectral measure by the uniqueness in
+Theorem~\ref{thm:herglotz}. If $\sum_j\abs{a_j}<\infty$, the series $\sum_ja_je^{-ij\lambda}$ converges absolutely and
+uniformly to the continuous $a(e^{-i\lambda})$ (Prerequisites, Theorem \emph{Uniform convergence}(i),(ii), with
+the bounds $\abs{a_j}$); uniform convergence implies convergence in $\Ltwo$, so $\int_{-\pi}^{\pi}\abs{A-a(e^{-i\lambda})}^2\dd\lambda=0$ (Prerequisites, Theorem \emph{Minkowski's inequality}(i), $p=2$) and $A=a(e^{-i\cdot})$ a.e.\ (Prerequisites, Proposition \emph{Null sets and the integral}(iv)). Taking this version of $A$ changes $f$ only on a null set, hence no integral $\int_Bf$ (ibid.\ (iii)), and makes $f$ continuous.
+\end{proof}
+
+\needspace{0.3\textheight}
+\begin{theorem}[Filtering multiplies the spectrum]\label{thm:filterspec}
+Let $(X_t)$ be weakly stationary with mean $\mu$, acvf $\gamma_X$ and spectral measure $F_X$, and let $c$ be a
+filter (Unit 4, Definition \emph{Filter; backshift}). Then $Y_t=c(\Bop)X_t$ has the spectral measure
+$F_Y(\dd\lambda)=\abs{c(e^{-i\lambda})}^2F_X(\dd\lambda)$, that is, $F_Y(A)=\int_A\abs{c(e^{-i\lambda})}^2F_X(\dd\lambda)$ for Borel $A$; if $F_X$ has a density $f_X$, then
+$f_Y(\lambda)=\abs{c(e^{-i\lambda})}^2f_X(\lambda)$ is a spectral density of $(Y_t)$. The function $\lambda\mapsto\abs{c(e^{-i\lambda})}^2$ is
+the \emph{squared gain} of the filter $c$.
+\end{theorem}
+
+\begin{proof}
+By Unit 4, Proposition \emph{Filtering a stationary process}, $(Y_t)$ is weakly stationary with
+$\gamma_Y(k)=\sum_{j,l\in\Z}c_j\bar c_l\gamma_X(k-j+l)$, an absolutely convergent double series, which is therefore
+the limit of its square partial sums (Prerequisites, Lemma \emph{Absolutely summable families}(i), for an
+enumeration of $\Z^2$ that exhausts the squares $\{\abs j,\abs l\le N\}$ one after another). With
+$C_N(\lambda)=\sum_{\abs j\le N}c_je^{-ij\lambda}$ and linearity,
+\[
+\sum_{\abs j,\abs l\le N}c_j\bar c_l\gamma_X(k-j+l)=\int e^{ik\lambda}\sum_{\abs j,\abs l\le N}c_je^{-ij\lambda}\,\overline{c_le^{-il\lambda}}\,F_X(\dd\lambda)
+=\int e^{ik\lambda}\abs{C_N(\lambda)}^2F_X(\dd\lambda).
+\]
+As $C_N(\lambda)\to c(e^{-i\lambda})$ with $\abs{C_N}\le\sum_j\abs{c_j}$, dominated convergence gives
+\[
+\gamma_Y(k)=\int e^{ik\lambda}\abs{c(e^{-i\lambda})}^2F_X(\dd\lambda).
+\]
+The measure $G(A)=\int_A\abs{c(e^{-i\lambda})}^2F_X(\dd\lambda)$ is
+finite (Prerequisites, Corollary \emph{Integral of a series}(ii)), and $\int g\dd G=\int g\abs{c(e^{-i\cdot})}^2\dd F_X$
+for bounded Borel $g$ (Prerequisites, Lemma \emph{Measures with a density}, with the measure $F_X$ and the density
+$\abs{c(e^{-i\cdot})}^2\le(\sum_j\abs{c_j})^2$); so $G$ has the Fourier coefficients $\gamma_Y(k)$, and $G=F_Y$ by
+Corollary~\ref{cor:unique}(a). With a density, $G(A)=\int_A\abs{c(e^{-i\lambda})}^2f_X(\lambda)\dd\lambda$ by the density rule.
+\end{proof}
+
+\begin{example}[Squared gains]\label{ex:gains}
+Let $(\varepsilon_t)\sim\mathrm{WN}(0,\sigma^2)$ be real, so $f_\varepsilon=\sigma^2/(2\pi)$
+(Example~\ref{ex:densities}(a)).
+(a) AR(1), $\varphi\in\Real$, $\abs\varphi<1$: $X_t=\sum_{j\ge0}\varphi^j\varepsilon_{t-j}$ (Unit 4, Proposition \emph{Stationary solutions of
+the AR(1) equation}) is the filter $c_j=\varphi^j$, $j\ge0$, with $c(e^{-i\lambda})=1/(1-\varphi e^{-i\lambda})$; so
+$f_X=\frac{\sigma^2}{2\pi}\abs{1-\varphi e^{-i\lambda}}^{-2}$, as in Example~\ref{ex:densities}(c).
+(b) MA(1), $X_t=\varepsilon_t+\theta\varepsilon_{t-1}$ with $\theta\in\Real$: $f=\frac{\sigma^2}{2\pi}\abs{1+\theta e^{-i\lambda}}^2=\frac{\sigma^2}{2\pi}(1+2\theta\cos\lambda+\theta^2)$.
+(c) Differencing, $Y_t=X_t-X_{t-1}$: $\abs{1-e^{-i\lambda}}^2=2-2\cos\lambda=4\sin^2(\lambda/2)$, so
+$f_Y(\lambda)=4\sin^2(\lambda/2)f_X(\lambda)$ vanishes at $\lambda=0$: differencing suppresses low frequencies.
+(d) Moving average, $Y_t=\frac1{2q+1}\sum_{\abs j\le q}X_{t-j}$: $c(e^{-i\lambda})=\frac{2\pi}{2q+1}D_q(\lambda)$, so by
+Lemma~\ref{lem:fejerkernel}(i)
+\[
+\abs{c(e^{-i\lambda})}^2=\frac{\sin^2((2q+1)\lambda/2)}{(2q+1)^2\sin^2(\lambda/2)}\quad(\lambda\ne0),
+\]
+which tends to $c(1)^2=1$ as $\lambda\to0$ ($c(e^{-i\lambda})$ is a continuous finite sum) and, as $\sin^2(\abs\lambda/2)\ge\sin^2(\delta/2)$ for $\delta\le\abs\lambda\le\pi$, is at most $((2q+1)\sin(\delta/2))^{-2}$ there:
+smoothing keeps low frequencies and damps the others.
+\end{example}
+
+\needspace{0.35\textheight}
+\begin{remark}[Different processes, same spectral density]\label{rem:samespec}
+Different linear processes can have the same spectral density, hence the same acvf: for real
+$\theta\ne0$, the MA(1) processes with $(\theta,\sigma^2)$ and $(1/\theta,\theta^2\sigma^2)$ have
+$\theta^2\sigma^2\abs{1+\theta^{-1}e^{-i\lambda}}^2=\sigma^2\abs{\theta+e^{-i\lambda}}^2=\sigma^2\abs{1+\theta e^{i\lambda}}^2=\sigma^2\abs{1+\theta e^{-i\lambda}}^2$ (multiply by $\abs{e^{i\lambda}}=1$, then conjugate),
+in line with Unit 3, Exercise 3.5. Second-order methods cannot tell them apart.
+\end{remark}
+
+%==============================================================================
+\section{Computation in R}\label{sec:6.5}
+%==============================================================================
+
+\begin{keepends}
+<<spec>>=
+f_ar <- function(lam, phi, s2 = 1)
+  s2 / (2 * pi * (1 - 2 * phi * cos(lam) + phi^2))
+f_ma <- function(lam, th, s2 = 1)
+  s2 / (2 * pi) * (1 + 2 * th * cos(lam) + th^2)
+gam_ar <- function(k, phi = 0.7) phi^abs(k) / (1 - phi^2)
+fejer <- function(lam, n, gam) {   # f_n of the Herglotz proof
+  k <- -(n - 1):(n - 1); w <- (1 - abs(k) / n) * gam(k)
+  sapply(lam, function(l) sum(w * cos(k * l)) / (2 * pi))
+}
+@
+\end{keepends}
+
+\begin{figure}[H]\centering
+<<fig-spec, echo=FALSE, fig.width=6.4, fig.height=2.1, out.width="0.72\\linewidth">>=
+lam <- seq(0, pi, length.out = 400)
+op <- par(mfrow = c(1, 2), mar = c(3, 3, 1.6, 0.6), mgp = c(1.8, 0.5, 0), cex = 0.75)
+plot(lam, f_ar(lam, 0.7), type = "l", log = "y", ylim = c(0.01, 2), col = "#1E3A8A", lwd = 1.5,
+     xlab = expression(lambda), ylab = "spectral density", main = "four processes")
+lines(lam, f_ar(lam, -0.7), col = "#B45309", lwd = 1.5)
+lines(lam, f_ma(lam, 0.8), col = "#15803D", lwd = 1.5)
+lines(lam[-1], f_ma(lam[-1], -1), col = "#B91C1C", lwd = 1.5)
+legend("bottom", c("AR 0.7", "AR -0.7", "MA 0.8", "MA -1"), ncol = 2, bty = "n", cex = 0.8,
+       col = c("#1E3A8A", "#B45309", "#15803D", "#B91C1C"), lty = 1)
+plot(lam, f_ar(lam, 0.7), type = "l", lwd = 2, xlab = expression(lambda), ylab = "density",
+     main = "Fejer densities, AR(1)")
+for (n in c(2, 5, 20)) lines(lam, fejer(lam, n, gam_ar), lty = 2, col = "#B45309")
+par(op)
+@
+\caption{Left: AR(1), $\varphi=\pm0.7$, and MA(1), $\theta=0.8,-1$ ($\sigma^2=1$, log scale). Right: Fejér
+densities $f_n$, $n=2,5,20$ (dashed), approach the AR(1) density.}
+\end{figure}
+
+\begin{keepends}
+<<inversion>>=
+k <- 0:4                                   # recover gamma(k) from f, AR(1) phi = 0.7
+num <- sapply(k, function(kk)
+  integrate(function(l) 2 * cos(kk * l) * f_ar(l, 0.7), 0, pi)$value)
+rbind(numeric = num, exact = gam_ar(k))
+@
+\end{keepends}
+
+% \periodmark{End of period 3 of 3.}
+
+%==============================================================================
+\section{Applications: the long-run variance of GDP growth}\label{sec:6.app}
+%==============================================================================
+
+\begin{reading}
+Hanck et al.\ (2024), \emph{Introduction to Econometrics with R}, online edition: §14.2 and §14.3
+(GDP growth, its autocorrelations, autoregressions); §15.4 (standard errors under serial
+correlation).
+\end{reading}
+
+\emph{Question.} How precisely do 43 years of quarterly data determine the mean growth rate of US
+real GDP? The naive standard error $s_n/\sqrt n$, with $s_n^2=(n-1)^{-1}\sum_{t=1}^n(X_t-\bar x_n)^2$, treats
+the quarters as uncorrelated, but growth is positively autocorrelated (Hanck et al.\ 2024, §14.2).
+By Corollary~\ref{cor:lrv}, if $(X_t)$ is weakly stationary with a spectral density $f$ continuous at $0$,
+$n\var\bar x_n$ tends to $2\pi f(0)$, the \emph{long-run variance}, and not to $\gamma(0)$. By what factor does the naive standard error understate the uncertainty?
+
+\emph{Data.} The dataset \texttt{USMacroSWQ} of the R package AER holds quarterly US series,
+1947--2004, from the online complements to Stock and Watson, \emph{Introduction to Econometrics},
+2nd ed.; \texttt{gdp} is real GDP $Y_t$ in billions of chained 2000 dollars. We use the annualised
+growth rate $X_t=400(\log Y_t-\log Y_{t-1})$, in percent per year, for 1962:Q1--2004:Q4 ($n=172$).
+
+\emph{Method.} For an AR(1), the long-run variance is a function of $\gamma(0)$ and $\rho(1)$, which
+sample moments estimate.
+
+\begin{proposition}[Long-run variance of an AR(1)]\label{prop:lrvar1}
+Let $X_t=\mu+\sum_{j\ge0}\varphi^j\varepsilon_{t-j}$ with $\varepsilon_t\sim\mathrm{IID}(0,\sigma^2)$, $\sigma^2>0$ and
+$\abs\varphi<1$. From $X_1,\ldots,X_n$ let $\hat\rho(1)=\hat\gamma(1)/\hat\gamma(0)$ (Unit 2, Example \emph{Moments
+and autocovariances}), and $\hat\omega_n^2=s_n^2(1+\hat\rho(1))/(1-\hat\rho(1))$ if $\hat\gamma(0)>0$ and $\hat\rho(1)<1$,
+$\hat\omega_n^2=0$ otherwise. Let $z>0$ and $\Phi$ be the $N(0,1)$ distribution function. Then
+\begin{enumerate}[label=\textup{(\alph*)}]
+\item $n\var\bar x_n\to\omega^2=\sigma^2/(1-\varphi)^2=2\pi f(0)=\gamma(0)(1+\varphi)/(1-\varphi)$, with $f$ the spectral
+      density of Example~\ref{ex:densities}(c);
+\item $\hat\omega_n^2\convas\omega^2$, and $\hat\omega_n/s_n\convas\bigl((1+\varphi)/(1-\varphi)\bigr)^{1/2}$;
+\item $\prb(\abs{\bar x_n-\mu}\le z\hat\omega_n/\sqrt n)\to2\Phi(z)-1$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+(a) By Unit 1, Proposition \emph{The AR(1) equation}, applied to $X_t-\mu$,
+$\gamma(k)=\sigma^2\varphi^{\abs k}/(1-\varphi^2)$, which is absolutely summable; so Corollary~\ref{cor:lrv} and
+Example~\ref{ex:densities}(c) give $n\var\bar x_n\to2\pi f(0)=\sigma^2/(1-\varphi)^2$, and
+$\gamma(0)(1+\varphi)/(1-\varphi)=\sigma^2/((1-\varphi)(1+\varphi))\cdot(1+\varphi)/(1-\varphi)$ is the same number.
+(b) $(X_t)$ is strictly stationary and ergodic with $\expc X_t^2<\infty$ (Unit 4, Corollary \emph{Linear
+processes are ergodic}), so $\hat\gamma(0)\convas\gamma(0)>0$ and $\hat\gamma(1)\convas\gamma(1)=\varphi\gamma(0)$ (Unit 2,
+Example \emph{Moments and autocovariances}). Hence a.s.\ $s_n^2=\frac n{n-1}\hat\gamma(0)\to\gamma(0)$ and
+$\hat\rho(1)\to\varphi<1$, the first case of the definition applies for all large $n$, and
+$\hat\omega_n^2\to\gamma(0)(1+\varphi)/(1-\varphi)=\omega^2$, as $(g,r)\mapsto g(1+r)/(1-r)$ is continuous on
+$(0,\infty)\times(-\infty,1)$; square roots and ratios of the limits give the rest.
+(c) (Unit 5, Corollary \emph{CLT for linear processes}) with $a_j=\varphi^j$ $(j\ge0)$, for which
+$\sum_j\abs{a_j}=1/(1-\abs\varphi)$ and $\sum_ja_j=1/(1-\varphi)$, gives $\sqrt n(\bar x_n-\mu)\convd N(0,\omega^2)$. By (b),
+$\hat\omega_n\convas\omega$, so $\hat\omega_n\convp\omega$ (Prerequisites, Proposition \emph{The hierarchy}), and (Unit 5,
+Lemma \emph{Asymptotic coverage}) with $S_n=\hat\omega_n$ and $c=v=\omega$ gives the limit $2\Phi(z)-1$.
+\end{proof}
+
+An AR(1) may describe the autocorrelations poorly; autoregressions of higher order have a spectral
+density of the same form.
+
+\needspace{8\baselineskip}
+\begin{proposition}[Spectral density of an autoregression]\label{prop:arspec}
+Let $\varphi(z)=1-\varphi_1z-\cdots-\varphi_pz^p$ with real $\varphi_j$ and $\varphi(e^{-i\lambda})\ne0$ for all real $\lambda$, let
+$(\varepsilon_t)\sim\mathrm{WN}(0,\sigma^2)$ be real and $\alpha\in\Real$, and let $(X_t)$ be real and weakly stationary with
+$X_t-\varphi_1X_{t-1}-\cdots-\varphi_pX_{t-p}=\alpha+\varepsilon_t$ a.s.\ for every $t$ (an \emph{autoregression of order
+$p$}, AR($p$)). Then
+$f(\lambda)=\sigma^2/(2\pi\abs{\varphi(e^{-i\lambda})}^2)$ is a continuous spectral density of $(X_t)$, and
+$n\var\bar x_n\to2\pi f(0)=\sigma^2/\varphi(1)^2$.
+\end{proposition}
+
+\begin{proof}
+Let $d$ be the filter with $d_0=1$, $d_j=-\varphi_j$ $(1\le j\le p)$ and $d_j=0$ otherwise, so $d(z)=\varphi(z)$ and
+$Y_t=d(\Bop)X_t=\alpha+\varepsilon_t$ a.s. $(Y_t)$ has the acvf of white noise, so its spectral measure $F_Y$ is
+$\sigma^2\dd\lambda/(2\pi)$ (Example~\ref{ex:densities}(a) and the uniqueness in Theorem~\ref{thm:herglotz}); by
+Theorem~\ref{thm:filterspec}, also $F_Y(A)=\int_A\abs{\varphi(e^{-i\lambda})}^2F_X(\dd\lambda)$. The function
+$h(\lambda)=\abs{\varphi(e^{-i\lambda})}^{-2}$ is continuous and positive. For Borel $A\subseteq(-\pi,\pi]$, (Prerequisites, Lemma
+\emph{Measures with a density}) with $g=\indc_Ah$, applied to these two descriptions of $F_Y$, gives
+\[
+F_X(A)=\int\indc_Ah\abs{\varphi(e^{-i\lambda})}^2F_X(\dd\lambda)=\int_Ah\dd F_Y=\int_A\frac{\sigma^2h(\lambda)}{2\pi}\dd\lambda .
+\]
+So $f=\sigma^2h/(2\pi)$ is a continuous spectral density, and Corollary~\ref{cor:lrv} gives
+$n\var\bar x_n\to2\pi f(0)=\sigma^2/\varphi(1)^2$, as $\varphi(1)$ is real.
+\end{proof}
+
+\emph{Existence.} If $\varphi(z)=(1-az)(1-bz)$ with real $a,b\in(-1,1)$, let $c^a_j=a^j$ for $j\ge0$ and $c^a_j=0$
+for $j<0$, so that $c^a(z)(1-az)=1$ for $\abs z=1$ (geometric series), and define $c^b$ likewise. By Unit 4,
+Proposition \emph{Composition of filters}, there is a filter $e$ with
+$e(z)\varphi(z)=c^a(z)(1-az)\,c^b(z)(1-bz)=1$ for $\abs z=1$. Then, with $\mu=\alpha/\varphi(1)$ ($\varphi(1)=(1-a)(1-b)>0$), $X_t=\mu+e(\Bop)\varepsilon_t$ is weakly stationary
+(Unit 4, Proposition \emph{Filtering a stationary process}), and with $d$ as in the proof above,
+$d(\Bop)X_t=\varphi(1)\mu+d(\Bop)(e(\Bop)\varepsilon)_t=\varphi(1)\mu+\varepsilon_t$ a.s.\ (Unit 4, Lemma \emph{Inverse
+filters}): an AR(2) with these coefficients exists.
+
+The code computes $\hat\rho(1)$, $\hat\rho(2)$ and $\hat\omega_n$, and fits an AR(2) by least squares, as a
+computation: regressing $X_t$ on $1$, $X_{t-1}$, $X_{t-2}$ (Hanck et al.\ 2024, §14.3).
+
+\needspace{0.7\textheight}
+\begin{keepends}
+<<gdp-lrv>>=
+data("USMacroSWQ", package = "AER")              # quarterly, 1947-2004
+y <- window(400 * diff(log(USMacroSWQ[, "gdp"])), start = c(1962, 1))
+n <- length(y); s <- sd(y); r <- acf(y, 2, plot = FALSE)$acf[2:3]
+Z <- embed(as.numeric(y), 3)                     # columns y_t, y_{t-1}, y_{t-2}
+ar2 <- lm(Z[, 1] ~ Z[, 2:3])                     # least squares AR(2) fit
+phi <- unname(coef(ar2)[-1]); s2 <- summary(ar2)$sigma^2
+phiz <- function(l) 1 - phi[1] * exp(-1i * l) - phi[2] * exp(-2i * l)
+f2 <- function(l) s2 / (2 * pi * Mod(phiz(l))^2)  # density of the fitted AR(2)
+round(c(n = n, mean = mean(y), sd = s, rho = r, phi = phi,
+        zeros = Re(polyroot(c(1, -phi))), var.AR2 = 2 * integrate(f2, 0, pi)$value), 3)
+@
+\end{keepends}
+
+\begin{figure}[H]\centering
+<<fig-lrv, echo=FALSE, fig.width=6.4, fig.height=1.9, out.width="0.72\\linewidth">>=
+op <- par(mfrow = c(1, 2), mar = c(3, 3, 1.6, 0.6), mgp = c(1.8, 0.5, 0), cex = 0.75)
+plot(y, col = "#1E3A8A", xlab = "", ylab = "percent per year", main = "US real GDP growth")
+abline(h = mean(y), lty = 2)
+lam <- seq(0, pi, length.out = 400)
+f1 <- s^2 * (1 - r[1]^2) / (2 * pi * (1 - 2 * r[1] * cos(lam) + r[1]^2))
+plot(lam, f2(lam), type = "l", col = "#B45309", lwd = 1.5, ylim = c(0, f2(0)),
+     xlab = expression(lambda), ylab = "spectral density", main = "fitted densities")
+lines(lam, f1, col = "#1E3A8A", lwd = 1.5)
+abline(h = s^2 / (2 * pi), lty = 2)
+legend("topright", c("AR(2)", "AR(1)", "white noise"), col = c("#B45309", "#1E3A8A", "black"),
+       lty = c(1, 1, 2), bty = "n", cex = 0.8)
+par(op)
+@
+\caption{Left: annualised quarterly growth of US real GDP, 1962--2004, and its mean (dashed). Right:
+spectral densities of the fitted AR(1) and AR(2), and of white noise with variance $s_n^2$ (dashed);
+$2\pi$ times the value at $\lambda=0$ is the long-run variance.}\label{fig:lrv}
+\end{figure}
+
+\begin{minipage}{\linewidth}
+<<gdp-se>>=
+lrv <- c(naive = s^2, AR1 = s^2 * (1 + r[1]) / (1 - r[1]), AR2 = 2 * pi * f2(0))
+se <- sqrt(lrv / n)
+round(rbind(factor = se / se[1], se = se, lower = mean(y) - 1.96 * se,
+            upper = mean(y) + 1.96 * se), 3)
+@
+\end{minipage}
+
+\emph{Interpretation.} Growth averages $3.325\%$ per year with $s_n=3.37$; the naive standard error is
+$0.257$ and the naive 95\% interval $(2.82,3.83)$. With $\hat\rho(1)=0.272$, Proposition~\ref{prop:lrvar1}
+gives the factor $\hat\omega_n/s_n=1.32$, the standard error $0.340$ and the interval $(2.66,3.99)$; were
+growth this AR(1), the naive interval would be an asymptotic $2\Phi(1.96/1.32)-1\approx86\%$ interval (Unit 5,
+Proposition \emph{Coverage of the naive interval}(b)). But $\hat\rho(2)=0.232$ is far above $\hat\rho(1)^2=0.074$, the
+value $\rho(2)=\varphi^2$ of an AR(1) with $\varphi=\hat\rho(1)$: growth remembers more than one quarter. The fitted
+AR(2), with coefficients $0.225$ and $0.171$, has the real zeros $1.85$ and $-3.17$, outside the unit circle, so $\varphi(z)=(1-az)(1-bz)$ with $a=1/1.85$, $b=-1/3.17$ in $(-1,1)$ (both sides are quadratics with these zeros and value $1$ at $0$), and an AR(2)
+with these coefficients exists (above); its variance, $11.53$, is close to
+$s_n^2=11.36$. Its density is largest at $\lambda=0$ (Figure~\ref{fig:lrv}): positive autocorrelation moves
+variance to low frequencies, the ones the sample mean averages over. With the fitted coefficients and
+residual variance in place of $\varphi_1,\varphi_2,\sigma^2$, Proposition~\ref{prop:arspec} gives the factor $1.58$, the
+standard error $0.406$ and the plug-in interval $(2.53,4.12)$, about $60\%$ longer than the naive one.
+
+\emph{Caveats.} (i) Proposition~\ref{prop:lrvar1}(c) needs an AR(1) with iid noise, strictly stationary
+over 1962--2004; the volatility of growth fell in the mid-1980s (Figure~\ref{fig:lrv}, left), so one
+model for the whole period is an approximation. (ii) The AR(2) factor treats the fitted coefficients as known; the coverage of
+this plug-in interval is not derived here, so it is a computation, not a confidence statement. (iii) The two models give the factors
+$1.32$ and $1.58$: $2\pi f(0)=\sum_k\gamma(k)$ involves the autocovariances at all lags, and how they are
+modelled matters.
+
+%==============================================================================
+\section{Exercises}\label{sec:6.6}
+%==============================================================================
+
+\begin{exercise}\label{ex:6-cos}
+Let $\lambda_0\in(0,\pi)$. Show that $\gamma(k)=\cos(\lambda_0k)$ and $\gamma(k)=(-1)^k$ are positive
+semidefinite by finding their spectral measures. Is $\gamma(k)=\abs{\cos(\pi k/2)}$ positive semidefinite?
+\end{exercise}
+
+\begin{solution}
+For a finite measure $F$ on $(-\pi,\pi]$, $k\mapsto\int e^{ik\lambda}F(\dd\lambda)$ is positive semidefinite
+(Theorem~\ref{thm:herglotz}($\Leftarrow$)), and $\int g\dd\delta_\nu=g(\nu)$. Now
+$\cos(\lambda_0k)=\frac12(e^{i\lambda_0k}+e^{-i\lambda_0k})=\int e^{ik\lambda}F(\dd\lambda)$ for
+$F=\frac12(\delta_{\lambda_0}+\delta_{-\lambda_0})$, both points lying in $(-\pi,\pi)$, and $(-1)^k=e^{i\pi k}$ for
+$F=\delta_\pi$. By the uniqueness in Theorem~\ref{thm:herglotz} these are the spectral measures. Finally
+$\abs{\cos(\pi k/2)}$ is $1$ for even and $0$ for odd $k$, that is $\frac12(1+(-1)^k)=\int e^{ik\lambda}F(\dd\lambda)$
+for $F=\frac12(\delta_0+\delta_\pi)$: it is positive semidefinite.
+\end{solution}
+
+\begin{exercise}\label{ex:6-lag2}
+For which real $c$ is $\gamma(0)=1$, $\gamma(\pm2)=c$, $\gamma(k)=0$ otherwise, an acvf? For such $c$, find a
+process with this acvf.
+\end{exercise}
+
+\begin{solution}
+$\gamma$ is real, even and absolutely summable, with
+$f(\lambda)=\frac1{2\pi}(1+ce^{-2i\lambda}+ce^{2i\lambda})=\frac1{2\pi}(1+2c\cos2\lambda)$. As $2\lambda$ runs through
+$[-2\pi,2\pi]$, $\cos2\lambda$ takes every value in $[-1,1]$, so $\min_\lambda f=(1-2\abs c)/(2\pi)$, and by
+Theorem~\ref{thm:abssum} $\gamma$ is an acvf if and only if $\abs c\le\frac12$. For such $c$ let $\theta=0$ if $c=0$ and
+otherwise
+\[
+\theta=\frac{1-\sqrt{1-4c^2}}{2c}=\frac{2c}{1+\sqrt{1-4c^2}},
+\]
+a root of $c\theta^2-\theta+c=0$, so that $\theta/(1+\theta^2)=c$, and $\abs\theta\le2\abs c\le1$. With
+$(\varepsilon_t)\sim\mathrm{WN}(0,1)$ let $X_t=(\varepsilon_t+\theta\varepsilon_{t-2})/\sqrt{1+\theta^2}$, an MA(2) with
+$\psi=(1,0,\theta)/\sqrt{1+\theta^2}$. By Unit 1, Example \emph{Moving average of order $q$},
+$\gamma_X(0)=\psi_0^2+\psi_2^2=1$, $\gamma_X(\pm1)=\psi_0\psi_1+\psi_1\psi_2=0$, $\gamma_X(\pm2)=\psi_0\psi_2=\theta/(1+\theta^2)=c$ and
+$\gamma_X(k)=0$ for $\abs k>2$.
+\end{solution}
+
+\begin{exercise}\label{ex:6-hn}
+Let $X_t=A\cos\lambda_0t+B\sin\lambda_0t+\varepsilon_t$, where $A$, $B$ and the $\varepsilon_t$ are pairwise
+uncorrelated, $\expc A=\expc B=0$, $\var A=\var B=\tau^2$, $(\varepsilon_t)\sim\mathrm{WN}(0,\sigma^2)$ and
+$\lambda_0\in(0,\pi)$. Find the spectral measure $F$, and verify the atom formula of
+Proposition~\ref{prop:inversion}(i) at $\lambda_0$.
+\end{exercise}
+
+\begin{solution}
+$\expc X_t=0$. By bilinearity, $\cov(X_{t+k},X_t)$ is the sum of the covariance of the harmonic parts,
+$\tau^2\cos\lambda_0k$ (Unit 1, Example \emph{Harmonic process}, $J=1$), the covariance $\sigma^2\indc\{k=0\}$ of
+the noise, and cross terms that are combinations of $\cov(A,\varepsilon_s)$ and $\cov(B,\varepsilon_s)$, which
+vanish. So $\gamma(k)=\tau^2\cos\lambda_0k+\sigma^2\indc\{k=0\}$, and by the orthogonality relation and
+uniqueness in Theorem~\ref{thm:herglotz}
+\[
+F(\dd\lambda)=\frac{\tau^2}2(\delta_{\lambda_0}+\delta_{-\lambda_0})(\dd\lambda)+\frac{\sigma^2}{2\pi}\dd\lambda .
+\]
+With $\cos(\lambda_0k)e^{-ik\lambda_0}=\frac12(1+e^{-2ik\lambda_0})$,
+\[
+\frac1n\sum_{k=0}^{n-1}\gamma(k)e^{-ik\lambda_0}=\frac{\sigma^2}n+\frac{\tau^2}2+\frac{\tau^2}{2n}\sum_{k=0}^{n-1}e^{-2ik\lambda_0}\to\frac{\tau^2}2=F(\{\lambda_0\}),
+\]
+since $w=e^{-2i\lambda_0}\ne1$ ($0<2\lambda_0<2\pi$) and $\abs{\sum_{k<n}w^k}=\abs{w^n-1}/\abs{w-1}\le2/\abs{w-1}$.
+\end{solution}
+
+\begin{exercise}\label{ex:6-diff}
+Let $X_t=\sum_{j\ge0}\varphi^j\varepsilon_{t-j}$ with $\varphi\in\Real$, $\abs\varphi<1$, and $(\varepsilon_t)\sim\mathrm{WN}(0,\sigma^2)$ real, and
+$Y_t=X_t-X_{t-1}$. Find $f_Y$, $\sum_k\gamma_Y(k)$ and $\lim_nn\var\bar y_n$, and compute $\sum_{t=1}^nY_t$
+directly.
+\end{exercise}
+
+\begin{solution}
+By Theorem~\ref{thm:filterspec} and Example~\ref{ex:gains}(a),(c),
+$f_Y(\lambda)=\frac{\sigma^2}{2\pi}\,\frac{4\sin^2(\lambda/2)}{1-2\varphi\cos\lambda+\varphi^2}$, continuous with $f_Y(0)=0$. By Unit 4,
+Proposition \emph{Filtering a stationary process}, with $c_0=1$, $c_1=-1$,
+$\gamma_Y(k)=2\gamma_X(k)-\gamma_X(k+1)-\gamma_X(k-1)$, where $\gamma_X(k)=\sigma^2\sum_{j\ge0}\varphi^{j+\abs k}\varphi^j=\sigma^2\varphi^{\abs k}/(1-\varphi^2)$ (Unit 4, Lemma
+\emph{Convergence and autocovariances}(ii), with $a_j=\varphi^j$ for $j\ge0$ and $a_j=0$ for $j<0$; for $k<0$ the
+lemma's sum $\sum_{j\ge-k}\varphi^{j+k}\varphi^j$ becomes this one after the substitution $j\mapsto j-k$) is absolutely
+summable; so $\sum_k\abs{\gamma_Y(k)}\le4\sum_k\abs{\gamma_X(k)}<\infty$, and, as shifting the index does not change
+the sum of an absolutely summable family over $\Z$ (Prerequisites, Lemma \emph{Absolutely summable
+families}(i)), $\sum_k\gamma_Y(k)=2\sum_k\gamma_X(k)-\sum_k\gamma_X(k)-\sum_k\gamma_X(k)=0$: $(Y_t)$ is antipersistent
+(Unit 5, Definition \emph{Memory}). By Corollary~\ref{cor:lrv}, $n\var\bar y_n\to\sum_k\gamma_Y(k)=0$. Directly,
+$\sum_{t=1}^nY_t=X_n-X_0$ telescopes, with variance $2\gamma_X(0)-2\gamma_X(n)\le4\gamma_X(0)$, so
+$n\var\bar y_n=\var(X_n-X_0)/n\le4\gamma_X(0)/n$.
+\end{solution}
+
+\needspace{0.5\textheight}
+\begin{exercise}\label{ex:6-eig}
+Let $\gamma$ be positive semidefinite, and let its spectral measure have a density $f$ with
+$m\le f(\lambda)\le M$ for all $\lambda$. Show that every eigenvalue of $\bGam_n=[\gamma(j-l)]_{j,l=1}^n$ lies in
+$[2\pi m,2\pi M]$, and that $\gamma$ is positive definite if $m>0$.
+\end{exercise}
+
+\begin{solution}
+For $\bu\in\C^n$, by the density rule and
+$\abs{\sum_lu_le^{-il\lambda}}^2=\sum_{j,l}\bar u_ju_le^{i(j-l)\lambda}$,
+\[
+\bu^*\bGam_n\bu=\sum_{j,l}\bar u_ju_l\gamma(j-l)=\int_{-\pi}^{\pi}\Bigl|\sum_{l=1}^nu_le^{-il\lambda}\Bigr|^2f(\lambda)\dd\lambda ,
+\]
+and $\int_{-\pi}^{\pi}\abs{\sum_lu_le^{-il\lambda}}^2\dd\lambda=2\pi\abs\bu^2$ by the orthogonality relation. Hence
+$2\pi m\abs\bu^2\le\bu^*\bGam_n\bu\le2\pi M\abs\bu^2$. If $\bGam_n\bu=\alpha\bu$ with $\bu\ne0$, then
+$\bu^*\bGam_n\bu=\alpha\abs\bu^2$, so $\alpha\in[2\pi m,2\pi M]$. If $m>0$, $t_1,\ldots,t_n$ are distinct and
+$\ba\ne0$, the reduction in the proof of Lemma~\ref{lem:psdbasic} writes the sum of Definition~\ref{def:psd} as
+$\bu^*\bGam_N\bu$, $N=\max_it_i-\min_it_i+1$, with $u_{s_j}=\bar a_j$ and all other entries $0$ (the $s_j$
+are distinct); so $\bu\ne0$ and the sum is at least $2\pi m\abs\bu^2>0$.
+\end{solution}
+
+\begin{exercise}\label{ex:6-sum}
+Let $(X_t)$ and $(Y_t)$ be weakly stationary with spectral measures $F_X$ and $F_Y$, and
+$\cov(X_s,Y_t)=0$ for all $s,t$. Show that $(X_t+Y_t)$ has the spectral measure $F_X+F_Y$, and that
+$(aX_t+b)$, $a,b\in\C$, has the spectral measure $\abs a^2F_X$.
+\end{exercise}
+
+\begin{solution}
+By bilinearity and the vanishing cross-covariances, $X_t+Y_t$ has constant mean and
+$\cov(X_{t+k}+Y_{t+k},X_t+Y_t)=\gamma_X(k)+\gamma_Y(k)$, so it is weakly stationary, and
+$\int e^{ik\lambda}(F_X+F_Y)(\dd\lambda)=\gamma_X(k)+\gamma_Y(k)$ (Notation: integrals against sums of measures). Also
+$\cov(aX_{t+k}+b,aX_t+b)=a\bar a\gamma_X(k)=\int e^{ik\lambda}\abs a^2F_X(\dd\lambda)$. Uniqueness in
+Theorem~\ref{thm:herglotz} concludes.
+\end{solution}
+
+\begin{exercise}\label{ex:6-direct}
+Without Theorem~\ref{thm:herglotz}, show that the following functions are positive semidefinite:
+(a) $\gamma(k)=\sigma^2\indc\{k=0\}$; (b) $\gamma(0)=\sigma^2$, $\gamma(\pm1)=\rho\sigma^2$ and $\gamma(k)=0$ for $\abs k\ge2$,
+where $\sigma^2\ge0$, $\rho\in\Real$ and $\abs\rho\le\frac12$.
+\end{exercise}
+
+\begin{solution}
+(a) Grouping the indices $j$ by the value $s$ of $t_j$,
+$\sum_{j,l}a_j\bar a_l\sigma^2\indc\{t_j=t_l\}=\sigma^2\sum_s\abs{\sum_{j:t_j=s}a_j}^2\ge0$.
+(b) $\gamma$ is real and even, so every $\bGam_n$ is Hermitian, and by Lemma~\ref{lem:psdbasic} it suffices to show
+$\bu^*\bGam_n\bu\ge0$. As $(\bGam_n)_{jj}=\sigma^2$, $(\bGam_n)_{j,j+1}=(\bGam_n)_{j+1,j}=\rho\sigma^2$, and all other entries
+vanish,
+\[
+\bu^*\bGam_n\bu=\sigma^2\Bigl(\sum_{j=1}^n\abs{u_j}^2+2\rho\Ree\sum_{j=1}^{n-1}\bar u_ju_{j+1}\Bigr) .
+\]
+By (Prerequisites, Theorem \emph{Cauchy--Schwarz}) for the real vectors $(\abs{u_1},\ldots,\abs{u_{n-1}})$ and
+$(\abs{u_2},\ldots,\abs{u_n})$, $\abs{\sum_{j<n}\bar u_ju_{j+1}}\le\sum_{j<n}\abs{u_j}\abs{u_{j+1}}\le\abs\bu^2$. Hence, as $\rho\Ree z\ge-\abs\rho\abs z$ for $z\in\C$,
+$\bu^*\bGam_n\bu\ge\sigma^2\abs\bu^2(1-2\abs\rho)\ge0$. (Beran's Examples 3.6 and 3.7.)
+\end{solution}
+
+\Needspace*{0.7\textheight}
+\begin{exercise}[Two periods of growth]\label{ex:6-gdpsub}
+Split the growth series of Section~\ref{sec:6.app} at 1984:Q1. For each part compute $\bar x_n$, $s_n$,
+$\hat\rho(1)$, the naive standard error and the standard error $\hat\omega_n/\sqrt n$ of
+Proposition~\ref{prop:lrvar1}. Is one stationary AR(1) for 1962--2004 plausible?
+\end{exercise}
+
+\begin{solution}\par
+\begin{minipage}{\linewidth}
+<<ex-gdpsub>>=
+lrse <- function(x) {
+  n <- length(x); r1 <- acf(x, 1, plot = FALSE)$acf[2]
+  c(n = n, mean = mean(x), sd = sd(x), rho1 = r1, se.naive = sd(x) / sqrt(n),
+    se.AR1 = sd(x) * sqrt((1 + r1) / (1 - r1) / n))
+}
+round(rbind(early = lrse(window(y, end = c(1983, 4))),
+            late = lrse(window(y, start = c(1984, 1)))), 3)
+@
+\end{minipage}
+
+The standard deviation falls from $4.27$ to $2.07$ percentage points while $\hat\rho(1)$ hardly changes
+($0.255$, $0.283$), so the factor $\hat\omega_n/s_n$ is about $1.3$ in both parts; the means, $3.425$ and $3.221$,
+differ by less than either corrected standard error. A stationary AR(1) has one variance, but these
+parts have variances in the ratio $4.27^2/2.07^2\approx4.3$. For the mean over 1962--2004 the correction
+remains adequate: with independent parts its standard error would be
+$\bigl((88\cdot0.591)^2+(84\cdot0.302)^2\bigr)^{1/2}/172\approx0.336$, close to $0.340$. An interval for mean growth
+after 1984 must use the later data alone.
+\end{solution}
+
+\needspace{0.5\textheight}
+\begin{exercise}[A persistent series]\label{ex:6-tbill}
+(a) For the 3-month Treasury bill rate \texttt{tbill} of \texttt{USMacroSWQ} (quarterly averages, percent
+per year), 1962:Q1--2004:Q4, compute $\hat\rho(1)$ and the factor $\hat\omega_n/s_n$ of
+Proposition~\ref{prop:lrvar1}. (b) Estimate by simulation the coverage of $\bar x_n\pm1.96\,\hat\omega_n/\sqrt n$ for
+AR(1) data with $N(0,1)$ noise, for $\varphi=0.5$ and $0.95$ with $n=172$, and for $\varphi=0.95$ with $n=2000$. What
+do (a) and (b) imply for an interval for the mean bill rate?
+\end{exercise}
+
+\begin{solution}\par
+\begin{minipage}{\linewidth}
+<<ex-tbill>>=
+tb <- window(USMacroSWQ[, "tbill"], start = c(1962, 1))   # percent per year
+r1 <- acf(tb, 1, plot = FALSE)$acf[2]
+round(c(n = length(tb), mean = mean(tb), sd = sd(tb), rho1 = r1,
+        factor = sqrt((1 + r1) / (1 - r1))), 3)
+@
+\end{minipage}
+
+(a) $\hat\rho(1)=0.948$ and the factor is $6.11$: the corrected standard error of the mean rate,
+$6.11\cdot2.746/\sqrt{172}\approx1.28$ percentage points, is six times the naive one.
+
+\begin{minipage}{\linewidth}
+<<ex-tbill-sim>>=
+set.seed(69)
+cover <- function(phi, n, R = 4000) {           # AR(1), mean 0, burn-in 200
+  X <- matrix(rnorm((n + 200) * R), n + 200)
+  X <- stats::filter(X, phi, "recursive")[-(1:200), ]
+  r <- apply(X, 2, function(x) acf(x, 1, plot = FALSE)$acf[2])
+  se <- apply(X, 2, sd) * sqrt((1 + r) / (1 - r) / n)    # corrected SE
+  mean(abs(colMeans(X)) <= 1.96 * se)
+}
+round(c(phi.5 = cover(0.5, 172), phi.95 = cover(0.95, 172),
+        phi.95.n2000 = cover(0.95, 2000)), 3)
+@
+\end{minipage}
+
+(b) The coverage is $94.0\%$ for $\varphi=0.5$, near the limit $95\%$ of Proposition~\ref{prop:lrvar1}(c), but
+$81.9\%$ for $\varphi=0.95$ at $n=172$ ($93.4\%$ at $n=2000$): near $1$, $((1+r)/(1-r))^{1/2}$ is steep in $r$, so the
+error of $\hat\rho(1)$ matters. For the bill rate even $5.755\pm2.51$ is probably too short, if the rate is
+stationary at all.
+\end{solution}
+
+\end{document}

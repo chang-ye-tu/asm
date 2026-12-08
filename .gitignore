@@ -78,6 +78,16 @@ _minted*/
 !/note/Sweave.sty
 !/note/data/
 
+# tsa/: the same for the time series units (.Rnw, .pdf): the two headers they load, build.py
+# and Sweave.sty; the units take their data from R packages, and cite note/prereq.pdf
+/tsa/*
+!/tsa/unit[0-9][0-9].Rnw
+!/tsa/unit[0-9][0-9].pdf
+!/tsa/tsa_preamble.tex
+!/tsa/tsa_knitr_setup.R
+!/tsa/build.py
+!/tsa/Sweave.sty
+
 # Never published, wherever they are and whatever a rule above allows
 /tsa/beran/
 *_script.*
