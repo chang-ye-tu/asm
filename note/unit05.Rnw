@@ -205,6 +205,7 @@ the practical limit of best subset selection at about $p=40$.
 The ten predictors of \texttt{Balance} give $p=11$ candidates, \texttt{Region} having
 three levels. Every subset is fitted, and \texttt{regsubsets} finds the same best
 subsets:
+\begin{keepends}
 <<credit-all>>=
 Xc <- model.matrix(Balance ~ ., Credit)[, -1]; yc <- Credit$Balance
 n_c <- nrow(Xc); p_c <- ncol(Xc); tss_c <- sum((yc - mean(yc))^2)
@@ -219,6 +220,7 @@ c(regsubsets_vs_all_fits = max(abs(b_c$rss - best_rss)))
 vars <- function(w, d) paste(colnames(w)[-1][w[d, -1]], collapse = ", ")
 for (d in 1:4) cat(d, "best:   ", vars(b_c$which, d), "\n  forward:", vars(f_c$which, d), "\n")
 @
+\end{keepends}
 The best one-, two- and three-predictor models are also the forward ones; at $d=4$ best
 subset selection drops \texttt{Rating} for \texttt{Limit} and \texttt{Cards}, which
 forward selection cannot do, and the best three-predictor model is not contained in the
@@ -984,6 +986,7 @@ Standardising each variable to unit variance replaces $\bS$ by a multiple of the
 correlation matrix, which does not depend on the units of measurement.
 \end{proposition}
 
+\begin{keepends}
 \begin{proof}
 \ref{sc:i} By the prerequisites' corollary \emph{Rayleigh}, $\lambda_1\geqslant\mathbf e_j'\bS\mathbf e_j=s_{jj}$.
 
@@ -1006,6 +1009,7 @@ $x_{ij}/s_j$ is unchanged when column $j$ is multiplied by a positive constant, 
 matrix $\bS$ of the standardised data is the correlation matrix times $(n-1)/n$ when
 $s_j$ has divisor $n-1$.
 \end{proof}
+\end{keepends}
 
 \begin{remark}[ISLR §12.2.4, §12.2.5]
 In least squares regression a rescaled column rescales its coefficient and changes no
@@ -1120,11 +1124,13 @@ least squares estimator}, and $\bb=\bPhi\btheta$ at the solution.
 Unit 3's proposition \emph{codings are reparametrisations} applies.
 \end{proof}
 
+\begin{keepends}
 \begin{definition}[Principal components regression; ISLR §6.3.1]\label{def:pcr}
 \emph{Principal components regression} with $M\leqslant r$ components, PCR($M$), is the
 dimension reduction fit with $\bPhi=\bPhi_M=[\bv_1\ \cdots\ \bv_M]$, the first $M$ loading
 vectors of $\bX$, whose columns are usually standardised first.
 \end{definition}
+\end{keepends}
 
 \begin{theorem}[The PCR estimator; ISLR §6.3.1]\label{thm:pcr}
 Let $\rank(\bX)=p$, let $\bX=\bU\bD\bV'$ be its singular value decomposition with the
@@ -1660,6 +1666,7 @@ ISLR §6.5.1, §6.5.3, §12.5.1 · FREES chapter 5 script.
 \texttt{Salary} is missing for $59$ of the $322$ players in \texttt{Hitters}; the rows
 with missing values are removed, and \texttt{regsubsets} finds the best model of each
 size, up to eight predictors by default:
+\begin{keepends}
 <<lab-best>>=
 dim(Hitters); sum(is.na(Hitters$Salary))
 Hitters <- na.omit(Hitters); dim(Hitters); sum(is.na(Hitters))
@@ -1678,6 +1685,7 @@ c(ISLR_Cp_min = which.min(reg.summary$rss + 2 * (1:19) * s2_full),
   ISLR_BIC_min = which.min(reg.summary$rss + log(nrow(Hitters)) * (1:19) * s2_full))
 coef(regfit.full, 6)
 @
+\end{keepends}
 The best two-predictor model contains \texttt{Hits} and \texttt{CRBI}. $R^2$ rises from
 $0.3215$ with one predictor to $0.5461$ with all nineteen. $R_a^2$ selects $11$
 predictors, $C_p^{\mathrm F}$ $10$ and the \texttt{regsubsets} BIC $6$; ISLR's linear $C_p$
@@ -1838,6 +1846,7 @@ par(op)
 the number of components: the cross-validation estimate (solid) and its bias-corrected
 version \texttt{adjCV} (dashed).}
 \end{figure}
+\begin{keepends}
 <<lab-pls>>=
 set.seed(1)
 pls.fit <- plsr(Salary ~ ., data = Hitters, subset = train, scale = TRUE, validation = "CV")
@@ -1848,6 +1857,7 @@ pls.fit <- plsr(Salary ~ ., data = Hitters, scale = TRUE, ncomp = 1)
 round(c(X_percent = explvar(pls.fit),
   Salary_percent = 100 * drop(R2(pls.fit, estimate = "train")$val)[2]), 2)
 @
+\end{keepends}
 Cross-validation on the training half selects one PLS direction,
 with test MSE $151{,}995$, above PCR's $142{,}812$. On all the data the direction explains
 $38.08\%$ of the variance of the predictors, less than the first principal component's

@@ -18,6 +18,14 @@
 \title{\color{hdrBG}\bfseries\Huge Autoregression and Forecasting}
 \author{}\date{}
 
+% Slide breaks (layout only). \needroom{f}: a new slide starts here unless the fraction f of
+% the slide is still free (between top-level blocks only). keepends: inside it no paragraph,
+% code or output block leaves its first line alone at the foot of a slide or its last line
+% alone at the top of the next.
+\newcommand{\needroom}[1]{\par\ifdim\dimexpr\pagegoal-\pagetotal\relax<#1\textheight\newpage\fi}
+\makeatletter
+\newenvironment{keepends}{\clubpenalty\@M\widowpenalty\@M\@clubpenalty\@M}{}
+\makeatother
 \begin{document}
 
 <<setup, include=FALSE>>=
@@ -416,6 +424,7 @@ $k=1$ it is nearer $|\beta_1|/\sqrt T$ (FREES §8.6, citing MacLeod), and that r
 not proved here.
 \end{remark}
 
+\needroom{0.25}
 \begin{definition}[Portmanteau statistics (beyond the syllabus); FREES §8.6]\label{def:portmanteau}
 For residual autocorrelations $r_k(e)$ and a user-chosen $K$,
 \begin{equation}\label{eq:portmanteau}
@@ -502,6 +511,7 @@ $\sigma^2\beta_1^{2k}$, giving~\eqref{eq:ar1-fcvar}. The limits follow from
 $|\beta_1|<1$ and~\eqref{eq:ar1-moments}.
 \end{proof}
 
+\needroom{0.28}
 \begin{corollary}[Forecast interval]\label{cor:ar1-pi}
 If moreover the $\varepsilon_t$ are normal, an approximate $100(1-\alpha)\%$ interval for
 $y_{T+l}$ is
@@ -535,6 +545,7 @@ $1-(1-\text{level})/2$, that is $0.975$ for a $95\%$ interval.
 \end{remark}
 
 \begin{example}[Forecasting the inflation bond index; FREES §8.4, Figure 8.6]\label{ex:infbond-fc}
+\begin{keepends}
 <<infbond-fc>>=
 b0b <- coef(mb)[[1]]; b1b <- coef(mb)[[2]]; sb <- summary(mb)$sigma
 fcb <- Reduce(function(prev, k) b0b + b1b * prev, 1:6, accumulate = TRUE, init = yb[Tb])[-1]
@@ -542,6 +553,7 @@ round(cbind(k = 1:6, forecast = fcb, half_width = qt(0.975, Tb - 3) * sb *
               sqrt(cumsum(b1b^(2 * (0:5)))), limit_mean = b0b / (1 - b1b),
             limit_half = qt(0.975, Tb - 3) * sb / sqrt(1 - b1b^2)), 4)
 @
+\end{keepends}
 <<infbond-fc-fig, echo=FALSE, fig.width=6.4, fig.height=2.4>>=
 hw <- qt(0.975, Tb - 3) * sb * sqrt(cumsum(b1b^(2 * (0:5))))
 par(mar = c(4.2, 4, 0.5, 0.5), cex = 0.8)
@@ -754,6 +766,7 @@ FREES writes the forecast-error variance as $\sigma^2\sum_{k=1}^{l-1}\psi_k^2$; 
 at $k=0$, as in its own interval and in Theorem~\ref{thm:psi-forecast}.
 \end{remark}
 
+\begin{keepends}
 \begin{example}[Hong Kong exchange rates; FREES §8.6, Tables 8.6--8.8]\label{ex:hk-arima}
 The daily rates of Unit 9, differenced ($T=501$), with $\text{ARIMA}(2,1,0)$ and $\text{ARIMA}(0,1,2)$ fits:
 <<hk-arima>>=
@@ -781,6 +794,7 @@ drops the sign. The $-0.158$ is the lag-$2$ partial autocorrelation (FREES's Tab
 FREES's $\text{AR}(2)$ coefficient. FREES's
 §8.6 quotes the quadratic trend's $R^2=86.2\%$, not the $92.9\%$ of its §7.2 (Unit 9).
 \end{example}
+\end{keepends}
 
 \begin{example}[An autoregression for NYSE trading volume; ISLR §10.5.2, §10.9.6]\label{ex:nyse}
 ISLR's \texttt{NYSE}: daily standardised log trading volume $v_t$, Dow Jones return $r_t$ and
@@ -1339,6 +1353,7 @@ uncorrelated across $t$ follows as above, $\expc[z_t^2-1]=0$ and $\sigma_t^2$ be
 determined by the past, the fourth moment making each $\nu_t$ square integrable.
 \end{proof}
 
+\needroom{0.34}
 \begin{definition}[$\text{ARCH}(p)$ and $\text{GARCH}(p,q)$; FREES §9.5]\label{def:garchpq}
 With $\{z_t\}$ independent standard normal and $\varepsilon_t=\sigma_tz_t$, the
 $\text{GARCH}(p,q)$ model sets
@@ -1744,6 +1759,7 @@ the autocorrelations at lags $1$ to $10$ and say which differ significantly from
 \end{exercise}
 
 \begin{solution}
+\begin{keepends}
 <<f8-6c>>=
 r56 <- spd$vwretd[spd$caldt >= 20050101 & spd$caldt <= 20061231]
 rr <- acf(r56, lag.max = 10, plot = FALSE)$acf[-1]
@@ -1751,6 +1767,7 @@ round(rbind(r_k = rr, z = rr * sqrt(length(r56))), 3)
 round(c(band = 2 / sqrt(length(r56)), Q_LB = unname(Box.test(r56, 10, "Ljung-Box")$statistic),
         p = Box.test(r56, 10, "Ljung-Box")$p.value), 4)
 @
+\end{keepends}
 By Corollary~\ref{cor:acf-band2}, under white noise each $|r_k|$ exceeds $2/\sqrt{503}=0.089$
 with probability about $0.045$. Only $r_2=-0.096$ ($z=-2.15$) crosses the band, about what
 ten looks at white noise would produce, and the Ljung--Box statistic for the ten lags jointly,

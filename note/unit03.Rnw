@@ -4,6 +4,11 @@
 \input{asm_preamble.tex}
 % A code or output block is never cut after its first line or before its last one.
 \fvset{formatcom=\clubpenalty10000\widowpenalty10000}
+% keepends (layout only): inside it no paragraph leaves its first line alone at the foot of a
+% slide or its last line alone at the top of the next.
+\makeatletter
+\newenvironment{keepends}{\clubpenalty\@M\widowpenalty\@M\@clubpenalty\@M}{}
+\makeatother
 
 \fancyhead[L]{\small\color{hdrBG}\textbf{Unit\ 3\ \ Multiple Regression II}}
 
@@ -519,6 +524,7 @@ enters the intercept and the indicators of all levels but one, the \emph{baselin
 \emph{binary} variable is a factor with $c=2$, entered as one indicator.
 \end{definition}
 
+\begin{keepends}
 \begin{proposition}[Coefficients of a factor are differences of means; ISLR §3.3.1; CLM Proposition 11.2]\label{prop:group-means}
 Let $y$ be regressed on the intercept and the indicators $D_2,\ldots,D_c$ of a factor
 with baseline level $1$, every level being observed, with $n_l$ observations and mean
@@ -526,6 +532,7 @@ response $\bar y_l$ at level $l$. Then the fitted value of each observation is t
 of its level, $\hat\beta_0=\bar y_1$, $\hat\beta_l=\bar y_l-\bar y_1$ for $l\geqslant2$,
 and $\SSE=\sum_l\sum_{i\in\text{level }l}(y_i-\bar y_l)^2$.
 \end{proposition}
+\end{keepends}
 
 \begin{proof}
 \textbf{Step 1: the column space.} Every observation is at exactly one level, so
@@ -1758,6 +1765,7 @@ with standard error $0.06$. Calculate the $95\%$ confidence interval for the slo
 (E) $(-1.07,-0.99)$.
 \end{exercise}
 
+\begin{keepends}
 \begin{solution}
 By Unit 2's confidence interval, $-1.03\pm c\,(0.06)$ with $c=t_{n-2,0.975}\geqslant z_{0.975}$
 by the prerequisites' proposition \emph{quantiles of the $t$ law}:
@@ -1773,6 +1781,7 @@ is the interval, and (A) is the only option left; with the multipliers $z_{0.975
 $t_{99,0.975}=1.984$ both ends round to
 $(-1.15,-0.91)$, which is (A).
 \end{solution}
+\end{keepends}
 
 \begin{exercise}[SOA sample question 71]\label{ex:soa-71}
 Which statement about the effect of omitting important variables from the regression model

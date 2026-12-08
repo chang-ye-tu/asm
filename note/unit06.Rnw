@@ -19,6 +19,14 @@
 % last line alone at the top of the next (fancyvrb reads these two penalties).
 \fvset{formatcom*=\clubpenalty10000 \widowpenalty10000 }
 \setminted{formatcom=\clubpenalty10000 \widowpenalty10000 }
+% \needroom{f} (layout only): a new slide starts here unless the fraction f of the slide is
+% still free. For use between top-level blocks only.
+\newcommand{\needroom}[1]{\par\ifdim\dimexpr\pagegoal-\pagetotal\relax<#1\textheight\newpage\fi}
+% keepends (layout only): inside it no paragraph leaves its first line alone at the foot of a
+% slide or its last line alone at the top of the next.
+\makeatletter
+\newenvironment{keepends}{\clubpenalty\@M\widowpenalty\@M\@clubpenalty\@M}{}
+\makeatother
 
 \title{\color{hdrBG}\bfseries\Huge Shrinkage, Nearest Neighbours and High Dimensions}
 \author{}\date{}
@@ -377,11 +385,13 @@ give $\expc\|\bY^0-\bS\bY\|^2=n\sigma^2+\expc\|\bM\bmu-\bS\be\|^2
 $\tr(\bM'\bM)=n-2\tr(\bS)+\tr(\bS'\bS)$, the difference is $2\sigma^2\tr(\bS)$.
 \end{proof}
 
+\begin{keepends}
 \begin{remark}
 With $\bS=\bH_1$, a projection of rank $q$, this is Unit 5's theorem \emph{the optimism of
 the training error}; for ridge the charge is $2\sigma^2\df(\lambda)$, less than the
 $2\sigma^2(1+r)$ of least squares, $1+r=\rank[\bone\ \bX]$, when $r=\rank(\bX)\geqslant1$.
 \end{remark}
+\end{keepends}
 
 \subsection{Ridge on the Credit data}\label{sec:6.1.5}
 
@@ -626,6 +636,7 @@ and the minimiser lies in $[0,\infty)$, where $h(b)=(b-(a-\tau))^2+\text{const}$
 at $\max(a-\tau,0)$.
 \end{proof}
 
+\needroom{0.33}
 \begin{theorem}[Ridge and lasso with orthonormal predictors; ISLR §6.2.2]\label{thm:orthonormal}
 If $\bX'\bX=\bI_p$ and $\hat\beta_j=\bx_j'\bY_c$ are the least squares coefficients, then
 \[

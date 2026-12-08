@@ -24,6 +24,9 @@
 % A solution that opens with code keeps its label on the slide of the code.
 \makeatletter
 \newcommand{\keepwithcode}{\nopagebreak\global\@nobreaktrue}
+% \needroom{f} (layout only): a new slide starts here unless the fraction f of the slide is
+% still free (between top-level blocks only).
+\newcommand{\needroom}[1]{\par\ifdim\dimexpr\pagegoal-\pagetotal\relax<#1\textheight\newpage\fi}
 \makeatother
 
 \begin{document}
@@ -310,6 +313,7 @@ $\hat y=\hat\beta_0+\hat\beta_1x_1+\cdots+\hat\beta_kx_k$ is the \emph{fitted re
 plane}, a line when $k=1$.
 \end{definition}
 
+\needroom{0.27}
 \begin{theorem}[The least squares estimator; CLM Theorem 2.4, equation (6)]\label{thm:ols}
 Under \Aref{4} the minimiser of~\eqref{eq:sse-obj} is unique and equals
 \begin{equation}\label{eq:ols}
@@ -1572,7 +1576,7 @@ $\varepsilon_0$. Hence the variance is the sum
 $\sigma^2+\bx_0'\var(\hat\bb)\bx_0=\sigma^2+\sigma^2h_0$, and the difference of two
 independent normals is normal (by the prerequisites' proposition \emph{elementary properties}(iii)--(iv) and proposition \emph{the Gaussian characteristic function}, its characteristic function is $e^{-\sigma^2\theta^2/2}e^{-\sigma^2h_0\theta^2/2}$, that of $N(0,\sigma^2(1+h_0))$, so the prerequisites' corollary \emph{uniqueness} applies): $Y_0-\hat Y_0\sim N(0,\sigma^2(1+h_0))$. It is
 independent of $\SSE$, which is a function of $\mathbf e=\bM\be$: $(\hat\bb-\bb,\mathbf e)$
-are independent by Theorem~\ref{thm:sse-dist}, and $\varepsilon_0$ is independent of
+are independent by Step~3 of the proof of Theorem~\ref{thm:sse-dist}, and $\varepsilon_0$ is independent of
 the pair $(\hat\bb,\mathbf e)$, both being functions of $\be$. Hence $\varepsilon_0$, $\hat\bb$ and $\mathbf e$ are independent (a joint probability of the three factors first into that of $\varepsilon_0$ times that of the pair, then fully), and the prerequisites' lemma \emph{disjoint functions of independent variables} makes $Y_0-\hat Y_0$, a function of $(\varepsilon_0,\hat\bb)$, independent of $\SSE$. So
 $(Y_0-\hat Y_0)/\{s\sqrt{1+h_0}\}$ is $(Y_0-\hat Y_0)/\{\sigma\sqrt{1+h_0}\}$, standard normal
 by the prerequisites' corollary \emph{standardising a normal variable}, over an independent

@@ -18,6 +18,16 @@
 \title{\color{hdrBG}\bfseries\Huge Generalised Linear Models II: Counts and the Exponential Family}
 \author{}\date{}
 
+% Slide breaks (layout only). \needroom{f}: a new slide starts here unless the fraction f of
+% the slide is still free (between top-level blocks only). keepends: inside it no paragraph,
+% code or output block leaves its first line alone at the foot of a slide or its last line
+% alone at the top of the next.
+\newcommand{\needroom}[1]{\par\ifdim\dimexpr\pagegoal-\pagetotal\relax<#1\textheight\newpage\fi}
+\makeatletter
+\newenvironment{keepends}{\clubpenalty\@M\widowpenalty\@M\@clubpenalty\@M}{}
+% \keepwithcode, after the last output of a solution: its end mark stays on that output's slide.
+\newcommand{\keepwithcode}{\ifvmode\@tempskipa\lastskip\unskip\unpenalty\nobreak\vskip\@tempskipa\fi}
+\makeatother
 \begin{document}
 
 <<setup, include=FALSE>>=
@@ -206,6 +216,7 @@ positive probability, so some cell contains two such points and $y-m_j$ is not a
 zero on it. Hence $\kappa<1$.
 \end{proof}
 
+\begin{keepends}
 \begin{theorem}[Pearson's statistic with $\mu$ estimated by $\bar y$]\label{thm:pearson-est}
 Let $y_1,\ldots,y_n$ be independent $\mathrm{Pois}(\mu)$, let every $p_j(\mu)>0$, and take
 $\hat p_j=p_j(\bar y)$. Then, with $\kappa=\kappa(\mu)$ of Lemma~\ref{lem:cell-deriv} and
@@ -217,6 +228,7 @@ For every $x$ the limit $V$ satisfies
 $\prb(\chi^2_{c-2}>x)\leqslant\prb(V>x)\leqslant\prb(\chi^2_{c-1}>x)$, $\chi^2_0$ being the
 point mass at $0$.
 \end{theorem}
+\end{keepends}
 
 \begin{proof}
 Write $p_j=p_j(\mu)$, $a_j=p_j'(\mu)$ and $T_n=n^{-1/2}\sum_i(y_i-\mu)$.
@@ -563,6 +575,7 @@ $\bR$ to a basis: the covariates $\bA'\bx_i$ keep~\ref{P1}--\ref{P2} with inform
 $\bA'\bF\bA$, the null is the coordinate restriction $\bgamma_2=\br$, and the likelihood ratio
 is unchanged.
 \end{proof}
+\begin{keepends}
 \begin{remark}[FREES §12.1.3--12.1.4]
 The standard error of $b_j$ is the square root of the $j$th diagonal entry of
 $\calI(\mathbf b)^{-1}=(\sum_i\hat\mu_i\bx_i\bx_i')^{-1}$, and $b_j/\se(b_j)$ is the
@@ -570,6 +583,7 @@ $t$-ratio (R's ``$z$ value''). FREES's $\text{AIC}=-2L(\mathbf b)+2(k+1)$ and it
 likelihood ratio statistic $\text{LRT}=2\{L(\mathbf b)-L(\mathbf b_{\mathrm{Reduced}})\}$
 are those of Unit 7.
 \end{remark}
+\end{keepends}
 
 \begin{remark}[Medical malpractice; FREES §12.1.3, Table 12.2]
 Fournier and McInnes fitted a Poisson regression to the malpractice claims of $n=9059$ Florida
@@ -616,6 +630,7 @@ after multiplication by $\sqrt n$. Then $(y_i-\mu_i)/\sqrt{\mu_i}$ has variance 
 $\phi$, and $\hat\phi\convp\phi$. Under~\eqref{eq:poisreg}, $\phi=1$ and $X^2/\{n-(k+1)\}\convp1$.
 \end{proposition}
 
+\begin{keepends}
 \begin{proof}
 The variance statement is $\var y_i/\mu_i=\phi$. Write $e_i=y_i-\mu_i$ and
 $\delta_i=\hat\mu_i-\mu_i$, and let $m_->0$ and $m_+$ bound the $\mu_i$ below and above (proof of
@@ -637,6 +652,7 @@ is at most a continuous function of $(\Delta,\tilde\phi)$ that vanishes at $(0,\
 $(\Delta,\tilde\phi)\convp(0,\phi)$, the continuous mapping theorem sends it to $0$ in probability; as $\prb(\Delta\leqslant m_-/2)\to1$, $X^2/n-\tilde\phi\convp0$, so $X^2/n\convp\phi$. With $n/\{n-(k+1)\}\to1$,
 $\hat\phi\convp\phi$. Under~\eqref{eq:poisreg}, $\var y_i=\mu_i$ gives $\phi=1$, and $\expc(y_i-\mu_i)^4=\mu_i+3\mu_i^2\leqslant m_++3m_+^2$ (Proposition~\ref{prop:poisson-basic}\ref{pb:ii}), so the fourth-moment hypothesis holds.
 \end{proof}
+\end{keepends}
 
 \begin{remark}[FREES §12.1.4]
 Plots of $r_i$ against fitted values or a candidate covariate locate unusual observations
@@ -658,6 +674,7 @@ FREES §12.2. \ SRM learning outcomes 2(c), 2(d), 2(e).
 $0$--$2$, $3$--$5$, $6$--$10$, $11$--$15$, $16+$ (codes $2$--$6$); \texttt{AgeCat} codes
 $2$--$7$ are the ages $22$--$25$, $26$--$35$, $36$--$45$, $46$--$55$, $56$--$65$ and $66+$;
 \texttt{NCD} is the no-claims discount in percent.
+\begin{keepends}
 <<sing-tables>>=
 S$Auto <- 1 * (S$VehicleType == "A"); table(Auto = S$Auto, count = y)
 table(VAgecat1 = S$VAgecat1, count = y)
@@ -667,6 +684,7 @@ round(100 * prop.table(table(S$VAgecat1, y == 0), 1)[, 2], 1); sum(S$Auto == 0)
 round(100 * prop.table(table(SA$Clm_Count == 0, SA$AgeCat), 2)[2, ], 1)
 round(100 * prop.table(table(SA$Clm_Count == 0, SA$NCD), 2)[2, ], 1)
 @
+\end{keepends}
 FREES's Tables 12.4 and 12.5 are reproduced: $3842$ automobiles, of which $700$ have a
 female insured; the percentage with no claim is lowest ($91.8$) for vehicles aged $3$--$5$
 and highest ($98.2$) for those aged $16$ or more, and rises from $89.6$ at \texttt{NCD}
@@ -691,6 +709,7 @@ round(coef(summary(m3))[, c(1, 3)], 3)
 print(c(logLik = as.numeric(logLik(m3)), sum_log_y_factorial = lfact,
         logLik_plus_sum = as.numeric(logLik(m3)) + lfact), digits = 7)
 @
+\begin{keepends}
 Every estimate and $t$-ratio of FREES's Table 12.6 is reproduced, with two corrections to
 the table's labels. The reference age level is $22$--$25$, not ``$66$ and over'' as its
 footnote says, and its five age rows are printed in reverse: FREES's ``$22$--$25$'' row
@@ -700,6 +719,8 @@ $26$--$35$. The level \texttt{AgeCat} $0$ occurs only with $\texttt{Auto}=0$, so
 $L(\mathbf b)=-1776.730$ omits the constant $-\sum_i\ln y_i!=-26.575$ of
 \eqref{eq:pois-loglik}; R's $-1803.306$ includes it. The constant cancels in every
 likelihood ratio.
+
+\end{keepends}
 \end{example}
 
 \begin{example}[Interpretation and a likelihood ratio test; FREES §12.2]\label{ex:sing-lrt}
@@ -728,6 +749,7 @@ $\chi^2_6$: $p=0.496$, against $0.614$ from $\chi^2_7$ (FREES prints $0.618$).
 
 \begin{example}[Comparing fitted frequency models; FREES Table 12.7]\label{ex:sing-12-7}
 For a fitted model the fitted count of cell $j$ is $\sum_i\prb(y_i\in C_j;\hat\mu_i)$:
+\begin{keepends}
 <<sing-12-7>>=
 cells <- function(P) { e <- colSums(P); c(round(e, 2), X2 = round(X2(o, e), 2)) }
 Ppois <- function(mu) sapply(0:4, function(j) dpois(j, mu))
@@ -736,6 +758,7 @@ m2 <- glm(Clm_Count ~ 1, offset = LNWEIGHT, family = poisson, data = S)
 rbind(no_exposure = cells(Ppois(fitted(m1))), exposure = cells(Ppois(fitted(m2))),
       poisson = cells(Ppois(fitted(m3))))
 @
+\end{keepends}
 The three Poisson columns of FREES's Table 12.7 and their statistics $41.98$, $17.62$
 and $8.77$ are reproduced, with FREES's five cells. FREES refers $8.77$ to $\chi^2_4$,
 $p=0.067$, although its own rule, cells minus one minus estimated parameters, gives
@@ -971,6 +994,7 @@ span $\Real^{k+1}$.
 \begin{example}[Singapore, negative binomial; FREES §12.3, Table 12.7]\label{ex:sing-nb}
 FREES's script fits the Table 12.6 model by \texttt{MASS::glm.nb}, whose
 \texttt{theta} is $r$:
+\begin{keepends}
 <<sing-nb>>=
 nb3 <- glm.nb(update(fS, . ~ . + offset(LNWEIGHT)), data = S)
 print(c(r = nb3$theta, se_r = nb3$SE.theta, logLik = as.numeric(logLik(nb3)),
@@ -980,6 +1004,7 @@ Pnb <- function(mu, r) sapply(0:4, function(j) dnbinom(j, size = r, mu = mu))
 rbind(negbin = cells(Pnb(fitted(nb3), nb3$theta)),
       frees_size_2.33 = cells(Pnb(fitted(nb3), 2.33)))
 @
+\end{keepends}
 $\hat r=2.33$ and, in FREES's convention without $\sum\ln y_i!$, the log-likelihood
 $-1774.494$ of FREES §12.3 are reproduced. FREES's negative binomial column of Table 12.7
 ($6996.04$, $453.40$, $31.09$, $2.28$, $0.18$; statistic $1.79$) is not: the model of its
@@ -1268,6 +1293,7 @@ linear, logistic and Poisson regressions are the normal, Bernoulli and Poisson m
 their canonical links $\mu$, $\logit\mu$ and $\ln\mu$.
 \end{definition}
 
+\begin{keepends}
 \begin{remark}[Links for the Bernoulli; FREES §13.2.2]
 A Bernoulli mean lies in $(0,1)$, and the logit $\ln\{\mu/(1-\mu)\}$, the probit
 $\Phi^{-1}(\mu)$ and the complementary log-log $\ln\{-\ln(1-\mu)\}$ map $(0,1)$ onto
@@ -1278,6 +1304,7 @@ rating plan $\mu=B\cdot A_i\cdot T_j$; under the identity link the plan is addit
 is often written up to a constant factor ($1/\mu^2$ for the inverse Gaussian), which
 rescales $\bb$.
 \end{remark}
+\end{keepends}
 
 \subsection{Estimation}\label{sec:8.6.3}
 
@@ -1293,6 +1320,7 @@ strictly when $\rank\bX=k+1$, and the maximiser solves the normal equations
 $\sum_iw_i(y_i-\mu_i)\bx_i=\bzero$, which do not involve $\phi$.
 \end{proposition}
 
+\begin{keepends}
 \begin{proof}
 Substitute $\theta_i=\bx_i'\bb$ and $\phi_i=\phi/w_i$ into~\eqref{eq:lef}. Differentiating,
 $\nabla L=\phi^{-1}\sum_iw_i\{y_i-b'(\bx_i'\bb)\}\bx_i$ and
@@ -1301,6 +1329,7 @@ its expectation, which is $-\var\nabla L$ by Definition~\ref{def:varfun}. $b''>0
 (Theorem~\ref{thm:lef-moments}) makes $-\nabla^2L$ positive semi-definite, and positive
 definite when the $\bx_i$ span, which gives the concavity claims by the prerequisites' lemma \emph{convexity from the derivative}.
 \end{proof}
+\end{keepends}
 
 \begin{theorem}[Score and information, general link; FREES (13.13)--(13.14)]
 \label{thm:glm-score}
@@ -1424,6 +1453,7 @@ FREES's \texttt{AutoCollision}: average severity of $8942$ UK collision claims i
 of eight driver age groups by four vehicle uses, fitted by a gamma model with logarithmic
 link and the claim counts as weights $w_i$, so that $\var y_i=\phi\mu_i^2/w_i$ for a cell
 average of $w_i$ claims:
+\begin{keepends}
 <<autocoll>>=
 AC <- read.csv("data/frees/csv/AutoCollision.csv", quote = "",
                fileEncoding = "latin1"); AC$Age <- sub("\u0096", "-", AC$Age)
@@ -1436,6 +1466,7 @@ dimnames(prem) <- list(levels(factor(AC$Age)), c("DriveLong", "DriveShort",
 print(round(cbind(prem, Average = rowMeans(prem)), 2), digits = 7)
 print(round(c(colMeans(prem), overall = mean(prem)), 2), digits = 7)
 @
+\end{keepends}
 FREES's Table 13.4 is reproduced to the cent. Its first two columns are labelled
 ``DriverShort'' and ``DriveLong'' in that order; the script takes the coefficients in R's
 alphabetical order, Business (the base), DriveLong, DriveShort, Pleasure, so the column
@@ -1471,6 +1502,7 @@ D=2\sum_{i=1}^nw_i\bigl\{y_i(\tilde\theta_i-\hat\theta_i)-b(\tilde\theta_i)+b(\h
 \end{equation}
 \end{definition}
 
+\needroom{0.42}
 \begin{proposition}[Non-negativity and special cases; FREES §13.3.3]\label{prop:deviance}
 Every $d_i\geqslant0$, with equality only if $\hat\mu_i=y_i$. With $w_i=1$ and the
 convention $0\ln0=0$,
@@ -1611,6 +1643,7 @@ with $n/\{n-(k+1)\}\to1$, $\hat\phi\convp\phi$.
 FREES's MEPS sample (Unit 7) restricted to the $157$ persons with positive inpatient
 expenditure \texttt{EXPENDIP}; race \texttt{OTHER} is merged into \texttt{WHITE}, as in
 Unit 7:
+\begin{keepends}
 <<meps-gamma-data>>=
 H <- read.csv("data/frees/csv/HealthExpend.csv")
 D <- subset(H, EXPENDIP > 0); D$RACE[D$RACE == "OTHER"] <- "WHITE"
@@ -1629,6 +1662,7 @@ do.call(rbind, lapply(c("RACE", "REGION", "EDUC", "PHSTAT", "MNHPOOR", "ANYLIMIT
     data.frame(variable = v, level = levels(g), pct = round(100 * as.vector(prop.table(table(g))), 1),
                median = round(as.vector(tapply(D$EXPENDIP, g, median)))) }))
 @
+\end{keepends}
 $72.0\%$ are women, with median $5546$ against $7313$ for men; the overall median is
 $5695$ and the largest expenditure $607{,}800.6$, FREES's figures. The medians by level of every
 other variable are FREES's Table 13.5 to the dollar (\texttt{OTHER} merged into \texttt{WHITE},
@@ -1643,6 +1677,7 @@ By Proposition~\ref{prop:gamma-log}\ref{gl:i} the gamma $\mathbf b$ is \texttt{g
 whatever $\nu$, and $\hat\nu$ maximises the log-likelihood at it; the same holds for the
 inverse Gaussian with $\phi$. FREES's $t$-values use the observed information of the joint
 fit in $(\bb,\ln\nu)$, computed numerically:
+\begin{keepends}
 <<meps-gamma>>=
 suppressMessages(library(numDeriv))
 ctl <- glm.control(epsilon = 1e-14, maxit = 500)
@@ -1676,6 +1711,7 @@ sm <- function(m, sc) c(scale = sc, scale_t = 1 / m$se_logscale, logLik = m$logL
 print(rbind(full = sm(full, full$scale), reduced = sm(red, red$scale),
             inv_gauss = sm(ig, sqrt(ig$scale)) * c(1, 2, 1, 1, 1)), digits = 7)
 @
+\end{keepends}
 Every entry of FREES's Table 13.6 is reproduced. FREES's ``Scale'' is the shape $\hat\nu$ ($1.409$
 and $1.280$), and for the inverse Gaussian it is $\sqrt{\hat\phi}=0.026$, whose $t$-value
 $17.72$ is twice that of $\hat\phi$. FREES's $\text{AIC}$ omits the scale parameter
@@ -1754,6 +1790,7 @@ Moments by summation over the Poisson and binomial mass functions, and by numeri
 for the gamma, for the square-root transform
 and FREES's Anscombe transform
 $1.5\lambda^{-1/6}\{y^{2/3}-(\lambda^{2/3}-\lambda^{-1/3}/9)\}$:
+\begin{keepends}
 <<transforms>>=
 mom <- function(lam) { j <- 0:qpois(1 - 1e-15, lam); pj <- dpois(j, lam)
   v <- function(h) sum((h - sum(h * pj))^2 * pj)
@@ -1773,6 +1810,7 @@ bin <- function(m, p) { y <- 0:m; py <- dbinom(y, m, p)
   c(m = m, p = p, mean_arcsine = mu, var_arcsine = sum((h - mu)^2 * py)) }
 round(t(mapply(bin, c(5, 20, 100, 5, 20, 100), c(0.5, 0.5, 0.5, 0.1, 0.1, 0.1))), 4)
 @
+\end{keepends}
 Both variances approach $1$ as $\lambda$ grows ($1.004$ and $1.002$ at $\lambda=100$), and
 neither is close to $1$ at $\lambda=1$ ($1.609$ and $1.184$). FREES's gamma row,
 $3\alpha^{1/6}\{(y/\gamma)^{1/3}-(\alpha^{1/3}-\alpha^{-2/3}/9)\}$, is evaluated with $\gamma=1$
@@ -2100,6 +2138,7 @@ and with $\partial\mu_i/\partial\bb=\mu_i\bx_i$,
 the last term collecting $-\mu_i/\{\sigma(1+\sigma\mu_i)\}+y_i/\sigma-y_i\mu_i/(1+\sigma\mu_i)$.
 Both vanish at the \texttt{glm.nb} fit of Example~\ref{ex:sing-nb}, and (a) on the
 Singapore counts without covariates:
+\begin{keepends}
 <<f12-4>>=
 mn <- fitted(nb3); sg <- 1 / nb3$theta; Xn <- model.matrix(nb3)
 inner <- sapply(y, function(k) if (k == 0) 0 else sum(1 / (1 / sg + 0:(k - 1))))
@@ -2111,6 +2150,8 @@ signif(c(score_beta = max(abs(crossprod(Xn, (y - mn) / (1 + sg * mn)))),
          score_sigma = dsig, r_hat = r_hat, p_hat = r_hat / (r_hat + ybar),
          glm_nb_r = glm.nb(y ~ 1)$theta), 4)
 @
+\keepwithcode
+\end{keepends}
 \end{solution}
 
 \begin{exercise}[FREES exercise 12.5]\label{ex:f12-5}

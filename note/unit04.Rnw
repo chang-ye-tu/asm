@@ -18,6 +18,14 @@
 \title{\color{hdrBG}\bfseries\Huge Regression Diagnostics}
 \author{}\date{}
 
+% Slide breaks (layout only). \needroom{f}: a new slide starts here unless the fraction f of
+% the slide is still free (between top-level blocks only). keepends: inside it no paragraph,
+% code or output block leaves its first line alone at the foot of a slide or its last line
+% alone at the top of the next.
+\newcommand{\needroom}[1]{\par\ifdim\dimexpr\pagegoal-\pagetotal\relax<#1\textheight\newpage\fi}
+\makeatletter
+\newenvironment{keepends}{\clubpenalty\@M\widowpenalty\@M\@clubpenalty\@M}{}
+\makeatother
 \begin{document}
 
 <<setup, include=FALSE>>=
@@ -63,6 +71,7 @@ compares the fitted model with the data and returns the analyst to formulation w
 disagree. Inferences are drawn from the model only after the data and the model agree.
 \end{definition}
 
+\needroom{0.25}
 \begin{proposition}[What the residuals carry; FREES §5.3, §5.10.1]\label{prop:resid-mean}
 Let $\bX$ satisfy \Aref{4}, and let $\bY$ have mean $\bmu$ and covariance matrix $\bSig$,
 neither $\bmu\in\calC(\bX)$ nor $\bSig=\sigma^2\bI_n$ being assumed. Then
@@ -1557,9 +1566,12 @@ round(t(sapply(names(gen), function(g) {
     nR2_reject = mean(st[2, ] > qchisq(0.95, 1)))
 })), 3)
 @
+\begin{keepends}
 The statistic $\text{LM}$ rejects a true null $4.6\%$ of the time with normal errors, $29\%$
 with exponential errors (limit $33\%$) and $0.4\%$ with uniform errors (limit $0.2\%$);
 Koenker's $nR_z^2$ stays near $5\%$ in all three.
+
+\end{keepends}
 \end{example}
 
 \subsection{Heteroscedasticity-consistent standard errors}\label{sec:4.5.2}
@@ -1575,6 +1587,7 @@ $c_i=n/(n-k-1)$, HC2 $c_i=1/(1-h_{ii})$ and HC3 $c_i=1/(1-h_{ii})^2$, the last t
 built from the standardised and the deleted residuals ($h_{ii}<1$).
 \end{definition}
 
+\needroom{0.27}
 \begin{proposition}[Expected squared residuals; FREES §5.7.2]\label{prop:hc-bias}
 Under \Aref{1}, \Aref{2} and \Aref{4} with uncorrelated errors, $\var(\varepsilon_i)=
 \sigma_i^2$,
@@ -1653,6 +1666,7 @@ it tends to $\bzero$ in probability, and the argument of (ii) applies.
 The four estimators from Definition~\ref{def:hc} for the quadratic \texttt{mpg} fit,
 against \texttt{sandwich::vcovHC}, and the coverage of nominal $95\%$ intervals for a
 slope when $\sd(\varepsilon_i)=x_i^2$ with $x_i$ uniform on $(0,3)$:
+\begin{keepends}
 <<hc>>=
 hc_manual <- function(m, type) {
   X <- model.matrix(m); e <- residuals(m); h <- hatvalues(m); XtXi <- solve(crossprod(X))
@@ -1679,6 +1693,7 @@ cover <- function(nn, R = 4000) {
 }
 round(t(sapply(c(20, 50, 200, 1000), cover)), 3)
 @
+\end{keepends}
 For the quadratic fit the robust standard errors exceed the usual ones by $15\%$ to $17\%$
 for the intercept and $6\%$ to $8\%$ for the linear term. In the simulation the usual
 interval covers the slope $88\%$ to $90\%$ of the time at every $n$, since it estimates
@@ -2078,6 +2093,7 @@ values, a normal quantile plot, and residuals against leverages; what does each 
 \begin{solution}
 \texttt{MARSTAT} enters as the indicators \texttt{MAR1} (married) and \texttt{MAR2}
 (living with a partner), as in Unit 3, so $k=7$.
+\begin{keepends}
 <<ex-f5-4>>=
 term <- subset(read.csv("data/frees/csv/TermLife.csv"), FACE > 0)
 term$LNFACE <- log(term$FACE); term$LNINCOME <- log(term$INCOME)
@@ -2099,19 +2115,7 @@ round(h6[term$INCOME == 260], 3)
 c(max_leverage_change_with_FACE = max(abs(hatvalues(update(f6, FACE ~ .)) - h6)))
 c(nR2 = unname(lmtest::bptest(f6)$statistic), p = lmtest::bptest(f6)$p.value)
 @
-<<ex-f5-4-fig, fig.height=1.95, fig.width=5.4, echo=FALSE>>=
-op <- par(mfrow = c(1, 3), mar = c(3.2, 3.2, 0.6, 0.4), mgp = c(1.9, 0.6, 0))
-plot(fitted(f6), rstandard(f6), xlab = "fitted", ylab = "standardised residual", pch = 16, cex = 0.4)
-abline(h = c(-2, 0, 2), lty = c(3, 2, 3))
-qqnorm(rstandard(f6), main = "", pch = 16, cex = 0.4); qqline(rstandard(f6))
-plot(h6, rstandard(f6), xlab = "leverage", ylab = "", pch = 16, cex = 0.4)
-abline(v = 3 * 8 / n6, lty = 2)
-par(op)
-@
-\begin{figure}[H]\centering
-\caption{Standardised residuals against fitted values, their normal quantile plot, and
-against leverage, for the regression of \texttt{LNFACE} on seven variables.}
-\end{figure}
+\end{keepends}
 (a)(i) Collinearity is a near-linear relation among the explanatory variables;
 $\VIF_j=1/(1-R_j^2)$ is the factor by which it multiplies $\var(\hat\beta_j)$ relative to
 uncorrelated variables (Unit 3's corollary \emph{the standard error through the other
@@ -2136,6 +2140,19 @@ leverages $0.119$ and $0.107$. No Cook's
 distance exceeds $0.15$. (iii) Leverages depend on $\bX$ alone, so with \texttt{FACE} as
 the response they are unchanged, as the zero difference confirms.
 
+<<ex-f5-4-fig, fig.height=1.95, fig.width=5.4, echo=FALSE>>=
+op <- par(mfrow = c(1, 3), mar = c(3.2, 3.2, 0.6, 0.4), mgp = c(1.9, 0.6, 0))
+plot(fitted(f6), rstandard(f6), xlab = "fitted", ylab = "standardised residual", pch = 16, cex = 0.4)
+abline(h = c(-2, 0, 2), lty = c(3, 2, 3))
+qqnorm(rstandard(f6), main = "", pch = 16, cex = 0.4); qqline(rstandard(f6))
+plot(h6, rstandard(f6), xlab = "leverage", ylab = "", pch = 16, cex = 0.4)
+abline(v = 3 * 8 / n6, lty = 2)
+par(op)
+@
+\begin{figure}[H]\centering
+\caption{Standardised residuals against fitted values, their normal quantile plot, and
+against leverage, for the regression of \texttt{LNFACE} on seven variables.}
+\end{figure}
 (c) Against the fitted values the standardised residuals show no trend; $11$ exceed $2$ in
 absolute value, against $12.5$ expected (Proposition~\ref{prop:flag-rate}). The quantile
 plot follows the line except in the lower tail, where the smallest residual is $-3.89$;

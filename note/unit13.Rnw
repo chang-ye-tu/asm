@@ -19,6 +19,9 @@
 % neighbours, so a slide break cannot leave one line of a block alone (layout only).
 \makeatletter
 \newenvironment{keepends}{\clubpenalty\@M\widowpenalty\@M\@clubpenalty\@M}{}
+% \needroom{f} (layout only): a new slide starts here unless the fraction f of the slide is
+% still free. For use between top-level blocks only.
+\newcommand{\needroom}[1]{\par\ifdim\dimexpr\pagegoal-\pagetotal\relax<#1\textheight\newpage\fi}
 \makeatother
 
 \title{\color{hdrBG}\bfseries\Huge Unsupervised Learning}
@@ -140,6 +143,7 @@ $K$-means asks for the number of clusters in advance; hierarchical clustering do
 returns a tree from which any number can be read.
 \end{remark}
 
+\needroom{0.33}
 \begin{definition}[The criterion; ISLR (12.17)]\label{def:kmeans}
 A \emph{clustering} into $K$ groups is a partition $C_1,\ldots,C_K$ of $\{1,\ldots,n\}$ with
 every $C_g$ non-empty. Its \emph{within-cluster sum of squares} is
@@ -1031,6 +1035,7 @@ The centroids are $(0,1)$, $(2,-2)$ and $(0,2)$; reassigning each point to its n
 (Definition~\ref{def:lloyd}) leaves $4$, $5$ and $3$ points: $(-2,1)$, $(-1,0)$, $(-2,0)$, $(0,0)$ go to $(0,1)$, $(-1,2)$, $(1,2)$, $(3,8)$ to $(0,2)$, and the other five to $(2,-2)$. (D).
 \end{solution}
 
+\begin{keepends}
 \begin{exercise}[SOA sample question 16]\label{ex:soa-16}
 Which statement applies to $K$-means clustering and not to hierarchical clustering? (A) Two people
 performing one iteration on the same data get the same result. (B) At each iteration the number
@@ -1038,6 +1043,7 @@ of clusters exceeds that of the previous iteration. (C) The algorithm needs to b
 however many clusters are finally used. (D) The algorithm must be initialised with an assignment
 of the data points to clusters. (E) None of (A)--(D).
 \end{exercise}
+\end{keepends}
 
 \begin{solution}
 (A) fails for $K$-means, whose start is random. (B) holds for neither: $K$-means keeps $K$

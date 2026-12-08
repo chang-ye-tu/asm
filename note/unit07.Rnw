@@ -18,6 +18,14 @@
 \title{\color{hdrBG}\bfseries\Huge Generalised Linear Models I: Categorical Responses}
 \author{}\date{}
 
+% Slide breaks (layout only). \needroom{f}: a new slide starts here unless the fraction f of
+% the slide is still free (between top-level blocks only). keepends: inside it no paragraph,
+% code or output block leaves its first line alone at the foot of a slide or its last line
+% alone at the top of the next.
+\newcommand{\needroom}[1]{\par\ifdim\dimexpr\pagegoal-\pagetotal\relax<#1\textheight\newpage\fi}
+\makeatletter
+\newenvironment{keepends}{\clubpenalty\@M\widowpenalty\@M\@clubpenalty\@M}{}
+\makeatother
 \begin{document}
 
 <<setup, include=FALSE>>=
@@ -585,6 +593,7 @@ Theorem~\ref{thm:concavity}, so the minimiser is unique by the same lemma.
 
 \begin{example}[A separated sample]\label{ex:separation}
 Six observations with $y_i=\indc\{x_i>3.5\}$ are separated by $\bc=(-3.5,1)'$:
+\begin{keepends}
 <<separation>>=
 xs <- 1:6; ys <- c(0, 0, 0, 1, 1, 1)
 gs <- suppressWarnings(glm(ys ~ xs, family = binomial))
@@ -593,6 +602,7 @@ round(c(slope = coef(gs)[[2]], se = coef(summary(gs))[2, 2], iterations = gs$ite
 Ls <- function(t) sum(plogis((2 * ys - 1) * t * (xs - 3.5), log.p = TRUE))
 round(c(t1 = Ls(1), t5 = Ls(5)), 4); signif(c(t20 = Ls(20)), 3)
 @
+\end{keepends}
 \texttt{glm} stops after $25$ iterations with slope $47.23$, standard error $115264.41$ and
 fitted values $0.00$ and $1.00$ to the printed digits: a symptom of
 Theorem~\ref{thm:existence}\ref{se:i}, not an estimate. Along $\bc$ the log-likelihood rises
@@ -1027,6 +1037,7 @@ theorem $\ln x\leqslant x-1$ with equality only at $x=1$. For such a vector, the
 with equality iff every $\pi_j=n_j/n$.
 \end{proof}
 
+\needroom{0.25}
 \begin{theorem}[Score and concavity of the generalised logit]\label{thm:genlogit}
 Under $\bb_c=\bzero$ and with $\bb=(\bb_1',\ldots,\bb_{c-1}')'$,
 \[
@@ -1820,6 +1831,7 @@ aged $54$ with $13$ years of education, wages of $\$70{,}000$ and a household of
 \end{exercise}
 
 \begin{solution}
+\begin{keepends}
 <<ex-f11-10>>=
 tl <- read.csv("data/frees/csv/TermLife.csv"); tl$FACEPOS <- 1 * (tl$FACE > 0)
 tl$LINCOME <- log(tl$INCOME); tl$MARSTAT1 <- 1 * (tl$MARSTAT == 1)
@@ -1837,6 +1849,7 @@ round(c(LRT = LR10, df = 3, critical_5pct = qchisq(0.95, 3), p_value = pchisq(LR
         odds_ratio_married = exp(coef(lg10r)[["MARSTAT1"]]),
         probability = unname(predict(lg10r, data.frame(LINCOME = log(70000), EDUCATION = 13, MARSTAT1 = 1), type = "response"))), 4)
 @
+\end{keepends}
 (a) Buyers have larger mean \texttt{LINCOME} ($11.149$ against $10.650$) and
 \texttt{EDUCATION} ($14.524$ against $13.498$), and a larger share married ($0.756$ against
 $0.556$). (b)(i) The model of Definition~\ref{def:lpm}, $\prb(\texttt{FACEPOS}=1)=\bx'\bb$, fitted
@@ -1991,10 +2004,12 @@ Education only; (E) all four.
 \begin{solution}
 Each $p$-value is $2\{1-\Phi(|z|)\}$ with $z=b_j/\se(b_j)$, the Wald test of
 Corollary~\ref{cor:tests} with $q=1$:
+\begin{keepends}
 <<ex-soa-72>>=
 b72 <- c(Age = 0.257, Sex = -0.955, Education = 0.103, LogIncome = -0.516); s72 <- c(0.102, 0.542, 0.069, 0.157)
 round(rbind(z = b72 / s72, p_value = 2 * pnorm(-abs(b72 / s72))), 4)
 @
+\end{keepends}
 The $z$ ratios $2.5196$, $-1.7620$, $1.4928$ and $-3.287$ give back the $p$-values $0.0117$,
 $0.0781$, $0.1355$ and $0.001$. Age and Log(Income) are below $0.05$ and Sex and Education are
 not, so (C) holds, and (A), (B), (D) and (E) each misclassify at least one predictor.
@@ -2146,6 +2161,8 @@ Bayes, which are on neither reading list and are not covered.
 \end{exercise}
 
 \begin{solution}
+\begin{keepends}
+\fvset{samepage=true}
 <<ex-i4-13>>=
 suppressMessages(library(class)); Wk <- Weekly
 round(c(n = nrow(Wk), cor_year_volume = cor(Wk$Year, Wk$Volume), up = mean(Wk$Direction == "Up")), 3)
@@ -2159,6 +2176,7 @@ set.seed(1); kW <- knn(as.matrix(Wk$Lag2[trW]), as.matrix(Wk$Lag2[!trW]),
                        Wk$Direction[trW], k = 1); table(kW, dW)
 round(c(logit = mean(pW2 == dW), knn1 = mean(kW == dW), always_up = mean(dW == "Up")), 4)
 @
+\end{keepends}
 (a) \texttt{Volume} grows with \texttt{Year} (correlation $0.842$); $55.6\%$ of the weeks are
 \texttt{Up}. (b) Only \texttt{Lag2} is significant at $5\%$ ($z=2.18$, $p=0.030$).
 (c) $56.1\%$ of the weeks are classified correctly, but $987$ of the $1089$ are predicted
@@ -2200,6 +2218,7 @@ covered.
 \end{exercise}
 
 \begin{solution}
+\begin{keepends}
 <<ex-i4-14>>=
 Au <- Auto; Au$mpg01 <- 1 * (Au$mpg > median(Au$mpg))
 round(cor(Au[, c("mpg01", "cylinders", "displacement", "horsepower", "weight",
@@ -2213,6 +2232,7 @@ knn_err <- sapply(c(1, 3, 5, 10, 20, 50), function(K) { set.seed(1)
 round(c(logit = mean((predict(gA, Au[teA, ], type = "response") > 0.5) != Au$mpg01[teA]),
         setNames(knn_err, paste0("knn", c(1, 3, 5, 10, 20, 50)))), 4)
 @
+\end{keepends}
 (a), (b) \texttt{cylinders}, \texttt{displacement}, \texttt{weight} and
 \texttt{horsepower} have correlations $-0.76$ to $-0.67$ with \texttt{mpg01}, far larger
 than \texttt{acceleration} and \texttt{year}. (c) A random half of the $392$ cars is the test
@@ -2317,6 +2337,7 @@ On \texttt{Weekly}: (a) fit the logit of \texttt{Direction} on \texttt{Lag1} and
 (d)--(e) compute the leave-one-out error with a loop.
 \end{exercise}
 
+\needroom{0.23}
 \begin{solution}
 LOOCV is Unit 1's, with the misclassification indicator as the loss (ISLR (5.4)):
 <<ex-i5-7>>=

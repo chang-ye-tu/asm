@@ -23,6 +23,9 @@
 \AtBeginEnvironment{Verbatim}{\clubpenalty\@M\widowpenalty\@M}
 \AtBeginEnvironment{minted}{\clubpenalty\@M\widowpenalty\@M}
 \AtBeginEnvironment{exercise}{\interlinepenalty\@M}
+% keepends: inside it no paragraph leaves its first line alone at the foot of a slide or its
+% last line alone at the top of the next.
+\newenvironment{keepends}{\clubpenalty\@M\widowpenalty\@M\@clubpenalty\@M}{}
 \makeatother
 
 \title{\color{hdrBG}\bfseries\Huge Ensembles}
@@ -451,12 +454,14 @@ truth the two are indistinguishable. Decorrelation helps when the members are si
 bad reason and hurts when they are similar because the problem requires it.
 \end{remark}
 
+\begin{keepends}
 \begin{remark}
 Two properties of a single tree survive the averaging and one does not. Monotone
 invariance of the predictors (Unit 10's proposition \emph{monotone invariance}) and the
 direct handling of categorical variables (Unit 11) hold for every member, hence for the ensemble. Interpretability does not: the object is
 now several hundred trees and the only summaries left are the importance measures of §\ref{sec:12.1.4}.
 \end{remark}
+\end{keepends}
 
 %==============================================================================
 \section{Boosting}\label{sec:12.3}
@@ -1119,8 +1124,8 @@ The symptom is a training error that keeps falling while the model is declared t
 improving.
 The training error of a boosted model fitted to all the training data (here
 \texttt{bag.fraction = 1}) does not increase in $B$, by Proposition~\ref{prop:stagewise}, so it carries no information about when to stop.
-Choose $B$ by cross-validation or a held-out set. The test column turns while the training
-column does not.
+Choose $B$ by cross-validation or a held-out set. The test row turns while the training
+row does not.
 
 % \periodmark{End of period 3 of 3.}
 
