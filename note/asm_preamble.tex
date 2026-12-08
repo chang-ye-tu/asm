@@ -50,6 +50,18 @@
 \usepackage{hyperref}
 \hypersetup{colorlinks=true,linkcolor=blue!60!black,urlcolor=blue!70!black,citecolor=blue!60!black}
 
+% Links to the prerequisites. build.py rewrites each citation of the prerequisites in the knitted .tex
+% of a unit, such as "prerequisites' theorem \emph{<title>}", as \asmxlink{./prereq.pdf}{<label>}{<citation>}:
+% the citation, unchanged, becomes a link that opens prereq.pdf at the cited item. prereq.Rnw loads hyperref
+% with option destlabel, so its named destinations are its labels. The link is a URI action with a relative
+% address, as the files lie side by side in note/, the same as the tsa units' links to the prerequisites. It
+% is not GoToR: Okular opens a URI link in a new window and keeps the citing file open, and a browser can go
+% back from it.
+\makeatletter
+{\catcode`\#=12 \gdef\asm@hash{#}}
+\DeclareRobustCommand{\asmxlink}[3]{\begingroup\edef\asm@tmp{\noexpand\hyper@linkurl{\unexpanded{#3}}{#1\asm@hash\detokenize{#2}}}\asm@tmp\endgroup}
+\makeatother
+
 % Source code highlighting (requires pygmentize; compile with -shell-escape)
 \usepackage[cache=false]{minted}
 \setminted{fontsize=\small, frame=single, framesep=1.2mm, rulecolor=gray!40,

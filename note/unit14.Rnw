@@ -56,7 +56,7 @@ knitr::opts_chunk$set(fig.path = "figs/unit14-")
 %==============================================================================
 
 \begin{reading}
-Prerequisites §§P.3 and P.3b (convexity and separation; convex programming and duality: the
+Prerequisites §§4 and 5 (convexity and separation; convex programming and duality: the
 theorems \emph{weak duality}, \emph{Slater implies strong duality} and
 \emph{Karush--Kuhn--Tucker}). The
 convex optimisation exercises are from the solution manual of Boyd and Vandenberghe,
@@ -73,7 +73,7 @@ A \emph{convex problem} is
 \qquad \bx\in\calD ,
 \end{equation}
 with $\calD\subseteq\Real^d$ convex and $f_0,\ldots,f_\ell$ convex on $\calD$, the problem of the
-prerequisites' §P.3b. An affine equality $\ba'\bx=b$ is the pair of convex inequalities $\ba'\bx-b\leqslant0$
+prerequisites' §5. An affine equality $\ba'\bx=b$ is the pair of convex inequalities $\ba'\bx-b\leqslant0$
 and $b-\ba'\bx\leqslant0$. A \emph{linear programme} has $f_0,\ldots,f_\ell$ affine; a
 \emph{quadratic programme} has $f_0(\bx)=\tfrac12\bx'\bP\bx+\bq'\bx$ with $\bP$ positive
 semi-definite and $f_1,\ldots,f_\ell$ affine.
@@ -569,7 +569,7 @@ regression too, though historically they were used mostly with support vector ma
 
 \begin{reading}
 ISLR §10.1--10.2, §10.3 and §10.5 (overview), §10.6--10.8, beyond both reading lists.
-Prerequisites §P.11 (matrix differentiation and the chain rule).
+Prerequisites §15 (matrix differentiation and the chain rule).
 \end{reading}
 
 \begin{remark}[ISLR §10.1]
